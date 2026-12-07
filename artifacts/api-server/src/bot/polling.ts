@@ -67,13 +67,14 @@ export class TelegramPollingBot {
       }),
     );
 
-    setBotStatus({ enabled: true, running: true, lastError: undefined });
-    this.logger.info("Telegram polling started");
-    void this.loop().catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : String(error);
-      setBotStatus({ running: false, lastError: message });
-      this.logger.error({ err: error }, "Telegram polling loop stopped");
+    setBotStatus({
+      enabled: true,
+      running: true,
+      lastError: undefined,
+      lastPollAt: undefined,
     });
+    this.logger.info("Telegram polling started");
+    void this.superviseLoop();
   }
 
   stop() {
@@ -81,12 +82,43 @@ export class TelegramPollingBot {
     setBotStatus({ running: false });
   }
 
+  private async superviseLoop() {
+    let retryDelayMs = 1_000;
+
+    while (!this.stopped) {
+      try {
+        await this.loop();
+        if (this.stopped) return;
+        throw new Error("Telegram polling loop exited unexpectedly.");
+      } catch (error: unknown) {
+        if (this.stopped) return;
+
+        const message = error instanceof Error ? error.message : String(error);
+        setBotStatus({ running: false, lastError: message });
+        this.logger.error(
+          { err: error, retryDelayMs },
+          "Telegram polling loop crashed; restarting",
+        );
+
+        await new Promise<void>((resolve) => setTimeout(resolve, retryDelayMs));
+        if (this.stopped) return;
+
+        setBotStatus({ running: true });
+        retryDelayMs = Math.min(retryDelayMs * 2, MAX_RETRY_DELAY_MS);
+      }
+    }
+  }
+
   private async loop() {
     while (!this.stopped) {
       try {
         const updates = await this.telegram.getUpdates(this.offset, 25);
         this.consecutiveErrors = 0;
-        setBotStatus({ lastError: undefined });
+        setBotStatus({
+          lastError: undefined,
+          lastPollAt: new Date().toISOString(),
+          running: true,
+        });
         for (const update of updates) {
           try {
             await this.handler.handleUpdate(update);
