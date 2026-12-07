@@ -19,17 +19,31 @@ export class TelegramPollingBot {
     private readonly telegram: TelegramClient,
   ) {}
 
+  private async optionalSetup(method: string, operation: () => Promise<unknown>) {
+    try {
+      await operation();
+    } catch (error: unknown) {
+      this.logger.warn(
+        { err: error, telegramMethod: method },
+        "Optional Telegram startup configuration failed; continuing to polling",
+      );
+    }
+  }
+
   async start() {
-    await this.telegram.deleteWebhook();
-    await this.telegram.setMyCommands(DEFAULT_MENU_COMMANDS);
+    // Keep optional commands/menu setup from blocking the attendance polling loop.
+    await this.optionalSetup("deleteWebhook", () => this.telegram.deleteWebhook());
+    await this.optionalSetup("setMyCommands", () => this.telegram.setMyCommands(DEFAULT_MENU_COMMANDS));
 
     const defaultMiniAppUrl = this.config.userMiniAppUrl || this.config.adminMiniAppUrl;
     if (defaultMiniAppUrl) {
-      await this.telegram.setChatMenuButton(undefined, {
-        type: "web_app",
-        text: getLocale("en").telegramUi.userMenuButton,
-        web_app: { url: defaultMiniAppUrl },
-      });
+      await this.optionalSetup("setChatMenuButton", () =>
+        this.telegram.setChatMenuButton(undefined, {
+          type: "web_app",
+          text: getLocale("en").telegramUi.userMenuButton,
+          web_app: { url: defaultMiniAppUrl },
+        }),
+      );
       this.logger.info(
         { miniAppUrl: defaultMiniAppUrl },
         "Telegram user Mini App menu button configured as the default for private chats",
@@ -62,7 +76,6 @@ export class TelegramPollingBot {
             }),
           );
         }
-
         return operations;
       }),
     );
@@ -84,7 +97,6 @@ export class TelegramPollingBot {
 
   private async superviseLoop() {
     let retryDelayMs = 1_000;
-
     while (!this.stopped) {
       try {
         await this.loop();
@@ -92,17 +104,14 @@ export class TelegramPollingBot {
         throw new Error("Telegram polling loop exited unexpectedly.");
       } catch (error: unknown) {
         if (this.stopped) return;
-
         const message = error instanceof Error ? error.message : String(error);
         setBotStatus({ running: false, lastError: message });
         this.logger.error(
           { err: error, retryDelayMs },
           "Telegram polling loop crashed; restarting",
         );
-
         await new Promise<void>((resolve) => setTimeout(resolve, retryDelayMs));
         if (this.stopped) return;
-
         setBotStatus({ running: true });
         retryDelayMs = Math.min(retryDelayMs * 2, MAX_RETRY_DELAY_MS);
       }
@@ -124,8 +133,7 @@ export class TelegramPollingBot {
             await this.handler.handleUpdate(update);
             setBotStatus({ lastUpdateAt: new Date().toISOString() });
           } catch (error: unknown) {
-            const message =
-              error instanceof Error ? error.message : String(error);
+            const message = error instanceof Error ? error.message : String(error);
             setBotStatus({ lastError: message });
             this.logger.error(
               { err: error, updateId: update.update_id },
@@ -137,17 +145,15 @@ export class TelegramPollingBot {
         }
       } catch (error: unknown) {
         if (this.stopped) break;
-
         const message = error instanceof Error ? error.message : String(error);
         this.consecutiveErrors += 1;
         const retryDelayMs = Math.min(
-          this.config.pollIntervalMs *
-            2 ** Math.min(this.consecutiveErrors - 1, 5),
+          this.config.pollIntervalMs * 2 ** Math.min(this.consecutiveErrors - 1, 5),
           MAX_RETRY_DELAY_MS,
         );
         setBotStatus({ lastError: message, running: true });
         this.logger.error(
-          { err: error, retryDelayMs },
+          { err: error, retryDelayMs, telegramMethod: "getUpdates" },
           "Telegram polling failed; retrying",
         );
         await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
