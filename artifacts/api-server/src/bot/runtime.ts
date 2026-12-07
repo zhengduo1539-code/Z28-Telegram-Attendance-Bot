@@ -1,6 +1,7 @@
 export type BotRuntimeStatus = {
   enabled: boolean;
   running: boolean;
+  lastPollAt?: string;
   lastUpdateAt?: string;
   lastError?: string;
 };
