@@ -238,7 +238,8 @@ export class TelegramClient {
         throw new Error(`Telegram API ${method} returned invalid JSON (HTTP ${response.status})`);
       }
       if (!response.ok || !body.ok) {
-        const message = body.description || `Telegram API ${method} failed`;
+        const description = body.description || "request failed";
+        const message = `Telegram API ${method} failed: ${description}`;
         if (response.status === 429 || body.parameters?.retry_after !== undefined) {
           const seconds = body.parameters?.retry_after;
           throw new TelegramRateLimitError(message, Math.min(
