@@ -4,6 +4,7 @@ import { isConfiguredAdmin, getTelegramInitData, validateTelegramInitData, creat
 import { getAdminApiContext } from "./admin-runtime";
 import { adminMiniAppHtml } from "./admin-mini-app";
 import { userMiniAppHtml } from "./user-mini-app";
+import { getWebsiteSessionUser } from "./admin-website";
 import type { ActivityKind, AuditLogEntry } from "./types";
 
 const activityKinds: ActivityKind[] = ["eat", "wc", "smoke", "wcd"];
@@ -24,7 +25,8 @@ const requireAdmin = (req: Request, res: Response) => {
   }
 
   const sessionToken = req.header("x-admin-session")?.trim() || "";
-  const sessionUser = sessionToken ? getAdminSession(sessionToken, context.config.token) : undefined;
+  const headerSessionUser = sessionToken ? getAdminSession(sessionToken, context.config.token) : undefined;
+  const sessionUser = headerSessionUser || getWebsiteSessionUser(req);
   if (sessionUser) return { context, user: sessionUser };
 
   const validated = validateTelegramInitData(
