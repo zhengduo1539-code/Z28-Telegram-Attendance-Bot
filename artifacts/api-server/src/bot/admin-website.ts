@@ -57,23 +57,22 @@ const loginHtml = `<!doctype html>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202a36;background:#f7f8fa;font-synthesis:none}
 *{box-sizing:border-box}
 body{position:relative;margin:0;min-height:100vh;overflow-x:hidden;background:#000;color:#202a36}
-#z28-login-visual{position:fixed;inset:64px 0 0;z-index:0;overflow:hidden;pointer-events:none;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#101010 0%,#050505 48%,#000 82%)}
-#z28-login-visual:after{position:absolute;inset:0;z-index:2;content:"";pointer-events:none;background:linear-gradient(90deg,#000 0%,transparent 9%,transparent 91%,#000 100%);opacity:.55}
-.brand-marquee{position:absolute;left:0;right:0;display:flex;align-items:center;height:66px;overflow:hidden;opacity:.74;mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 92%,transparent 100%)}
-.brand-marquee.lane-top{top:12%}
-.brand-marquee.lane-middle{top:47%;opacity:.48;transform:scale(.92)}
-.brand-marquee.lane-bottom{top:80%;opacity:.62;transform:scale(.96)}
-.brand-track{display:flex;flex:0 0 auto;width:max-content;animation:brand-flow-left 58s linear infinite;will-change:transform}
-.brand-set{display:flex;flex:0 0 auto;align-items:center;gap:34px;padding-right:34px}
-.lane-middle .brand-track{animation-name:brand-flow-right;animation-duration:72s}
-.lane-bottom .brand-track{animation-duration:66s}
-.brand-item{display:flex;flex:0 0 auto;align-items:center;gap:11px;height:48px;padding:0 17px;border:1px solid rgba(255,255,255,.17);border-radius:8px;background:rgba(255,255,255,.035);color:rgba(255,255,255,.8);box-shadow:0 8px 30px rgba(0,0,0,.16);white-space:nowrap}
-.brand-icon{display:grid;place-items:center;width:22px;height:22px;color:#fff}
-.brand-icon svg{display:block;width:21px;height:21px;fill:currentColor}
-.brand-name{font-size:10px;font-weight:700;letter-spacing:.13em;color:rgba(255,255,255,.76)}
+#z28-login-visual{position:fixed;inset:64px 0 0;z-index:0;overflow:hidden;pointer-events:none;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#111 0%,#070707 42%,#000 82%)}
+#z28-login-visual:after{position:absolute;inset:0;z-index:2;content:"";pointer-events:none;background:linear-gradient(90deg,#000 0%,transparent 12%,transparent 88%,#000 100%);opacity:.72}
+.brand-marquee{position:absolute;left:0;right:0;display:flex;align-items:center;height:58px;overflow:hidden;opacity:.58;mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%)}
+.brand-marquee.lane-top{top:13%}
+.brand-marquee.lane-middle{display:none}
+.brand-marquee.lane-bottom{top:79%;opacity:.48}
+.brand-track{display:flex;flex:0 0 auto;width:max-content;animation:brand-flow-left 76s linear infinite;will-change:transform}
+.brand-set{display:flex;flex:0 0 auto;align-items:center;gap:42px;padding-right:42px}
+.lane-bottom .brand-track{animation-name:brand-flow-right;animation-duration:88s}
+.brand-item{display:flex;flex:0 0 auto;align-items:center;gap:12px;height:44px;padding:0 15px;border:1px solid rgba(255,255,255,.105);border-radius:7px;background:rgba(255,255,255,.022);color:rgba(255,255,255,.76);white-space:nowrap}
+.brand-icon{display:grid;place-items:center;width:21px;height:21px;color:#e6e6e6}
+.brand-icon svg{display:block;width:20px;height:20px;fill:currentColor}
+.brand-name{font-size:9px;font-weight:700;letter-spacing:.16em;color:rgba(255,255,255,.68)}
 @keyframes brand-flow-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes brand-flow-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-@media(max-width:760px){#z28-login-visual{inset:58px 0 0}.brand-marquee{height:54px}.brand-marquee.lane-top{top:14%}.brand-marquee.lane-middle{top:44%}.brand-marquee.lane-bottom{top:76%}.brand-set{gap:20px;padding-right:20px}.brand-item{height:40px;gap:8px;padding:0 12px}.brand-icon{width:18px;height:18px}.brand-icon svg{width:17px;height:17px}.brand-name{font-size:9px}}
+@media(max-width:760px){#z28-login-visual{inset:58px 0 0}.brand-marquee{height:48px}.brand-marquee.lane-top{top:15%}.brand-marquee.lane-bottom{top:78%}.brand-set{gap:24px;padding-right:24px}.brand-item{height:38px;gap:8px;padding:0 11px}.brand-icon{width:18px;height:18px}.brand-icon svg{width:17px;height:17px}.brand-name{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.brand-track{animation:none!important;transform:none!important}}
 
 header.topbar,main{position:relative;z-index:1}
