@@ -5849,60 +5849,45 @@ body {
 @media(prefers-reduced-motion:reduce){.personal-welcome-card{scroll-behavior:auto}}
 
 
-/* Z28 in-app validation alert — Mini App only */
-.z28-system-alert-backdrop{
-  position:fixed;inset:0;z-index:10000;
-  display:grid;place-items:center;
-  padding:22px;
-  background:rgba(2,8,18,.72);
-  -webkit-backdrop-filter:blur(9px);
-  backdrop-filter:blur(9px);
-  animation:z28-alert-fade-in .16s ease-out;
+/* Z28 Smart Inline Feedback — Group Connection only */
+.connect-inline-error{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  margin:10px 0 0;
+  padding:10px 12px;
+  border:1px solid rgba(255,112,125,.28);
+  border-radius:12px;
+  background:linear-gradient(110deg,rgba(255,92,112,.105),rgba(255,92,112,.045));
+  color:#ff9ca7;
+  font-size:12px;
+  font-weight:650;
+  line-height:1.5;
+  animation:connect-inline-in .18s ease-out;
 }
-.z28-system-alert-dialog{
-  width:min(100%,340px);
-  box-sizing:border-box;
-  padding:25px 22px 20px;
-  border:1px solid rgba(132,184,245,.25);
-  border-radius:22px;
-  background:
-    radial-gradient(ellipse at 50% 0%,rgba(72,168,255,.15),transparent 58%),
-    linear-gradient(150deg,#142943,#091729);
-  box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.07);
-  text-align:center;
-  animation:z28-alert-pop-in .2s ease-out;
+.connect-inline-error::before{
+  content:"!";
+  display:grid;
+  place-items:center;
+  flex:0 0 17px;
+  width:17px;
+  height:17px;
+  margin-top:1px;
+  border:1px solid rgba(255,130,143,.42);
+  border-radius:50%;
+  color:#ff9ca7;
+  font-size:11px;
+  font-weight:850;
 }
-.z28-system-alert-mark{
-  display:grid;place-items:center;
-  width:42px;height:42px;margin:0 auto 13px;
-  border:1px solid rgba(255,190,93,.35);
-  border-radius:14px;
-  background:rgba(255,176,72,.1);
-  color:#ffc36d;font-size:23px;font-weight:850;
+#user-connect-source[aria-invalid="true"],
+#user-connect-target[aria-invalid="true"]{
+  border-color:rgba(255,112,125,.72)!important;
+  box-shadow:0 0 0 3px rgba(255,92,112,.09);
 }
-.z28-system-alert-title{
-  margin:0;color:#f4f8ff;
-  font-size:18px;font-weight:800;letter-spacing:-.025em;
+@keyframes connect-inline-in{
+  from{opacity:0;transform:translateY(-4px)}
+  to{opacity:1;transform:translateY(0)}
 }
-.z28-system-alert-message{
-  margin:10px 0 20px;
-  color:#aebfd4;font-size:13px;line-height:1.6;
-  overflow-wrap:anywhere;
-}
-.z28-system-alert-button{
-  width:100%;min-height:44px;
-  border:1px solid rgba(106,177,255,.42);
-  border-radius:13px;
-  background:linear-gradient(135deg,#328de8,#596fe8);
-  color:#fff;font:700 13px inherit;
-  cursor:pointer;
-  box-shadow:0 8px 22px rgba(41,123,220,.2),inset 0 1px rgba(255,255,255,.16);
-}
-.z28-system-alert-button:focus-visible{
-  outline:2px solid #b9dcff;outline-offset:3px;
-}
-@keyframes z28-alert-fade-in{from{opacity:0}to{opacity:1}}
-@keyframes z28-alert-pop-in{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){
-  .z28-system-alert-backdrop,.z28-system-alert-dialog{animation:none}
+  .connect-inline-error{animation:none}
 }
