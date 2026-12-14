@@ -4295,6 +4295,8 @@ body.admin-mode {
     radial-gradient(ellipse at 92% 12%, rgba(63, 128, 157, .09), transparent 30%),
     linear-gradient(160deg, #091321 0%, #0b1422 52%, #080f1b 100%) !important;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -4541,6 +4543,11 @@ body.admin-mode .admin-eyebrow {
 body.admin-mode .admin-heading {
   margin: 5px 0 0;
   color: #f3f6fb !important;
+  background: none !important;
+  background-image: none !important;
+  background-clip: border-box !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
   font-size: clamp(25px, 3vw, 31px);
   font-weight: 760;
   letter-spacing: -.035em;
@@ -5243,10 +5250,7 @@ body.admin-mode #title {
 
 body.admin-mode .credit-marquee,
 body.admin-mode .credit-track,
-body.admin-mode .admin-kpi::after,
-body.admin-mode .admin-panel::before,
-body.admin-mode .admin-control::before,
-body.admin-mode .admin-automation::before {
+body.admin-mode .admin-kpi::after {
   animation: none !important;
   filter: none !important;
   -webkit-filter: none !important;
@@ -5501,4 +5505,11 @@ body.admin-mode textarea:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+body.admin-mode .admin-panel::before,
+body.admin-mode .admin-control::before,
+body.admin-mode .admin-automation::before {
+  display: none !important;
+  content: none !important;
 }
