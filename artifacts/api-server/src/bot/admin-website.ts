@@ -482,6 +482,37 @@ html.z28-website-mode button:focus-visible{outline:2px solid #d9e2eb!important;o
  html.z28-website-mode .admin-nav{gap:4px!important}
 }
 
+/* Animated Z28 command-center hero: decorative identity only, no simulated metrics. */
+html.z28-website-mode .z28-command-hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:190px;margin:0 0 16px;padding:27px 30px;overflow:hidden;border:1px solid rgba(135,180,220,.25);border-radius:14px;background:linear-gradient(112deg,#0b1725 0%,#10243a 48%,#0a1421 100%);box-shadow:0 18px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(220,239,255,.08);color:#edf6ff}
+html.z28-website-mode .z28-command-grid{position:absolute;inset:0;z-index:-1;opacity:.24;background-image:linear-gradient(rgba(142,190,228,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(142,190,228,.13) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(90deg,#000,transparent 92%);animation:z28-grid-drift 18s linear infinite}
+html.z28-website-mode .z28-command-copy{position:relative;z-index:2;min-width:0}
+html.z28-website-mode .z28-command-overline{display:flex;align-items:center;gap:9px;margin-bottom:12px;color:#9fc8e9;font-size:9px;font-weight:750;letter-spacing:.19em}
+html.z28-website-mode .z28-command-pulse{width:7px;height:7px;border-radius:50%;background:#83d6ff;box-shadow:0 0 0 4px rgba(112,195,245,.12),0 0 17px #6fc7ff;animation:z28-command-pulse 1.8s ease-in-out infinite}
+html.z28-website-mode .z28-command-title{font-size:clamp(22px,2.7vw,34px);font-weight:760;letter-spacing:-.055em;line-height:1.12;color:#f5f9ff}
+html.z28-website-mode .z28-command-title span{color:#8fcaff}
+html.z28-website-mode .z28-command-description{margin-top:9px;color:#a7b9cb;font-size:11px;line-height:1.6}
+html.z28-website-mode .z28-command-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+html.z28-website-mode .z28-command-tags span{padding:5px 8px;border:1px solid rgba(157,197,232,.19);border-radius:4px;background:rgba(130,177,220,.07);color:#a9c4dd;font-size:7px;font-weight:700;letter-spacing:.11em}
+html.z28-website-mode .z28-command-visual{position:relative;flex:0 0 220px;height:132px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-left:1px solid rgba(153,193,228,.16);background:radial-gradient(ellipse at center,rgba(76,158,220,.16),transparent 68%)}
+html.z28-website-mode .z28-command-emblem{position:absolute;right:82px;top:50%;z-index:1;display:grid;place-items:center;width:106px;height:106px;transform:translateY(-50%);border:1px solid rgba(160,208,245,.38);border-radius:50%;background:radial-gradient(circle,rgba(92,165,220,.19),rgba(8,23,38,.18) 68%);box-shadow:0 0 35px rgba(69,158,221,.16),inset 0 0 24px rgba(145,202,242,.1);animation:z28-emblem-glow 4s ease-in-out infinite}
+html.z28-website-mode .z28-command-emblem:before,html.z28-website-mode .z28-command-emblem:after{position:absolute;inset:9px;border:1px solid rgba(170,211,241,.24);border-radius:50%;content:""}
+html.z28-website-mode .z28-command-emblem:after{inset:-9px;border-style:dashed;border-color:rgba(130,192,235,.26);animation:z28-orbit-spin 24s linear infinite}
+html.z28-website-mode .z28-command-emblem span{color:#e9f6ff;font-size:31px;font-weight:900;letter-spacing:-.09em;text-shadow:0 0 22px rgba(124,197,245,.55)}
+html.z28-website-mode .z28-command-emblem i{position:absolute;right:7px;top:17px;width:5px;height:5px;border-radius:50%;background:#b8e6ff;box-shadow:0 0 12px #83d4ff}
+html.z28-website-mode .z28-command-orbit{position:absolute;right:39px;top:50%;width:185px;height:74px;border:1px solid rgba(123,187,232,.18);border-radius:50%;transform:translateY(-50%) rotate(-24deg);pointer-events:none}
+html.z28-website-mode .z28-command-orbit.orbit-b{width:180px;height:62px;transform:translateY(-50%) rotate(37deg);border-color:rgba(123,187,232,.12)}
+html.z28-website-mode .z28-command-scan{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(112,195,245,.09),transparent);transform:translateX(-100%);animation:z28-command-scan 5s ease-in-out infinite}
+html.z28-website-mode .z28-command-bars{position:absolute;right:8px;bottom:15px;display:flex;align-items:center;gap:3px;height:25px;opacity:.62}
+html.z28-website-mode .z28-command-bars i{display:block;width:3px;height:var(--h,10px);border-radius:3px;background:linear-gradient(180deg,#a8ddff,#438ec7);transform-origin:center;animation:z28-bars 1.25s ease-in-out infinite alternate}
+html.z28-website-mode .z28-command-bars i:nth-child(3n){--h:20px;animation-delay:-.4s}html.z28-website-mode .z28-command-bars i:nth-child(3n+1){--h:13px;animation-delay:-.8s}html.z28-website-mode .z28-command-bars i:nth-child(3n+2){--h:8px;animation-delay:-.2s}
+html.z28-website-mode .z28-command-visual-label{position:absolute;left:12px;bottom:19px;color:rgba(166,203,233,.48);font-size:6px;letter-spacing:.14em}
+@keyframes z28-command-pulse{0%,100%{opacity:.6;box-shadow:0 0 0 3px rgba(112,195,245,.09),0 0 10px #6fc7ff}50%{opacity:1;box-shadow:0 0 0 6px rgba(112,195,245,.04),0 0 19px #6fc7ff}}
+@keyframes z28-emblem-glow{0%,100%{filter:brightness(.86);box-shadow:0 0 24px rgba(69,158,221,.12),inset 0 0 20px rgba(145,202,242,.07)}50%{filter:brightness(1.2);box-shadow:0 0 48px rgba(69,158,221,.27),inset 0 0 30px rgba(145,202,242,.16)}}
+@keyframes z28-orbit-spin{to{transform:rotate(360deg)}}@keyframes z28-command-scan{0%,15%{transform:translateX(-100%)}65%,100%{transform:translateX(100%)}}@keyframes z28-bars{from{transform:scaleY(.38);opacity:.5}to{transform:scaleY(1);opacity:1}}@keyframes z28-grid-drift{to{background-position:28px 28px}}
+@media(max-width:800px){html.z28-website-mode .z28-command-hero{min-height:170px;padding:20px;gap:10px}html.z28-website-mode .z28-command-visual{flex-basis:145px;height:118px}html.z28-website-mode .z28-command-emblem{right:38px;width:86px;height:86px}html.z28-website-mode .z28-command-emblem span{font-size:26px}html.z28-website-mode .z28-command-orbit{right:0;width:145px;height:65px}}
+@media(max-width:540px){html.z28-website-mode .z28-command-hero{min-height:158px;padding:17px 15px;gap:2px}html.z28-website-mode .z28-command-overline{font-size:7px;letter-spacing:.13em;margin-bottom:9px}html.z28-website-mode .z28-command-title{font-size:22px}html.z28-website-mode .z28-command-description{max-width:245px;font-size:9px}html.z28-website-mode .z28-command-tags{gap:4px;margin-top:11px}html.z28-website-mode .z28-command-tags span{font-size:6px;padding:4px 5px}html.z28-website-mode .z28-command-visual{flex:0 0 84px;height:104px;border-left:0;opacity:.9}html.z28-website-mode .z28-command-emblem{right:0;width:70px;height:70px}html.z28-website-mode .z28-command-emblem span{font-size:21px}html.z28-website-mode .z28-command-orbit{right:-27px;width:110px;height:50px}html.z28-website-mode .z28-command-bars{display:none}html.z28-website-mode .z28-command-visual-label{display:none}}
+@media(prefers-reduced-motion:reduce){html.z28-website-mode .z28-command-hero *,html.z28-website-mode .z28-command-hero:before{animation:none!important;transition:none!important}}
+
 /* Standalone developer-console visual system. Presentation only; all admin logic remains unchanged. */
 html.z28-website-mode{
  color-scheme:dark!important;
@@ -618,7 +649,19 @@ html.z28-website-mode #splash{background:#080d15!important}
 
 `;
   const dashboardHtml = assembleMiniApp(adminIndex, adminCss, bootstrap + websiteJs);
-  const withLogout = dashboardHtml.replace('<div class="admin-session">', '<button class="z28-website-logout" id="z28-website-logout" type="button" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign out</span></button><div class="admin-session">');
+  const commandHero = `<section class="z28-command-hero" aria-label="Z28 platform identity">
+    <div class="z28-command-grid" aria-hidden="true"></div><div class="z28-command-orbit orbit-a" aria-hidden="true"></div><div class="z28-command-orbit orbit-b" aria-hidden="true"></div>
+    <div class="z28-command-emblem" aria-hidden="true"><span>Z28</span><i></i></div>
+    <div class="z28-command-copy"><div class="z28-command-overline"><span class="z28-command-pulse"></span> Z28 PLATFORM / CONTROL CENTER</div>
+      <div class="z28-command-title">Attendance <span>Command Center</span></div>
+      <div class="z28-command-description">A unified workspace for platform administration and operations.</div>
+      <div class="z28-command-tags"><span>ADMIN CONSOLE</span><span>ATTENDANCE SYSTEM</span><span>SECURE ACCESS</span></div>
+    </div>
+    <div class="z28-command-visual" aria-hidden="true"><div class="z28-command-scan"></div><div class="z28-command-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="z28-command-visual-label">Z28 / SYSTEM INTERFACE</div></div>
+  </section>`;
+  const dashboardWithHero = dashboardHtml.replace('<header class="admin-header">', commandHero + '<header class="admin-header">');
+  if (dashboardWithHero === dashboardHtml) throw new Error("Could not attach the Z28 animated command banner.");
+  const withLogout = dashboardWithHero.replace('<div class="admin-session">', '<button class="z28-website-logout" id="z28-website-logout" type="button" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign out</span></button><div class="admin-session">');
   const withLogoutHandler = withLogout.replace("</body>", '<script>(function(){var button=document.getElementById("z28-website-logout");if(!button)return;button.addEventListener("click",async function(){button.disabled=true;try{await fetch("/api/admin/website-login/logout",{method:"POST",credentials:"same-origin",headers:{"Accept":"application/json"}});}finally{window.location.replace("/admin-website");}});})();</script></body>');
   const websiteNavigation = `<script>
 (function(){
