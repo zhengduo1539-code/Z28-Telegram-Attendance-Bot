@@ -5603,3 +5603,163 @@ body {
     font-size: 7.5px;
   }
 }
+
+
+/* Z28 Responsive Mini App fit — no forced expansion */
+html,
+body {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100%;
+}
+
+#app,
+.app-shell {
+  width: 100%;
+  min-width: 0;
+  max-width: 1200px;
+}
+
+.app-shell {
+  margin: 0 auto;
+  padding-left: clamp(12px, 2.1vw, 26px);
+  padding-right: clamp(12px, 2.1vw, 26px);
+}
+
+#user-selected-dashboard {
+  min-width: 0;
+}
+
+#user-selected-dashboard > *,
+#user-settings-limits-card,
+#user-settings-counts-card,
+#user-settings-names-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#user-selected-dashboard .setting-title {
+  font-size: clamp(12px, 1.05vw, 14px);
+}
+
+#user-selected-dashboard .setting-sub {
+  font-size: clamp(10px, .86vw, 11px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+#user-selected-dashboard .setting-value-label {
+  font-size: clamp(9px, .78vw, 10px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+#user-selected-dashboard .setting-value-number {
+  font-size: clamp(14px, 1.2vw, 16px);
+}
+
+#user-selected-dashboard .setting-edit {
+  min-height: 42px;
+  font-size: 12px;
+}
+
+#user-selected-dashboard .editor-label {
+  font-size: 12px;
+}
+
+#user-selected-dashboard .editor-input {
+  min-width: 0;
+  max-width: 42%;
+  height: 40px;
+  font-size: 14px;
+}
+
+@media (min-width: 761px) {
+  #user-selected-dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: clamp(12px, 1.6vw, 20px);
+    row-gap: 0;
+  }
+
+  #user-selected-dashboard > .dashboard-head,
+  #user-selected-dashboard > #user-onboarding,
+  #user-selected-dashboard > .metrics-grid,
+  #user-selected-dashboard > .settings-heading,
+  #user-selected-dashboard > #user-settings-names-card {
+    grid-column: 1 / -1;
+  }
+
+  #user-selected-dashboard > #user-settings-limits-card,
+  #user-selected-dashboard > #user-settings-counts-card {
+    grid-column: span 1;
+    margin-top: 0;
+  }
+
+  #user-selected-dashboard > #user-settings-names-card {
+    margin-top: 14px;
+  }
+
+  #user-selected-dashboard .settings-heading {
+    padding-top: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    padding:
+      max(10px, env(safe-area-inset-top))
+      clamp(10px, 2.8vw, 16px)
+      calc(108px + env(safe-area-inset-bottom));
+  }
+
+  #user-selected-dashboard {
+    display: block;
+  }
+
+  #user-selected-dashboard .setting-title {
+    font-size: 13px;
+  }
+
+  #user-selected-dashboard .setting-sub {
+    font-size: 10.5px;
+  }
+
+  #user-selected-dashboard .setting-value-label {
+    font-size: 9.5px;
+  }
+
+  #user-selected-dashboard .setting-value-number {
+    font-size: 15px;
+  }
+
+  #user-selected-dashboard .setting-edit {
+    min-height: 44px;
+    font-size: 11px;
+  }
+
+  #user-selected-dashboard .editor-input {
+    max-width: 44%;
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  .tab-button {
+    font-size: 8.5px;
+  }
+}
+
+@media (max-width: 390px) {
+  #user-selected-dashboard .setting-value-label {
+    font-size: 9px;
+  }
+
+  .tab-button {
+    font-size: 8px;
+  }
+}
