@@ -62,12 +62,23 @@ const DEFAULT_ACTIVITY_REPLY_TEMPLATES: Record<Locale, Record<ActivityReplyKey, 
     settled: [
       "User: {user_name}",
       "User ID: {user_id}",
+      "`------------------------`",
       "✅ {start_time} Back to Seat Check-In Succeeded: {activity}",
+      "`------------------------`",
+      "Hint: This activity's time has been settled.",
+      "`------------------------`",
       "Time Used for This Activity: {duration}",
+      "`------------------------`",
       "Total {activity} time today: {today_activity_time}",
       "Total time for all activities today: {today_total_time}",
-      "Today's counts — Eat: {today_eat_count} | WC: {today_wc_count} | Smoke: {today_smoke_count} | WCD: {today_wcd_count}",
-      "Timeout duration: {timeout_duration}",
+      "`------------------------`",
+      "⚠️ Warning: You have exceeded the time limit for this activity!",
+      "Timeout duration for Activity: {timeout_duration}",
+      "`------------------------`",
+      "Today's Eat: {today_eat_count} times",
+      "Today's WC: {today_wc_count} times",
+      "Today's Smoke: {today_smoke_count} times",
+      "Today's WCD: {today_wcd_count} times",
     ].join("\n"),
     dailyCountLimitReached: [
       "User: {user_name}",
@@ -106,11 +117,16 @@ const DEFAULT_ACTIVITY_REPLY_TEMPLATES: Record<Locale, Record<ActivityReplyKey, 
       "提示：活动完成后请及时打卡回座。", "回座：/back",
     ].join("\n"),
     settled: [
-      "用户：{user_name}", "用户标识：{user_id}", "✅ {start_time} 回座打卡成功：{activity}",
-      "本次活动耗时：{duration}", "今日累计{activity}时间：{today_activity_time}",
-      "今日累计活动总时间：{today_total_time}",
-      "今日次数 — 吃饭：{today_eat_count} | 上厕所：{today_wc_count} | 抽烟：{today_smoke_count} | WCD：{today_wcd_count}",
-      "超时时间：{timeout_duration}",
+      "用户：{user_name}", "用户标识：{user_id}", "`------------------------`",
+      "✅ {start_time} 回座打卡成功：{activity}", "`------------------------`",
+      "提示：本次活动时间已结算。", "`------------------------`",
+      "本次活动耗时：{duration}", "`------------------------`",
+      "今日累计{activity}时间：{today_activity_time}",
+      "今日累计活动总时间：{today_total_time}", "`------------------------`",
+      "⚠️ 警告：本次活动已超过时间限制！", "本次活动超时时长：{timeout_duration}",
+      "`------------------------`",
+      "今日吃饭：{today_eat_count} 次", "今日上厕所：{today_wc_count} 次",
+      "今日抽烟：{today_smoke_count} 次", "今日 WCD：{today_wcd_count} 次",
     ].join("\n"),
     dailyCountLimitReached: [
       "用户：{user_name}", "用户标识：{user_id}",
@@ -141,11 +157,18 @@ const DEFAULT_ACTIVITY_REPLY_TEMPLATES: Record<Locale, Record<ActivityReplyKey, 
       "အကြံပြုချက်: Activity ပြီးဆုံးပါက ထိုင်ခုံသို့ပြန်ပြီး check-in လုပ်ပါ။", "ထိုင်ခုံသို့ပြန်ရန်: /back",
     ].join("\n"),
     settled: [
-      "User: {user_name}", "User ID: {user_id}", "✅ {start_time} ထိုင်ခုံသို့ပြန် Check-In အောင်မြင်ပါသည်: {activity}",
-      "ဤ activity အသုံးပြုချိန်: {duration}", "ယနေ့ {activity} စုစုပေါင်းအချိန်: {today_activity_time}",
+      "User: {user_name}", "User ID: {user_id}", "`------------------------`",
+      "✅ {start_time} ထိုင်ခုံသို့ပြန် Check-In အောင်မြင်ပါသည်: {activity}",
+      "`------------------------`", "အကြံပြုချက်: ဤ activity ၏ အချိန်ကို အပြီးသတ်တွက်ချက်ပြီးပါပြီ။",
+      "`------------------------`", "ဤ activity အသုံးပြုချိန်: {duration}",
+      "`------------------------`", "ယနေ့ {activity} စုစုပေါင်းအချိန်: {today_activity_time}",
       "ယနေ့ activity အားလုံး စုစုပေါင်းအချိန်: {today_total_time}",
-      "ယနေ့ အကြိမ်ရေ — အစားအသောက်: {today_eat_count} | အိမ်သာ: {today_wc_count} | ဆေးလိပ်: {today_smoke_count} | WCD: {today_wcd_count}",
-      "ကျော်လွန်ချိန်: {timeout_duration}",
+      "`------------------------`",
+      "⚠️ သတိပေးချက်: ဤ activity ၏ အချိန်ကန့်သတ်ချက်ကို ကျော်လွန်သွားပါပြီ။",
+      "ဤ activity အတွက် ကျော်လွန်ချိန်: {timeout_duration}",
+      "`------------------------`",
+      "ယနေ့ အစားအသောက်: {today_eat_count} ကြိမ်", "ယနေ့ အိမ်သာ: {today_wc_count} ကြိမ်",
+      "ယနေ့ ဆေးလိပ်: {today_smoke_count} ကြိမ်", "ယနေ့ WCD: {today_wcd_count} ကြိမ်",
     ].join("\n"),
     dailyCountLimitReached: [
       "User: {user_name}", "User ID: {user_id}",
@@ -248,7 +271,7 @@ export const renderActivityReplyTemplate = (
   const safeTemplateWithFormatting = restoreMonospaceMarkers(safeTemplateWithEmoji);
   return safeTemplateWithFormatting.replace(/\{([a-z0-9_]+)\}/g, (placeholder, name) => {
     if (!Object.prototype.hasOwnProperty.call(values, name)) return placeholder;
-    return escapeHtml(String(values[name]));
+    return `<code>${escapeHtml(String(values[name]))}</code>`;
   });
 };
 
@@ -271,12 +294,15 @@ export const renderSettledActivityReplyTemplate = (
   values: Record<string, string | number>,
 ): string => {
   const hasTimeout = String(values.timeout_duration ?? "").trim().length > 0;
-  const visibleTemplate = hasTimeout
-    ? template
-    : template
-        .split(/\r?\n/)
-        .filter((line) => !isTimeoutWarningLine(line))
-        .join("\n");
+  const visibleTemplate = template
+    .split(/\r?\n/)
+    .filter((line) => {
+      if (!hasTimeout && isTimeoutWarningLine(line)) return false;
+      const countPlaceholder = line.match(/\{(today_(?:eat|wc|smoke|wcd)_count)\}/);
+      if (countPlaceholder && Number(values[countPlaceholder[1]] ?? 0) <= 0) return false;
+      return true;
+    })
+    .join("\n");
   return renderActivityReplyTemplate(visibleTemplate, values);
 };
 
