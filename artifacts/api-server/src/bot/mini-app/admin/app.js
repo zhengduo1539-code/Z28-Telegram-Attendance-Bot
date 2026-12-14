@@ -67,7 +67,22 @@
       }
 
       tg.ready();
-      if (typeof tg.expand === "function") tg.expand();
+      if (typeof tg.expand === "function") {
+        try { tg.expand(); } catch (_) {}
+      }
+
+      // Use the full available workspace on desktop Telegram clients when supported.
+      // Mobile clients keep their native expanded Mini App presentation.
+      var adminPlatform = String(tg.platform || "").toLowerCase();
+      var adminDesktopPlatform = ["tdesktop", "macos", "web", "weba"].indexOf(adminPlatform) !== -1;
+      var adminFullscreenSupported = typeof tg.requestFullscreen === "function" &&
+        (typeof tg.isVersionAtLeast !== "function" || tg.isVersionAtLeast("8.0"));
+      if (adminDesktopPlatform && adminFullscreenSupported && !tg.isFullscreen) {
+        try { tg.requestFullscreen(); } catch (_) {}
+      }
+      if (typeof tg.setHeaderColor === "function") {
+        try { tg.setHeaderColor("#07111e"); } catch (_) {}
+      }
 
       var initData = tg.initData;
       var startParam =
