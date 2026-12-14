@@ -83,6 +83,7 @@ export class TelegramPollingBot {
     setBotStatus({
       enabled: true,
       running: true,
+      startedAt: new Date().toISOString(),
       lastError: undefined,
       lastPollAt: undefined,
     });
