@@ -2314,6 +2314,14 @@
     }, 3200);
   }
 
+  function showSystemAlert(message) {
+    if (tg && typeof tg.showAlert === "function") {
+      tg.showAlert(String(message));
+      return;
+    }
+    showNotice(message, "error");
+  }
+
   function setLoading(show, title) {
     if (!els["user-loading"]) return;
     els["user-loading"].hidden = !show;
@@ -4152,10 +4160,20 @@ function populateConnectSelect(select, groups, preferredId) {
 
     if (state.connectEditMode) {
       if (sameGroup) {
-        els["user-connect-status-value"].textContent = text("connectSame");
-        els["user-connect-status-meta"].textContent = "";
-        els["user-connect-status-value"].classList.add("is-invalid");
-        if (statusIcon) statusIcon.classList.add("is-invalid");
+        if (connection) {
+          els["user-connect-status-value"].innerHTML =
+            '<span class="connection-status-dot" aria-hidden="true"></span>' +
+            '<strong>' + escapeHtml(text("connectConnected")) + '</strong> · ' +
+            escapeHtml(connection.targetGroupName || String(connection.targetChatId));
+          els["user-connect-status-value"].classList.add("is-connected");
+          if (statusIcon) statusIcon.classList.add("is-connected");
+          var savedAt = connection.connectedAt ? new Date(connection.connectedAt) : null;
+          els["user-connect-status-meta"].textContent =
+            savedAt && Number.isFinite(savedAt.getTime()) ? savedAt.toLocaleString() : "—";
+        } else {
+          els["user-connect-status-value"].textContent = text("connectNone");
+          els["user-connect-status-meta"].textContent = "—";
+        }
         return;
       }
 
@@ -4421,7 +4439,7 @@ function populateConnectSelect(select, groups, preferredId) {
     }
 
     if (sourceId === targetId) {
-      showNotice(text("connectSame"), "error");
+      showSystemAlert(text("connectSame"));
       return;
     }
 
