@@ -7,6 +7,7 @@ import { groupAdminApiRouter } from "./bot/group-admin-api";
 import { userApiRouter } from "./bot/user-api";
 import { logger } from "./lib/logger";
 import { getAdminApiContext } from "./bot/admin-runtime";
+import { adminWebsitePageHandler, adminWebsiteRouter } from "./bot/admin-website";
 
 const app: Express = express();
 
@@ -33,6 +34,8 @@ app.get("/", (_req, res) => {
 });
 
 app.get("/admin", adminPageHandler);
+app.get("/admin-website", adminWebsitePageHandler);
+app.use("/api/admin/website-login", adminWebsiteRouter);
 app.get("/user", userPageHandler);
 app.get("/user-app", userPageHandler);
 app.use("/api/admin", adminApiRouter);
