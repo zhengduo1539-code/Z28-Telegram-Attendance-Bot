@@ -1174,25 +1174,23 @@ export class CommandHandler {
     await previous;
     try {
       const result = await this.attendance.settle(profile, settledBy);
-      if (
-        settledBy === "back" &&
-        result.timeoutNotification &&
-        result.notificationChatId &&
-        result.pendingActivityId
-      ) {
+      if (settledBy === "back" && result.pendingActivityId) {
         try {
-          await this.telegram.sendMessage(
-            result.notificationChatId,
-            result.timeoutNotification,
-          );
+          if (result.timeoutNotification && result.notificationChatId) {
+            await this.telegram.sendMessage(
+              result.notificationChatId,
+              result.timeoutNotification,
+            );
+          }
+        } catch {
+          // A failed group notification must not keep the user's activity open.
+          // The warning remains in group history for admin review.
+        } finally {
           await this.attendance.completePendingActivity(
             profile.chatId,
             profile.userId,
             result.pendingActivityId,
           );
-        } catch {
-          // Keep the temporary activity when warning delivery fails so the
-          // warning can be retried on the next Back to Seat action.
         }
       }
       return result.response;
