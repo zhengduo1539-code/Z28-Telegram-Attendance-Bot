@@ -28,13 +28,6 @@
     connectLoading: false,
     connectSaving: false,
     connectRequestId: 0,
-    replyEditorData: null,
-    replyOriginalSnapshot: "",
-    replyLocale: "en",
-    replyRequestId: 0,
-    replyLoading: false,
-    replySaving: false,
-    replyDirty: false,
     connectGuideVisible: true,
     appearanceOpen: false,
     onboardingVisible: true,
@@ -484,49 +477,10 @@
       toolsWorkspaceRoleOwner: "OWNER",
       toolsWorkspaceRoleAdmin: "ADMIN",
       toolConnectionKicker: "GROUP ROUTING",
-      toolRepliesKicker: "GROUP RESPONSES",
       toolRequiresGroup: "Available after connecting a group.",
       toolBack: "Back to Tools",
       toolDetailKicker: "TOOL WORKSPACE",
       toolDetailSub: "Manage this feature for the selected group.",
-      replyMessagesKicker: "ACTIVITY RESPONSES",
-      replyMessagesTitle: "Activity Reply Messages",
-      replyMessagesSub: "Customize the bot's activity replies for this group only.",
-      replyMessagesGroupLabel: "Editing Group",
-      replyMessagesNote: "Only this selected group is affected. Other groups keep their own messages.",
-      replyMessagesLanguageTitle: "Bot Reply Language",
-      replyMessagesLanguageSub: "The bot uses the selected member's language for these replies.",
-      replyCustomBadge: "CUSTOM",
-      replySave: "Save Changes",
-      replyDiscard: "Discard Changes",
-      replyResetLanguage: "Reset Language to Default",
-      replySaving: "Saving…",
-      replySaved: "Activity reply messages saved for this group.",
-      replyDefaultActive: "Default replies are active for this group.",
-      replyCustomActive: "Custom replies are active for this group.",
-      replyUnsaved: "Unsaved activity reply changes.",
-      replyLoadFailed: "Unable to load activity reply messages.",
-      replySaveFailed: "Nothing was saved. Your changes are still here; please try again.",
-      replyPlainTextOnly: "Plain text only. Telegram formatting is disabled for custom replies.",
-      replyVariables: "Available variables",
-      replyInsertVariable: "Insert",
-      replyReset: "Reset",
-      replyConfirmDiscard: "Unsaved activity reply changes will be discarded. Continue?",
-      replyResetConfirm: "Reset all messages in this language to the default templates?",
-      replyNoActiveTitle: "No Active Activity",
-      replyNoActiveSub: "Sent when a member uses Back without an active activity.",
-      replyAlreadyActiveTitle: "Already Active",
-      replyAlreadyActiveSub: "Sent when a member starts another activity while one is already active.",
-      replyStartedTitle: "Activity Started",
-      replyStartedSub: "Sent immediately after Eat, WC, Smoke, or WCD starts successfully.",
-      replySettledTitle: "Activity Settled",
-      replySettledSub: "Sent when an activity is completed with Back to Seat.",
-      replyDailyCountTitle: "Daily Count Limit",
-      replyDailyCountSub: "Sent when the group limit for that activity has been reached.",
-      replyTimeoutReminderTitle: "Timeout Reminder",
-      replyTimeoutReminderSub: "Sent when an active activity passes its allowed time.",
-      replyTimeoutNotificationTitle: "Group Timeout Notification",
-      replyTimeoutNotificationSub: "Sent to the connected Target Group when a Source Group activity times out.",
       wallpaperSub: "Choose a preset or use an image from this device.",
       backgroundEffects: "Background Effects",
       backgroundEffectsSub: "Add a lightweight animated layer to your wallpaper. Saved only on this device.",
@@ -834,49 +788,10 @@
       toolsWorkspaceRoleOwner: "OWNER",
       toolsWorkspaceRoleAdmin: "ADMIN",
       toolConnectionKicker: "GROUP ROUTING",
-      toolRepliesKicker: "GROUP RESPONSES",
       toolRequiresGroup: "Group ချိတ်ဆက်ပြီးမှ အသုံးပြုနိုင်ပါသည်။",
       toolBack: "Tools သို့ ပြန်ရန်",
       toolDetailKicker: "TOOL WORKSPACE",
       toolDetailSub: "ရွေးထားသော group အတွက် ဤလုပ်ဆောင်ချက်ကို စီမံပါ။",
-      replyMessagesKicker: "ACTIVITY RESPONSES",
-      replyMessagesTitle: "Activity Reply Messages",
-      replyMessagesSub: "ဤ group အတွက်သာ bot ရဲ့ activity reply စာသားတွေကို စိတ်ကြိုက်ပြင်နိုင်ပါသည်။",
-      replyMessagesGroupLabel: "ပြင်ဆင်နေသော Group",
-      replyMessagesNote: "ရွေးထားသော ဤ group တစ်ခုတည်းကိုသာ သက်ရောက်ပါမည်။ အခြား group များက မိမိတို့၏စာသားအတိုင်း ဆက်ရှိပါမည်။",
-      replyMessagesLanguageTitle: "Bot Reply Language",
-      replyMessagesLanguageSub: "Member တစ်ဦး၏ bot language အလိုက် reply စာသားကို အသုံးပြုပါမည်။",
-      replyCustomBadge: "CUSTOM",
-      replySave: "ပြောင်းလဲချက်များ သိမ်းမည်",
-      replyDiscard: "မသိမ်းရသေးတာ ဖျက်မည်",
-      replyResetLanguage: "ဒီ Language ကို Default ပြန်ထားမည်",
-      replySaving: "သိမ်းနေပါသည်…",
-      replySaved: "ဤ group အတွက် activity reply စာသားများကို သိမ်းပြီးပါပြီ။",
-      replyDefaultActive: "ဤ group တွင် Default reply စာသားများကို အသုံးပြုနေပါသည်။",
-      replyCustomActive: "ဤ group တွင် စိတ်ကြိုက် reply စာသားများကို အသုံးပြုနေပါသည်။",
-      replyUnsaved: "မသိမ်းရသေးသော activity reply ပြောင်းလဲချက်များ ရှိပါသည်။",
-      replyLoadFailed: "Activity reply စာသားများကို မဖတ်နိုင်ပါ။",
-      replySaveFailed: "ဘာမျှ မသိမ်းရသေးပါ။ ပြင်ဆင်ထားသည်များကို ထားရှိပြီး ထပ်မံကြိုးစားပါ။",
-      replyPlainTextOnly: "Plain text သာ အသုံးပြုနိုင်ပါသည်။ Custom reply များတွင် Telegram formatting ကို ပိတ်ထားပါသည်။",
-      replyVariables: "အသုံးပြုနိုင်သော variables",
-      replyInsertVariable: "ထည့်မည်",
-      replyReset: "Reset",
-      replyConfirmDiscard: "မသိမ်းရသေးသော activity reply ပြောင်းလဲချက်များ ပျက်သွားပါမည်။ ဆက်လုပ်မလား?",
-      replyResetConfirm: "ဒီ language ထဲက message အားလုံးကို Default template သို့ ပြန်ထားမလား?",
-      replyNoActiveTitle: "Active Activity မရှိပါ",
-      replyNoActiveSub: "Active activity မရှိဘဲ Back နှိပ်သည့်အခါ ပို့မည့်စာသား။",
-      replyAlreadyActiveTitle: "Activity ရှိနေပြီးသား",
-      replyAlreadyActiveSub: "Activity တစ်ခုလုပ်နေစဉ် နောက်ထပ် activity စသည့်အခါ ပို့မည့်စာသား။",
-      replyStartedTitle: "Activity စတင်ပြီး",
-      replyStartedSub: "Eat, WC, Smoke သို့မဟုတ် WCD အောင်မြင်စွာ စတင်ပြီးချိန်တွင် ပို့မည့်စာသား။",
-      replySettledTitle: "Activity ပြီးဆုံးပြီး",
-      replySettledSub: "Back to Seat ဖြင့် activity ပြီးဆုံးသည့်အခါ ပို့မည့်စာသား။",
-      replyDailyCountTitle: "Daily Count Limit",
-      replyDailyCountSub: "ထို activity ၏ ဒီနေ့အသုံးပြုခွင့် အကြိမ်ရေ limit ပြည့်သည့်အခါ ပို့မည့်စာသား။",
-      replyTimeoutReminderTitle: "Timeout Reminder",
-      replyTimeoutReminderSub: "Activity သတ်မှတ်ချိန်ကျော်သွားသည့်အခါ member ထံ ပို့မည့်စာသား။",
-      replyTimeoutNotificationTitle: "Group Timeout Notification",
-      replyTimeoutNotificationSub: "Source Group activity timeout ဖြစ်သည့်အခါ ချိတ်ထားသော Target Group သို့ ပို့မည့်စာသား။",
       wallpaperSub: "Preset တစ်ခုရွေးပါ သို့မဟုတ် ဤစက်ထဲက image တစ်ပုံကို သုံးပါ။",
       backgroundEffects: "နောက်ခံ Effect",
       backgroundEffectsSub: "ရွေးထားသော wallpaper ပေါ်တွင် ပေါ့ပါးသော animation layer ထည့်ပါ။ ဤ device ပေါ်တွင်သာ သိမ်းထားပါမည်။",
@@ -1183,49 +1098,10 @@
       toolsWorkspaceRoleOwner: "群主",
       toolsWorkspaceRoleAdmin: "管理员",
       toolConnectionKicker: "群组路由",
-      toolRepliesKicker: "群组回复",
       toolRequiresGroup: "连接群组后即可使用。",
       toolBack: "返回工具",
       toolDetailKicker: "工具工作区",
       toolDetailSub: "管理当前选定群组的此功能。",
-      replyMessagesKicker: "活动回复",
-      replyMessagesTitle: "活动回复消息",
-      replyMessagesSub: "仅为当前群组自定义 Bot 的活动回复消息。",
-      replyMessagesGroupLabel: "正在编辑的群组",
-      replyMessagesNote: "仅影响当前选中的群组。其他群组保留各自的消息。",
-      replyMessagesLanguageTitle: "Bot 回复语言",
-      replyMessagesLanguageSub: "Bot 会根据成员选择的语言发送对应回复。",
-      replyCustomBadge: "自定义",
-      replySave: "保存更改",
-      replyDiscard: "放弃更改",
-      replyResetLanguage: "恢复当前语言默认模板",
-      replySaving: "保存中…",
-      replySaved: "此群组的活动回复消息已保存。",
-      replyDefaultActive: "此群组正在使用默认回复消息。",
-      replyCustomActive: "此群组正在使用自定义回复消息。",
-      replyUnsaved: "有未保存的活动回复更改。",
-      replyLoadFailed: "无法加载活动回复消息。",
-      replySaveFailed: "未保存任何更改。当前编辑内容仍然保留，请重试。",
-      replyPlainTextOnly: "仅支持纯文本。自定义回复中会禁用 Telegram 格式化。",
-      replyVariables: "可用变量",
-      replyInsertVariable: "插入",
-      replyReset: "重置",
-      replyConfirmDiscard: "未保存的活动回复更改将被丢弃。是否继续？",
-      replyResetConfirm: "将此语言中的所有消息恢复为默认模板？",
-      replyNoActiveTitle: "没有进行中的活动",
-      replyNoActiveSub: "成员没有进行中的活动却使用返回座位时发送。",
-      replyAlreadyActiveTitle: "已有进行中的活动",
-      replyAlreadyActiveSub: "成员已有活动时再次开始其他活动时发送。",
-      replyStartedTitle: "活动开始",
-      replyStartedSub: "Eat、WC、Smoke 或 WCD 成功开始后发送。",
-      replySettledTitle: "活动结算",
-      replySettledSub: "成员使用返回座位完成活动后发送。",
-      replyDailyCountTitle: "每日次数上限",
-      replyDailyCountSub: "该活动达到群组每日次数上限时发送。",
-      replyTimeoutReminderTitle: "超时提醒",
-      replyTimeoutReminderSub: "进行中的活动超过允许时间时发送给成员。",
-      replyTimeoutNotificationTitle: "群组超时通知",
-      replyTimeoutNotificationSub: "源群组活动超时后发送到已连接的目标群组。",
       wallpaperSub: "选择预设，或使用此设备中的图片。",
       backgroundEffects: "背景效果",
       backgroundEffectsSub: "为当前壁纸添加轻量动态效果。仅保存在此设备。",
@@ -1460,21 +1336,14 @@
       "user-tools-directory","user-tools-directory-kicker","user-tools-directory-title","user-tools-directory-sub",
       "user-tools-active-group-label","user-tools-active-group","user-tools-active-role",
       "user-tool-connection-kicker","user-tool-connection-title","user-tool-connection-sub",
-      "user-tool-replies-kicker","user-tool-replies-title","user-tool-replies-sub",
       "user-tool-detail","user-tool-detail-back","user-tool-detail-back-label","user-tool-detail-kicker",
-      "user-tool-detail-title","user-tool-detail-sub","user-tool-detail-replies","user-tool-detail-connection",
+      "user-tool-detail-title","user-tool-detail-sub","user-tool-detail-connection",
       "user-tools-category-kicker","user-tools-category-title","user-tools-category-sub",
       "user-connect-title","user-connect-sub",
       "user-connect-source-label","user-connect-source-sub","user-connect-source",
       "user-connect-target-label","user-connect-target-sub","user-connect-target",
       "user-connect-note","user-connect-submit","user-connect-status-title","user-connect-status-value",
       "user-connect-status-meta","user-connect-change",
-      "user-reply-messages-kicker","user-reply-messages-title","user-reply-messages-sub",
-      "user-reply-messages-group-label","user-reply-messages-group","user-reply-messages-role",
-      "user-reply-messages-note","user-reply-messages-language-title","user-reply-messages-language-sub",
-      "user-reply-locale-en","user-reply-locale-mm","user-reply-locale-zh","user-reply-messages-list",
-      "user-reply-save","user-reply-discard","user-reply-reset-language",
-      "user-reply-messages-status","user-reply-status-dot","user-reply-status-text",
       "user-connect-guide-kicker","user-connect-guide-title","user-connect-guide-sub",
       "user-connect-guide-step1-title","user-connect-guide-step1-copy",
       "user-connect-guide-step2-title","user-connect-guide-step2-copy",
@@ -2443,38 +2312,6 @@
     els["user-tool-connection-kicker"].textContent = text("toolConnectionKicker");
     els["user-tool-connection-title"].textContent = text("connectTitle");
     els["user-tool-connection-sub"].textContent = text("connectSub");
-    els["user-tool-replies-kicker"].textContent = text("toolRepliesKicker");
-    els["user-tool-replies-title"].textContent = text("replyMessagesTitle");
-    els["user-tool-replies-sub"].textContent = text("replyMessagesSub");
-    els["user-tool-detail-back-label"].textContent = text("toolBack");
-    els["user-tool-detail-kicker"].textContent = text("toolDetailKicker");
-    if (state.toolDetail === "connection") {
-      els["user-tool-detail-title"].textContent = text("connectTitle");
-      els["user-tool-detail-sub"].textContent = text("connectSub");
-    } else if (state.toolDetail === "replies") {
-      els["user-tool-detail-title"].textContent = text("replyMessagesTitle");
-      els["user-tool-detail-sub"].textContent = text("replyMessagesSub");
-    } else {
-      els["user-tool-detail-title"].textContent = text("toolsDirectoryTitle");
-      els["user-tool-detail-sub"].textContent = text("toolsDirectorySub");
-    }
-    els["user-reply-messages-kicker"].textContent = text("replyMessagesKicker");
-    els["user-reply-messages-title"].textContent = text("replyMessagesTitle");
-    els["user-reply-messages-sub"].textContent = text("replyMessagesSub");
-    els["user-reply-messages-group-label"].textContent = text("replyMessagesGroupLabel");
-    els["user-reply-messages-note"].textContent = text("replyMessagesNote");
-    els["user-reply-messages-language-title"].textContent = text("replyMessagesLanguageTitle");
-    els["user-reply-messages-language-sub"].textContent = text("replyMessagesLanguageSub");
-    els["user-reply-locale-en"].textContent = "English";
-    els["user-reply-locale-mm"].textContent = "Burmese";
-    els["user-reply-locale-zh"].textContent = "中文";
-    var replySaveLabel = els["user-reply-save"].querySelector(".button-label");
-    var replyDiscardLabel = els["user-reply-discard"].querySelector(".button-label");
-    var replyResetLanguageLabel = els["user-reply-reset-language"].querySelector(".button-label");
-    if (replySaveLabel) replySaveLabel.textContent = state.replySaving ? text("replySaving") : text("replySave");
-    if (replyDiscardLabel) replyDiscardLabel.textContent = text("replyDiscard");
-    if (replyResetLanguageLabel) replyResetLanguageLabel.textContent = text("replyResetLanguage");
-    if (state.replyEditorData && state.toolsOpen) renderActivityReplyEditor();
     els["user-connect-title"].textContent = text("connectTitle");
     els["user-connect-sub"].textContent = text("connectSub");
     els["user-connect-source-label"].textContent = text("connectSource");
@@ -3432,41 +3269,6 @@
     );
   }
 
-  async function apiUserActivityReplies(groupId) {
-     if (!initData) throw new Error("Telegram session data is missing.");
-     return fetchJson(
-       "/api/user/activity-replies?groupId=" + encodeURIComponent(String(groupId)),
-       {
-         method: "GET",
-         headers: {
-           "X-Telegram-Init-Data": initData,
-           "Accept": "application/json"
-         }
-       },
-       "Activity Reply Messages"
-     );
-   }
-
-   async function apiUserActivityRepliesSave(groupId, messages) {
-     if (!initData) throw new Error("Telegram session data is missing.");
-     return fetchJson(
-       "/api/user/activity-replies",
-       {
-         method: "PUT",
-         headers: {
-           "X-Telegram-Init-Data": initData,
-           "Accept": "application/json",
-           "Content-Type": "application/json"
-         },
-         body: JSON.stringify({
-           groupId: Number(groupId),
-           messages: messages
-         })
-       },
-       "Activity Reply Messages"
-     );
-   }
-
    async function apiUserSettings(groupId, type, kind, value) {
     if (!initData) throw new Error("Telegram session data is missing.");
     return fetchJson(
@@ -3729,310 +3531,6 @@
     return (state.connectGroups || []).find(function (group) {
       return Number(group.id) === numericId;
     }) || null;
-  }
-
-  function activityReplyKeys() {
-    return [
-      "noActive",
-      "alreadyActive",
-      "started",
-      "settled",
-      "dailyCountLimitReached",
-      "timeoutReminder",
-      "groupTimeoutNotification"
-    ];
-  }
-
-  function activityReplyLabelSet() {
-    return {
-      noActive: { title: text("replyNoActiveTitle"), sub: text("replyNoActiveSub") },
-      alreadyActive: { title: text("replyAlreadyActiveTitle"), sub: text("replyAlreadyActiveSub") },
-      started: { title: text("replyStartedTitle"), sub: text("replyStartedSub") },
-      settled: { title: text("replySettledTitle"), sub: text("replySettledSub") },
-      dailyCountLimitReached: { title: text("replyDailyCountTitle"), sub: text("replyDailyCountSub") },
-      timeoutReminder: { title: text("replyTimeoutReminderTitle"), sub: text("replyTimeoutReminderSub") },
-      groupTimeoutNotification: { title: text("replyTimeoutNotificationTitle"), sub: text("replyTimeoutNotificationSub") }
-    };
-  }
-
-  function replySnapshot(data) {
-    if (!data) return "";
-    var output = {};
-    ["en", "mm", "zh"].forEach(function (locale) {
-      output[locale] = {};
-      activityReplyKeys().forEach(function (key) {
-        var item = data[locale] && data[locale][key];
-        output[locale][key] = item ? String(item.value || "") : "";
-      });
-    });
-    return JSON.stringify(output);
-  }
-
-  function updateActivityReplyState() {
-    var clean = !state.replyEditorData ||
-      state.replyOriginalSnapshot === replySnapshot(state.replyEditorData);
-    state.replyDirty = !clean;
-    if (els["user-reply-save"]) els["user-reply-save"].disabled =
-      !state.replyEditorData || state.replyLoading || state.replySaving || !state.replyDirty;
-    if (els["user-reply-discard"]) els["user-reply-discard"].disabled =
-      !state.replyEditorData || state.replyLoading || state.replySaving || !state.replyDirty;
-    if (els["user-reply-reset-language"]) els["user-reply-reset-language"].disabled =
-      !state.replyEditorData || state.replyLoading || state.replySaving;
-  }
-
-  function setActivityReplyStatus(kind, message) {
-    if (!els["user-reply-status-text"] || !els["user-reply-status-dot"]) return;
-    els["user-reply-status-text"].textContent = message;
-    els["user-reply-status-dot"].classList.toggle("is-dirty", kind === "dirty");
-    els["user-reply-status-dot"].classList.toggle("is-saved", kind === "saved");
-    els["user-reply-status-dot"].classList.toggle("is-error", kind === "error");
-  }
-
-  function renderActivityReplyEditor() {
-    if (!els["user-reply-messages-list"] || !state.replyEditorData) return;
-    var locale = state.replyLocale === "zh" ? "zh" : (state.replyLocale === "mm" ? "mm" : "en");
-    var labels = activityReplyLabelSet();
-    var localeData = state.replyEditorData[locale] || {};
-    var keys = activityReplyKeys();
-    var group = state.dashboard && state.dashboard.selectedGroup;
-
-    if (els["user-reply-messages-group"]) {
-      els["user-reply-messages-group"].textContent = group
-        ? (group.title || String(group.id))
-        : "—";
-    }
-    if (els["user-reply-messages-role"]) {
-      els["user-reply-messages-role"].textContent =
-        group && group.memberStatus === "creator" ? "OWNER" : "ADMIN";
-    }
-
-    [["user-reply-locale-en", "en"], ["user-reply-locale-mm", "mm"], ["user-reply-locale-zh", "zh"]].forEach(function (entry) {
-      var button = els[entry[0]];
-      if (!button) return;
-      var active = locale === entry[1];
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-selected", String(active));
-      button.disabled = state.replyLoading || state.replySaving;
-    });
-
-    els["user-reply-messages-list"].innerHTML = keys.map(function (key, index) {
-      var item = localeData[key];
-      if (!item) return "";
-      var variableHtml = (item.variables || []).map(function (variable) {
-        var token = "{" + variable + "}";
-        return '<button type="button" class="reply-variable-chip" data-reply-variable="' +
-          escapeHtml(token) + '" aria-label="' +
-          escapeHtml(text("replyInsertVariable") + " " + token) + '">' +
-          escapeHtml(token) + '</button>';
-      }).join("");
-      var customBadge = item.value !== item.defaultValue
-        ? '<span class="reply-custom-badge">' + escapeHtml(text("replyCustomBadge")) + '</span>'
-        : "";
-      return '<article class="reply-message-editor" data-reply-key="' + escapeHtml(key) + '">' +
-        '<div class="reply-message-editor-head">' +
-          '<div class="reply-message-editor-index">' + String(index + 1).padStart(2, "0") + '</div>' +
-          '<div class="reply-message-editor-copy">' +
-            '<div class="reply-message-editor-title-row"><h4>' + escapeHtml(labels[key].title) + '</h4>' +
-              customBadge + '</div>' +
-            '<p>' + escapeHtml(labels[key].sub) + '</p>' +
-          '</div>' +
-          '<button type="button" class="secondary-button reply-reset-button" data-reply-reset="' + escapeHtml(key) + '">' +
-            '<span class="button-label">' + escapeHtml(text("replyReset")) + '</span>' +
-          '</button>' +
-        '</div>' +
-        '<textarea class="reply-message-textarea" data-reply-input="' + escapeHtml(key) + '" maxlength="1200" spellcheck="false">' +
-          escapeHtml(item.value) +
-        '</textarea>' +
-        '<div class="reply-message-meta"><span>' + escapeHtml(text("replyPlainTextOnly")) + '</span>' +
-          '<span class="reply-character-count" data-reply-count="' + escapeHtml(key) + '">' +
-            String(item.value.length) + ' / 1200</span>' +
-        '</div>' +
-        '<div class="reply-variable-row"><span class="reply-variable-label">' +
-          escapeHtml(text("replyVariables")) + '</span><div class="reply-variable-chips">' +
-          variableHtml + '</div></div>' +
-      '</article>';
-    }).join("");
-
-    els["user-reply-messages-list"].querySelectorAll("[data-reply-input]").forEach(function (input) {
-      input.oninput = function () {
-        var key = input.getAttribute("data-reply-input");
-        var item = state.replyEditorData[locale] && state.replyEditorData[locale][key];
-        if (!key || !item) return;
-        item.value = input.value;
-        item.customized = input.value.trim() !== item.defaultValue.trim();
-
-        var count = els["user-reply-messages-list"].querySelector(
-          '[data-reply-count="' + key + '"]'
-        );
-        if (count) count.textContent = String(input.value.length) + " / 1200";
-
-        var card = input.closest(".reply-message-editor");
-        var titleRow = card && card.querySelector(".reply-message-editor-title-row");
-        var badge = card && card.querySelector(".reply-custom-badge");
-        if (badge) badge.hidden = !item.customized;
-        else if (item.customized && titleRow) {
-          titleRow.insertAdjacentHTML(
-            "beforeend",
-            '<span class="reply-custom-badge">' + escapeHtml(text("replyCustomBadge")) + '</span>'
-          );
-        }
-        updateActivityReplyState();
-        setActivityReplyStatus(
-          state.replyDirty ? "dirty" : "saved",
-          state.replyDirty ? text("replyUnsaved") : text("replyDefaultActive")
-        );
-      };
-    });
-
-    els["user-reply-messages-list"].querySelectorAll("[data-reply-reset]").forEach(function (button) {
-      button.onclick = function () {
-        var key = button.getAttribute("data-reply-reset");
-        var item = state.replyEditorData[locale] && state.replyEditorData[locale][key];
-        if (!item) return;
-        item.value = item.defaultValue;
-        item.customized = false;
-        renderActivityReplyEditor();
-        setActivityReplyStatus(
-          state.replyDirty ? "dirty" : "saved",
-          state.replyDirty ? text("replyUnsaved") : text("replyDefaultActive")
-        );
-      };
-    });
-
-    els["user-reply-messages-list"].querySelectorAll("[data-reply-variable]").forEach(function (button) {
-      button.onclick = function () {
-        var token = button.getAttribute("data-reply-variable");
-        var key = button.closest(".reply-message-editor")?.getAttribute("data-reply-key");
-        if (!token || !key) return;
-        var input = els["user-reply-messages-list"].querySelector(
-          '[data-reply-input="' + key + '"]'
-        );
-        var item = state.replyEditorData[locale] && state.replyEditorData[locale][key];
-        if (!input || !item) return;
-        var start = input.selectionStart || 0;
-        var end = input.selectionEnd || start;
-        var value = input.value;
-        input.value = value.slice(0, start) + token + value.slice(end);
-        input.focus();
-        input.selectionStart = input.selectionEnd = start + token.length;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-      };
-    });
-
-    updateActivityReplyState();
-  }
-
-  async function loadActivityReplyMessages() {
-    if (!state.toolsOpen || !Number.isSafeInteger(state.selectedGroupId) || state.selectedGroupId >= 0) return;
-    var groupId = state.selectedGroupId;
-    var requestId = ++state.replyRequestId;
-    state.replyEditorData = null;
-    state.replyOriginalSnapshot = "";
-    state.replyDirty = false;
-    state.replyLoading = true;
-    updateActivityReplyState();
-
-    if (!state.replyEditorData) {
-      els["user-reply-messages-list"].innerHTML =
-        '<div class="reply-messages-loading">' + escapeHtml(text("refreshing")) + '</div>';
-    }
-
-    try {
-      var data = await apiUserActivityReplies(groupId);
-      if (requestId !== state.replyRequestId || !state.toolsOpen || state.selectedGroupId !== groupId) return;
-      if (!data || !data.messages || !data.messages.en || !data.messages.mm || !data.messages.zh) {
-        throw new Error(text("replyLoadFailed"));
-      }
-      state.replyEditorData = data.messages;
-      state.replyLocale = state.replyLocale === "zh" ? "zh" : (state.replyLocale === "mm" ? "mm" : "en");
-      state.replyOriginalSnapshot = replySnapshot(state.replyEditorData);
-      state.replyDirty = false;
-      renderActivityReplyEditor();
-
-      var hasCustom = ["en", "mm", "zh"].some(function (locale) {
-        return state.replyEditorData[locale] &&
-          Object.values(state.replyEditorData[locale]).some(function (item) {
-            return item && item.customized;
-          });
-      });
-      setActivityReplyStatus("saved", hasCustom ? text("replyCustomActive") : text("replyDefaultActive"));
-    } catch (error) {
-      if (requestId !== state.replyRequestId || !state.toolsOpen) return;
-      setActivityReplyStatus("error", error && error.message ? error.message : text("replyLoadFailed"));
-    } finally {
-      if (requestId !== state.replyRequestId) return;
-      state.replyLoading = false;
-      updateActivityReplyState();
-      renderActivityReplyEditor();
-    }
-  }
-
-  async function saveActivityReplyMessages() {
-    if (
-      state.replySaving ||
-      state.replyLoading ||
-      !state.replyEditorData ||
-      !Number.isSafeInteger(state.selectedGroupId) ||
-      state.selectedGroupId >= 0 ||
-      !state.replyDirty
-    ) return;
-    var groupId = state.selectedGroupId;
-    var requestId = state.replyRequestId;
-    state.replySaving = true;
-    updateActivityReplyState();
-
-    var saveLabel = els["user-reply-save"]?.querySelector(".button-label");
-    if (saveLabel) saveLabel.textContent = text("replySaving");
-
-    var messages = { en: {}, mm: {}, zh: {} };
-    ["en", "mm", "zh"].forEach(function (locale) {
-      activityReplyKeys().forEach(function (key) {
-        var item = state.replyEditorData[locale] && state.replyEditorData[locale][key];
-        if (item) messages[locale][key] = item.value;
-      });
-    });
-
-    try {
-      var result = await apiUserActivityRepliesSave(groupId, messages);
-      if (requestId !== state.replyRequestId || !state.toolsOpen || state.selectedGroupId !== groupId) return;
-      if (!result || !result.messages) throw new Error(text("replySaveFailed"));
-      state.replyEditorData = result.messages;
-      state.replyOriginalSnapshot = replySnapshot(state.replyEditorData);
-      state.replyDirty = false;
-      renderActivityReplyEditor();
-      setActivityReplyStatus("saved", text("replySaved"));
-      showNotice(text("replySaved"), "ok");
-    } catch (error) {
-      if (requestId !== state.replyRequestId || !state.toolsOpen) return;
-      setActivityReplyStatus("error", error && error.message ? error.message : text("replySaveFailed"));
-      showNotice(error && error.message ? error.message : text("replySaveFailed"), "error");
-    } finally {
-      if (requestId !== state.replyRequestId) return;
-      state.replySaving = false;
-      updateActivityReplyState();
-      var label = els["user-reply-save"]?.querySelector(".button-label");
-      if (label) label.textContent = text("replySave");
-    }
-  }
-
-  function discardActivityReplyChanges() {
-    if (!state.replyDirty || state.replyLoading || state.replySaving) return;
-    if (!window.confirm(text("replyConfirmDiscard"))) return;
-    void loadActivityReplyMessages();
-  }
-
-  function resetActivityReplyLanguage() {
-    if (!state.replyEditorData || state.replyLoading || state.replySaving) return;
-    if (!window.confirm(text("replyResetConfirm"))) return;
-    var locale = state.replyLocale;
-    activityReplyKeys().forEach(function (key) {
-      var item = state.replyEditorData[locale] && state.replyEditorData[locale][key];
-      if (!item) return;
-      item.value = item.defaultValue;
-      item.customized = false;
-    });
-    renderActivityReplyEditor();
-    setActivityReplyStatus("dirty", text("replyUnsaved"));
   }
 
 function populateConnectSelect(select, groups, preferredId) {
@@ -4410,18 +3908,6 @@ function populateConnectSelect(select, groups, preferredId) {
       if (els["user-connect-target"]) els["user-connect-target"].removeAttribute("aria-busy");
     }
 
-    if (detail === "replies") {
-      ++state.replyRequestId;
-      state.replyLoading = false;
-      state.replySaving = false;
-      state.replyEditorData = null;
-      state.replyOriginalSnapshot = "";
-      state.replyDirty = false;
-    }
-
-    updateActivityReplyState();
-  }
-
   function updateToolsWorkspaceContext() {
     var group = state.dashboard && state.dashboard.selectedGroup;
     if (els["user-tools-active-group-label"]) {
@@ -4451,29 +3937,11 @@ function populateConnectSelect(select, groups, preferredId) {
     if (toolsCategory) toolsCategory.hidden = hasDetail;
     if (els["user-tools-directory"]) els["user-tools-directory"].hidden = hasDetail;
     if (els["user-tool-detail"]) els["user-tool-detail"].hidden = !hasDetail;
-    if (els["user-tool-detail-replies"]) {
-      els["user-tool-detail-replies"].hidden = state.toolDetail !== "replies";
-    }
-    if (els["user-tool-detail-connection"]) {
-      els["user-tool-detail-connection"].hidden = state.toolDetail !== "connection";
-    }
-
     updateToolsWorkspaceContext();
-
-    document.querySelectorAll("[data-user-tool]").forEach(function (button) {
-      var tool = button.getAttribute("data-user-tool");
-      var unavailable = state.normalUserMode && tool === "replies";
-      button.disabled = unavailable;
-      button.setAttribute("aria-disabled", unavailable ? "true" : "false");
-      button.title = unavailable ? text("toolRequiresGroup") : "";
-    });
 
     if (state.toolDetail === "connection") {
       els["user-tool-detail-title"].textContent = text("connectTitle");
       els["user-tool-detail-sub"].textContent = text("connectSub");
-    } else if (state.toolDetail === "replies") {
-      els["user-tool-detail-title"].textContent = text("replyMessagesTitle");
-      els["user-tool-detail-sub"].textContent = text("replyMessagesSub");
     } else {
       els["user-tool-detail-title"].textContent = text("toolsDirectoryTitle");
       els["user-tool-detail-sub"].textContent = text("toolsDirectorySub");
@@ -4498,16 +3966,7 @@ function populateConnectSelect(select, groups, preferredId) {
 
   function openUserTool(tool) {
     if (!state.toolsOpen || state.groupPickerOpen) return;
-    if (tool !== "connection" && tool !== "replies") return;
-    if (state.normalUserMode && tool === "replies") {
-      showNotice(text("toolRequiresGroup"), "error");
-      return;
-    }
-
-    if (state.toolDetail === "replies" && tool !== "replies" && state.replyDirty) {
-      showNotice(text("replyUnsaved"), "error");
-      return;
-    }
+    if (tool !== "connection") return;
 
     if (state.toolDetail && state.toolDetail !== tool) {
       resetToolDetailState();
@@ -4525,21 +3984,12 @@ function populateConnectSelect(select, groups, preferredId) {
       }
     });
 
-    if (tool === "connection") {
-      void loadConnectGroups();
-    } else {
-      void loadActivityReplyMessages();
-    }
+    void loadConnectGroups();
     updateBackButton();
   }
 
   function closeUserTool() {
     if (!state.toolDetail) return;
-
-    if (state.toolDetail === "replies" && state.replyDirty) {
-      showNotice(text("replyUnsaved"), "error");
-      return;
-    }
 
     resetToolDetailState();
     updateToolsWorkspaceView();
@@ -4557,10 +4007,6 @@ function populateConnectSelect(select, groups, preferredId) {
     if (state.groupPickerOpen) return;
 
     tab = tab === "about" || tab === "support" || tab === "tools" || tab === "appearance" ? tab : "dashboard";
-    if (state.toolsOpen && tab !== "tools" && state.replyDirty) {
-      showNotice(text("replyUnsaved"), "error");
-      return;
-    }
     var activityNameEditor = document.querySelector(".activity-name-editor");
     if (tab !== "dashboard" && activityNameEditor && !activityNameEditor.hidden &&
         !validateActivityNameEditor(activityNameEditor, false)) {
@@ -4660,7 +4106,6 @@ function populateConnectSelect(select, groups, preferredId) {
     });
 
     updateOnboardingVisibility();
-    if (state.toolsOpen && state.replyEditorData) renderActivityReplyEditor();
     updateBackButton();
   }
 
@@ -4836,27 +4281,6 @@ function populateConnectSelect(select, groups, preferredId) {
       };
     });
     els["user-tool-detail-back"].onclick = closeUserTool;
-
-    if (els["user-reply-locale-en"] && els["user-reply-locale-mm"] && els["user-reply-locale-zh"]) {
-      els["user-reply-locale-en"].onclick = function () {
-        if (state.replySaving || state.replyLoading) return;
-        state.replyLocale = "en";
-        renderActivityReplyEditor();
-      };
-      els["user-reply-locale-mm"].onclick = function () {
-        if (state.replySaving || state.replyLoading) return;
-        state.replyLocale = "mm";
-        renderActivityReplyEditor();
-      };
-      els["user-reply-locale-zh"].onclick = function () {
-        if (state.replySaving || state.replyLoading) return;
-        state.replyLocale = "zh";
-        renderActivityReplyEditor();
-      };
-      els["user-reply-save"].onclick = saveActivityReplyMessages;
-      els["user-reply-discard"].onclick = discardActivityReplyChanges;
-      els["user-reply-reset-language"].onclick = resetActivityReplyLanguage;
-    }
 
     if (els["user-connect-source"] && els["user-connect-target"]) {
       els["user-connect-source"].onchange = function () {
