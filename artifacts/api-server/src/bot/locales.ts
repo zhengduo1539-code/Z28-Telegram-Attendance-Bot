@@ -283,13 +283,17 @@ const zh: LocaleText = {
   started: (displayName, userId, activity, time, occurrence, limitMinutes) => {
     const identity = userIdentity(displayName, userId);
     return [
-      `用户：${identity.name}`,
-      `用户标识：${identity.id}`,
-      `✅ 打卡成功：${inlineCode(activity)} - ${inlineCode(time)}`,
-      `注意：这是第 ${inlineCode(occurrence)} 次${inlineCode(activity)}`,
-      `本次活动时间限制：${inlineCode(`${limitMinutes} 分钟`)}`,
-      `提示：${inlineCode("活动完成后请及时打卡回座")}`,
-      `回座：${inlineCode("/back")}`,
+      `<b>用户：</b>${identity.name}`,
+      `<b>用户标识：</b>${identity.id}`,
+      divider,
+      `✅ <b>打卡成功：</b>${inlineCode(activity)} - ${inlineCode(time)}`,
+      `<b>注意：</b>这是第 ${inlineCode(occurrence)} 次${inlineCode(activity)}`,
+      divider,
+      `<b>本次活动时间限制：</b>${inlineCode(`${limitMinutes} 分钟`)}`,
+      divider,
+      `<b>提示：</b>${inlineCode("活动完成后请及时打卡回座")}`,
+      divider,
+      `<b>回座：</b>${inlineCode("/back")}`,
     ].join("\n");
   },
   settled: (
@@ -306,17 +310,21 @@ const zh: LocaleText = {
     const identity = userIdentity(displayName, userId);
     const timeoutSeconds = getTimeoutSeconds(durationSeconds, limitMinutes);
     return [
-      `用户：${identity.name}`,
-      `用户标识：${identity.id}`,
-      `✅ ${inlineCode(startTime)} 回座打卡成功：${inlineCode(activity)}`,
-      "提示：本次活动时间已结算。",
-      `本次活动耗时：${inlineCode(formatChineseDuration(durationSeconds))}`,
-      `今日累计${inlineCode(activity)}时间：${inlineCode(formatChineseDuration(todayActivitySeconds))}`,
-      `今日累计活动总时间：${inlineCode(formatChineseDuration(todayTotalSeconds))}`,
+      `<b>用户：</b>${identity.name}`,
+      `<b>用户标识：</b>${identity.id}`,
+      divider,
+      `✅ ${inlineCode(startTime)} <b>回座打卡成功：</b>${inlineCode(activity)}`,
+      divider,
+      "<b>提示：</b>本次活动时间已结算。",
+      divider,
+      `<b>本次活动耗时：</b>${inlineCode(formatChineseDuration(durationSeconds))}`,
+      divider,
+      `<b>今日累计${activity}时间：</b>${inlineCode(formatChineseDuration(todayActivitySeconds))}`,
+      `<b>今日累计活动总时间：</b>${inlineCode(formatChineseDuration(todayTotalSeconds))}`,
       ...(timeoutSeconds > 0
         ? [
-            "⚠️ 警告：本次活动已超时！",
-            `超时时间：${inlineCode(formatChineseDuration(timeoutSeconds))}`,
+            "⚠️ <b>警告：</b>本次活动已超时！",
+            `<b>超时时间：</b>${inlineCode(formatChineseDuration(timeoutSeconds))}`,
           ]
         : []),
       divider,
@@ -324,7 +332,7 @@ const zh: LocaleText = {
         .filter((kind) => todayCounts[kind] > 0)
         .map(
           (kind) =>
-            `本日${activityLabel(kind, "zh")}：${inlineCode(`${todayCounts[kind]} 次`)}`,
+            `<b>本日${activityLabel(kind, "zh")}：</b>${inlineCode(`${todayCounts[kind]} 次`)}`,
         ),
     ].join("\n");
   },
@@ -548,17 +556,17 @@ const mm: LocaleText = {
   started: (displayName, userId, activity, time, occurrence, limitMinutes) => {
     const identity = userIdentity(displayName, userId);
     return [
-      `User: ${identity.name}`,
-      `User ID: ${identity.id}`,
+      `<b>User:</b> ${identity.name}`,
+      `<b>User ID:</b> ${identity.id}`,
       divider,
-      `✅ Check-In အောင်မြင်ပါသည်: ${inlineCode(activity)} - ${inlineCode(time)}`,
-      `သတိ: ယခုသည် ${inlineCode(`${occurrence} ကြိမ်မြောက် ${activity}`)} ဖြစ်ပါသည်။`,
+      `✅ <b>Check-In အောင်မြင်ပါသည်:</b> ${inlineCode(activity)} - ${inlineCode(time)}`,
+      `<b>သတိ:</b> ယခုသည် ${inlineCode(`${occurrence} ကြိမ်မြောက် ${activity}`)} ဖြစ်ပါသည်။`,
       divider,
-      `ဤ activity အတွက် အချိန်ကန့်သတ်ချက်: ${inlineCode(`${limitMinutes} မိနစ်`)}`,
+      `<b>ဤ activity အတွက် အချိန်ကန့်သတ်ချက်:</b> ${inlineCode(`${limitMinutes} မိနစ်`)}`,
       divider,
-      "အကြံပြုချက်: Activity ပြီးဆုံးပါက အချိန်မီ ထိုင်ခုံသို့ပြန်ပြီး check-in လုပ်ပါ။",
+      `<b>အကြံပြုချက်:</b> ${inlineCode("Activity ပြီးဆုံးပါက အချိန်မီ ထိုင်ခုံသို့ပြန်ပြီး check-in လုပ်ပါ။")}`,
       divider,
-      `ထိုင်ခုံသို့ပြန်ရန်: ${inlineCode("/back")}`,
+      `<b>ထိုင်ခုံသို့ပြန်ရန်:</b> ${inlineCode("/back")}`,
     ].join("\n");
   },
   settled: (
@@ -568,28 +576,28 @@ const mm: LocaleText = {
     const identity = userIdentity(displayName, userId);
     const timeoutSeconds = getTimeoutSeconds(durationSeconds, limitMinutes);
     return [
-      `User: ${identity.name}`,
-      `User ID: ${identity.id}`,
+      `<b>User:</b> ${identity.name}`,
+      `<b>User ID:</b> ${identity.id}`,
       divider,
-      `✅ ${inlineCode(startTime)} ထိုင်ခုံသို့ပြန် Check-In အောင်မြင်ပါသည်: ${inlineCode(activity)}`,
+      `✅ ${inlineCode(startTime)} <b>ထိုင်ခုံသို့ပြန် Check-In အောင်မြင်ပါသည်:</b> ${inlineCode(activity)}`,
       divider,
-      "ဤ activity ၏ အချိန်ကို အပြီးသတ်တွက်ချက်ပြီးပါပြီ။",
+      "<b>အကြံပြုချက်:</b> ဤ activity ၏ အချိန်ကို အပြီးသတ်တွက်ချက်ပြီးပါပြီ။",
       divider,
-      `ဤ activity အသုံးပြုချိန်: ${inlineCode(formatBurmeseDuration(durationSeconds))}`,
+      `<b>ဤ activity အသုံးပြုချိန်:</b> ${inlineCode(formatBurmeseDuration(durationSeconds))}`,
       divider,
-      `ယနေ့ ${inlineCode(activity)} စုစုပေါင်းအချိန်: ${inlineCode(formatBurmeseDuration(todayActivitySeconds))}`,
-      `ယနေ့ activity အားလုံး စုစုပေါင်းအချိန်: ${inlineCode(formatBurmeseDuration(todayTotalSeconds))}`,
+      `<b>ယနေ့ ${activity} စုစုပေါင်းအချိန်:</b> ${inlineCode(formatBurmeseDuration(todayActivitySeconds))}`,
+      `<b>ယနေ့ activity အားလုံး စုစုပေါင်းအချိန်:</b> ${inlineCode(formatBurmeseDuration(todayTotalSeconds))}`,
       ...(timeoutSeconds > 0
         ? [
-            "⚠️ သတိပေးချက်: ဤ activity ၏ အချိန်ကန့်သတ်ချက်ကို ကျော်လွန်သွားပါပြီ။",
-            `ကျော်လွန်ချိန်: ${inlineCode(formatBurmeseDuration(timeoutSeconds))}`,
+            "⚠️ <b>သတိပေးချက်:</b> ဤ activity ၏ အချိန်ကန့်သတ်ချက်ကို ကျော်လွန်သွားပါပြီ။",
+            `<b>ကျော်လွန်ချိန်:</b> ${inlineCode(formatBurmeseDuration(timeoutSeconds))}`,
           ]
         : []),
       divider,
       ...(["wc", "smoke", "wcd", "eat"] as ActivityKind[])
         .filter((kind) => todayCounts[kind] > 0)
         .map((kind) =>
-          `ယနေ့ ${activityLabel(kind, "mm")}: ${inlineCode(`${todayCounts[kind]} ကြိမ်`)}`,
+          `<b>ယနေ့ ${activityLabel(kind, "mm")}:</b> ${inlineCode(`${todayCounts[kind]} ကြိမ်`)}`,
         ),
     ].join("\n");
   },
@@ -813,17 +821,17 @@ const en: LocaleText = {
   started: (displayName, userId, activity, time, occurrence, limitMinutes) => {
     const identity = userIdentity(displayName, userId);
     return [
-      `User: ${identity.name}`,
-      `User ID: ${identity.id}`,
+      `<b>User:</b> ${identity.name}`,
+      `<b>User ID:</b> ${identity.id}`,
       divider,
-      `✅ Check-In Succeeded: ${inlineCode(activity)} - ${inlineCode(time)}`,
-      `Attention: This is your ${inlineCode(`${occurrence} time ${activity}`)}.`,
+      `✅ <b>Check-In Succeeded:</b> ${inlineCode(activity)} - ${inlineCode(time)}`,
+      `<b>Attention:</b> This is your ${inlineCode(`${occurrence} time ${activity}`)}.`,
       divider,
-      `Time Limit for This Activity: ${inlineCode(`${limitMinutes} minute`)}`,
+      `<b>Time Limit for This Activity:</b> ${inlineCode(`${limitMinutes} minute`)}`,
       divider,
-      "Tip: Please check in Back to seat after completing the activity.",
+      `<b>Tip:</b> ${inlineCode("Please check in Back to seat after completing the activity.")}`,
       divider,
-      `Back to Seat: ${inlineCode("/back")}`,
+      `<b>Back to Seat:</b> ${inlineCode("/back")}`,
     ].join("\n");
   },
   settled: (
@@ -840,21 +848,21 @@ const en: LocaleText = {
     const identity = userIdentity(displayName, userId);
     const timeoutSeconds = getTimeoutSeconds(durationSeconds, limitMinutes);
     return [
-      `User: ${identity.name}`,
-      `User ID: ${identity.id}`,
+      `<b>User:</b> ${identity.name}`,
+      `<b>User ID:</b> ${identity.id}`,
       divider,
-      `✅ ${inlineCode(startTime)} Back to Seat Check-In Succeeded: ${inlineCode(activity)}`,
+      `✅ ${inlineCode(startTime)} <b>Back to Seat Check-In Succeeded:</b> ${inlineCode(activity)}`,
       divider,
-      "Hint: This activity's time has been settled.",
+      "<b>Hint:</b> This activity's time has been settled.",
       divider,
-      `Time Used for This Activity: ${inlineCode(formatEnglishDuration(durationSeconds))}`,
+      `<b>Time Used for This Activity:</b> ${inlineCode(formatEnglishDuration(durationSeconds))}`,
       divider,
-      `Total ${inlineCode(activity)} time today: ${inlineCode(formatEnglishDuration(todayActivitySeconds))}`,
-      `Total time for all activities today: ${inlineCode(formatEnglishDuration(todayTotalSeconds))}`,
+      `<b>Total ${activity} time today:</b> ${inlineCode(formatEnglishDuration(todayActivitySeconds))}`,
+      `<b>Total time for all activities today:</b> ${inlineCode(formatEnglishDuration(todayTotalSeconds))}`,
       ...(timeoutSeconds > 0
         ? [
-            "⚠️ Warning: You have exceeded the time limit for this activity!",
-            `Timeout duration for Activity: ${inlineCode(formatEnglishDuration(timeoutSeconds))}`,
+            "⚠️ <b>Warning:</b> You have exceeded the time limit for this activity!",
+            `<b>Timeout duration for Activity:</b> ${inlineCode(formatEnglishDuration(timeoutSeconds))}`,
           ]
         : []),
       divider,
@@ -862,7 +870,7 @@ const en: LocaleText = {
         .filter((kind) => todayCounts[kind] > 0)
         .map(
           (kind) =>
-            `Today's ${activityLabel(kind, "en")}: ${inlineCode(`${todayCounts[kind]} times`)}`,
+            `<b>Today's ${activityLabel(kind, "en")}:</b> ${inlineCode(`${todayCounts[kind]} times`)}`,
         ),
     ].join("\n");
   },
