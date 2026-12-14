@@ -56,7 +56,27 @@ const loginHtml = `<!doctype html>
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202a36;background:#f7f8fa;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f7f8fa;color:#202a36}
-#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#000;color:#fff;transition:opacity .4s ease,visibility .4s ease}#intro.hide{opacity:0;visibility:hidden;pointer-events:none}.intro-inner{width:min(320px,calc(100% - 40px));text-align:center}.intro-mark{display:block;width:auto;height:auto;margin:0 auto 22px;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:30px;font-weight:750;letter-spacing:-1.6px;box-shadow:none}.intro-title{color:#fff;font-size:21px;font-weight:650;letter-spacing:-.55px}.intro-copy{margin-top:9px;color:#a3a3a3;font-size:12px;line-height:1.6}.intro-loader{width:170px;height:2px;margin:25px auto 0;overflow:hidden;border-radius:2px;background:#292929}.intro-loader:after{display:block;width:42%;height:100%;border-radius:2px;background:#fff;content:"";animation:intro-progress 1.15s ease-in-out infinite}@keyframes intro-progress{from{transform:translateX(-110%)}to{transform:translateX(250%)}}@media(prefers-reduced-motion:reduce){.intro-loader:after{animation:none;width:100%}}
+#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;background:#000;color:#fff;opacity:1;transition:opacity .48s ease,visibility .48s ease}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{position:relative;width:min(360px,calc(100% - 40px));padding:26px 20px;text-align:center;animation:intro-enter .7s cubic-bezier(.2,.75,.25,1) both}
+.intro-kicker{margin-bottom:25px;color:#777;font-size:9px;font-weight:650;letter-spacing:.2em;text-transform:uppercase}
+.intro-mark-wrap{position:relative;display:grid;place-items:center;width:82px;height:82px;margin:0 auto 25px}
+.intro-orbit{position:absolute;inset:0;border:1px solid #292929;border-top-color:#f5f5f5;border-right-color:#777;border-radius:50%;animation:intro-spin 1.5s linear infinite}
+.intro-orbit:after{position:absolute;top:8px;right:9px;width:4px;height:4px;border-radius:50%;background:#fff;content:"";box-shadow:0 0 9px #fff}
+.intro-mark{display:grid;place-items:center;width:54px;height:54px;border:1px solid #333;border-radius:13px;background:#080808;color:#fff;font-size:18px;font-weight:800;letter-spacing:-.8px;box-shadow:0 0 28px rgba(255,255,255,.035);animation:intro-mark-pulse 2s ease-in-out infinite}
+.intro-title{color:#fff;font-size:21px;font-weight:650;letter-spacing:-.55px;animation:intro-rise .55s .12s both}
+.intro-copy{margin-top:9px;color:#999;font-size:12px;line-height:1.65;animation:intro-rise .55s .2s both}
+.intro-loader{position:relative;width:190px;height:2px;margin:27px auto 0;overflow:hidden;border-radius:2px;background:#252525}
+.intro-loader:after{position:absolute;inset:0 auto 0 0;width:38%;background:linear-gradient(90deg,transparent,#fff 45%,#aaa 70%,transparent);content:"";animation:intro-scan 1.25s cubic-bezier(.4,0,.2,1) infinite}
+.intro-status{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:15px;color:#6f6f6f;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.intro-status-dot{width:5px;height:5px;border-radius:50%;background:#ddd;animation:intro-blink 1s ease-in-out infinite}
+@keyframes intro-spin{to{transform:rotate(360deg)}}
+@keyframes intro-scan{from{transform:translateX(-110%)}to{transform:translateX(530%)}}
+@keyframes intro-blink{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes intro-mark-pulse{0%,100%{box-shadow:0 0 18px rgba(255,255,255,.025)}50%{box-shadow:0 0 30px rgba(255,255,255,.1)}}
+@keyframes intro-enter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes intro-rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.intro-inner,.intro-title,.intro-copy,.intro-orbit,.intro-mark,.intro-status-dot,.intro-loader:after{animation:none!important}.intro-loader:after{width:100%;transform:none!important}}
 .topbar{height:64px;display:flex;align-items:center;padding:0 clamp(20px,5vw,72px);border-bottom:1px solid #e7eaee;background:#fff}.brand{display:flex;align-items:center;gap:11px;color:#202a36;text-decoration:none}.brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#202a36;color:white;font-size:11px;font-weight:800}.brand strong{font-size:14px;font-weight:650;letter-spacing:-.2px}.top-right{margin-left:auto;color:#778391;font-size:12px}
 main{display:grid;place-items:center;min-height:calc(100vh - 64px);padding:36px 18px 70px}.login-card{width:min(100%,420px);padding:32px;background:#fff;border:1px solid #e5e9ee;border-radius:12px;box-shadow:0 8px 28px rgba(25,39,52,.045)}
 .kicker{color:#697786;font-size:11px;font-weight:650;letter-spacing:.02em}.login-card h1{margin:10px 0 8px;color:#202a36;font-size:25px;font-weight:650;letter-spacing:-.8px}.lead{margin:0 0 27px;color:#697786;font-size:13px;line-height:1.65}
@@ -67,7 +87,7 @@ main{display:grid;place-items:center;min-height:calc(100vh - 64px);padding:36px 
 .foot{margin-top:23px;padding-top:17px;border-top:1px solid #edf0f3;color:#8a949f;font-size:10px;text-align:center}
 @media(max-width:480px){.topbar{height:58px;padding:0 17px}.top-right{font-size:11px}main{min-height:calc(100vh - 58px);padding:24px 14px 45px}.login-card{padding:25px 21px}.login-card h1{font-size:23px}}
 </style></head><body>
-<div id="intro" role="status" aria-live="polite"><div class="intro-inner"><div class="intro-mark">Z28</div><div class="intro-title">Welcome to Z28 Admin</div><div class="intro-copy">Preparing your secure workspace</div><div class="intro-loader" aria-hidden="true"></div></div></div>
+<div id="intro" role="status" aria-live="polite"><div class="intro-inner"><div class="intro-kicker">Z28 / Admin Console</div><div class="intro-mark-wrap"><div class="intro-orbit" aria-hidden="true"></div><div class="intro-mark">Z28</div></div><div class="intro-title">Preparing your workspace</div><div class="intro-copy">Securing your connection and loading the dashboard</div><div class="intro-loader" aria-hidden="true"></div><div class="intro-status"><span class="intro-status-dot" aria-hidden="true"></span><span>Initializing secure session</span></div></div></div>
 <header class="topbar"><div class="brand"><div class="brand-mark">Z28</div><strong>Admin Console</strong></div><div class="top-right">Secure access</div></header>
 <main><section class="login-card" aria-labelledby="heading"><div class="kicker">Z28 ADMINISTRATION</div><h1 id="heading">Sign in to your account</h1><p class="lead" id="lead">Enter your Telegram ID to receive a one-time verification code in your private chat with the Z28 bot.</p>
 <form id="id-form"><label class="field-label" for="telegram-id">Telegram ID</label><input class="field" id="telegram-id" inputmode="numeric" autocomplete="off" placeholder="Your Telegram ID" required pattern="[0-9]{1,20}"><button class="primary" id="id-submit" type="submit">Continue</button></form>
@@ -75,7 +95,7 @@ main{display:grid;place-items:center;min-height:calc(100vh - 64px);padding:36px 
 <div class="status" id="status" role="status" aria-live="polite"></div><div class="timer" id="timer" hidden></div><div class="foot">Access is restricted to authorized administrators.</div></section></main>
 <script>
 (function(){
- const intro=document.getElementById("intro");setTimeout(()=>intro.classList.add("hide"),1000);
+ const intro=document.getElementById("intro");setTimeout(()=>intro.classList.add("hide"),1600);
  const idForm=document.getElementById("id-form"),codeForm=document.getElementById("code-form"),idInput=document.getElementById("telegram-id"),codeInput=document.getElementById("temporary-code"),status=document.getElementById("status"),timer=document.getElementById("timer"),heading=document.getElementById("heading"),lead=document.getElementById("lead"),idSubmit=document.getElementById("id-submit"),codeSubmit=document.getElementById("code-submit");
  let currentId="",remaining=0,tick=null;
  function message(text,type){status.textContent=text;status.className="status show "+type}
