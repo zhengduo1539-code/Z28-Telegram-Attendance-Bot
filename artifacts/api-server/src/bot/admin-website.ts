@@ -57,6 +57,23 @@ const loginHtml = `<!doctype html>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202a36;background:#f7f8fa;font-synthesis:none}
 *{box-sizing:border-box}
 body{position:relative;margin:0;min-height:100vh;overflow-x:hidden;background:#000;color:#202a36}
+#z28-login-visual{position:fixed;inset:64px 0 0;z-index:0;overflow:hidden;pointer-events:none;isolation:isolate}
+.z28-visual-orbit{position:absolute;left:clamp(-155px,4vw,65px);top:50%;width:clamp(380px,54vw,760px);aspect-ratio:1;border:1px solid rgba(255,255,255,.13);border-radius:50%;transform:translateY(-50%);animation:z28-orbit-spin 42s linear infinite}
+.z28-visual-orbit:before,.z28-visual-orbit:after{position:absolute;content:"";border:1px solid rgba(255,255,255,.09);border-radius:50%}
+.z28-visual-orbit:before{inset:9%}
+.z28-visual-orbit:after{inset:22%;border-color:rgba(255,255,255,.12);border-style:dashed}
+.z28-visual-orbit-core{position:absolute;inset:35%;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 80px rgba(255,255,255,.045),inset 0 0 55px rgba(255,255,255,.035);animation:z28-core-pulse 5s ease-in-out infinite}
+.z28-visual-word{position:absolute;left:clamp(-75px,2vw,35px);top:50%;transform:translateY(-54%);font-size:clamp(190px,30vw,440px);line-height:.82;font-weight:900;letter-spacing:-.105em;white-space:nowrap;color:rgba(255,255,255,.045);-webkit-text-stroke:1.3px rgba(255,255,255,.34);text-shadow:0 0 48px rgba(255,255,255,.12);animation:z28-word-breathe 7s ease-in-out infinite}
+.z28-visual-word:after{position:absolute;inset:0;content:"Z28";color:transparent;-webkit-text-stroke:1px transparent;background:linear-gradient(110deg,transparent 24%,rgba(255,255,255,.48) 48%,transparent 67%);background-size:220% 100%;background-clip:text;-webkit-background-clip:text;animation:z28-word-sheen 6s ease-in-out infinite}
+.z28-visual-caption{position:absolute;left:clamp(22px,7vw,110px);bottom:clamp(28px,8vh,76px);color:rgba(255,255,255,.42);font-size:9px;font-weight:650;letter-spacing:.28em;text-transform:uppercase}
+.z28-visual-caption:before{display:inline-block;width:25px;height:1px;margin:0 10px 3px 0;background:rgba(255,255,255,.45);content:""}
+.z28-visual-index{position:absolute;right:clamp(20px,5vw,70px);bottom:clamp(25px,7vh,65px);color:rgba(255,255,255,.22);font-size:11px;font-weight:650;letter-spacing:.18em}
+.z28-visual-index strong{display:block;margin-top:5px;color:rgba(255,255,255,.62);font-size:22px;letter-spacing:-.04em}
+@keyframes z28-orbit-spin{to{transform:translateY(-50%) rotate(360deg)}}
+@keyframes z28-core-pulse{0%,100%{transform:scale(.94);opacity:.55}50%{transform:scale(1.06);opacity:1}}
+@keyframes z28-word-breathe{0%,100%{opacity:.72;filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{opacity:1;filter:drop-shadow(0 0 24px rgba(255,255,255,.13))}}
+@keyframes z28-word-sheen{0%,18%{background-position:120% 0}62%,100%{background-position:-120% 0}}
+
 body:before{position:fixed;inset:0;z-index:0;pointer-events:none;content:"";background-image:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.075),transparent 44%),linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:100% 100%,56px 56px,56px 56px;background-position:center,0 0,0 0;animation:login-grid-drift 28s linear infinite}
 body:after{position:fixed;inset:-100% 0 auto;z-index:0;height:1px;pointer-events:none;content:"";background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);box-shadow:0 0 18px rgba(255,255,255,.12);animation:login-scanline 9s linear infinite}
 @keyframes login-grid-drift{from{background-position:center,0 0,0 0}to{background-position:center,56px 56px,56px 56px}}
@@ -93,8 +110,11 @@ main{display:grid;place-items:center;min-height:calc(100vh - 64px);padding:36px 
 .timer{margin-top:15px;text-align:center;color:#697786;font-size:12px}.timer strong{color:#202a36;font-variant-numeric:tabular-nums}.request{display:none;margin-left:5px;padding:0;border:0;background:none;color:#344f70;font:inherit;text-decoration:underline;cursor:pointer}.request.show{display:inline}.code-input{text-align:center;letter-spacing:9px;font-size:20px;font-variant-numeric:tabular-nums}
 .foot{margin-top:23px;padding-top:17px;border-top:1px solid #edf0f3;color:#8a949f;font-size:10px;text-align:center}
 @media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}body:before{background-position:center,0 0,0 0}}
+@media(prefers-reduced-motion:reduce){.z28-visual-orbit,.z28-visual-orbit-core,.z28-visual-word,.z28-visual-word:after{animation:none!important}}
+@media(max-width:760px){#z28-login-visual{inset:58px 0 0}.z28-visual-orbit{left:50%;top:42%;width:clamp(330px,100vw,560px);transform:translate(-50%,-50%)}.z28-visual-word{left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(190px,52vw,330px)}.z28-visual-caption{left:20px;bottom:20px}.z28-visual-index{right:20px;bottom:18px}}
 @media(max-width:480px){.topbar{height:58px;padding:0 17px}.top-right{font-size:11px}main{min-height:calc(100vh - 58px);padding:24px 14px 45px}.login-card{padding:25px 21px}.login-card h1{font-size:23px}}
 </style></head><body>
+<div id="z28-login-visual" aria-hidden="true"><div class="z28-visual-orbit"><div class="z28-visual-orbit-core"></div></div><div class="z28-visual-word">Z28</div><div class="z28-visual-caption">Z28 Attendance System</div><div class="z28-visual-index">SYSTEM ID<strong>28 / 28</strong></div></div>
 <div id="intro" role="status" aria-live="polite"><div class="intro-inner"><div class="intro-kicker">Z28 / Admin Console</div><div class="intro-mark-wrap"><div class="intro-orbit" aria-hidden="true"></div><div class="intro-mark">Z28</div></div><div class="intro-title">Preparing your workspace</div><div class="intro-copy">Securing your connection and loading the dashboard</div><div class="intro-loader" aria-hidden="true"></div><div class="intro-status"><span class="intro-status-dot" aria-hidden="true"></span><span>Initializing secure session</span></div></div></div>
 <header class="topbar"><div class="brand"><div class="brand-mark">Z28</div><strong>Admin Console</strong></div><div class="top-right">Secure access</div></header>
 <main><section class="login-card" aria-labelledby="heading"><div class="kicker">Z28 ADMINISTRATION</div><h1 id="heading">Sign in to your account</h1><p class="lead" id="lead">Enter your Telegram ID to receive a one-time verification code in your private chat with the Z28 bot.</p>
