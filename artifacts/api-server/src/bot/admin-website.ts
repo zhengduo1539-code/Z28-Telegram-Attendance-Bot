@@ -513,6 +513,41 @@ html.z28-website-mode .z28-command-visual-label{position:absolute;left:12px;bott
 @media(max-width:540px){html.z28-website-mode .z28-command-hero{min-height:158px;padding:17px 15px;gap:2px}html.z28-website-mode .z28-command-overline{font-size:7px;letter-spacing:.13em;margin-bottom:9px}html.z28-website-mode .z28-command-title{font-size:22px}html.z28-website-mode .z28-command-description{max-width:245px;font-size:9px}html.z28-website-mode .z28-command-tags{gap:4px;margin-top:11px}html.z28-website-mode .z28-command-tags span{font-size:6px;padding:4px 5px}html.z28-website-mode .z28-command-visual{flex:0 0 84px;height:104px;border-left:0;opacity:.9}html.z28-website-mode .z28-command-emblem{right:0;width:70px;height:70px}html.z28-website-mode .z28-command-emblem span{font-size:21px}html.z28-website-mode .z28-command-orbit{right:-27px;width:110px;height:50px}html.z28-website-mode .z28-command-bars{display:none}html.z28-website-mode .z28-command-visual-label{display:none}}
 @media(prefers-reduced-motion:reduce){html.z28-website-mode .z28-command-hero *,html.z28-website-mode .z28-command-hero:before{animation:none!important;transition:none!important}}
 
+/* Keep the Z28 emblem glow perfectly circular; avoid rectangular filter/compositing edges. */
+html.z28-website-mode .z28-command-emblem{
+  overflow:visible!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle at 50% 50%,rgba(92,165,220,.22) 0%,rgba(8,23,38,.16) 58%,transparent 72%)!important;
+  box-shadow:none!important;
+  filter:none!important;
+  isolation:isolate!important;
+  animation:none!important;
+}
+html.z28-website-mode .z28-command-emblem:before{
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:inset 0 0 15px rgba(145,202,242,.09)!important;
+}
+html.z28-website-mode .z28-command-emblem:after{
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:0 0 14px rgba(89,176,237,.12)!important;
+}
+html.z28-website-mode .z28-command-emblem span{
+  position:relative!important;z-index:2!important;
+}
+html.z28-website-mode .z28-command-emblem i{
+  z-index:3!important;
+}
+html.z28-website-mode .z28-command-emblem{
+  animation:z28-emblem-ring-glow 3.8s ease-in-out infinite!important;
+}
+@keyframes z28-emblem-ring-glow{
+  0%,100%{border-color:rgba(160,208,245,.28)!important}
+  50%{border-color:rgba(190,229,255,.82)!important}
+}
+
+
 /* Standalone developer-console visual system. Presentation only; all admin logic remains unchanged. */
 html.z28-website-mode{
  color-scheme:dark!important;
