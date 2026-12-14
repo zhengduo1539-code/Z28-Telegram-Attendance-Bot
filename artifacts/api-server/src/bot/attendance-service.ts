@@ -1,18 +1,4 @@
 import type { BotConfig } from "./config";
-import {
-  ACTIVITY_REPLY_KEYS,
-  buildActivityReplyEditorLocale,
-  getGroupActivityReplyTemplate,
-  normalizeActivityReplyTemplate,
-  renderActivityReplyTemplate,
-  renderSettledActivityReplyTemplate,
-  type ActivityReplyEditorLocale,
-} from "./activity-reply-messages";
-import {
-  getBotReplyTemplate,
-  normalizeBotReplyTemplate,
-  type BotReplyMessageKey,
-} from "./bot-reply-messages";
 import { activityLabel, getLocale, type ActivitySummary } from "./locales";
 import type {
   ActivityKind,
@@ -223,34 +209,7 @@ const buildSettlementResponse = (
     totalSeconds,
     todayCounts,
   );
-  const customTemplate = getGroupActivityReplyTemplate(
-    state.groupActivityReplyMessages,
-    record.chatId,
-    locale,
-    "settled",
-  );
-
-  const values = {
-    user_name: record.displayName,
-    user_id: record.userId,
-    activity: activityLabelForState(state, record.chatId, record.kind, locale),
-    start_time: formatDateTime(new Date(record.startedAt), timeZone),
-    duration: formatLocalizedDuration(locale, record.elapsedSeconds),
-    limit_minutes: active.limitMinutes,
-    today_activity_time: formatLocalizedDuration(locale, activitySummary.seconds),
-    today_total_time: formatLocalizedDuration(locale, totalSeconds),
-    today_eat_count: todayCounts.eat,
-    today_wc_count: todayCounts.wc,
-    today_smoke_count: todayCounts.smoke,
-    today_wcd_count: todayCounts.wcd,
-    timeout_duration:
-      getTimeoutSeconds(record.elapsedSeconds, active.limitMinutes) > 0
-        ? formatLocalizedDuration(locale, getTimeoutSeconds(record.elapsedSeconds, active.limitMinutes))
-        : "",
-  };
-  if (customTemplate) return renderSettledActivityReplyTemplate(customTemplate, values);
-  const globalTemplate = getBotReplyTemplate(state.botReplyMessages, locale, "settled");
-  return globalTemplate ? renderSettledActivityReplyTemplate(globalTemplate, values) : defaultMessage;
+  return defaultMessage;
 };
 
 export class AttendanceService {
@@ -396,52 +355,13 @@ export class AttendanceService {
     };
   }
 
-  async getBotReplyMessages(locale: Locale): Promise<Partial<Record<BotReplyMessageKey, string>>> {
-    const state = await this.store.load();
-    return structuredClone(state.botReplyMessages?.[locale] || {});
-  }
-
-  async getBotReplyTemplate(locale: Locale, key: BotReplyMessageKey): Promise<string | undefined> {
-    const state = await this.store.load();
-    return getBotReplyTemplate(state.botReplyMessages, locale, key);
-  }
-
-  async setBotReplyTemplate(
-    locale: Locale,
-    key: BotReplyMessageKey,
-    value?: string,
-  ): Promise<Partial<Record<BotReplyMessageKey, string>>> {
-    const normalized = value === undefined ? undefined : normalizeBotReplyTemplate(key, value);
-    await this.store.update((state) => {
-      const next = { ...(state.botReplyMessages?.[locale] || {}) };
-      if (normalized) next[key] = normalized;
-      else delete next[key];
-      state.botReplyMessages = state.botReplyMessages || {};
-      if (Object.keys(next).length) state.botReplyMessages[locale] = next;
-      else {
-        delete state.botReplyMessages[locale];
-        if (!Object.keys(state.botReplyMessages).length) delete state.botReplyMessages;
-      }
-    });
-    return this.getBotReplyMessages(locale);
-  }
-
-  async clearBotReplyTemplates(locale: Locale): Promise<void> {
-    await this.store.update((state) => {
-      if (!state.botReplyMessages) return;
-      delete state.botReplyMessages[locale];
-      if (!Object.keys(state.botReplyMessages).length) delete state.botReplyMessages;
-    });
-  }
-
   async renderBotReplyMessage(
-    locale: Locale,
-    key: BotReplyMessageKey,
+    _locale: Locale,
+    _key: string,
     defaultMessage: string,
-    values: Record<string, string | number> = {},
+    _values: Record<string, string | number> = {},
   ): Promise<string> {
-    const template = await this.getBotReplyTemplate(locale, key);
-    return template ? renderActivityReplyTemplate(template, values) : defaultMessage;
+    return defaultMessage;
   }
 
   async getReplyKeyboardEmojiIds(): Promise<ReplyKeyboardEmojiIds> {
@@ -510,23 +430,11 @@ export class AttendanceService {
     );
 
     if (active) {
-      const values = {
-        user_name: profile.displayName,
-        user_id: profile.userId,
-        activity: activityLabelForState(state, profile.chatId, active.kind, locale),
-      };
-      const customTemplate = getGroupActivityReplyTemplate(
-        state.groupActivityReplyMessages,
-        profile.chatId,
-        locale,
-        "alreadyActive",
-      );
-      if (customTemplate) return renderActivityReplyTemplate(customTemplate, values);
+      const activityName = activityLabelForState(state, profile.chatId, active.kind, locale);
       return this.renderBotReplyMessage(
         locale,
         "alreadyActive",
-        text.alreadyActive(profile.displayName, profile.userId, values.activity),
-        values,
+        text.alreadyActive(profile.displayName, profile.userId, activityName),
       );
     }
 
@@ -544,24 +452,11 @@ export class AttendanceService {
       DEFAULT_ACTIVITY_COUNT_LIMITS[kind];
 
     if (countLimit !== undefined && todayCount >= countLimit) {
-      const customTemplate = getGroupActivityReplyTemplate(
-        state.groupActivityReplyMessages,
-        profile.chatId,
-        locale,
-        "dailyCountLimitReached",
-      );
-      const values = {
-        user_name: profile.displayName,
-        user_id: profile.userId,
-        activity: activityLabelForState(state, profile.chatId, kind, locale),
-        count_limit: countLimit,
-      };
-      if (customTemplate) return renderActivityReplyTemplate(customTemplate, values);
+      const activityName = activityLabelForState(state, profile.chatId, kind, locale);
       return this.renderBotReplyMessage(
         locale,
         "dailyCountLimitReached",
-        text.dailyCountLimitReached(profile.displayName, profile.userId, values.activity, countLimit),
-        values,
+        text.dailyCountLimitReached(profile.displayName, profile.userId, activityName, countLimit),
       );
     }
 
@@ -599,26 +494,10 @@ export class AttendanceService {
 
     const startedTime = formatDateTime(now, this.config.timeZone);
     const activityName = activityLabelForState(state, profile.chatId, kind, locale);
-    const customTemplate = getGroupActivityReplyTemplate(
-      state.groupActivityReplyMessages,
-      profile.chatId,
-      locale,
-      "started",
-    );
-    const values = {
-      user_name: profile.displayName,
-      user_id: profile.userId,
-      activity: activityName,
-      time: startedTime,
-      count: todayCount + 1,
-      limit_minutes: limitMinutes,
-    };
-    if (customTemplate) return renderActivityReplyTemplate(customTemplate, values);
     return this.renderBotReplyMessage(
       locale,
       "started",
       text.started(profile.displayName, profile.userId, activityName, startedTime, todayCount + 1, limitMinutes),
-      values,
     );
   }
 
@@ -647,24 +526,12 @@ export class AttendanceService {
         settledBy === "offwork"
           ? text.shiftEnded(shiftEndTime)
           : text.noActive(profile.displayName, profile.userId);
-      const customTemplate =
-        settledBy === "back"
-          ? getGroupActivityReplyTemplate(
-              state.groupActivityReplyMessages,
-              profile.chatId,
-              locale,
-              "noActive",
-            )
-          : undefined;
-
       const values = settledBy === "offwork"
         ? { time: shiftEndTime }
         : { user_name: profile.displayName, user_id: profile.userId };
-      const globalKey: BotReplyMessageKey = settledBy === "offwork" ? "shiftEnded" : "noActive";
+      const globalKey = settledBy === "offwork" ? "shiftEnded" : "noActive";
       return {
-        response: customTemplate && settledBy === "back"
-          ? renderActivityReplyTemplate(customTemplate, values)
-          : await this.renderBotReplyMessage(locale, globalKey, defaultResponse, values),
+        response: await this.renderBotReplyMessage(locale, globalKey, defaultResponse, values),
       };
     }
 
@@ -775,22 +642,6 @@ export class AttendanceService {
         const warnings = nextState.groupWarnings[warningKey] || [];
         const activityName = activityLabelForState(nextState, profile.chatId, active.kind, locale);
         const warningTime = formatWarningDateTime(now, this.config.timeZone);
-        const customTemplate = getGroupActivityReplyTemplate(
-          nextState.groupActivityReplyMessages,
-          profile.chatId,
-          locale,
-          "groupTimeoutNotification",
-        );
-        const templateValues = {
-          group_name: connection?.targetGroupName || "Group",
-          group_id: connection?.sourceChatId || profile.chatId,
-          username: connection?.sourceUsername || "",
-          user_name: active.displayName,
-          user_id: active.userId,
-          activity: activityName,
-          timeout_duration: formatLocalizedDuration(locale, timeoutSeconds),
-          warning_time: warningTime,
-        };
         const defaultMessage = connection
           ? getLocale(locale).groupTimeoutNotification(
               connection.targetGroupName,
@@ -812,16 +663,7 @@ export class AttendanceService {
               timeoutSeconds,
               warningTime,
             );
-        const globalTemplate = getBotReplyTemplate(
-          nextState.botReplyMessages,
-          locale,
-          "groupTimeoutNotification",
-        );
-        const message = customTemplate
-          ? renderActivityReplyTemplate(customTemplate, templateValues)
-          : globalTemplate
-            ? renderActivityReplyTemplate(globalTemplate, templateValues)
-            : defaultMessage;
+        const message = defaultMessage;
 
         warning = {
           id: active.id,
@@ -1014,24 +856,10 @@ export class AttendanceService {
   ): Promise<string> {
     const state = await this.store.load();
     const activityName = activityLabelForState(state, activity.chatId, activity.kind, locale);
-    const customTemplate = getGroupActivityReplyTemplate(
-      state.groupActivityReplyMessages,
-      activity.chatId,
-      locale,
-      "timeoutReminder",
-    );
-
-    const values = {
-      user_name: activity.displayName,
-      user_id: activity.userId,
-      activity: activityName,
-    };
-    if (customTemplate) return renderActivityReplyTemplate(customTemplate, values);
     return this.renderBotReplyMessage(
       locale,
       "timeoutReminder",
       getLocale(locale).timeoutReminder(activity.displayName, activity.userId, activityName),
-      values,
     );
   }
 
@@ -1118,83 +946,6 @@ export class AttendanceService {
         delete state.groupActivityNames[groupKey];
         if (!Object.keys(state.groupActivityNames).length) {
           delete state.groupActivityNames;
-        }
-      }
-    });
-  }
-
-  async getActivityReplyMessages(
-    chatId: number,
-  ): Promise<NonNullable<BotState["groupActivityReplyMessages"]>[string]> {
-    const state = await this.store.load();
-    const messages = state.groupActivityReplyMessages?.[String(chatId)];
-    return messages ? structuredClone(messages) : {};
-  }
-
-  async getActivityReplyEditor(
-    chatId: number,
-  ): Promise<{
-    en: ActivityReplyEditorLocale;
-    mm: ActivityReplyEditorLocale;
-    zh: ActivityReplyEditorLocale;
-  }> {
-    const messages = await this.getActivityReplyMessages(chatId);
-    return {
-      en: buildActivityReplyEditorLocale("en", messages?.en),
-      mm: buildActivityReplyEditorLocale("mm", messages?.mm),
-      zh: buildActivityReplyEditorLocale("zh", messages?.zh),
-    };
-  }
-
-  async setActivityReplyMessages(
-    chatId: number,
-    input: Record<
-      Locale,
-      Partial<Record<(typeof ACTIVITY_REPLY_KEYS)[number], unknown>>
-    >,
-  ): Promise<void> {
-    await this.store.update((state) => {
-      const groupKey = String(chatId);
-      const existing = state.groupActivityReplyMessages?.[groupKey] || {};
-      const next: NonNullable<BotState["groupActivityReplyMessages"]>[string] =
-        {
-          ...(existing.en ? { en: { ...existing.en } } : {}),
-          ...(existing.mm ? { mm: { ...existing.mm } } : {}),
-          ...(existing.zh ? { zh: { ...existing.zh } } : {}),
-        };
-
-      for (const locale of ["en", "mm", "zh"] as const) {
-        const incoming = input[locale] || {};
-        const current = { ...(next[locale] || {}) };
-
-        for (const key of ACTIVITY_REPLY_KEYS) {
-          if (!Object.prototype.hasOwnProperty.call(incoming, key)) continue;
-          const normalized = normalizeActivityReplyTemplate(
-            locale,
-            key,
-            incoming[key],
-          );
-          if (normalized) current[key] = normalized;
-          else delete current[key];
-        }
-
-        if (Object.keys(current).length) next[locale] = current;
-        else delete next[locale];
-      }
-
-      const hasMessages = Object.values(next).some(
-        (localeMessages) =>
-          localeMessages && Object.keys(localeMessages).length > 0,
-      );
-
-      state.groupActivityReplyMessages =
-        state.groupActivityReplyMessages || {};
-      if (hasMessages) {
-        state.groupActivityReplyMessages[groupKey] = next;
-      } else {
-        delete state.groupActivityReplyMessages[groupKey];
-        if (!Object.keys(state.groupActivityReplyMessages).length) {
-          delete state.groupActivityReplyMessages;
         }
       }
     });
