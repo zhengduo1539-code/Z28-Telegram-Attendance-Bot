@@ -5,6 +5,7 @@ import {
   getGroupActivityReplyTemplate,
   normalizeActivityReplyTemplate,
   renderActivityReplyTemplate,
+  renderSettledActivityReplyTemplate,
   type ActivityReplyEditorLocale,
 } from "./activity-reply-messages";
 import {
@@ -247,9 +248,9 @@ const buildSettlementResponse = (
         ? formatLocalizedDuration(locale, getTimeoutSeconds(record.elapsedSeconds, active.limitMinutes))
         : "",
   };
-  if (customTemplate) return renderActivityReplyTemplate(customTemplate, values);
+  if (customTemplate) return renderSettledActivityReplyTemplate(customTemplate, values);
   const globalTemplate = getBotReplyTemplate(state.botReplyMessages, locale, "settled");
-  return globalTemplate ? renderActivityReplyTemplate(globalTemplate, values) : defaultMessage;
+  return globalTemplate ? renderSettledActivityReplyTemplate(globalTemplate, values) : defaultMessage;
 };
 
 export class AttendanceService {
