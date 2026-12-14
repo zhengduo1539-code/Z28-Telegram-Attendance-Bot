@@ -112,6 +112,13 @@ html.z28-website-mode .admin-brand-mark{width:34px!important;height:34px!importa
 html.z28-website-mode .admin-brand-title{color:#202a36!important;font-size:13px!important;font-weight:680!important}
 html.z28-website-mode .admin-brand-sub{margin-top:3px!important;color:#87919c!important;font-size:9px!important;letter-spacing:.04em!important}
 html.z28-website-mode .admin-nav{display:flex!important;flex-direction:column!important;gap:3px!important}
+html.z28-website-mode .admin-folder-strip{display:none!important}
+html.z28-website-mode .admin-nav-label{margin:0 9px 10px!important}
+html.z28-website-mode .website-page-mark{width:7px!important;height:7px!important;flex:0 0 7px!important;border:1px solid #9aa5b1!important;border-radius:2px!important;background:#fff!important}
+html.z28-website-mode .website-page-link.active .website-page-mark{border-color:#344454!important;background:#344454!important}
+html.z28-website-mode .admin-section{display:none!important}
+html.z28-website-mode .admin-section.admin-folder-visible{display:block!important}
+
 html.z28-website-mode .admin-nav-label{margin:0 9px 8px!important;color:#8a949f!important;font-size:9px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase}
 html.z28-website-mode .admin-nav-item{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:39px!important;padding:0 10px!important;border:1px solid transparent!important;border-radius:7px!important;background:transparent!important;color:#596675!important;text-align:left!important;font-size:11px!important;font-weight:550!important;cursor:pointer!important;transition:background .15s,color .15s!important}
 html.z28-website-mode .admin-nav-item:hover{background:#f4f6f8!important;color:#202a36!important}
@@ -174,7 +181,55 @@ html.z28-website-mode #splash{background:#f7f8fa!important}
   const dashboardHtml = assembleMiniApp(adminIndex, adminCss, bootstrap + websiteJs);
   const withLogout = dashboardHtml.replace('<div class="admin-session">', '<button class="z28-website-logout" id="z28-website-logout" type="button" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign out</span></button><div class="admin-session">');
   const withLogoutHandler = withLogout.replace("</body>", '<script>(function(){var button=document.getElementById("z28-website-logout");if(!button)return;button.addEventListener("click",async function(){button.disabled=true;try{await fetch("/api/admin/website-login/logout",{method:"POST",credentials:"same-origin",headers:{"Accept":"application/json"}});}finally{window.location.replace("/admin-website");}});})();</script></body>');
-  return withLogoutHandler.replace("</head>", "<style id=\"z28-website-theme\">" + websiteTheme + "</style></head>");
+  const websiteNavigation = `<script>
+(function(){
+  var nav=document.querySelector(".admin-nav");
+  var folderStrip=document.querySelector(".admin-folder-strip");
+  var heading=document.querySelector(".admin-heading");
+  var subtitle=document.querySelector(".admin-heading-sub");
+  if(!nav||!folderStrip)return;
+  var pages=[
+    {id:"overview",label:"Overview",folder:"dashboard",sections:["admin-overview","admin-health"],title:"Overview",description:"A live summary of your Z28 attendance system."},
+    {id:"users",label:"Users",folder:"management",sections:["admin-users-management"],title:"User management",description:"Search users and review their attendance activity."},
+    {id:"groups",label:"Groups",folder:"management",sections:["admin-groups-management"],title:"Group management",description:"Review managed groups, connections and group health."},
+    {id:"analytics",label:"Analytics",folder:"analytics",sections:["admin-analytics"],title:"Analytics",description:"Explore attendance trends and export reports."},
+    {id:"duration",label:"Activity limits",folder:"configuration",sections:["admin-duration"],title:"Activity limits",description:"Set global duration rules for each activity."},
+    {id:"counts",label:"Daily limits",folder:"configuration",sections:["admin-counts"],title:"Daily usage limits",description:"Control how often activities can be used each day."},
+    {id:"automation",label:"Automation",folder:"configuration",sections:["admin-automation"],title:"Automation",description:"Configure automatic overdue reminders."},
+    {id:"broadcast",label:"Broadcast",folder:"operations",sections:["admin-broadcast"],title:"Broadcast center",description:"Send announcements or direct messages to users."},
+    {id:"backup",label:"Data backup",folder:"operations",sections:["admin-backup"],title:"Data backup",description:"Download a backup of stored attendance data."},
+    {id:"maintenance",label:"Maintenance",folder:"operations",sections:["admin-maintenance"],title:"Maintenance",description:"Manage administrative log retention."},
+    {id:"audit",label:"Audit log",folder:"security",sections:["admin-audit"],title:"Audit log",description:"Review administrative changes and activity."}
+  ];
+  nav.innerHTML='<div class="admin-nav-label">Workspace</div>'+pages.map(function(page){return '<button class="admin-nav-item website-page-link" type="button" data-website-page="'+page.id+'"><span class="website-page-mark" aria-hidden="true"></span><span>'+page.label+'</span></button>';}).join("");
+  function showPage(id){
+    var page=pages.find(function(item){return item.id===id;})||pages[0];
+    var folderButton=folderStrip.querySelector('[data-admin-folder="'+page.folder+'"]');
+    if(folderButton)folderButton.click();
+    document.querySelectorAll("#admin-shell .admin-section").forEach(function(section){
+      section.classList.toggle("admin-folder-visible",page.sections.indexOf(section.id)!==-1);
+    });
+    nav.querySelectorAll("[data-website-page]").forEach(function(button){
+      var active=button.getAttribute("data-website-page")===page.id;
+      button.classList.toggle("active",active);
+      button.setAttribute("aria-current",active?"page":"false");
+    });
+    if(heading)heading.textContent=page.title;
+    if(subtitle)subtitle.textContent=page.description;
+    try{history.replaceState(null,"","#"+page.id);}catch(_){}
+  }
+  nav.addEventListener("click",function(event){
+    var button=event.target.closest("[data-website-page]");
+    if(button)showPage(button.getAttribute("data-website-page"));
+  });
+  folderStrip.hidden=true;
+  folderStrip.style.display="none";
+  var requested=(location.hash||"").slice(1);
+  showPage(pages.some(function(page){return page.id===requested;})?requested:"overview");
+})();
+</script>`;
+  const withWebsiteNavigation = withLogoutHandler.replace("</body>", websiteNavigation + "</body>");
+  return withWebsiteNavigation.replace("</head>", "<style id=\"z28-website-theme\">" + websiteTheme + "</style></head>");
 };
 
 export const adminWebsiteRouter = Router();
