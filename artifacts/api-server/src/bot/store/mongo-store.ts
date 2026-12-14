@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { MongoClient } from "mongodb";
-import { emptyState, FileBotStore, isBotState, stripLegacySupportTickets } from "./file-store";
+import { emptyState, FileBotStore, isBotState, cleanPersistedBotState } from "./file-store";
 import type {
   ActiveActivity,
   AuditLogEntry,
@@ -207,7 +207,7 @@ export class MongoBotStore implements BotStore {
         throw new Error("MongoDB bot state document is invalid.");
       }
 
-      const normalizedState = stripLegacySupportTickets(document.state);
+      const normalizedState = cleanPersistedBotState(document.state);
       const legacyActiveActivities = normalizedState.activeActivities || {};
       if (Object.keys(legacyActiveActivities).length) {
         const activeCollection = await this.activeActivityCollection();
@@ -275,7 +275,7 @@ export class MongoBotStore implements BotStore {
   }
 
   async save(state: BotState): Promise<void> {
-    const cleanedState = stripLegacySupportTickets(state);
+    const cleanedState = cleanPersistedBotState(state);
     const stateWithoutActiveActivities = {
       ...cleanedState,
       activeActivities: {},
