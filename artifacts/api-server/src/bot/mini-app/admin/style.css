@@ -6382,3 +6382,176 @@ body.admin-mode .admin-panel-sub {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Z28 Responsive Mini App fit — no forced expansion */
+html,
+body {
+  width: 100%;
+  min-width: 0;
+}
+
+body.admin-mode {
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body.admin-mode #app.wrap,
+body.admin-mode #admin-shell.panel-only-private,
+body.admin-mode #admin-shell.panel-only-private.visible {
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+}
+
+body.admin-mode #admin-shell.panel-only-private,
+body.admin-mode #admin-shell.panel-only-private.visible {
+  grid-template-columns: minmax(220px, 248px) minmax(0, 1fr);
+}
+
+body.admin-mode .admin-sidebar {
+  width: auto;
+  min-width: 0;
+}
+
+body.admin-mode .admin-main {
+  min-width: 0;
+  width: 100%;
+  padding: clamp(16px, 2.2vw, 30px) clamp(14px, 2.2vw, 30px) 36px;
+}
+
+body.admin-mode .admin-panel,
+body.admin-mode .admin-kpi,
+body.admin-mode .admin-control,
+body.admin-mode .admin-automation {
+  min-width: 0;
+}
+
+body.admin-mode .admin-kpi-label,
+body.admin-mode .admin-panel-sub,
+body.admin-mode .admin-control-hint,
+body.admin-mode .admin-automation-sub {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 980px) {
+  body.admin-mode #admin-shell.panel-only-private,
+  body.admin-mode #admin-shell.panel-only-private.visible {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  body.admin-mode .admin-sidebar {
+    position: relative;
+    top: auto;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 10px 12px;
+    overflow: visible;
+    border-radius: 0 0 16px 16px;
+  }
+
+  body.admin-mode .admin-brand {
+    padding: 0 3px 8px;
+  }
+
+  body.admin-mode .admin-nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1px 0 3px;
+    scrollbar-width: none;
+  }
+
+  body.admin-mode .admin-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  body.admin-mode .admin-nav-label,
+  body.admin-mode .admin-sidebar-footer {
+    display: none !important;
+  }
+
+  body.admin-mode .admin-nav-item {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 10px;
+    gap: 7px;
+    font-size: 11px;
+  }
+
+  body.admin-mode .admin-main {
+    width: 100%;
+    padding: clamp(14px, 2.3vw, 22px) clamp(12px, 2vw, 20px) 30px;
+  }
+
+  body.admin-mode .admin-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.admin-mode .admin-control-grid,
+  body.admin-mode .admin-health-grid,
+  body.admin-mode .admin-analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  body.admin-mode .admin-control-grid,
+  body.admin-mode .admin-health-grid,
+  body.admin-mode .admin-analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.admin-mode .admin-panel-head,
+  body.admin-mode .admin-panel-body {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  body.admin-mode .admin-main {
+    padding: 14px 12px 28px;
+  }
+
+  body.admin-mode .admin-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  body.admin-mode .admin-header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  body.admin-mode .admin-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  body.admin-mode .admin-kpi {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  body.admin-mode .admin-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.admin-mode .admin-main {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
