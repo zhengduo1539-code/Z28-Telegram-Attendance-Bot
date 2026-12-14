@@ -5131,3 +5131,200 @@ body.admin-mode textarea:focus-visible {
   }
   body.admin-mode .admin-kpi:hover { transform:translateY(-2px); }
 }
+
+
+/* Refined Liquid Glass material — translucent, refractive, glossy */
+body.admin-mode {
+  --lg-surface: rgba(225,242,255,.075);
+  --lg-surface-deep: rgba(190,222,255,.045);
+  --lg-edge: rgba(225,243,255,.30);
+  --lg-edge-soft: rgba(211,235,255,.14);
+  --lg-text: #f7fbff;
+  --lg-muted: #b1c4da;
+  background:
+    radial-gradient(ellipse 52% 42% at 8% 4%,rgba(66,126,255,.30),transparent 72%),
+    radial-gradient(ellipse 48% 42% at 92% 10%,rgba(80,222,240,.23),transparent 70%),
+    radial-gradient(ellipse 55% 48% at 76% 100%,rgba(135,90,255,.20),transparent 72%),
+    linear-gradient(145deg,#050a17 0%,#101b31 48%,#070d1a 100%) !important;
+  background-attachment:fixed !important;
+  color:var(--lg-text) !important;
+}
+body.admin-mode #admin-shell {
+  background:transparent !important;
+  gap:clamp(12px,1.8vw,22px) !important;
+  isolation:isolate;
+}
+body.admin-mode .admin-sidebar,
+body.admin-mode .admin-header,
+body.admin-mode .admin-kpi,
+body.admin-mode .admin-panel,
+body.admin-mode .admin-control,
+body.admin-mode .admin-automation,
+body.admin-mode .admin-users-table-wrap,
+body.admin-mode .admin-analytics-card,
+body.admin-mode .admin-health-card,
+body.admin-mode .admin-health-meta-card,
+body.admin-mode .admin-maintenance-box,
+body.admin-mode .admin-backup-box,
+body.admin-mode .admin-sidebar-footer,
+body.admin-mode .admin-session,
+body.admin-mode .admin-notification-panel {
+  position:relative !important;
+  overflow:hidden !important;
+  isolation:isolate;
+  background:
+    linear-gradient(132deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.075) 19%,rgba(200,226,255,.035) 54%,rgba(255,255,255,.075) 100%) !important;
+  border:1px solid var(--lg-edge-soft) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.38),
+    inset 1px 0 0 rgba(255,255,255,.14),
+    inset 0 -1px 0 rgba(160,210,255,.15),
+    0 18px 48px rgba(0,0,0,.24),
+    0 2px 8px rgba(4,12,28,.16) !important;
+  -webkit-backdrop-filter:blur(30px) saturate(190%) contrast(108%) !important;
+  backdrop-filter:blur(30px) saturate(190%) contrast(108%) !important;
+}
+body.admin-mode .admin-sidebar::before,
+body.admin-mode .admin-header::before,
+body.admin-mode .admin-kpi::before,
+body.admin-mode .admin-panel::before,
+body.admin-mode .admin-control::before,
+body.admin-mode .admin-automation::before,
+body.admin-mode .admin-session::before,
+body.admin-mode .admin-notification-panel::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  border-radius:inherit;
+  background:
+    radial-gradient(ellipse 90% 42% at 12% -8%,rgba(255,255,255,.34),transparent 68%),
+    linear-gradient(118deg,rgba(255,255,255,.13),transparent 25%,transparent 68%,rgba(172,220,255,.08));
+}
+body.admin-mode .admin-sidebar::after,
+body.admin-mode .admin-header::after,
+body.admin-mode .admin-kpi::after,
+body.admin-mode .admin-panel::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:0;
+  border-radius:inherit;
+  padding:1px;
+  pointer-events:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 34%,transparent 60%,rgba(164,218,255,.22));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
+body.admin-mode .admin-sidebar {
+  border-radius:30px !important;
+  background:
+    radial-gradient(ellipse at 18% 0%,rgba(157,206,255,.19),transparent 45%),
+    linear-gradient(155deg,rgba(255,255,255,.15),rgba(255,255,255,.045)) !important;
+  -webkit-backdrop-filter:blur(36px) saturate(195%) !important;
+  backdrop-filter:blur(36px) saturate(195%) !important;
+}
+body.admin-mode .admin-main { min-width:0; }
+body.admin-mode .admin-header { border-radius:28px !important; }
+body.admin-mode .admin-kpi {
+  border-radius:24px !important;
+  transform:translateZ(0);
+}
+body.admin-mode .admin-panel { border-radius:26px !important; }
+body.admin-mode .admin-control,
+body.admin-mode .admin-automation { border-radius:18px !important; }
+body.admin-mode .admin-nav-item,
+body.admin-mode .admin-folder-tab,
+body.admin-mode .admin-save,
+body.admin-mode .admin-refresh,
+body.admin-mode .admin-users-page,
+body.admin-mode .admin-health-button,
+body.admin-mode .admin-notification-button,
+body.admin-mode .admin-status-pill,
+body.admin-mode .admin-brand-mark,
+body.admin-mode .admin-kpi-icon,
+body.admin-mode .admin-control-icon,
+body.admin-mode .admin-automation-icon,
+body.admin-mode .admin-avatar {
+  background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.055)) !important;
+  border:1px solid rgba(225,243,255,.27) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 7px 20px rgba(0,0,0,.14) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(185%) !important;
+  backdrop-filter:blur(18px) saturate(185%) !important;
+}
+body.admin-mode .admin-nav-item,
+body.admin-mode .admin-folder-tab {
+  color:#d8e9fb !important;
+  border-radius:15px !important;
+  transition:background .22s ease,box-shadow .22s ease,transform .22s ease !important;
+}
+body.admin-mode .admin-nav-item:hover,
+body.admin-mode .admin-folder-tab:hover {
+  background:linear-gradient(145deg,rgba(255,255,255,.27),rgba(255,255,255,.10)) !important;
+  border-color:rgba(235,248,255,.44) !important;
+  transform:translateY(-1px);
+}
+body.admin-mode .admin-nav-item.active,
+body.admin-mode .admin-folder-tab.active {
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(255,255,255,.30),transparent 70%),
+    linear-gradient(135deg,rgba(113,174,255,.34),rgba(73,214,235,.16)) !important;
+  border-color:rgba(196,228,255,.55) !important;
+  color:#fff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.46),0 8px 26px rgba(80,150,255,.22) !important;
+}
+body.admin-mode .admin-panel-head { border-bottom-color:rgba(225,243,255,.17) !important; }
+body.admin-mode .admin-kpi-label,
+body.admin-mode .admin-panel-sub,
+body.admin-mode .admin-kpi-note,
+body.admin-mode .admin-control-hint,
+body.admin-mode .admin-empty-note,
+body.admin-mode .admin-heading-sub,
+body.admin-mode .admin-session-role { color:var(--lg-muted) !important; }
+body.admin-mode .admin-kpi-value,
+body.admin-mode .admin-panel-title,
+body.admin-mode .admin-control-name,
+body.admin-mode .admin-automation-title,
+body.admin-mode .admin-heading,
+body.admin-mode .admin-session-name { color:#f8fbff !important; }
+body.admin-mode .admin-eyebrow { color:#a8eaff !important; }
+body.admin-mode .admin-field,
+body.admin-mode .admin-users-search,
+body.admin-mode .admin-users-filter,
+body.admin-mode .admin-broadcast-textarea,
+body.admin-mode .admin-maintenance-select {
+  color:#f6faff !important;
+  background:rgba(8,20,39,.34) !important;
+  border:1px solid rgba(222,241,255,.25) !important;
+  border-radius:14px !important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+body.admin-mode .admin-field:focus,
+body.admin-mode .admin-users-search:focus {
+  border-color:rgba(167,219,255,.65) !important;
+  box-shadow:0 0 0 3px rgba(102,174,255,.14),inset 0 1px 0 rgba(255,255,255,.15) !important;
+}
+body.admin-mode .admin-users-table th { background:rgba(255,255,255,.105) !important; color:#c9e4ff !important; }
+body.admin-mode .admin-users-table td { color:#e0eaf6 !important; border-bottom-color:rgba(225,243,255,.12) !important; }
+body.admin-mode .admin-users-table tr:hover td { background:rgba(255,255,255,.065) !important; }
+body.admin-mode #notice {
+  background:rgba(218,237,255,.14) !important;
+  border:1px solid rgba(230,246,255,.32) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%) !important;
+  backdrop-filter:blur(28px) saturate(180%) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 18px 46px rgba(0,0,0,.24) !important;
+}
+@media (max-width:700px) {
+  body.admin-mode .admin-sidebar { border-radius:22px !important; }
+  body.admin-mode .admin-header { border-radius:22px !important; }
+  body.admin-mode .admin-kpi { border-radius:20px !important; }
+  body.admin-mode .admin-panel { border-radius:22px !important; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body.admin-mode .admin-kpi:hover {
+    transform:translateY(-3px) scale(1.008);
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.44),0 24px 58px rgba(0,0,0,.28),0 0 24px rgba(126,190,255,.09) !important;
+  }
+}
