@@ -457,6 +457,30 @@ html.z28-website-mode button:focus-visible{outline:2px solid #d9e2eb!important;o
  html.z28-website-mode .admin-nav-item.active{box-shadow:inset 2px 0 0 #d7dfe8!important}
 }
 @media(prefers-reduced-motion:reduce){html.z28-website-mode *{scroll-behavior:auto!important;transition:none!important}}
+/* Compact mobile sidebar: remove excess vertical space beneath the Z28 brand. */
+@media(max-width:800px){
+ html.z28-website-mode #admin-shell{align-content:start!important;row-gap:8px!important}
+ html.z28-website-mode .admin-sidebar{
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+  align-self:start!important;height:auto!important;min-height:0!important;
+  padding:9px 10px!important;gap:0!important;
+ }
+ html.z28-website-mode .admin-brand{
+  flex:0 0 auto!important;margin:0 0 8px!important;padding:0 3px 8px!important;
+ }
+ html.z28-website-mode .admin-nav{
+  flex:0 0 auto!important;align-content:start!important;align-items:stretch!important;
+  margin:0!important;padding:0!important;gap:4px!important;
+ }
+ html.z28-website-mode .admin-nav-label{margin:0 5px 3px!important}
+ html.z28-website-mode .admin-sidebar-footer{flex:0 0 auto!important;margin-top:8px!important;padding-top:8px!important}
+}
+@media(max-width:540px){
+ html.z28-website-mode #admin-shell{row-gap:7px!important}
+ html.z28-website-mode .admin-sidebar{padding:8px 9px!important}
+ html.z28-website-mode .admin-brand{margin-bottom:7px!important;padding-bottom:7px!important}
+ html.z28-website-mode .admin-nav{gap:4px!important}
+}
 
 `;
   const dashboardHtml = assembleMiniApp(adminIndex, adminCss, bootstrap + websiteJs);
