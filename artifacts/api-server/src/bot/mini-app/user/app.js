@@ -2315,11 +2315,56 @@
   }
 
   function showSystemAlert(message) {
-    if (tg && typeof tg.showAlert === "function") {
-      tg.showAlert(String(message));
-      return;
+    var existing = document.getElementById("z28-system-alert");
+    if (existing) existing.remove();
+
+    var overlay = document.createElement("div");
+    overlay.id = "z28-system-alert";
+    overlay.className = "z28-system-alert-backdrop";
+    overlay.setAttribute("role", "presentation");
+
+    var dialog = document.createElement("section");
+    dialog.className = "z28-system-alert-dialog";
+    dialog.setAttribute("role", "alertdialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "z28-system-alert-title");
+    dialog.setAttribute("aria-describedby", "z28-system-alert-message");
+
+    var mark = document.createElement("div");
+    mark.className = "z28-system-alert-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = "!";
+
+    var title = document.createElement("h2");
+    title.id = "z28-system-alert-title";
+    title.className = "z28-system-alert-title";
+    title.textContent = "Notice";
+
+    var body = document.createElement("p");
+    body.id = "z28-system-alert-message";
+    body.className = "z28-system-alert-message";
+    body.textContent = String(message);
+
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "z28-system-alert-button";
+    close.textContent = text("confirm") || "OK";
+
+    function dismiss() {
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     }
-    showNotice(message, "error");
+
+    close.addEventListener("click", dismiss);
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay) dismiss();
+    });
+    dialog.appendChild(mark);
+    dialog.appendChild(title);
+    dialog.appendChild(body);
+    dialog.appendChild(close);
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+    close.focus();
   }
 
   function setLoading(show, title) {
