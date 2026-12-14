@@ -11,16 +11,27 @@ export const emptyState = (): BotState => ({
   connectedGroups: {},
   pendingConnects: {},
   replyKeyboardEmojiIds: {},
-  botReplyMessages: {},
 });
 
 const isObjectRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-export const stripLegacySupportTickets = (state: BotState): BotState => {
-  if (!Object.prototype.hasOwnProperty.call(state, "supportTickets")) return state;
-  const cleanedState = { ...state } as BotState & { supportTickets?: unknown };
+export const cleanPersistedBotState = (state: BotState): BotState => {
+  const hasRemovedFields = [
+    "supportTickets",
+    "groupActivityReplyMessages",
+    "botReplyMessages",
+  ].some((key) => Object.prototype.hasOwnProperty.call(state, key));
+  if (!hasRemovedFields) return state;
+
+  const cleanedState = { ...state } as BotState & {
+    supportTickets?: unknown;
+    groupActivityReplyMessages?: unknown;
+    botReplyMessages?: unknown;
+  };
   delete cleanedState.supportTickets;
+  delete cleanedState.groupActivityReplyMessages;
+  delete cleanedState.botReplyMessages;
   return cleanedState;
 };
 
@@ -46,8 +57,6 @@ export const isBotState = (value: unknown): value is BotState => {
       isObjectRecord(candidate.groupActivityCountLimits)) &&
     (candidate.groupWarnings === undefined ||
       isObjectRecord(candidate.groupWarnings)) &&
-    (candidate.groupActivityReplyMessages === undefined ||
-      isObjectRecord(candidate.groupActivityReplyMessages)) &&
     (candidate.groupActivityNames === undefined ||
       isObjectRecord(candidate.groupActivityNames)) &&
     (candidate.reminderEnabled === undefined ||
@@ -112,14 +121,14 @@ export class FileBotStore implements BotStore {
       return this.state;
     }
 
-    const cleanedState = stripLegacySupportTickets(parsed);
+    const cleanedState = cleanPersistedBotState(parsed);
     if (cleanedState !== parsed) await this.save(cleanedState);
     else this.state = cleanedState;
     return this.state;
   }
 
   async save(state: BotState): Promise<void> {
-    const cleanedState = stripLegacySupportTickets(state);
+    const cleanedState = cleanPersistedBotState(state);
     this.state = cleanedState;
     const directory = path.dirname(this.filePath);
     const temporaryPath = `${this.filePath}.tmp`;
