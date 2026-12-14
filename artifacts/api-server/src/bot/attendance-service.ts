@@ -39,6 +39,71 @@ const normalizeActivityName = (value: unknown): string => {
     .slice(0, 32);
 };
 
+const escapeActivityHtml = (value: string): string =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+
+const buildLastAllowedCountWarning = (
+  locale: Locale,
+  activity: string,
+): string => {
+  const safeActivity = escapeActivityHtml(activity);
+  if (locale === "mm") {
+    return `⚠️ <b>သတိပေးချက်:</b> <code>ဤ activity ပြီးဆုံးပါက ယနေ့ ${safeActivity} အသုံးပြုမှုသည် အများဆုံးခွင့်ပြုထားသည့် အကြိမ်ရေသို့ ရောက်ရှိသွားပါမည်။ ကျေးဇူးပြု၍ သတိပြုပါ။</code>`;
+  }
+  if (locale === "zh") {
+    return `⚠️ <b>警告：</b><code>本次活动结束后，您今天的${safeActivity}次数将达到上限。请注意！</code>`;
+  }
+  return `⚠️ <b>Warning:</b> <code>After this activity, your number of ${safeActivity} today will reach the upper limit. Please pay attention!</code>`;
+};
+
+const addLastAllowedCountWarning = (
+  message: string,
+  locale: Locale,
+  warning: string,
+): string => {
+  const preferredMarkers =
+    locale === "mm"
+      ? ["<b>အကြံပြုချက်:</b>", "အကြံပြုချက်:", "<b>ထိုင်ခုံသို့ပြန်ရန်:</b>", "ထိုင်ခုံသို့ပြန်ရန်:"]
+      : locale === "zh"
+        ? ["<b>提示：</b>", "提示：", "<b>回座：</b>", "回座："]
+        : ["<b>Tip:</b>", "Tip:", "<b>Back to Seat:</b>", "Back to Seat:"];
+  const fallbackMarkers = [
+    "<b>Tip:</b>", "Tip:", "<b>提示：</b>", "提示：", "<b>အကြံပြုချက်:</b>", "အကြံပြုချက်:",
+    "<b>Back to Seat:</b>", "Back to Seat:", "<b>回座：</b>", "回座：",
+    "<b>ထိုင်ခုံသို့ပြန်ရန်:</b>", "ထိုင်ခုံသို့ပြန်ရန်:",
+  ];
+  const indexes = [...preferredMarkers, ...fallbackMarkers]
+    .map((marker) => message.indexOf(marker))
+    .filter((index) => index >= 0);
+  const insertAt = indexes.length ? Math.min(...indexes) : message.length;
+  const prefix = message.slice(0, insertAt);
+  const suffix = message.slice(insertAt);
+  const dividerCandidates = [
+    "<code>--------------------</code>",
+    "<code>------------------------</code>",
+  ];
+  const lastDivider = dividerCandidates
+    .map((divider) => ({ divider, index: prefix.lastIndexOf(divider) }))
+    .filter((item) => item.index >= 0)
+    .sort((a, b) => b.index - a.index)[0];
+
+  if (
+    lastDivider &&
+    prefix.slice(lastDivider.index + lastDivider.divider.length).trim() === ""
+  ) {
+    const beforeDivider = prefix.slice(0, lastDivider.index);
+    return `${beforeDivider}${lastDivider.divider}\n${warning}\n${lastDivider.divider}${suffix ? `\n${suffix}` : ""}`;
+  }
+
+  const divider = "<code>--------------------</code>";
+  return `${prefix.trimEnd()}\n${divider}\n${warning}\n${divider}${suffix ? `\n${suffix}` : ""}`;
+};
+
 const activityLabelForState = (
   state: BotState,
   chatId: number,
@@ -613,13 +678,30 @@ export class AttendanceService {
       count: todayCount + 1,
       limit_minutes: limitMinutes,
     };
-    if (customTemplate) return renderActivityReplyTemplate(customTemplate, values);
-    return this.renderBotReplyMessage(
+    const isLastAllowedOccurrence =
+      (kind === "wc" || kind === "smoke" || kind === "wcd") &&
+      Number.isFinite(countLimit) &&
+      todayCount + 1 === countLimit;
+    const finalCountWarning = isLastAllowedOccurrence
+      ? buildLastAllowedCountWarning(locale, activityName)
+      : undefined;
+
+    if (customTemplate) {
+      const response = renderActivityReplyTemplate(customTemplate, values);
+      return finalCountWarning
+        ? addLastAllowedCountWarning(response, locale, finalCountWarning)
+        : response;
+    }
+
+    const response = await this.renderBotReplyMessage(
       locale,
       "started",
       text.started(profile.displayName, profile.userId, activityName, startedTime, todayCount + 1, limitMinutes),
       values,
     );
+    return finalCountWarning
+      ? addLastAllowedCountWarning(response, locale, finalCountWarning)
+      : response;
   }
 
   async settle(
