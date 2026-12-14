@@ -55,7 +55,14 @@ const loginHtml = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Z28 Admin — Sign in</title>
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202a36;background:#f7f8fa;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f7f8fa;color:#202a36}
+*{box-sizing:border-box}
+body{position:relative;margin:0;min-height:100vh;overflow-x:hidden;background:#000;color:#202a36}
+body:before{position:fixed;inset:0;z-index:0;pointer-events:none;content:"";background-image:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.075),transparent 44%),linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:100% 100%,56px 56px,56px 56px;background-position:center,0 0,0 0;animation:login-grid-drift 28s linear infinite}
+body:after{position:fixed;inset:-100% 0 auto;z-index:0;height:1px;pointer-events:none;content:"";background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);box-shadow:0 0 18px rgba(255,255,255,.12);animation:login-scanline 9s linear infinite}
+@keyframes login-grid-drift{from{background-position:center,0 0,0 0}to{background-position:center,56px 56px,56px 56px}}
+@keyframes login-scanline{from{transform:translateY(0)}to{transform:translateY(200vh)}}
+header.topbar,main{position:relative;z-index:1}
+
 #intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;background:#000;color:#fff;opacity:1;transition:opacity .48s ease,visibility .48s ease}
 #intro.hide{opacity:0;visibility:hidden;pointer-events:none}
 .intro-inner{position:relative;width:min(360px,calc(100% - 40px));padding:26px 20px;text-align:center;animation:intro-enter .7s cubic-bezier(.2,.75,.25,1) both}
@@ -77,7 +84,7 @@ const loginHtml = `<!doctype html>
 @keyframes intro-enter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes intro-rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.intro-inner,.intro-title,.intro-copy,.intro-orbit,.intro-mark,.intro-status-dot,.intro-loader:after{animation:none!important}.intro-loader:after{width:100%;transform:none!important}}
-.topbar{height:64px;display:flex;align-items:center;padding:0 clamp(20px,5vw,72px);border-bottom:1px solid #e7eaee;background:#fff}.brand{display:flex;align-items:center;gap:11px;color:#202a36;text-decoration:none}.brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#202a36;color:white;font-size:11px;font-weight:800}.brand strong{font-size:14px;font-weight:650;letter-spacing:-.2px}.top-right{margin-left:auto;color:#778391;font-size:12px}
+.topbar{height:64px;display:flex;align-items:center;padding:0 clamp(20px,5vw,72px);border-bottom:1px solid #242424;background:#000}.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none}.brand-mark{display:grid;place-items:center;width:32px;height:32px;border:1px solid #444;border-radius:8px;background:#111;color:#fff;font-size:11px;font-weight:800}.brand strong{font-size:14px;font-weight:650;letter-spacing:-.2px}.top-right{margin-left:auto;color:#929292;font-size:12px}
 main{display:grid;place-items:center;min-height:calc(100vh - 64px);padding:36px 18px 70px}.login-card{width:min(100%,420px);padding:32px;background:#fff;border:1px solid #e5e9ee;border-radius:12px;box-shadow:0 8px 28px rgba(25,39,52,.045)}
 .kicker{color:#697786;font-size:11px;font-weight:650;letter-spacing:.02em}.login-card h1{margin:10px 0 8px;color:#202a36;font-size:25px;font-weight:650;letter-spacing:-.8px}.lead{margin:0 0 27px;color:#697786;font-size:13px;line-height:1.65}
 .field-label{display:block;margin-bottom:8px;color:#34404d;font-size:12px;font-weight:600}.field{display:block;width:100%;height:44px;padding:0 12px;border:1px solid #d9dfe6;border-radius:7px;background:#fff;color:#202a36;font:inherit;font-size:13px;outline:none}.field::placeholder{color:#a0aab5}.field:focus{border-color:#687b91;box-shadow:0 0 0 3px rgba(83,105,130,.1)}
@@ -85,7 +92,7 @@ main{display:grid;place-items:center;min-height:calc(100vh - 64px);padding:36px 
 .hint{margin-top:11px;color:#7c8793;font-size:11px;line-height:1.55}.status{display:none;margin-top:15px;padding:11px 12px;border:1px solid #e1e5e9;border-radius:7px;background:#f7f8fa;color:#465363;font-size:12px;line-height:1.5}.status.show{display:block}.status.error{border-color:#f0caca;background:#fff7f7;color:#a43b3b}.status.info{border-color:#d9e2ec;background:#f5f8fb;color:#3f566e}
 .timer{margin-top:15px;text-align:center;color:#697786;font-size:12px}.timer strong{color:#202a36;font-variant-numeric:tabular-nums}.request{display:none;margin-left:5px;padding:0;border:0;background:none;color:#344f70;font:inherit;text-decoration:underline;cursor:pointer}.request.show{display:inline}.code-input{text-align:center;letter-spacing:9px;font-size:20px;font-variant-numeric:tabular-nums}
 .foot{margin-top:23px;padding-top:17px;border-top:1px solid #edf0f3;color:#8a949f;font-size:10px;text-align:center}
-@media(max-width:480px){.topbar{height:58px;padding:0 17px}.top-right{font-size:11px}main{min-height:calc(100vh - 58px);padding:24px 14px 45px}.login-card{padding:25px 21px}.login-card h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}body:before{background-position:center,0 0,0 0}}\n@media(max-width:480px){.topbar{height:58px;padding:0 17px}.top-right{font-size:11px}main{min-height:calc(100vh - 58px);padding:24px 14px 45px}.login-card{padding:25px 21px}.login-card h1{font-size:23px}}
 </style></head><body>
 <div id="intro" role="status" aria-live="polite"><div class="intro-inner"><div class="intro-kicker">Z28 / Admin Console</div><div class="intro-mark-wrap"><div class="intro-orbit" aria-hidden="true"></div><div class="intro-mark">Z28</div></div><div class="intro-title">Preparing your workspace</div><div class="intro-copy">Securing your connection and loading the dashboard</div><div class="intro-loader" aria-hidden="true"></div><div class="intro-status"><span class="intro-status-dot" aria-hidden="true"></span><span>Initializing secure session</span></div></div></div>
 <header class="topbar"><div class="brand"><div class="brand-mark">Z28</div><strong>Admin Console</strong></div><div class="top-right">Secure access</div></header>
