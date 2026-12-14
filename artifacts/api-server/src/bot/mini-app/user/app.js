@@ -27,6 +27,7 @@
     connectEditSnapshot: null,
     connectLoading: false,
     connectSaving: false,
+    connectInlineError: false,
     connectRequestId: 0,
     replyEditorData: null,
     replyOriginalSnapshot: "",
@@ -2314,58 +2315,6 @@
     }, 3200);
   }
 
-  function showSystemAlert(message) {
-    var existing = document.getElementById("z28-system-alert");
-    if (existing) existing.remove();
-
-    var overlay = document.createElement("div");
-    overlay.id = "z28-system-alert";
-    overlay.className = "z28-system-alert-backdrop";
-    overlay.setAttribute("role", "presentation");
-
-    var dialog = document.createElement("section");
-    dialog.className = "z28-system-alert-dialog";
-    dialog.setAttribute("role", "alertdialog");
-    dialog.setAttribute("aria-modal", "true");
-    dialog.setAttribute("aria-labelledby", "z28-system-alert-title");
-    dialog.setAttribute("aria-describedby", "z28-system-alert-message");
-
-    var mark = document.createElement("div");
-    mark.className = "z28-system-alert-mark";
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = "!";
-
-    var title = document.createElement("h2");
-    title.id = "z28-system-alert-title";
-    title.className = "z28-system-alert-title";
-    title.textContent = "Notice";
-
-    var body = document.createElement("p");
-    body.id = "z28-system-alert-message";
-    body.className = "z28-system-alert-message";
-    body.textContent = String(message);
-
-    var close = document.createElement("button");
-    close.type = "button";
-    close.className = "z28-system-alert-button";
-    close.textContent = text("confirm") || "OK";
-
-    function dismiss() {
-      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-    }
-
-    close.addEventListener("click", dismiss);
-    overlay.addEventListener("click", function (event) {
-      if (event.target === overlay) dismiss();
-    });
-    dialog.appendChild(mark);
-    dialog.appendChild(title);
-    dialog.appendChild(body);
-    dialog.appendChild(close);
-    overlay.appendChild(dialog);
-    document.body.appendChild(overlay);
-    close.focus();
-  }
 
   function setLoading(show, title) {
     if (!els["user-loading"]) return;
@@ -4289,8 +4238,9 @@ function populateConnectSelect(select, groups, preferredId) {
       "needs-selection",
       canInteract && !canSubmit
     );
-    els["user-connect-source"].setAttribute("aria-invalid", String(sameGroup));
-    els["user-connect-target"].setAttribute("aria-invalid", String(sameGroup));
+    var showSameGroupError = Boolean(sameGroup && state.connectInlineError);
+    els["user-connect-source"].setAttribute("aria-invalid", String(showSameGroupError));
+    els["user-connect-target"].setAttribute("aria-invalid", String(showSameGroupError));
 
     var locked = Boolean(connection && !state.connectEditMode);
     els["user-connect-source"].disabled = locked || state.connectLoading || state.connectSaving;
@@ -4459,6 +4409,35 @@ function populateConnectSelect(select, groups, preferredId) {
     showNotice(text("connectConnected"), "ok");
   }
 
+  function setConnectInlineError(show) {
+    state.connectInlineError = Boolean(show);
+    var source = els["user-connect-source"];
+    var target = els["user-connect-target"];
+    if (!source || !target) return;
+
+    var targetCard = target.closest(".connection-step-card");
+    var error = document.getElementById("user-connect-inline-error");
+    if (show) {
+      if (!error && targetCard) {
+        error = document.createElement("p");
+        error.id = "user-connect-inline-error";
+        error.className = "connect-inline-error";
+        error.setAttribute("role", "alert");
+        error.textContent = text("connectSame");
+        var caption = targetCard.querySelector(".connection-step-caption");
+        if (caption && caption.parentNode) caption.parentNode.insertBefore(error, caption.nextSibling);
+        else targetCard.appendChild(error);
+      }
+    } else if (error) {
+      error.remove();
+    }
+
+    var same = Boolean(source.value && target.value && source.value === target.value);
+    source.setAttribute("aria-invalid", String(Boolean(show && same)));
+    target.setAttribute("aria-invalid", String(Boolean(show && same)));
+    updateConnectControls();
+  }
+
   async function submitGroupConnection() {
     if (state.connectSaving || state.connectLoading) return;
 
@@ -4484,9 +4463,12 @@ function populateConnectSelect(select, groups, preferredId) {
     }
 
     if (sourceId === targetId) {
-      showSystemAlert(text("connectSame"));
+      setConnectInlineError(true);
+      els["user-connect-target"].focus({ preventScroll: true });
       return;
     }
+
+    setConnectInlineError(false);
 
     state.connectSaving = true;
     setButton(els["user-connect-submit"], "loading", text("connectConnecting"));
@@ -4997,12 +4979,18 @@ function populateConnectSelect(select, groups, preferredId) {
           }
         }
 
+        var sourceNow = String(els["user-connect-source"].value || "");
+        var targetNow = String(els["user-connect-target"].value || "");
+        if (!sourceNow || !targetNow || sourceNow !== targetNow) setConnectInlineError(false);
         updateConnectStatus();
         updateConnectControls();
       };
 
       els["user-connect-target"].onchange = function () {
         writeStorage(STORAGE_KEYS.connectTargetGroup, els["user-connect-target"].value);
+        var sourceNow = String(els["user-connect-source"].value || "");
+        var targetNow = String(els["user-connect-target"].value || "");
+        if (!sourceNow || !targetNow || sourceNow !== targetNow) setConnectInlineError(false);
         updateConnectControls();
       };
 
