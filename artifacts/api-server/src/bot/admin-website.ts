@@ -711,6 +711,200 @@ html.z28-website-mode .z28-command-emblem:after{
 }
 
 
+
+/* Premium SaaS light workspace — standalone website only. */
+html.z28-website-mode{
+ color-scheme:light!important;
+ --dev-bg:#f5f7fb;--dev-surface:#ffffff;--dev-surface-2:#f8faff;
+ --dev-line:#e7eaf1;--dev-text:#202b3c;--dev-muted:#778398;
+ --dev-accent:#5968e8;--dev-accent-soft:rgba(89,104,232,.09);
+ --line:#e7eaf1!important;--ink:#202b3c!important;--muted:#778398!important;
+}
+html.z28-website-mode body{
+ background:
+  radial-gradient(ellipse at 82% 0%,rgba(110,126,246,.085),transparent 34%),
+  linear-gradient(180deg,#f8f9fd 0%,#f3f5fa 100%)!important;
+ color:#202b3c!important;
+}
+html.z28-website-mode #admin-shell{grid-template-columns:248px minmax(0,1fr)!important;gap:22px!important}
+html.z28-website-mode .admin-sidebar,
+html.z28-website-mode .admin-header,
+html.z28-website-mode .admin-kpi,
+html.z28-website-mode .admin-panel{
+ background:#fff!important;border:1px solid #e7eaf1!important;
+ box-shadow:0 3px 14px rgba(31,45,75,.045)!important;color:#202b3c!important;
+}
+html.z28-website-mode .admin-sidebar{border-radius:16px!important}
+html.z28-website-mode .admin-brand{border-bottom-color:#eef0f5!important}
+html.z28-website-mode .admin-brand-mark{
+ background:linear-gradient(145deg,#6978f2,#4f5bd5)!important;
+ border:0!important;color:#fff!important;border-radius:10px!important;
+ box-shadow:0 5px 13px rgba(83,97,220,.22)!important;
+}
+html.z28-website-mode .admin-brand-title,
+html.z28-website-mode .admin-heading,
+html.z28-website-mode .admin-panel-title{color:#202b3c!important}
+html.z28-website-mode .admin-brand-sub,
+html.z28-website-mode .admin-nav-label,
+html.z28-website-mode .admin-role-caption,
+html.z28-website-mode .admin-eyebrow,
+html.z28-website-mode .admin-heading-sub,
+html.z28-website-mode .admin-panel-sub{color:#8994a7!important}
+html.z28-website-mode .admin-nav-item{color:#657187!important;border-radius:9px!important}
+html.z28-website-mode .admin-nav-item:hover{
+ background:#f5f6ff!important;color:#4f5bd5!important;
+}
+html.z28-website-mode .admin-nav-item.active{
+ background:#eef0ff!important;border-color:#e4e7ff!important;
+ color:#4e5bd4!important;box-shadow:inset 3px 0 0 #6573ed!important;
+}
+html.z28-website-mode .website-page-mark{border-color:#aeb7c7!important;background:#fff!important}
+html.z28-website-mode .website-page-link.active .website-page-mark{
+ border-color:#6674ed!important;background:#6674ed!important;box-shadow:0 0 0 3px rgba(102,116,237,.12)!important;
+}
+html.z28-website-mode .admin-sidebar-footer{border-top-color:#eef0f5!important}
+html.z28-website-mode .admin-secure-line{color:#59667b!important}
+html.z28-website-mode .admin-secure-dot{background:#20b981!important;box-shadow:0 0 0 4px rgba(32,185,129,.10)!important}
+html.z28-website-mode .admin-header{border-radius:16px!important;min-height:108px!important}
+html.z28-website-mode .admin-heading{font-size:clamp(23px,2.2vw,30px)!important;font-weight:750!important;letter-spacing:-.045em!important}
+html.z28-website-mode .admin-session{background:#fafbfe!important;border-color:#e9ecf3!important;border-radius:10px!important}
+html.z28-website-mode .admin-avatar{background:#eef0ff!important;color:#5966dc!important;border-radius:9px!important}
+html.z28-website-mode .admin-session-name{color:#303b50!important}
+html.z28-website-mode .admin-session-role{color:#8994a7!important}
+html.z28-website-mode .admin-notification-button,
+html.z28-website-mode .admin-refresh,
+html.z28-website-mode .z28-website-logout{
+ background:#fff!important;border-color:#e6eaf1!important;color:#68758a!important;border-radius:9px!important;
+}
+html.z28-website-mode .admin-notification-button:hover,
+html.z28-website-mode .admin-refresh:hover,
+html.z28-website-mode .z28-website-logout:hover{
+ background:#f3f4ff!important;border-color:#dfe2ff!important;color:#5966dc!important;
+}
+html.z28-website-mode .admin-kpi,
+html.z28-website-mode .admin-panel{border-radius:14px!important}
+html.z28-website-mode .admin-kpi{min-height:132px!important}
+html.z28-website-mode .admin-kpi:before{
+ content:""!important;position:absolute!important;inset:0 0 auto!important;height:3px!important;
+ background:linear-gradient(90deg,#6978f2,#a4aaff)!important;
+}
+html.z28-website-mode .admin-kpi-icon{
+ background:#f0f1ff!important;border-color:#e7e8ff!important;
+ color:#626fe5!important;border-radius:10px!important;
+}
+html.z28-website-mode .admin-kpi-label{color:#7e899d!important}
+html.z28-website-mode .admin-kpi-value{color:#202b3c!important;font-weight:750!important}
+html.z28-website-mode .admin-kpi-note{color:#929caf!important}
+html.z28-website-mode .admin-panel{padding:21px!important}
+html.z28-website-mode input,
+html.z28-website-mode select,
+html.z28-website-mode textarea{
+ background:#fff!important;border:1px solid #dfe4ed!important;
+ color:#29364a!important;border-radius:9px!important;
+}
+html.z28-website-mode input:focus,
+html.z28-website-mode select:focus,
+html.z28-website-mode textarea:focus{
+ border-color:#8993f0!important;box-shadow:0 0 0 3px rgba(102,116,237,.12)!important;
+}
+html.z28-website-mode input::placeholder,
+html.z28-website-mode textarea::placeholder{color:#a0a9b8!important}
+html.z28-website-mode button:focus-visible{outline:2px solid #7784ef!important;outline-offset:3px!important}
+html.z28-website-mode .admin-save,
+html.z28-website-mode button.save,
+html.z28-website-mode button.refresh{
+ border:1px solid #5c6be0!important;border-radius:9px!important;
+ background:linear-gradient(135deg,#6978f2,#5261d8)!important;color:#fff!important;
+ box-shadow:0 5px 12px rgba(84,99,218,.18)!important;
+}
+html.z28-website-mode .admin-save:hover,
+html.z28-website-mode button.save:hover,
+html.z28-website-mode button.refresh:hover{
+ background:linear-gradient(135deg,#7885f7,#5e6ce4)!important;
+}
+html.z28-website-mode table{border-color:#e9ecf2!important}
+html.z28-website-mode th{
+ background:#f8f9fc!important;border-bottom-color:#e9ecf2!important;color:#7e899d!important;
+}
+html.z28-website-mode td{background:transparent!important;border-bottom-color:#edf0f5!important;color:#536176!important}
+html.z28-website-mode tr:hover td{background:#fafbff!important}
+html.z28-website-mode .notice{
+ background:#f1f3ff!important;border:1px solid #e2e6ff!important;color:#4f5dc8!important;
+}
+html.z28-website-mode #notice{color:#4f5dc8!important}
+html.z28-website-mode .admin-folder-strip{
+ background:#fff!important;border-color:#e7eaf1!important;border-radius:11px!important;
+}
+html.z28-website-mode .admin-folder-tab{color:#748096!important;border-radius:8px!important}
+html.z28-website-mode .admin-folder-tab:hover{background:#f5f6ff!important;color:#5966dc!important}
+html.z28-website-mode .admin-folder-tab.active{
+ background:#eef0ff!important;border-color:#e4e7ff!important;color:#5361d7!important;
+}
+
+/* Re-skin the Z28 command banner to the approved bright SaaS palette. */
+html.z28-website-mode .z28-command-hero{
+ border:1px solid #e4e8f5!important;border-radius:17px!important;
+ background:linear-gradient(115deg,#fff 0%,#f4f5ff 58%,#eef4ff 100%)!important;
+ box-shadow:0 8px 24px rgba(55,70,130,.07),inset 0 1px 0 #fff!important;
+ color:#202b3c!important;
+}
+html.z28-website-mode .z28-command-grid{
+ opacity:.24!important;
+ background-image:linear-gradient(rgba(104,119,222,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(104,119,222,.10) 1px,transparent 1px)!important;
+}
+html.z28-website-mode .z28-command-overline{color:#6875d9!important}
+html.z28-website-mode .z28-command-pulse{background:#26b98a!important;box-shadow:0 0 0 4px rgba(38,185,138,.12),0 0 14px rgba(38,185,138,.4)!important}
+html.z28-website-mode .z28-command-title{color:#202b3c!important}
+html.z28-website-mode .z28-command-title span{color:#5d6be0!important}
+html.z28-website-mode .z28-command-description{color:#748096!important}
+html.z28-website-mode .z28-command-tags span{
+ background:#fff!important;border-color:#e3e7f4!important;color:#6572cf!important;border-radius:6px!important;
+}
+html.z28-website-mode .z28-command-visual{
+ border-left-color:#e2e6f2!important;
+ background:radial-gradient(ellipse at center,rgba(112,125,239,.17),transparent 70%)!important;
+}
+html.z28-website-mode .z28-command-emblem{
+ border-color:rgba(101,116,231,.72)!important;
+ background:radial-gradient(circle,rgba(129,145,255,.26),rgba(255,255,255,.25) 72%)!important;
+ box-shadow:0 0 12px rgba(100,116,235,.28),0 0 34px rgba(100,116,235,.18),inset 0 0 20px rgba(130,145,255,.16)!important;
+}
+html.z28-website-mode .z28-command-emblem span{
+ color:#5362d5!important;text-shadow:0 0 14px rgba(110,125,240,.38)!important;
+}
+html.z28-website-mode .z28-command-emblem:before,
+html.z28-website-mode .z28-command-emblem:after{border-color:rgba(104,119,225,.38)!important}
+html.z28-website-mode .z28-command-emblem i{background:#6474ed!important;box-shadow:0 0 12px rgba(100,116,235,.6)!important}
+html.z28-website-mode .z28-command-orbit{border-color:rgba(111,124,224,.24)!important}
+html.z28-website-mode .z28-command-orbit.orbit-b{border-color:rgba(111,124,224,.16)!important}
+html.z28-website-mode .z28-command-scan{background:linear-gradient(90deg,transparent,rgba(112,125,239,.10),transparent)!important}
+html.z28-website-mode .z28-command-bars i{background:linear-gradient(180deg,#8c98ff,#5968df)!important}
+html.z28-website-mode .z28-command-visual-label{color:rgba(94,108,190,.55)!important}
+
+/* All settings, tools, forms and data panels inherit this clean light workspace. */
+html.z28-website-mode .admin-section{color:#29364a!important}
+html.z28-website-mode .admin-section h1,
+html.z28-website-mode .admin-section h2,
+html.z28-website-mode .admin-section h3,
+html.z28-website-mode .admin-section h4{color:#263248!important}
+html.z28-website-mode .admin-section p,
+html.z28-website-mode .admin-section label,
+html.z28-website-mode .admin-section small{color:#748096}
+html.z28-website-mode .admin-section button:not(.admin-save):not(.save):not(.refresh){
+ color:#58657a;
+}
+@media(max-width:800px){
+ html.z28-website-mode #admin-shell{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ html.z28-website-mode .admin-sidebar{background:#fff!important}
+ html.z28-website-mode .admin-header{min-height:0!important}
+}
+@media(max-width:540px){
+ html.z28-website-mode body{background:#f4f6fb!important;padding:9px!important}
+ html.z28-website-mode .admin-panel{padding:14px!important}
+ html.z28-website-mode .admin-kpi{min-height:112px!important}
+}
+
+
 `;
   const dashboardHtml = assembleMiniApp(adminIndex, adminCss, bootstrap + websiteJs);
   const commandHero = `<section class="z28-command-hero" aria-label="Z28 platform identity">
