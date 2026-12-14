@@ -156,6 +156,7 @@ type DashboardGroup = {
     smoke: number;
     wcd: number;
   };
+  userTodayCount: number;
   activeCount: number;
   memberCount: number;
   userActive: ActiveActivity | null;
@@ -234,6 +235,7 @@ const buildGroup = async (
       smoke: todayRecords.filter((record) => record.kind === "smoke").length,
       wcd: todayRecords.filter((record) => record.kind === "wcd").length,
     },
+    userTodayCount: todayRecords.filter((record) => record.userId === userId).length,
     activeCount: Object.values(snapshot.activeActivities).filter(
       (activity) => activity.chatId === groupId,
     ).length,
