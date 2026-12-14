@@ -301,7 +301,13 @@ export const renderActivityReplyTemplate = (
     if (!Object.prototype.hasOwnProperty.call(values, name)) return placeholder;
     return `<code>${escapeHtml(String(values[name]))}</code>`;
   });
-  return restoreBoldMarkers(interpolated);
+  const formatted = restoreBoldMarkers(interpolated);
+  // Group-specific and legacy custom templates may contain plain labels instead
+  // of formatting markers. Apply Telegram HTML bold to those labels as well.
+  return formatted.replace(
+    /(^|\\n)([^<\\n]*?:)(?=\\s|$)/g,
+    (_match, lineBreak: string, label: string) => `${lineBreak}<b>${label}</b>`,
+  );
 };
 
 const isTimeoutWarningLine = (line: string): boolean => {
