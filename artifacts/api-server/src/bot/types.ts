@@ -1,3 +1,5 @@
+import type { BotReplyMessages } from "./bot-reply-messages";
+
 export type Locale = "zh" | "en" | "mm";
 
 export type ActivityKind = "eat" | "wc" | "smoke" | "wcd";
@@ -85,6 +87,22 @@ export type GroupWarning = {
   createdAt: string;
 };
 
+export type ActivityReplyKey =
+  | "noActive"
+  | "alreadyActive"
+  | "started"
+  | "settled"
+  | "dailyCountLimitReached"
+  | "timeoutReminder"
+  | "groupTimeoutNotification";
+
+export type ActivityReplyLocaleMessages = Partial<Record<ActivityReplyKey, string>>;
+
+export type GroupActivityReplyMessages = Record<
+  string,
+  Partial<Record<Locale, ActivityReplyLocaleMessages>>
+>;
+
 export type GroupActivityNames = Record<
   string,
   Partial<Record<ActivityKind, string>>
@@ -106,12 +124,14 @@ export type BotState = {
   groupActivityLimits?: Record<string, Partial<ActivityLimits>>;
   groupActivityCountLimits?: Record<string, Partial<ActivityCountLimits>>;
   groupWarnings?: Record<string, GroupWarning[]>;
+  groupActivityReplyMessages?: GroupActivityReplyMessages;
   groupActivityNames?: GroupActivityNames;
   reminderEnabled?: boolean;
   connectedGroups?: Record<string, ConnectedGroup>;
   pendingConnects?: Record<string, PendingConnect>;
   managedGroups?: Record<string, ManagedGroup>;
   replyKeyboardEmojiIds?: ReplyKeyboardEmojiIds;
+  botReplyMessages?: BotReplyMessages;
 };
 
 export type TelegramUser = {
