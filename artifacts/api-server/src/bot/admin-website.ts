@@ -682,6 +682,35 @@ html.z28-website-mode #splash{background:#080d15!important}
 }
 
 
+/* Z28 emblem: brighter, clean circular illumination */
+html.z28-website-mode .z28-command-emblem{
+  border:1px solid rgba(184,226,255,.78)!important;
+  border-radius:50%!important;
+  background:radial-gradient(circle,rgba(130,202,255,.32) 0%,rgba(48,132,194,.16) 48%,rgba(7,19,32,.12) 74%)!important;
+  box-shadow:0 0 10px rgba(112,194,255,.48),0 0 26px rgba(82,171,235,.32),0 0 54px rgba(65,151,218,.18),inset 0 0 22px rgba(174,222,255,.2)!important;
+  filter:none!important;
+  animation:z28-circular-illumination 3.2s ease-in-out infinite!important;
+  isolation:isolate;
+}
+html.z28-website-mode .z28-command-emblem span{
+  color:#f4fbff!important;
+  text-shadow:0 0 7px rgba(190,230,255,.95),0 0 19px rgba(107,194,255,.9),0 0 32px rgba(72,160,225,.55)!important;
+}
+html.z28-website-mode .z28-command-emblem:before{
+  border-color:rgba(195,229,255,.48)!important;
+}
+html.z28-website-mode .z28-command-emblem:after{
+  border-color:rgba(125,199,250,.56)!important;
+}
+@keyframes z28-circular-illumination{
+  0%,100%{box-shadow:0 0 9px rgba(112,194,255,.38),0 0 24px rgba(82,171,235,.24),0 0 42px rgba(65,151,218,.12),inset 0 0 18px rgba(174,222,255,.14)}
+  50%{box-shadow:0 0 15px rgba(150,215,255,.7),0 0 36px rgba(82,171,235,.44),0 0 64px rgba(65,151,218,.24),inset 0 0 28px rgba(194,231,255,.28)}
+}
+@media(prefers-reduced-motion:reduce){
+ html.z28-website-mode .z28-command-emblem{animation:none!important}
+}
+
+
 `;
   const dashboardHtml = assembleMiniApp(adminIndex, adminCss, bootstrap + websiteJs);
   const commandHero = `<section class="z28-command-hero" aria-label="Z28 platform identity">
