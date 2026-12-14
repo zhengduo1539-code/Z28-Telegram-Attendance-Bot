@@ -5205,19 +5205,6 @@ function populateConnectSelect(select, groups, preferredId) {
     }
 
     tg.ready();
-    if (typeof tg.expand === "function") {
-      try { tg.expand(); } catch (_) {}
-    }
-
-    // Desktop Telegram: request the largest available Mini App surface.
-    // Android and iOS retain Telegram's native expanded sheet and safe areas.
-    var userPlatform = String(tg.platform || "").toLowerCase();
-    var userDesktopPlatform = ["tdesktop", "macos", "web", "weba"].indexOf(userPlatform) !== -1;
-    var userFullscreenSupported = typeof tg.requestFullscreen === "function" &&
-      (typeof tg.isVersionAtLeast !== "function" || tg.isVersionAtLeast("8.0"));
-    if (userDesktopPlatform && userFullscreenSupported && !tg.isFullscreen) {
-      try { tg.requestFullscreen(); } catch (_) {}
-    }
 
     hydrateInitialState();
     applyLanguage();
