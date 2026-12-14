@@ -247,6 +247,7 @@ const zh: LocaleText = {
     ],
     admin: [
       { command: "start", description: "开始使用" },
+      { command: "admindashboard", description: "打开管理 Dashboard" },
       { command: "mydashboard", description: "打开个人 Dashboard" },
       { command: "limit", description: "设置活动时间限制" },
       { command: "limits", description: "查看活动时间限制" },
@@ -519,6 +520,7 @@ const mm: LocaleText = {
     ],
     admin: [
       { command: "start", description: "Bot စတင်ရန်" },
+      { command: "admindashboard", description: "Admin Dashboard ဖွင့်ရန်" },
       { command: "mydashboard", description: "My Dashboard ဖွင့်ရန်" },
       { command: "limit", description: "Activity အချိန်ကန့်သတ်ချက် သတ်မှတ်ရန်" },
       { command: "limits", description: "Activity အချိန်ကန့်သတ်ချက် ကြည့်ရန်" },
@@ -789,6 +791,7 @@ const en: LocaleText = {
     ],
     admin: [
       { command: "start", description: "Start" },
+      { command: "admindashboard", description: "Open Admin Dashboard" },
       { command: "mydashboard", description: "Open My Dashboard" },
       { command: "limit", description: "Set activity time limits" },
       { command: "limits", description: "View activity time limits" },
