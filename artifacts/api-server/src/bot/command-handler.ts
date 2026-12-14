@@ -1019,6 +1019,7 @@ export class CommandHandler {
         };
         break;
       }
+      case "admindashboard":
       case "admin": {
         const isConfiguredAdmin =
           this.config.botOwnerId === profile.userId ||
