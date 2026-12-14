@@ -402,6 +402,11 @@
       dashboardEyebrow: "LIVE GROUP DASHBOARD",
       dashboardOverview: "Live activity overview",
       hello: "Hello",
+      welcomeMorning: "Good morning",
+      welcomeAfternoon: "Good afternoon",
+      welcomeEvening: "Good evening",
+      welcomeSub: "Your personal workspace, all in one place",
+      welcomeLocalTime: "YOUR LOCAL TIME",
       secureAccess: "SECURE ACCESS",
       verifyTitle: "Verify Your Telegram ID",
       verifySubtitle: "User Access",
@@ -752,6 +757,11 @@
       dashboardEyebrow: "LIVE GROUP DASHBOARD",
       dashboardOverview: "လုပ်ဆောင်မှုအခြေအနေ အကျဉ်းချုပ်",
       hello: "မင်္ဂလာပါ",
+      welcomeMorning: "မင်္ဂလာနံနက်ခင်းပါ",
+      welcomeAfternoon: "မင်္ဂလာနေ့လယ်ခင်းပါ",
+      welcomeEvening: "မင်္ဂလာညနေခင်းပါ",
+      welcomeSub: "သင့်ကိုယ်ပိုင် Workspace ကို တစ်နေရာတည်းတွင် ကြည့်ရှုနိုင်ပါသည်",
+      welcomeLocalTime: "သင့်ဒေသစံတော်ချိန်",
       secureAccess: "လုံခြုံစွာ ဝင်ရောက်ရန်",
       verifyTitle: "Telegram ID အတည်ပြုရန်",
       verifySubtitle: "User Access",
@@ -1102,6 +1112,11 @@
       dashboardEyebrow: "实时群组仪表板",
       dashboardOverview: "实时活动概览",
       hello: "你好",
+      welcomeMorning: "早上好",
+      welcomeAfternoon: "下午好",
+      welcomeEvening: "晚上好",
+      welcomeSub: "您的个人工作空间，一目了然",
+      welcomeLocalTime: "您的当地时间",
       secureAccess: "安全访问",
       verifyTitle: "验证您的 Telegram ID",
       verifySubtitle: "用户访问",
@@ -1435,7 +1450,7 @@
   function cacheElements() {
     [
       "app","splash","splash-title","user-loading","loading-title","loading-subtitle",
-      "title","identity","notice","user-language-button","user-language-menu",
+      "title","identity","notice","user-welcome-greeting","user-welcome-subtitle","user-welcome-time","user-welcome-avatar","user-language-button","user-language-menu",
       "user-verify-card","user-verify-title","user-verify-subtitle","user-verify-lead",
       "user-id-label","user-id-input","user-id-hint","user-confirm",
       "user-no-group-screen","user-no-group-eyebrow","user-no-group-title","user-no-group-message",
@@ -1648,6 +1663,50 @@
     });
     if (parts.length) return parts.join(" ");
     return user.username ? "@" + user.username : "there";
+  }
+
+  function renderPersonalWelcome() {
+    var greetingEl = els["user-welcome-greeting"];
+    var subtitleEl = els["user-welcome-subtitle"];
+    var timeEl = els["user-welcome-time"];
+    var avatarEl = els["user-welcome-avatar"];
+    if (!greetingEl || !subtitleEl || !timeEl || !avatarEl) return;
+
+    var now = new Date();
+    var hour = now.getHours();
+    var greetingKey = hour < 12 ? "welcomeMorning" : hour < 17 ? "welcomeAfternoon" : "welcomeEvening";
+    greetingEl.textContent = text(greetingKey) + ", " + displayName();
+    subtitleEl.textContent = text("welcomeSub");
+
+    var locale = state.language === "my" ? "my-MM" : state.language === "zh" ? "zh-CN" : "en";
+    var datePart = new Intl.DateTimeFormat(locale, {
+      weekday: "short", day: "numeric", month: "short"
+    }).format(now);
+    var timePart = new Intl.DateTimeFormat(locale, {
+      hour: "2-digit", minute: "2-digit"
+    }).format(now);
+    timeEl.textContent = datePart + "  ·  " + timePart;
+    timeEl.setAttribute("aria-label", text("welcomeLocalTime") + ": " + datePart + " " + timePart);
+
+    var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
+      ? tg.initDataUnsafe.user
+      : null;
+    var initials = (user && user.first_name ? user.first_name.trim().charAt(0) : "Z").toUpperCase();
+    avatarEl.textContent = initials || "Z";
+    avatarEl.replaceChildren();
+    if (user && typeof user.photo_url === "string" && /^https:\/\//i.test(user.photo_url)) {
+      var image = document.createElement("img");
+      image.src = user.photo_url;
+      image.alt = "";
+      image.referrerPolicy = "no-referrer";
+      image.addEventListener("error", function () {
+        image.remove();
+        avatarEl.textContent = initials || "Z";
+      }, { once: true });
+      avatarEl.appendChild(image);
+    } else {
+      avatarEl.textContent = initials || "Z";
+    }
   }
 
   function readStorage(key) {
@@ -2381,6 +2440,7 @@
       els.title.textContent = state.normalUserMode ? text("noGroup") : text("title");
     }
     els.identity.textContent = state.verifiedUserId ? userGreeting() : text("startup");
+    renderPersonalWelcome();
     applyWorkspaceIdentity();
     if (els["user-selected-group-title"]) {
       var dashboardName = state.dashboard && state.dashboard.selectedGroup
