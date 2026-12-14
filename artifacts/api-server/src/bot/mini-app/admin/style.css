@@ -5784,3 +5784,59 @@ body.admin-mode #splash .splash-admin-footer {
     animation: none !important;
   }
 }
+
+
+/* Critical fix: the Admin-specific splash rule must not override .hide.
+   The loading screen must always hand control back to the dashboard. */
+body.admin-mode #splash.hide,
+body.admin-mode #splash[aria-hidden="true"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity .48s ease, visibility 0s linear .48s !important;
+}
+
+/* A restrained entrance and one slow glass reflection keep the brand screen alive. */
+body.admin-mode #splash:not(.hide) .splash-admin-panel {
+  animation: z28WelcomePanelIn .82s cubic-bezier(.2,.75,.25,1) both !important;
+}
+
+body.admin-mode #splash .splash-admin-panel::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -55%;
+  bottom: -55%;
+  left: -35%;
+  width: 22%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(235,246,255,.11), transparent);
+  transform: skewX(-18deg) translateX(-220%);
+  animation: z28WelcomeGlassSweep 7s cubic-bezier(.4,0,.2,1) 1.2s infinite;
+}
+
+body.admin-mode #splash .splash-admin-status-dot {
+  animation: z28WelcomeStatusPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes z28WelcomeGlassSweep {
+  0%, 18% { transform: skewX(-18deg) translateX(-220%); opacity: 0; }
+  30% { opacity: .85; }
+  48% { transform: skewX(-18deg) translateX(760%); opacity: 0; }
+  100% { transform: skewX(-18deg) translateX(760%); opacity: 0; }
+}
+
+@keyframes z28WelcomeStatusPulse {
+  0%, 100% { opacity: .78; box-shadow: 0 0 0 3px rgba(105,201,158,.09); }
+  50% { opacity: 1; box-shadow: 0 0 0 5px rgba(105,201,158,.13); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.admin-mode #splash .splash-admin-panel {
+    animation: none !important;
+  }
+  body.admin-mode #splash .splash-admin-panel::after,
+  body.admin-mode #splash .splash-admin-status-dot {
+    animation: none !important;
+  }
+}
