@@ -1450,7 +1450,7 @@
   function cacheElements() {
     [
       "app","splash","splash-title","user-loading","loading-title","loading-subtitle",
-      "title","identity","notice","user-welcome-greeting","user-welcome-subtitle","user-welcome-time","user-welcome-avatar","user-language-button","user-language-menu",
+      "title","identity","notice","user-welcome-greeting","user-welcome-subtitle","user-welcome-time","user-welcome-time-label","user-welcome-avatar","user-language-button","user-language-menu",
       "user-verify-card","user-verify-title","user-verify-subtitle","user-verify-lead",
       "user-id-label","user-id-input","user-id-hint","user-confirm",
       "user-no-group-screen","user-no-group-eyebrow","user-no-group-title","user-no-group-message",
@@ -2441,6 +2441,7 @@
     }
     els.identity.textContent = state.verifiedUserId ? userGreeting() : text("startup");
     renderPersonalWelcome();
+    if (els["user-welcome-time-label"]) els["user-welcome-time-label"].textContent = text("welcomeLocalTime");
     applyWorkspaceIdentity();
     if (els["user-selected-group-title"]) {
       var dashboardName = state.dashboard && state.dashboard.selectedGroup
