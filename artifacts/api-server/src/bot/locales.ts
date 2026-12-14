@@ -216,6 +216,9 @@ const zh: LocaleText = {
   adminPanelPrompt: "点击下面的按钮打开管理面板。",
   adminPrivate: "请在 Bot 私聊中打开管理面板。",
   adminMiniAppUnavailable: "管理面板当前不可用，请稍后再试。",
+  userDashboardPrompt: "点击下面的按钮打开个人 Dashboard。",
+  userDashboardPrivate: "请在 Bot 私聊中使用 /mydashboard。",
+  userDashboardUnavailable: "个人 Dashboard 当前不可用，请稍后再试。",
   telegramUi: {
     userMenuButton: "📊 我的面板",
     adminMenuButton: "⚙️ 管理面板",
@@ -228,6 +231,7 @@ const zh: LocaleText = {
   commandMenu: {
     user: [
       { command: "start", description: "开始使用" },
+      { command: "mydashboard", description: "打开个人 Dashboard" },
       { command: "work", description: "上班打卡" },
       { command: "back", description: "回座并结算活动" },
       { command: "eat", description: "吃饭休息" },
@@ -240,6 +244,7 @@ const zh: LocaleText = {
     ],
     admin: [
       { command: "start", description: "开始使用" },
+      { command: "mydashboard", description: "打开个人 Dashboard" },
       { command: "limit", description: "设置活动时间限制" },
       { command: "limits", description: "查看活动时间限制" },
       { command: "countlimit", description: "设置每日活动次数限制" },
@@ -498,6 +503,7 @@ const mm: LocaleText = {
   commandMenu: {
     user: [
       { command: "start", description: "Bot စတင်ရန်" },
+      { command: "mydashboard", description: "My Dashboard ဖွင့်ရန်" },
       { command: "work", description: "အလုပ်စဝင်ရန်" },
       { command: "back", description: "ထိုင်ခုံသို့ပြန်ရန်" },
       { command: "eat", description: "အစားအသောက်နားချိန်" },
@@ -510,6 +516,7 @@ const mm: LocaleText = {
     ],
     admin: [
       { command: "start", description: "Bot စတင်ရန်" },
+      { command: "mydashboard", description: "My Dashboard ဖွင့်ရန်" },
       { command: "limit", description: "Activity အချိန်ကန့်သတ်ချက် သတ်မှတ်ရန်" },
       { command: "limits", description: "Activity အချိန်ကန့်သတ်ချက် ကြည့်ရန်" },
       { command: "countlimit", description: "နေ့စဉ် Activity အကြိမ်ရေ ကန့်သတ်ချက် သတ်မှတ်ရန်" },
@@ -763,6 +770,7 @@ const en: LocaleText = {
   commandMenu: {
     user: [
       { command: "start", description: "Start" },
+      { command: "mydashboard", description: "Open My Dashboard" },
       { command: "work", description: "Start work" },
       { command: "back", description: "Return to seat" },
       { command: "eat", description: "Meal break" },
@@ -775,6 +783,7 @@ const en: LocaleText = {
     ],
     admin: [
       { command: "start", description: "Start" },
+      { command: "mydashboard", description: "Open My Dashboard" },
       { command: "limit", description: "Set activity time limits" },
       { command: "limits", description: "View activity time limits" },
       { command: "countlimit", description: "Set daily activity count limits" },
@@ -788,6 +797,9 @@ const en: LocaleText = {
   adminPanelPrompt: "Tap the button below to open the Admin Panel.",
   adminPrivate: "Please open the Admin Panel in the bot private chat.",
   adminMiniAppUnavailable: "The Admin Panel is currently unavailable. Please try again later.",
+  userDashboardPrompt: "Tap the button below to open your Dashboard.",
+  userDashboardPrivate: "Please use /mydashboard in the bot's private chat.",
+  userDashboardUnavailable: "My Dashboard is currently unavailable. Please try again later.",
   botStats: (privateUsers, groups) => [
     "📊 Bot Statistics",
     "",
