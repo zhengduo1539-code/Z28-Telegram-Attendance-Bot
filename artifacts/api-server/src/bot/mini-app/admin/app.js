@@ -23,6 +23,7 @@
           if (splashHidden) return;
           splashHidden = true;
           splash.classList.add("hide");
+          splash.setAttribute("aria-hidden", "true");
         }, remaining);
       }
 
@@ -33,6 +34,7 @@
         splashHidden = true;
         window.clearTimeout(splashHideTimer);
         splash.classList.add("hide");
+        splash.setAttribute("aria-hidden", "true");
       }, 5500);
 
       function handleStartupFailure(error) {
