@@ -257,7 +257,7 @@ const isTimeoutWarningLine = (line: string): boolean => {
   if (normalized.includes("{timeout_duration}")) return true;
 
   const timeoutDurationLabel =
-    /timeout\\s*(duration|time)|overtime|ကျော်လွန်ချိန်|အချိန်ပို|超时时间|超时时长|超时时间/i.test(line);
+    /timeout\s*(duration|time)|overtime|ကျော်လွန်ချိန်|အချိန်ပို|超时时间|超时时长|超时时间/i.test(line);
   if (timeoutDurationLabel) return true;
 
   return (
@@ -274,9 +274,9 @@ export const renderSettledActivityReplyTemplate = (
   const visibleTemplate = hasTimeout
     ? template
     : template
-        .split(/\\r?\\n/)
+        .split(/\r?\n/)
         .filter((line) => !isTimeoutWarningLine(line))
-        .join("\\n");
+        .join("\n");
   return renderActivityReplyTemplate(visibleTemplate, values);
 };
 
