@@ -17,6 +17,9 @@ type LocaleText = {
   adminPanelPrompt: string;
   adminPrivate: string;
   adminMiniAppUnavailable: string;
+  userDashboardPrompt: string;
+  userDashboardPrivate: string;
+  userDashboardUnavailable: string;
   telegramUi: {
     userMenuButton: string;
     adminMenuButton: string;
@@ -530,6 +533,9 @@ const mm: LocaleText = {
   adminPanelPrompt: "အောက်ပါ button ကိုနှိပ်ပြီး Admin Panel ကိုဖွင့်ပါ။",
   adminPrivate: "ကျေးဇူးပြု၍ Bot private chat ထဲမှ Admin Panel ကိုဖွင့်ပါ။",
   adminMiniAppUnavailable: "Admin Panel ကို လက်ရှိအသုံးမပြုနိုင်သေးပါ။ နောက်မှထပ်ကြိုးစားပါ။",
+  userDashboardPrompt: "အောက်ပါ Button ကိုနှိပ်ပြီး My Dashboard ကိုဖွင့်ပါ။",
+  userDashboardPrivate: "ကျေးဇူးပြု၍ /mydashboard ကို Bot private chat ထဲတွင် အသုံးပြုပါ။",
+  userDashboardUnavailable: "My Dashboard ကို လက်ရှိအသုံးမပြုနိုင်သေးပါ။ နောက်မှထပ်ကြိုးစားပါ။",
   botStats: (privateUsers, groups) => [
     "📊 Bot Statistics",
     "",
