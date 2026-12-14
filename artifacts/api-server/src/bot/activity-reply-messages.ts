@@ -305,7 +305,7 @@ export const renderActivityReplyTemplate = (
   // Group-specific and legacy custom templates may contain plain labels instead
   // of formatting markers. Apply Telegram HTML bold to those labels as well.
   return formatted.replace(
-    /(^|\\n)([^<\\n]*?:)(?=\\s|$)/g,
+    /(^|\n)([^<\n]*?:)(?=\s|$)/g,
     (_match, lineBreak: string, label: string) => `${lineBreak}<b>${label}</b>`,
   );
 };
