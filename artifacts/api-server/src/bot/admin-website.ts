@@ -360,6 +360,104 @@ html.z28-website-mode #splash .welcome-progress span{
 @media(max-width:1100px){html.z28-website-mode #admin-shell{grid-template-columns:200px minmax(0,1fr)!important;gap:14px!important}html.z28-website-mode .admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:800px){html.z28-website-mode body{padding:12px!important}html.z28-website-mode #admin-shell{grid-template-columns:1fr!important;gap:12px!important}html.z28-website-mode .admin-sidebar{position:relative!important;top:auto!important;height:auto!important;min-height:0!important;padding:12px!important}html.z28-website-mode .admin-brand{padding:2px 4px 12px!important;margin-bottom:12px!important}html.z28-website-mode .admin-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}html.z28-website-mode .admin-nav-label{grid-column:1/-1!important;margin:0 5px 4px!important}html.z28-website-mode .admin-nav-item{min-height:38px!important;padding:0 8px!important;font-size:10px!important}html.z28-website-mode .admin-sidebar-footer{margin-top:12px!important;padding-top:10px!important}html.z28-website-mode .admin-header{padding:15px!important}}
 @media(max-width:540px){html.z28-website-mode body{padding:8px!important}html.z28-website-mode .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}html.z28-website-mode .admin-header{align-items:flex-start!important;flex-direction:column!important;gap:12px!important;padding:14px!important}html.z28-website-mode .admin-header-actions{width:100%!important;justify-content:flex-end!important;flex-wrap:wrap!important}html.z28-website-mode .admin-session{margin-right:auto!important}html.z28-website-mode .admin-kpis{gap:8px!important}html.z28-website-mode .admin-kpi{min-height:112px!important;padding:12px!important}html.z28-website-mode .admin-kpi-value{font-size:22px!important}html.z28-website-mode .admin-folder-tab{padding:0 10px!important;font-size:10px!important}html.z28-website-mode .admin-panel{padding:12px!important;overflow-x:auto!important}}
+/* Z28 dashboard metallic redesign — dark graphite surfaces and silver hierarchy. */
+html.z28-website-mode{color-scheme:dark;--line:rgba(220,229,239,.14);--ink:#edf1f6;--muted:#98a4b2}
+html.z28-website-mode body{
+ background:
+  radial-gradient(ellipse at 72% 0%,rgba(188,202,219,.075),transparent 36%),
+  radial-gradient(ellipse at 8% 92%,rgba(138,151,168,.055),transparent 34%),
+  linear-gradient(145deg,#050607 0%,#0b0e12 52%,#050607 100%)!important;
+ color:#e9edf2!important;
+}
+html.z28-website-mode body:before{content:""!important;display:block!important;position:fixed!important;inset:0!important;z-index:0!important;pointer-events:none!important;opacity:.18!important;background-image:linear-gradient(rgba(225,233,242,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(225,233,242,.035) 1px,transparent 1px)!important;background-size:42px 42px!important;mask-image:linear-gradient(to bottom,black,transparent 90%)!important}
+html.z28-website-mode #app,html.z28-website-mode #admin-shell{position:relative!important;z-index:1!important}
+html.z28-website-mode .admin-sidebar,
+html.z28-website-mode .admin-header,
+html.z28-website-mode .admin-folder-strip,
+html.z28-website-mode .admin-kpi,
+html.z28-website-mode .admin-panel{
+ background:linear-gradient(145deg,rgba(23,27,33,.96),rgba(12,15,19,.97))!important;
+ border:1px solid rgba(221,230,240,.15)!important;
+ box-shadow:0 14px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)!important;
+ color:#e7ecf2!important;
+ backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+}
+html.z28-website-mode .admin-sidebar{border-radius:13px!important}
+html.z28-website-mode .admin-brand{border-bottom-color:rgba(220,229,239,.13)!important}
+html.z28-website-mode .admin-brand-mark{
+ border:1px solid rgba(239,244,250,.34)!important;
+ background:linear-gradient(145deg,#f1f4f7 0%,#9da8b5 48%,#424b56 100%)!important;
+ color:#11151a!important;box-shadow:0 5px 20px rgba(220,230,240,.12)!important;
+}
+html.z28-website-mode .admin-brand-title{color:#f1f4f8!important}
+html.z28-website-mode .admin-brand-sub,
+html.z28-website-mode .admin-nav-label,
+html.z28-website-mode .admin-role-caption{color:#8793a1!important}
+html.z28-website-mode .admin-nav-item{color:#aeb8c4!important;border-radius:8px!important}
+html.z28-website-mode .admin-nav-item:hover{background:rgba(220,230,240,.07)!important;color:#fff!important}
+html.z28-website-mode .admin-nav-item.active{
+ border-color:rgba(226,234,243,.20)!important;
+ background:linear-gradient(100deg,rgba(220,230,240,.13),rgba(220,230,240,.045))!important;
+ color:#f5f7fa!important;box-shadow:inset 2px 0 0 #d7dfe8!important;
+}
+html.z28-website-mode .website-page-mark{border-color:#8995a3!important;background:transparent!important}
+html.z28-website-mode .website-page-link.active .website-page-mark{border-color:#edf2f7!important;background:#dfe6ee!important;box-shadow:0 0 9px rgba(225,235,245,.35)!important}
+html.z28-website-mode .admin-sidebar-footer{border-top-color:rgba(220,229,239,.13)!important}
+html.z28-website-mode .admin-secure-line{color:#cbd4de!important}
+html.z28-website-mode .admin-secure-dot{background:#c8d4df!important;box-shadow:0 0 10px rgba(220,235,248,.3)!important}
+html.z28-website-mode .admin-folder-tab{color:#aab5c1!important;border-radius:7px!important}
+html.z28-website-mode .admin-folder-tab:hover{background:rgba(220,230,240,.07)!important;color:#fff!important}
+html.z28-website-mode .admin-folder-tab.active{border-color:rgba(226,234,243,.19)!important;background:rgba(220,230,240,.12)!important;color:#f4f6f9!important}
+html.z28-website-mode .admin-eyebrow{color:#9aa6b4!important}
+html.z28-website-mode .admin-heading{color:#f1f4f8!important}
+html.z28-website-mode .admin-heading-sub{color:#9aa6b4!important}
+html.z28-website-mode .admin-session{background:rgba(255,255,255,.035)!important;border-color:rgba(220,229,239,.16)!important}
+html.z28-website-mode .admin-avatar{background:linear-gradient(145deg,#e8edf2,#8d99a7)!important;color:#171b20!important}
+html.z28-website-mode .admin-session-name{color:#edf1f6!important}
+html.z28-website-mode .admin-session-role{color:#929eac!important}
+html.z28-website-mode .admin-notification-button,
+html.z28-website-mode .admin-refresh,
+html.z28-website-mode .z28-website-logout{
+ background:rgba(255,255,255,.035)!important;border-color:rgba(220,229,239,.18)!important;color:#dce3eb!important;border-radius:8px!important;
+}
+html.z28-website-mode .admin-notification-button:hover,
+html.z28-website-mode .admin-refresh:hover,
+html.z28-website-mode .z28-website-logout:hover{background:rgba(220,230,240,.12)!important;color:#fff!important;border-color:rgba(235,242,249,.34)!important}
+html.z28-website-mode .admin-notification-panel{background:#11161c!important;border-color:rgba(220,229,239,.18)!important;color:#e9eef4!important}
+html.z28-website-mode .admin-kpi,html.z28-website-mode .admin-panel{border-radius:12px!important}
+html.z28-website-mode .admin-kpi{position:relative!important;overflow:hidden!important;min-height:132px!important}
+html.z28-website-mode .admin-kpi:before{content:""!important;position:absolute!important;inset:0 0 auto!important;height:1px!important;background:linear-gradient(90deg,transparent,rgba(240,245,250,.42),transparent)!important}
+html.z28-website-mode .admin-kpi-icon{background:linear-gradient(145deg,rgba(231,238,246,.14),rgba(231,238,246,.035))!important;border-color:rgba(220,230,240,.17)!important;color:#dce4ed!important;border-radius:9px!important}
+html.z28-website-mode .admin-kpi-label{color:#9da9b7!important}
+html.z28-website-mode .admin-kpi-value{color:#f3f6f9!important;text-shadow:0 2px 14px rgba(220,230,240,.08)!important}
+html.z28-website-mode .admin-kpi-note{color:#8996a4!important}
+html.z28-website-mode .admin-panel-title{color:#edf1f6!important}
+html.z28-website-mode .admin-panel-sub{color:#96a2b0!important}
+html.z28-website-mode input,html.z28-website-mode select,html.z28-website-mode textarea{
+ background:rgba(3,5,8,.58)!important;border-color:rgba(220,230,240,.19)!important;color:#edf2f7!important;border-radius:8px!important;
+}
+html.z28-website-mode input:focus,html.z28-website-mode select:focus,html.z28-website-mode textarea:focus{border-color:#b9c5d2!important;box-shadow:0 0 0 3px rgba(210,222,235,.11)!important}
+html.z28-website-mode input::placeholder,html.z28-website-mode textarea::placeholder{color:#778493!important}
+html.z28-website-mode .admin-save,html.z28-website-mode button.save,html.z28-website-mode button.refresh{
+ border:1px solid rgba(245,248,252,.48)!important;border-radius:8px!important;
+ background:linear-gradient(180deg,#f0f3f6 0%,#b8c2cd 48%,#7e8996 100%)!important;color:#11161c!important;
+ box-shadow:0 6px 18px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.75)!important;
+}
+html.z28-website-mode .admin-save:hover,html.z28-website-mode button.save:hover{background:linear-gradient(180deg,#fff,#cbd4de)!important}
+html.z28-website-mode table{border-color:rgba(220,230,240,.12)!important}
+html.z28-website-mode th{background:rgba(230,238,246,.055)!important;border-bottom-color:rgba(220,230,240,.15)!important;color:#9eabb9!important}
+html.z28-website-mode td{background:transparent!important;border-bottom-color:rgba(220,230,240,.09)!important;color:#c3ccd6!important}
+html.z28-website-mode tr:hover td{background:rgba(220,230,240,.045)!important}
+html.z28-website-mode .notice{background:rgba(220,230,240,.08)!important;border:1px solid rgba(220,230,240,.16)!important;color:#e8edf3!important}
+html.z28-website-mode #notice{color:#e8edf3!important}
+html.z28-website-mode .admin-section{scroll-margin-top:20px!important}
+html.z28-website-mode button:focus-visible{outline:2px solid #d9e2eb!important;outline-offset:3px!important}
+@media(max-width:800px){
+ html.z28-website-mode .admin-sidebar{background:linear-gradient(145deg,rgba(23,27,33,.98),rgba(10,13,17,.98))!important}
+ html.z28-website-mode .admin-nav-item.active{box-shadow:inset 2px 0 0 #d7dfe8!important}
+}
+@media(prefers-reduced-motion:reduce){html.z28-website-mode *{scroll-behavior:auto!important;transition:none!important}}
+
 `;
   const dashboardHtml = assembleMiniApp(adminIndex, adminCss, bootstrap + websiteJs);
   const withLogout = dashboardHtml.replace('<div class="admin-session">', '<button class="z28-website-logout" id="z28-website-logout" type="button" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign out</span></button><div class="admin-session">');
