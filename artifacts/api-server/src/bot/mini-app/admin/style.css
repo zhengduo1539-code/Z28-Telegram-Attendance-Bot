@@ -5516,6 +5516,8 @@ body.admin-mode .admin-automation::before {
 
 
 /* Z28 Admin welcome — focused Liquid Glass brand entrance */
+.splash-admin { display: none; }
+
 body.admin-mode #splash {
   display: flex !important;
   align-items: center;
@@ -5611,13 +5613,18 @@ body.admin-mode #splash .splash-admin-panel {
 body.admin-mode #splash .splash-admin-panel::before {
   content: "";
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   inset: 0;
   pointer-events: none;
   border-radius: inherit;
   background:
     radial-gradient(ellipse 90% 35% at 50% -12%, rgba(255,255,255,.20), transparent 70%),
     linear-gradient(115deg, rgba(255,255,255,.065), transparent 30%, transparent 72%, rgba(133,191,244,.045));
+}
+
+body.admin-mode #splash .splash-admin-panel > * {
+  position: relative;
+  z-index: 1;
 }
 
 body.admin-mode #splash .splash-admin-platform {
