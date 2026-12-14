@@ -1000,6 +1000,25 @@ export class CommandHandler {
         }
         break;
       }
+      case "mydashboard": {
+        if (message.chat.type !== "private") {
+          response = text.userDashboardPrivate;
+          break;
+        }
+        if (!this.config.userMiniAppUrl) {
+          response = text.userDashboardUnavailable;
+          break;
+        }
+        response = text.userDashboardPrompt;
+        markup = {
+          inline_keyboard: [[{
+            text: text.telegramUi.userMenuButton,
+            style: "primary",
+            web_app: { url: this.config.userMiniAppUrl },
+          }]],
+        };
+        break;
+      }
       case "admin": {
         const isConfiguredAdmin =
           this.config.botOwnerId === profile.userId ||
@@ -1211,14 +1230,7 @@ export class CommandHandler {
       this.config.botOwnerId === userId || this.config.adminIds.includes(userId);
 
     if (message.chat.type === "private") {
-      await this.ensurePrivateMenuButton(
-        message.chat.id,
-        userId,
-        locale,
-        isConfiguredAdmin
-          ? this.config.adminMiniAppUrl
-          : this.config.userMiniAppUrl,
-      );
+      await this.ensurePrivateMenuButton(message.chat.id, userId, locale);
     }
 
     const text = getLocale(locale);
@@ -1258,27 +1270,14 @@ export class CommandHandler {
 
   private async ensurePrivateMenuButton(
     chatId: number,
-    userId: number,
-    locale: Locale,
-    miniAppUrl: string | undefined,
+    _userId: number,
+    _locale: Locale,
   ): Promise<void> {
-    const isConfiguredAdmin =
-      this.config.botOwnerId === userId || this.config.adminIds.includes(userId);
-    const scopeKey = `private:${chatId}:${isConfiguredAdmin && miniAppUrl ? "admin" : "default"}:${locale}`;
+    const scopeKey = `private:${chatId}:commands`;
     if (this.privateMenuButtonScopes.has(scopeKey)) return;
 
     try {
-      if (miniAppUrl) {
-        await this.telegram.setChatMenuButton(chatId, {
-          type: "web_app",
-          text: isConfiguredAdmin
-            ? getLocale(locale).telegramUi.adminMenuButton
-            : getLocale(locale).telegramUi.userMenuButton,
-          web_app: { url: miniAppUrl },
-        });
-      } else {
-        await this.telegram.setChatMenuButton(chatId);
-      }
+      await this.telegram.setChatMenuButton(chatId, { type: "commands" });
       this.privateMenuButtonScopes.add(scopeKey);
     } catch {
       // Menu-button configuration must not interrupt normal bot handling.
