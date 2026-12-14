@@ -266,6 +266,97 @@ html.z28-website-mode td{padding:11px!important;border-bottom:1px solid #edf0f3!
 html.z28-website-mode tr:hover td{background:#fafbfc!important}
 html.z28-website-mode .notice{border-radius:7px!important}
 html.z28-website-mode #splash{background:#f7f8fa!important}
+
+/* Admin welcome screen: match the approved black and silver login identity. */
+html.z28-website-mode #splash{
+  background:
+    radial-gradient(ellipse at 50% 46%,rgba(218,228,240,.105) 0%,rgba(104,118,135,.045) 26%,transparent 58%),
+    radial-gradient(ellipse at 50% 100%,rgba(165,179,195,.055),transparent 48%),
+    linear-gradient(145deg,#020304 0%,#090b0e 48%,#010203 100%)!important;
+  color:#f2f5f8!important;
+}
+html.z28-website-mode #splash::before{
+  opacity:.30!important;
+  background:
+    linear-gradient(rgba(210,220,232,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(210,220,232,.055) 1px,transparent 1px)!important;
+  background-size:38px 38px!important;
+}
+html.z28-website-mode #splash::after{
+  background:radial-gradient(circle,rgba(218,228,240,.12) 0%,rgba(145,158,174,.055) 35%,transparent 72%)!important;
+}
+html.z28-website-mode #splash .welcome-topbar,
+html.z28-website-mode #splash .welcome-footer{border-color:rgba(225,232,240,.14)!important}
+html.z28-website-mode #splash .welcome-brand-symbol{
+  border-color:rgba(235,241,248,.34)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(120,132,146,.08) 58%,rgba(255,255,255,.035))!important;
+  color:#f4f6f9!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.42),0 0 24px rgba(220,230,240,.07)!important;
+}
+html.z28-website-mode #splash .welcome-brand-copy strong,
+html.z28-website-mode #splash .welcome-title{color:#f3f5f8!important}
+html.z28-website-mode #splash .welcome-brand-copy small,
+html.z28-website-mode #splash .welcome-environment,
+html.z28-website-mode #splash .welcome-kicker,
+html.z28-website-mode #splash .welcome-description{color:#aab4c0!important}
+html.z28-website-mode #splash .welcome-environment-dot,
+html.z28-website-mode #splash .welcome-loading-state i{
+  background:#d9e0e8!important;
+  box-shadow:0 0 0 4px rgba(220,230,240,.08),0 0 12px rgba(230,238,246,.35)!important;
+}
+html.z28-website-mode #splash .welcome-visual-glow{
+  background:radial-gradient(circle,rgba(210,221,234,.19) 0%,rgba(135,148,164,.075) 43%,transparent 73%)!important;
+}
+html.z28-website-mode #splash .welcome-orbit{border-color:rgba(218,228,239,.16)!important}
+html.z28-website-mode #splash .welcome-orbit-outer{border-top-color:rgba(245,248,252,.78)!important;border-right-color:rgba(210,220,232,.28)!important}
+html.z28-website-mode #splash .welcome-orbit-middle{border-color:rgba(220,229,239,.18)!important}
+html.z28-website-mode #splash .welcome-orbit-inner{
+  border-color:rgba(231,238,246,.19)!important;
+  box-shadow:0 0 36px rgba(220,230,240,.08),inset 0 0 30px rgba(220,230,240,.045)!important;
+}
+html.z28-website-mode #splash .welcome-orbit-outer i{
+  border-color:#f0f3f7!important;background:#aeb8c4!important;
+  box-shadow:0 0 15px rgba(235,241,248,.62)!important;
+}
+html.z28-website-mode #splash .welcome-orbit-middle i{background:#dce3eb!important;box-shadow:0 0 13px rgba(235,241,248,.5)!important}
+html.z28-website-mode #splash .welcome-crosshair{background:rgba(215,225,236,.12)!important}
+html.z28-website-mode #splash .welcome-core{
+  border-color:rgba(237,243,249,.34)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.035) 42%,rgba(130,143,158,.12)),rgba(8,10,13,.88)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 44px rgba(220,230,240,.09),0 22px 65px rgba(0,0,0,.52),0 0 70px rgba(220,230,240,.10)!important;
+}
+html.z28-website-mode #splash .welcome-core::before{border-color:rgba(235,241,248,.13)!important}
+html.z28-website-mode #splash .welcome-core-mark{
+  color:transparent!important;
+  background:linear-gradient(180deg,#fff 0%,#dce3eb 28%,#8e9aa8 54%,#f0f3f7 76%,#9ba7b5 100%)!important;
+  background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;
+  filter:drop-shadow(0 4px 12px rgba(225,235,245,.18))!important;
+}
+html.z28-website-mode #splash .welcome-core-caption,
+html.z28-website-mode #splash .welcome-visual-index,
+html.z28-website-mode #splash .welcome-footer-meta{color:#8995a3!important}
+html.z28-website-mode #splash .welcome-kicker-index{
+  border-color:rgba(226,234,243,.25)!important;background:rgba(215,225,236,.07)!important;color:#e3e9f0!important;
+}
+html.z28-website-mode #splash .welcome-title span{
+  background:linear-gradient(105deg,#fff 4%,#c5ced9 48%,#eef2f6 88%)!important;
+  background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;
+}
+html.z28-website-mode #splash .welcome-capabilities{color:#a0abb8!important}
+html.z28-website-mode #splash .welcome-capabilities span::before{
+  background:#d7dfe8!important;box-shadow:0 0 8px rgba(220,230,240,.30)!important;
+}
+html.z28-website-mode #splash .welcome-loading-row,
+html.z28-website-mode #splash .welcome-loading-state{color:#aab4c0!important}
+html.z28-website-mode #splash .welcome-progress{background:rgba(215,225,236,.13)!important}
+html.z28-website-mode #splash .welcome-progress span{
+  background:linear-gradient(90deg,rgba(210,220,232,.12),#f0f3f7,rgba(210,220,232,.12))!important;
+  box-shadow:0 0 12px rgba(230,238,246,.32)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html.z28-website-mode #splash::before,html.z28-website-mode #splash::after{animation:none!important}
+}
+
 @media(max-width:1100px){html.z28-website-mode #admin-shell{grid-template-columns:200px minmax(0,1fr)!important;gap:14px!important}html.z28-website-mode .admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:800px){html.z28-website-mode body{padding:12px!important}html.z28-website-mode #admin-shell{grid-template-columns:1fr!important;gap:12px!important}html.z28-website-mode .admin-sidebar{position:relative!important;top:auto!important;height:auto!important;min-height:0!important;padding:12px!important}html.z28-website-mode .admin-brand{padding:2px 4px 12px!important;margin-bottom:12px!important}html.z28-website-mode .admin-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}html.z28-website-mode .admin-nav-label{grid-column:1/-1!important;margin:0 5px 4px!important}html.z28-website-mode .admin-nav-item{min-height:38px!important;padding:0 8px!important;font-size:10px!important}html.z28-website-mode .admin-sidebar-footer{margin-top:12px!important;padding-top:10px!important}html.z28-website-mode .admin-header{padding:15px!important}}
 @media(max-width:540px){html.z28-website-mode body{padding:8px!important}html.z28-website-mode .admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}html.z28-website-mode .admin-header{align-items:flex-start!important;flex-direction:column!important;gap:12px!important;padding:14px!important}html.z28-website-mode .admin-header-actions{width:100%!important;justify-content:flex-end!important;flex-wrap:wrap!important}html.z28-website-mode .admin-session{margin-right:auto!important}html.z28-website-mode .admin-kpis{gap:8px!important}html.z28-website-mode .admin-kpi{min-height:112px!important;padding:12px!important}html.z28-website-mode .admin-kpi-value{font-size:22px!important}html.z28-website-mode .admin-folder-tab{padding:0 10px!important;font-size:10px!important}html.z28-website-mode .admin-panel{padding:12px!important;overflow-x:auto!important}}
