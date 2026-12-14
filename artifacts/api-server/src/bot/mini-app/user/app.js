@@ -416,6 +416,14 @@
       groupOptionsSub: "Select a group to open its dashboard.",
       groupMembers: "Group members",
       memberActive: "Member active",
+      todayAttendanceTitle: "Today's Attendance",
+      todayAttendanceSub: "Your activity summary for today.",
+      todayAttendanceCount: "Completed activities today",
+      todayAttendanceCurrent: "Current activity",
+      todayAttendanceStatus: "Activity status",
+      todayAttendanceNone: "None",
+      todayAttendanceInProgress: "In progress",
+      todayAttendanceIdle: "No activity in progress",
       groupConfiguration: "GROUP CONFIGURATION",
       settingsTitle: "Activity settings",
       settingsSub: "Manage limits for this group.",
@@ -766,6 +774,14 @@
       groupOptionsSub: "Dashboard ဖွင့်ရန် Group တစ်ခုကိုရွေးပါ။",
       groupMembers: "Group member များ",
       memberActive: "လက်ရှိ Active member",
+      todayAttendanceTitle: "ယနေ့ Attendance",
+      todayAttendanceSub: "ယနေ့အတွက် သင့် Activity အကျဉ်းချုပ်။",
+      todayAttendanceCount: "ယနေ့ပြီးဆုံးခဲ့သော Activity",
+      todayAttendanceCurrent: "လက်ရှိ Activity",
+      todayAttendanceStatus: "Activity အခြေအနေ",
+      todayAttendanceNone: "မရှိပါ",
+      todayAttendanceInProgress: "လုပ်ဆောင်နေသည်",
+      todayAttendanceIdle: "လက်ရှိလုပ်ဆောင်နေသော Activity မရှိပါ",
       groupConfiguration: "GROUP CONFIGURATION",
       settingsTitle: "Activity settings",
       settingsSub: "ဤ Group အတွက် limit များကို စီမံပါ။",
@@ -1115,6 +1131,14 @@
       groupOptionsSub: "选择一个群组以打开其仪表板。",
       groupMembers: "群组成员",
       memberActive: "活跃成员",
+      todayAttendanceTitle: "今日考勤",
+      todayAttendanceSub: "您今天的活动摘要。",
+      todayAttendanceCount: "今日已完成活动",
+      todayAttendanceCurrent: "当前活动",
+      todayAttendanceStatus: "活动状态",
+      todayAttendanceNone: "无",
+      todayAttendanceInProgress: "进行中",
+      todayAttendanceIdle: "当前没有进行中的活动",
       groupConfiguration: "群组配置",
       settingsTitle: "活动设置",
       settingsSub: "管理此群组的限制。",
@@ -1455,6 +1479,9 @@
       "switch-group","switch-group-label",
       "user-member-count","user-active-count","user-group-member-label",
       "user-member-active-label","settings-title","settings-subtitle",
+      "today-attendance-title","today-attendance-sub","today-attendance-count-label",
+      "today-attendance-current-label","today-attendance-status-label",
+      "today-attendance-count","today-attendance-current","today-attendance-status",
       "user-settings-limits-card","user-settings-counts-card","user-settings-names-card",
       "user-tools-page","user-tools-tab-label","user-tools-title","user-tools-sub",
       "user-tools-directory","user-tools-directory-kicker","user-tools-directory-title","user-tools-directory-sub",
@@ -3541,6 +3568,27 @@
     }
   }
 
+  function renderTodayAttendance(group, activityNames) {
+    var active = group && group.userActive ? group.userActive : null;
+    var count = Number(group && group.userTodayCount);
+    els["today-attendance-title"].textContent = text("todayAttendanceTitle");
+    els["today-attendance-sub"].textContent = text("todayAttendanceSub");
+    els["today-attendance-count-label"].textContent = text("todayAttendanceCount");
+    els["today-attendance-current-label"].textContent = text("todayAttendanceCurrent");
+    els["today-attendance-status-label"].textContent = text("todayAttendanceStatus");
+    els["today-attendance-count"].textContent =
+      Number.isSafeInteger(count) && count >= 0 ? String(count) : "—";
+    els["today-attendance-current"].textContent = active
+      ? activityNameDisplay(active.kind, activityNames || {})
+      : text("todayAttendanceNone");
+    els["today-attendance-status"].textContent = active
+      ? text("todayAttendanceInProgress")
+      : text("todayAttendanceIdle");
+    els["today-attendance-status"].classList.toggle("is-active", Boolean(active));
+    els["today-attendance-status"].classList.toggle("is-idle", !active);
+    els["today-attendance-status"].setAttribute("data-state", active ? "active" : "idle");
+  }
+
   function renderGroupOptions(groups) {
     els["user-group-options-list"].innerHTML = (groups || []).map(function (group) {
       return '<button type="button" class="group-option" data-group-id="' +
@@ -3598,6 +3646,7 @@
     els["user-selected-group-title"].querySelector(".group-dashboard-suffix").textContent =
       text("title");
     updateMetrics(group);
+    renderTodayAttendance(group, data.activityNames || {});
 
     els["user-settings-limits-card"].innerHTML =
       renderSettingCard("duration", data.activityLimits || DEFAULTS.duration, group.id);
