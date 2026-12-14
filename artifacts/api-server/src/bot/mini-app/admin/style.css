@@ -5515,56 +5515,64 @@ body.admin-mode .admin-automation::before {
 }
 
 
-/* Z28 Admin welcome — focused Liquid Glass brand entrance */
+/* Z28 Admin welcome — full-screen motion identity */
 .splash-admin { display: none; }
 
 body.admin-mode #splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
   display: flex !important;
-  align-items: center;
-  justify-content: center;
-  padding:
-    max(24px, env(safe-area-inset-top))
-    max(18px, env(safe-area-inset-right))
-    max(24px, env(safe-area-inset-bottom))
-    max(18px, env(safe-area-inset-left));
+  align-items: stretch;
+  justify-content: stretch;
   overflow: hidden;
   isolation: isolate;
+  padding:
+    max(30px, env(safe-area-inset-top))
+    max(30px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(30px, env(safe-area-inset-left));
   background:
-    radial-gradient(ellipse 50% 42% at 50% 43%, rgba(72,128,207,.19), transparent 72%),
-    radial-gradient(ellipse 30% 28% at 14% 12%, rgba(73,135,197,.09), transparent 78%),
-    radial-gradient(ellipse 36% 32% at 88% 86%, rgba(60,119,158,.08), transparent 76%),
-    linear-gradient(152deg, #070e19 0%, #0a1626 52%, #070d17 100%) !important;
+    radial-gradient(ellipse 48% 54% at 20% 50%, rgba(31,91,150,.20), transparent 72%),
+    radial-gradient(ellipse 38% 44% at 82% 22%, rgba(42,103,159,.13), transparent 74%),
+    linear-gradient(128deg, #07111e 0%, #091827 48%, #060f1b 100%) !important;
   animation: none !important;
   opacity: 1;
   visibility: visible;
-  transition: opacity .55s ease, visibility .55s ease;
+  transition: opacity .48s ease, visibility .48s ease;
 }
 
 body.admin-mode #splash::before {
-  inset: 0;
+  content: "";
+  position: absolute;
   z-index: 0;
-  opacity: .16;
-  transform: none;
+  inset: -12%;
+  border: 0;
   border-radius: 0;
+  opacity: .14;
   filter: none;
+  transform: none;
   background:
-    linear-gradient(rgba(190,218,249,.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(190,218,249,.055) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 0%, transparent 78%);
-  animation: none !important;
+    linear-gradient(rgba(168,201,236,.085) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168,201,236,.085) 1px, transparent 1px);
+  background-size: 58px 58px;
+  mask-image: radial-gradient(ellipse at 50% 48%, #000 0%, transparent 76%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 48%, #000 0%, transparent 76%);
+  animation: z28WelcomeGridDrift 34s linear infinite;
 }
 
 body.admin-mode #splash::after {
+  content: "";
+  position: absolute;
   z-index: 0;
-  width: min(78vw, 660px);
-  height: min(78vw, 660px);
-  border: 1px solid rgba(174,211,255,.075);
+  width: min(90vw, 980px);
+  height: min(90vw, 980px);
+  border: 1px solid rgba(157,197,239,.055);
+  border-radius: 50%;
   background:
-    radial-gradient(circle, rgba(87,145,218,.075) 0%, rgba(54,105,170,.035) 38%, transparent 70%);
+    radial-gradient(circle, rgba(54,123,191,.12) 0%, rgba(34,88,145,.055) 35%, transparent 69%);
   filter: none;
-  animation: none !important;
+  animation: z28WelcomeAmbient 12s ease-in-out infinite alternate;
 }
 
 body.admin-mode #splash .splash-default {
@@ -5575,268 +5583,617 @@ body.admin-mode #splash .splash-admin {
   position: relative;
   z-index: 1;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 23px;
   width: 100%;
   min-height: 100%;
-  min-height: 100svh;
-  padding: 20px 0;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0;
 }
 
-body.admin-mode #splash .splash-admin-panel {
+body.admin-mode #splash .welcome-shell {
   position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: min(590px, 100%);
-  padding: clamp(34px, 6vw, 58px) clamp(22px, 7vw, 64px) clamp(30px, 5vw, 48px);
-  overflow: hidden;
-  border: 1px solid rgba(210,231,255,.19);
-  border-top-color: rgba(235,246,255,.34);
-  border-radius: 30px;
-  background:
-    linear-gradient(145deg, rgba(255,255,255,.105) 0%, rgba(255,255,255,.045) 38%, rgba(122,166,220,.035) 100%),
-    rgba(13,27,45,.72);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.22),
-    inset 1px 0 0 rgba(255,255,255,.055),
-    0 24px 70px rgba(0,0,0,.34),
-    0 3px 12px rgba(0,0,0,.18);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  backdrop-filter: blur(24px) saturate(150%);
-  animation: z28WelcomePanelIn .72s cubic-bezier(.2,.75,.25,1) both;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(1220px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
 }
 
-body.admin-mode #splash .splash-admin-panel::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  background:
-    radial-gradient(ellipse 90% 35% at 50% -12%, rgba(255,255,255,.20), transparent 70%),
-    linear-gradient(115deg, rgba(255,255,255,.065), transparent 30%, transparent 72%, rgba(133,191,244,.045));
-}
-
-body.admin-mode #splash .splash-admin-panel > * {
-  position: relative;
-  z-index: 1;
-}
-
-body.admin-mode #splash .splash-admin-platform {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: #b5c9e3;
-  font-size: 9px;
-  font-weight: 760;
-  letter-spacing: .19em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-body.admin-mode #splash .splash-admin-platform span {
-  display: inline-block;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #8db8ef;
-  box-shadow: 0 0 8px rgba(141,184,239,.35);
-}
-
-body.admin-mode #splash .splash-admin-eyebrow {
-  margin-top: clamp(32px, 5vw, 48px);
-  color: #a8bdd7;
-  font-size: 10px;
-  font-weight: 720;
-  letter-spacing: .24em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-body.admin-mode #splash .splash-admin-wordmark {
-  margin: 6px 0 0;
-  color: #f4f8ff;
-  background: linear-gradient(180deg, #ffffff 0%, #e4efff 43%, #9abce9 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: clamp(88px, 17vw, 132px);
-  font-weight: 820;
-  letter-spacing: -.095em;
-  line-height: .86;
-  padding-right: .095em;
-  text-shadow: none;
-  filter: drop-shadow(0 8px 22px rgba(96,151,222,.18));
-}
-
-body.admin-mode #splash .splash-admin-divider {
-  position: relative;
-  width: 118px;
-  height: 1px;
-  margin: 24px 0 22px;
-  background: linear-gradient(90deg, transparent, rgba(170,203,244,.34), transparent);
-}
-
-body.admin-mode #splash .splash-admin-divider span {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 24px;
-  height: 2px;
-  border-radius: 2px;
-  background: #9fc6f6;
-  box-shadow: 0 0 12px rgba(126,177,236,.35);
-  transform: translate(-50%, -50%);
-}
-
-body.admin-mode #splash .splash-admin-heading {
-  color: #f1f5fb;
-  font-size: clamp(15px, 2.8vw, 18px);
-  font-weight: 740;
-  letter-spacing: .17em;
-  line-height: 1.35;
-  text-align: center;
-}
-
-body.admin-mode #splash .splash-admin-description {
-  max-width: 390px;
-  margin: 10px 0 0;
-  color: #a8b8cd;
-  font-size: 12px;
-  font-weight: 450;
-  letter-spacing: .01em;
-  line-height: 1.7;
-  text-align: center;
-}
-
-body.admin-mode #splash .splash-admin-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 34px;
-  margin-top: 30px;
-  padding: 0 13px;
-  border: 1px solid rgba(176,208,241,.16);
-  border-radius: 999px;
-  background: rgba(7,18,32,.34);
-  color: #bdcce0;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .12em;
-}
-
-body.admin-mode #splash .splash-admin-status-dot {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
-  border-radius: 50%;
-  background: #69c99e;
-  box-shadow: 0 0 0 3px rgba(105,201,158,.10);
-}
-
-body.admin-mode #splash .splash-admin-footer {
-  position: relative;
-  z-index: 1;
+body.admin-mode #splash .welcome-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  width: min(590px, 100%);
-  padding: 0 5px;
-  color: #7589a3;
+  min-height: 64px;
+  border-bottom: 1px solid rgba(183,210,241,.12);
+  animation: z28WelcomeFadeUp .7s cubic-bezier(.2,.75,.25,1) .04s both;
+}
+
+body.admin-mode #splash .welcome-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+body.admin-mode #splash .welcome-brand-symbol {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid rgba(195,220,250,.27);
+  border-radius: 11px;
+  background: linear-gradient(145deg, rgba(180,215,255,.15), rgba(57,105,157,.08));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 5px 20px rgba(0,0,0,.16);
+  color: #f1f7ff;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.08em;
+}
+
+body.admin-mode #splash .welcome-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+body.admin-mode #splash .welcome-brand-copy strong {
+  color: #f2f7ff;
+  font-size: 14px;
+  font-weight: 790;
+  letter-spacing: .14em;
+  line-height: 1;
+}
+
+body.admin-mode #splash .welcome-brand-copy small {
+  color: #8096b1;
   font-size: 8px;
-  font-weight: 690;
+  font-weight: 720;
   letter-spacing: .16em;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
-@keyframes z28WelcomePanelIn {
-  from { opacity: 0; transform: translateY(12px) scale(.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+body.admin-mode #splash .welcome-environment {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #a9bad0;
+  font-size: 9px;
+  font-weight: 720;
+  letter-spacing: .15em;
+  white-space: nowrap;
 }
 
-@media (max-width: 560px) {
-  body.admin-mode #splash .splash-admin { gap: 17px; }
-  body.admin-mode #splash .splash-admin-panel {
-    width: min(440px, 100%);
-    padding: 38px 22px 32px;
-    border-radius: 24px;
+body.admin-mode #splash .welcome-environment-dot,
+body.admin-mode #splash .welcome-loading-state i {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #79d4ae;
+  box-shadow: 0 0 0 4px rgba(121,212,174,.09);
+  animation: z28WelcomeDot 2.4s ease-in-out infinite;
+}
+
+body.admin-mode #splash .welcome-stage {
+  display: grid;
+  grid-template-columns: minmax(300px, .95fr) minmax(340px, 1.05fr);
+  align-items: center;
+  gap: clamp(42px, 8vw, 112px);
+  padding: clamp(34px, 6vh, 66px) clamp(8px, 3vw, 42px);
+}
+
+body.admin-mode #splash .welcome-visual {
+  position: relative;
+  width: min(100%, 448px);
+  aspect-ratio: 1;
+  justify-self: center;
+  isolation: isolate;
+  animation: z28WelcomeVisualIn .95s cubic-bezier(.2,.78,.22,1) .13s both;
+}
+
+body.admin-mode #splash .welcome-visual-glow {
+  position: absolute;
+  inset: 15%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(63,134,204,.25) 0%, rgba(36,96,158,.11) 43%, transparent 73%);
+  filter: blur(12px);
+  animation: z28WelcomeGlow 7s ease-in-out infinite alternate;
+}
+
+body.admin-mode #splash .welcome-orbit {
+  position: absolute;
+  border: 1px solid rgba(168,204,242,.13);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+body.admin-mode #splash .welcome-orbit-outer {
+  inset: 3%;
+  border-top-color: rgba(166,213,255,.72);
+  border-right-color: rgba(142,190,237,.26);
+  animation: z28WelcomeOrbit 34s linear infinite;
+}
+
+body.admin-mode #splash .welcome-orbit-middle {
+  inset: 14%;
+  border-style: dashed;
+  border-color: rgba(164,198,235,.16);
+  animation: z28WelcomeOrbitReverse 46s linear infinite;
+}
+
+body.admin-mode #splash .welcome-orbit-inner {
+  inset: 25%;
+  border-color: rgba(177,212,250,.15);
+  box-shadow: 0 0 36px rgba(77,143,205,.06), inset 0 0 30px rgba(90,153,214,.045);
+}
+
+body.admin-mode #splash .welcome-orbit-outer i {
+  position: absolute;
+  top: 12%;
+  left: 15%;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #c8e3ff;
+  border-radius: 50%;
+  background: #6aa7e7;
+  box-shadow: 0 0 15px rgba(116,178,241,.72);
+}
+
+body.admin-mode #splash .welcome-orbit-middle i {
+  position: absolute;
+  right: 8%;
+  bottom: 19%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b5d8ff;
+  box-shadow: 0 0 13px rgba(149,197,247,.68);
+}
+
+body.admin-mode #splash .welcome-crosshair {
+  position: absolute;
+  z-index: -1;
+  background: rgba(171,204,238,.11);
+}
+
+body.admin-mode #splash .welcome-crosshair-horizontal {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+body.admin-mode #splash .welcome-crosshair-vertical {
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+}
+
+body.admin-mode #splash .welcome-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: 43%;
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(210,231,255,.25);
+  border-radius: 32%;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.025) 42%, rgba(69,126,184,.10)),
+    rgba(10,28,48,.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 0 44px rgba(94,157,219,.10),
+    0 22px 65px rgba(0,0,0,.35),
+    0 0 70px rgba(53,118,185,.14);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  transform: translate(-50%, -50%);
+  animation: z28WelcomeCoreFloat 6.5s ease-in-out infinite;
+}
+
+body.admin-mode #splash .welcome-core::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(206,229,255,.10);
+  border-radius: 27%;
+}
+
+body.admin-mode #splash .welcome-core-mark {
+  position: relative;
+  padding-right: .12em;
+  color: #f2f8ff;
+  font-size: clamp(46px, 7vw, 76px);
+  font-weight: 840;
+  letter-spacing: -.105em;
+  line-height: .9;
+  text-shadow: 0 5px 22px rgba(93,158,227,.22);
+}
+
+body.admin-mode #splash .welcome-core-caption {
+  margin-top: 13px;
+  color: #91abc9;
+  font-size: 8px;
+  font-weight: 760;
+  letter-spacing: .19em;
+}
+
+body.admin-mode #splash .welcome-visual-index {
+  position: absolute;
+  color: #7189a5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+body.admin-mode #splash .welcome-visual-index-top {
+  top: 7%;
+  right: 7%;
+}
+
+body.admin-mode #splash .welcome-visual-index-bottom {
+  bottom: 8%;
+  left: 8%;
+}
+
+body.admin-mode #splash .welcome-copy {
+  max-width: 570px;
+  animation: z28WelcomeFadeUp .82s cubic-bezier(.2,.75,.25,1) .25s both;
+}
+
+body.admin-mode #splash .welcome-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #9bb3cf;
+  font-size: 10px;
+  font-weight: 760;
+  letter-spacing: .19em;
+}
+
+body.admin-mode #splash .welcome-kicker-index {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgba(163,201,241,.23);
+  border-radius: 8px;
+  background: rgba(98,151,207,.10);
+  color: #d4e8ff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: .03em;
+}
+
+body.admin-mode #splash .welcome-title {
+  margin: 23px 0 0;
+  color: #f3f7fc;
+  font-size: clamp(54px, 7.4vw, 88px);
+  font-weight: 760;
+  letter-spacing: -.075em;
+  line-height: .99;
+  text-align: left;
+  animation: z28WelcomeHeadingIn .9s cubic-bezier(.2,.75,.25,1) .34s both;
+}
+
+body.admin-mode #splash .welcome-title span {
+  color: #9fc8f4;
+  background: linear-gradient(105deg, #d9ecff 5%, #82b5ed 48%, #b5d8fa 88%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.admin-mode #splash .welcome-description {
+  max-width: 430px;
+  margin: 22px 0 0;
+  color: #a3b3c7;
+  font-size: 15px;
+  font-weight: 450;
+  letter-spacing: .005em;
+  line-height: 1.75;
+  animation: z28WelcomeFadeUp .72s cubic-bezier(.2,.75,.25,1) .53s both;
+}
+
+body.admin-mode #splash .welcome-capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 19px;
+  margin-top: 30px;
+  color: #839ab5;
+  font-size: 8px;
+  font-weight: 740;
+  letter-spacing: .15em;
+  animation: z28WelcomeFadeUp .72s cubic-bezier(.2,.75,.25,1) .66s both;
+}
+
+body.admin-mode #splash .welcome-capabilities span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+body.admin-mode #splash .welcome-capabilities span::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  flex: 0 0 4px;
+  border-radius: 50%;
+  background: #77a8d9;
+  box-shadow: 0 0 8px rgba(119,168,217,.35);
+}
+
+body.admin-mode #splash .welcome-footer {
+  padding-top: 17px;
+  border-top: 1px solid rgba(183,210,241,.12);
+  animation: z28WelcomeFadeUp .72s cubic-bezier(.2,.75,.25,1) .50s both;
+}
+
+body.admin-mode #splash .welcome-loading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #92a8c1;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+
+body.admin-mode #splash .welcome-loading-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #c1d1e4;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+body.admin-mode #splash .welcome-progress {
+  position: relative;
+  height: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(157,190,226,.12);
+}
+
+body.admin-mode #splash .welcome-progress span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(108,164,224,.12), #9ac8f6, rgba(108,164,224,.12));
+  box-shadow: 0 0 12px rgba(135,190,243,.35);
+  animation: z28WelcomeProgress 1.7s cubic-bezier(.6,0,.4,1) infinite;
+}
+
+body.admin-mode #splash .welcome-footer-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 13px;
+  color: #627991;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: .10em;
+}
+
+@keyframes z28WelcomeFadeUp {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes z28WelcomeVisualIn {
+  from { opacity: 0; transform: scale(.94) rotate(-3deg); filter: blur(5px); }
+  to { opacity: 1; transform: scale(1) rotate(0); filter: blur(0); }
+}
+
+@keyframes z28WelcomeHeadingIn {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); letter-spacing: -.045em; filter: blur(5px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); letter-spacing: -.075em; filter: blur(0); }
+}
+
+@keyframes z28WelcomeOrbit { to { transform: rotate(360deg); } }
+@keyframes z28WelcomeOrbitReverse { to { transform: rotate(-360deg); } }
+
+@keyframes z28WelcomeCoreFloat {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -7px; }
+}
+
+@keyframes z28WelcomeGlow {
+  from { opacity: .65; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes z28WelcomeAmbient {
+  from { transform: scale(.92); opacity: .58; }
+  to { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes z28WelcomeGridDrift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(58px, 58px, 0); }
+}
+
+@keyframes z28WelcomeDot {
+  0%, 100% { opacity: .72; box-shadow: 0 0 0 4px rgba(121,212,174,.08); }
+  50% { opacity: 1; box-shadow: 0 0 0 6px rgba(121,212,174,.13); }
+}
+
+@keyframes z28WelcomeProgress {
+  0% { transform: translateX(-115%); }
+  100% { transform: translateX(360%); }
+}
+
+@media (max-width: 760px) {
+  body.admin-mode #splash {
+    padding:
+      max(18px, env(safe-area-inset-top))
+      max(20px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
   }
-  body.admin-mode #splash .splash-admin-eyebrow { margin-top: 34px; }
-  body.admin-mode #splash .splash-admin-divider { margin: 20px 0 18px; }
-  body.admin-mode #splash .splash-admin-status { margin-top: 24px; }
-  body.admin-mode #splash .splash-admin-footer {
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 7px 18px;
+
+  body.admin-mode #splash .welcome-shell {
+    width: min(560px, 100%);
+  }
+
+  body.admin-mode #splash .welcome-topbar {
+    min-height: 54px;
+  }
+
+  body.admin-mode #splash .welcome-brand-symbol {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  body.admin-mode #splash .welcome-environment {
+    font-size: 8px;
+    letter-spacing: .10em;
+  }
+
+  body.admin-mode #splash .welcome-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding: 12px 0 18px;
+  }
+
+  body.admin-mode #splash .welcome-visual {
+    width: min(62vw, 254px);
+  }
+
+  body.admin-mode #splash .welcome-copy {
+    width: 100%;
     text-align: center;
+  }
+
+  body.admin-mode #splash .welcome-kicker {
+    justify-content: center;
+    font-size: 9px;
+  }
+
+  body.admin-mode #splash .welcome-title {
+    margin-top: 14px;
+    font-size: clamp(48px, 12vw, 62px);
+    line-height: .98;
+    text-align: center;
+  }
+
+  body.admin-mode #splash .welcome-description {
+    margin: 13px auto 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  body.admin-mode #splash .welcome-capabilities {
+    justify-content: center;
+    gap: 8px 14px;
+    margin-top: 19px;
+    font-size: 7px;
+  }
+
+  body.admin-mode #splash .welcome-footer {
+    padding-top: 13px;
+  }
+
+  body.admin-mode #splash .welcome-loading-row {
+    font-size: 7px;
+    letter-spacing: .11em;
+  }
+
+  body.admin-mode #splash .welcome-footer-meta {
+    font-size: 7px;
+    letter-spacing: .06em;
+  }
+}
+
+@media (max-width: 390px) {
+  body.admin-mode #splash .welcome-environment span:last-child {
+    display: none;
+  }
+
+  body.admin-mode #splash .welcome-visual {
+    width: min(58vw, 220px);
+  }
+
+  body.admin-mode #splash .welcome-capabilities {
+    gap: 7px 10px;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 760px) {
+  body.admin-mode #splash .welcome-stage {
+    gap: 2px;
+    padding: 5px 0 9px;
+  }
+
+  body.admin-mode #splash .welcome-visual {
+    width: min(42vh, 190px);
+  }
+
+  body.admin-mode #splash .welcome-title {
+    margin-top: 8px;
+    font-size: 44px;
+  }
+
+  body.admin-mode #splash .welcome-description {
+    margin-top: 8px;
+  }
+
+  body.admin-mode #splash .welcome-capabilities {
+    margin-top: 11px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.admin-mode #splash .splash-admin-panel {
+  body.admin-mode #splash::before,
+  body.admin-mode #splash::after,
+  body.admin-mode #splash .welcome-topbar,
+  body.admin-mode #splash .welcome-visual,
+  body.admin-mode #splash .welcome-copy,
+  body.admin-mode #splash .welcome-title,
+  body.admin-mode #splash .welcome-description,
+  body.admin-mode #splash .welcome-capabilities,
+  body.admin-mode #splash .welcome-footer,
+  body.admin-mode #splash .welcome-orbit,
+  body.admin-mode #splash .welcome-core,
+  body.admin-mode #splash .welcome-visual-glow,
+  body.admin-mode #splash .welcome-environment-dot,
+  body.admin-mode #splash .welcome-loading-state i,
+  body.admin-mode #splash .welcome-progress span {
     animation: none !important;
+  }
+
+  body.admin-mode #splash .welcome-progress span {
+    width: 100%;
+    transform: none;
   }
 }
 
-
-/* Critical fix: the Admin-specific splash rule must not override .hide.
-   The loading screen must always hand control back to the dashboard. */
+/* Keep the Admin loading overlay from overriding the hand-off state. */
 body.admin-mode #splash.hide,
 body.admin-mode #splash[aria-hidden="true"] {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
   transition: opacity .48s ease, visibility 0s linear .48s !important;
-}
-
-/* A restrained entrance and one slow glass reflection keep the brand screen alive. */
-body.admin-mode #splash:not(.hide) .splash-admin-panel {
-  animation: z28WelcomePanelIn .82s cubic-bezier(.2,.75,.25,1) both !important;
-}
-
-body.admin-mode #splash .splash-admin-panel::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  top: -55%;
-  bottom: -55%;
-  left: -35%;
-  width: 22%;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(235,246,255,.11), transparent);
-  transform: skewX(-18deg) translateX(-220%);
-  animation: z28WelcomeGlassSweep 7s cubic-bezier(.4,0,.2,1) 1.2s infinite;
-}
-
-body.admin-mode #splash .splash-admin-status-dot {
-  animation: z28WelcomeStatusPulse 2.8s ease-in-out infinite;
-}
-
-@keyframes z28WelcomeGlassSweep {
-  0%, 18% { transform: skewX(-18deg) translateX(-220%); opacity: 0; }
-  30% { opacity: .85; }
-  48% { transform: skewX(-18deg) translateX(760%); opacity: 0; }
-  100% { transform: skewX(-18deg) translateX(760%); opacity: 0; }
-}
-
-@keyframes z28WelcomeStatusPulse {
-  0%, 100% { opacity: .78; box-shadow: 0 0 0 3px rgba(105,201,158,.09); }
-  50% { opacity: 1; box-shadow: 0 0 0 5px rgba(105,201,158,.13); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.admin-mode #splash .splash-admin-panel {
-    animation: none !important;
-  }
-  body.admin-mode #splash .splash-admin-panel::after,
-  body.admin-mode #splash .splash-admin-status-dot {
-    animation: none !important;
-  }
 }
