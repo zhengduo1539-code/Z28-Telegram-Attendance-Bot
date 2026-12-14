@@ -252,6 +252,34 @@ export const renderActivityReplyTemplate = (
   });
 };
 
+const isTimeoutWarningLine = (line: string): boolean => {
+  const normalized = line.toLowerCase();
+  if (normalized.includes("{timeout_duration}")) return true;
+
+  const timeoutDurationLabel =
+    /timeout\\s*(duration|time)|overtime|ကျော်လွန်ချိန်|အချိန်ပို|超时时间|超时时长|超时时间/i.test(line);
+  if (timeoutDurationLabel) return true;
+
+  return (
+    line.includes("⚠️") &&
+    /warning|exceed|time limit|overdue|timeout|ကျော်လွန်|သတိပေး|အချိန်ကန့်သတ်|超时|超出|警告/i.test(line)
+  );
+};
+
+export const renderSettledActivityReplyTemplate = (
+  template: string,
+  values: Record<string, string | number>,
+): string => {
+  const hasTimeout = String(values.timeout_duration ?? "").trim().length > 0;
+  const visibleTemplate = hasTimeout
+    ? template
+    : template
+        .split(/\\r?\\n/)
+        .filter((line) => !isTimeoutWarningLine(line))
+        .join("\\n");
+  return renderActivityReplyTemplate(visibleTemplate, values);
+};
+
 export const getGroupActivityReplyTemplate = (
   messages: GroupActivityReplyMessages | undefined,
   groupId: number,
