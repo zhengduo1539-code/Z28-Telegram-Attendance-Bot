@@ -1652,7 +1652,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     ctx.save();
     fields.forEach(function(input,index){
       var text=String(input.value||"").trim(),region=dtPhoto.textRegions[index];
-      if(!text||!region||text===String(region.originalText||"").trim())return;
+      if(!region||text===String(region.originalText||"").trim())return;
       var x=Math.max(0,Math.round(region.left)),y=Math.max(0,Math.round(region.top));
       var originalWidth=Math.max(1,Math.round(region.right-region.left));
       var originalHeight=Math.max(1,Math.round(region.bottom-region.top));
@@ -1717,11 +1717,11 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     else if(angle===270){ctx.translate(0,h);ctx.rotate(-Math.PI/2);ctx.drawImage(image,0,0,h,w);}
     else{ctx.drawImage(image,0,0,w,h);}
     ctx.restore();
+    if(dtPhoto.previewMode==="edited")dtPhotoDrawEditedText(ctx,w,h);
     dtPhoto.redactions.forEach(function(mark){
       ctx.fillStyle="#050607";ctx.fillRect(mark.x,mark.y,mark.w,mark.h);
       ctx.strokeStyle="rgba(220,228,237,.8)";ctx.lineWidth=Math.max(1,Math.round(w/1200));ctx.strokeRect(mark.x,mark.y,mark.w,mark.h);
     });
-    if(dtPhoto.previewMode==="edited")dtPhotoDrawEditedText(ctx,w,h);
     if(dtPhoto.selection){
       var sel=dtPhoto.selection,x=Math.min(sel.x,sel.x2),y=Math.min(sel.y,sel.y2),rw=Math.abs(sel.x2-sel.x),rh=Math.abs(sel.y2-sel.y);
       ctx.save();
