@@ -1848,7 +1848,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     file.addEventListener("change",function(){if(file.files&&file.files[0])dtPhotoAcceptFile(file.files[0]);file.value="";});
     document.addEventListener("paste",function(event){
       var page=dtPhotoEl("dt-page-photo-editor");
-      if(!page||page.hidden||!page.classList.contains("active"))return;
+      if(!page||!page.classList.contains("admin-folder-visible"))return;
       var target=event.target;
       if(target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable))return;
       var items=event.clipboardData&&event.clipboardData.items;
