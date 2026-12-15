@@ -1652,7 +1652,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     ctx.save();
     fields.forEach(function(input,index){
       var text=String(input.value||"").trim(),region=dtPhoto.textRegions[index];
-      if(!text||!region)return;
+      if(!text||!region||text===String(region.originalText||"").trim())return;
       var x=Math.max(0,Math.round(region.left)),y=Math.max(0,Math.round(region.top));
       var originalWidth=Math.max(1,Math.round(region.right-region.left));
       var originalHeight=Math.max(1,Math.round(region.bottom-region.top));
@@ -1678,16 +1678,30 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     });
     ctx.restore();
   }
+  function dtPhotoHasTextEdits(){
+    var area=dtPhotoEl("dt-photo-lines");
+    if(!area)return false;
+    return Array.prototype.slice.call(area.querySelectorAll(".dt-photo-line-input")).some(function(input,index){
+      var region=dtPhoto.textRegions[index];
+      return !!region&&String(input.value||"").trim()!==String(region.originalText||"").trim();
+    });
+  }
   function dtPhotoSwitch(){
     if(!dtPhoto.image){dtPhotoStatus("Upload an image before switching the preview.",true);return;}
-    dtPhoto.previewMode=dtPhoto.previewMode==="edited"?"original":"edited";
+    if(dtPhoto.previewMode!=="edited"){
+      if(!dtPhoto.textRegions.some(Boolean)){
+        dtPhotoStatus("Run Extract text first so the editor can locate the text on the image.",true);return;
+      }
+      if(!dtPhotoHasTextEdits()){
+        dtPhotoStatus("Edit at least one extracted text line before switching to the edited preview.",true);return;
+      }
+      dtPhoto.previewMode="edited";
+    }else{
+      dtPhoto.previewMode="original";
+    }
     dtPhotoDraw();
     dtPhotoUpdateSwitch();
-    if(dtPhoto.previewMode==="edited"&&!dtPhoto.textRegions.some(Boolean)){
-      dtPhotoStatus("No OCR positions are available. Run Extract text first to place edited text over the image; manually added lines remain in the transcription panel.",true);
-    }else{
-      dtPhotoStatus(dtPhoto.previewMode==="edited"?"Edited text preview enabled. The corrected areas are visibly marked.":"Original image preview enabled.",false);
-    }
+    dtPhotoStatus(dtPhoto.previewMode==="edited"?"Edited text preview enabled. Only changed OCR lines are overlaid and visibly marked.":"Original image preview enabled.",false);
   }
   function dtPhotoDraw(){
     var canvas=dtPhotoEl("dt-photo-canvas");if(!canvas||!dtPhoto.image)return;
@@ -1787,7 +1801,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
         var left=Number(box.x0!=null?box.x0:box.left),top=Number(box.y0!=null?box.y0:box.top);
         var right=Number(box.x1!=null?box.x1:box.right),bottom=Number(box.y1!=null?box.y1:box.bottom);
         return [left,top,right,bottom].every(Number.isFinite)&&right>left&&bottom>top
-          ?{left:left,top:top,right:right,bottom:bottom}:null;
+          ?{left:left,top:top,right:right,bottom:bottom,originalText:String(line.text||"").trim()}:null;
       });
       var lines=ocrLines.map(function(line){return String(line.text||"").trim();}).filter(function(line){return line.length>0;});
       if(lines.length!==dtPhoto.textRegions.length){
@@ -1796,7 +1810,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
           var left=Number(box.x0!=null?box.x0:box.left),top=Number(box.y0!=null?box.y0:box.top);
           var right=Number(box.x1!=null?box.x1:box.right),bottom=Number(box.y1!=null?box.y1:box.bottom);
           return [left,top,right,bottom].every(Number.isFinite)&&right>left&&bottom>top
-            ?{left:left,top:top,right:right,bottom:bottom}:null;
+            ?{left:left,top:top,right:right,bottom:bottom,originalText:String(line.text||"").trim()}:null;
         });
       }
       dtPhoto.previewMode="original";
