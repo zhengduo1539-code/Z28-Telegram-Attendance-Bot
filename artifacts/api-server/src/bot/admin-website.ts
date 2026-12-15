@@ -945,6 +945,73 @@ html.z28-website-mode .dt-convert label{display:flex;flex-direction:column;gap:5
 html.z28-website-mode .dt-convert select,html.z28-website-mode .dt-convert input{height:36px;min-width:0;padding:0 8px;border:1px solid #e1e6ef;border-radius:6px;background:white;color:#46536a;font-size:10px}
 html.z28-website-mode #dt-result{display:block;margin-top:10px;padding:10px;border-radius:6px;background:#f5f6ff;color:#5968c9;font-size:11px;font-weight:650}
 html.z28-website-mode .dt-note{color:#9aa4b1;font-size:9px}
+
+/* Grouped navigation and focused one-tool-per-page layout for the standalone website. */
+html.z28-website-mode .admin-sidebar{overflow:hidden!important}
+html.z28-website-mode .admin-nav{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;gap:12px!important;padding:2px 3px 12px!important;scrollbar-width:thin!important;scrollbar-color:#d8dee8 transparent!important}
+html.z28-website-mode .website-nav-group{display:flex!important;flex-direction:column!important;gap:2px!important}
+html.z28-website-mode .website-nav-group-title{margin:7px 9px 5px!important;color:#9aa4b1!important;font-size:9px!important;font-weight:750!important;letter-spacing:.11em!important;text-transform:uppercase!important}
+html.z28-website-mode .website-page-link{min-height:36px!important;padding:0 9px!important;font-size:10px!important}
+html.z28-website-mode .website-page-mark{width:6px!important;height:6px!important;flex:0 0 6px!important;border-radius:50%!important;border:0!important;background:#c4ccd7!important}
+html.z28-website-mode .website-page-link.active .website-page-mark{background:#6574dc!important;box-shadow:0 0 0 3px #6574dc18!important}
+html.z28-website-mode .admin-main{min-width:0!important}
+html.z28-website-mode .admin-header{margin-bottom:17px!important}
+html.z28-website-mode .admin-section.admin-folder-visible{display:block!important;animation:dt-page-enter .18s ease both}
+@keyframes dt-page-enter{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+html.z28-website-mode .dt-page-intro{margin:4px 0 17px;padding:0 2px 14px;border-bottom:1px solid #e9edf2}
+html.z28-website-mode .dt-page-intro small{color:#6876d8;font-size:9px;font-weight:750;letter-spacing:.12em}
+html.z28-website-mode .dt-page-intro h2{margin:7px 0 5px;color:#263248;font-size:21px;font-weight:700;letter-spacing:-.45px}
+html.z28-website-mode .dt-page-intro p{margin:0;color:#8490a0;font-size:11px;line-height:1.55}
+html.z28-website-mode .dt-metric-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+html.z28-website-mode .dt-stat-card,html.z28-website-mode .dt-feature-card,html.z28-website-mode .dt-content-panel{border:1px solid #e5eaf1;border-radius:10px;background:#fff;box-shadow:0 3px 12px #27364a08}
+html.z28-website-mode .dt-stat-card{padding:22px;max-width:720px}
+html.z28-website-mode .dt-stat-top{display:flex;align-items:center;justify-content:space-between;color:#758297;font-size:11px;font-weight:650}
+html.z28-website-mode .dt-live-pill{padding:4px 7px;border-radius:5px;background:#edf8f3;color:#27845f;font-size:8px;font-weight:750;letter-spacing:.09em}
+html.z28-website-mode .dt-stat-card strong{display:block;margin-top:22px;color:#263248;font-size:34px;font-weight:730;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+html.z28-website-mode .dt-stat-card p{margin:4px 0 16px;color:#8994a3;font-size:10px}
+html.z28-website-mode .dt-stat-card>small{display:block;margin-top:11px;color:#929cab;font-size:9px}
+html.z28-website-mode .dt-bar{height:5px;overflow:hidden;border-radius:8px;background:#edf0f5}
+html.z28-website-mode .dt-bar i{display:block;width:0;height:100%;border-radius:8px;background:linear-gradient(90deg,#7c8bf0,#58b9bd);transition:width .25s ease}
+html.z28-website-mode .dt-page-actions{display:flex;gap:8px;margin-top:13px}
+html.z28-website-mode .dt-page-actions button,html.z28-website-mode .dt-content-panel header button{padding:8px 11px;border:1px solid #dfe5ee;border-radius:7px;background:#fff;color:#5969cf;font-size:10px;font-weight:650;cursor:pointer}
+html.z28-website-mode .dt-feature-card{display:flex;align-items:center;gap:15px;max-width:680px;padding:22px}
+html.z28-website-mode .dt-feature-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #e5e9f8;border-radius:9px;background:#f4f5ff;color:#6573d7;font-size:11px;font-weight:800}
+html.z28-website-mode .dt-feature-card>div:last-child{display:flex;flex-direction:column;gap:5px}
+html.z28-website-mode .dt-feature-card span{color:#8490a0;font-size:10px}
+html.z28-website-mode .dt-feature-card strong{color:#29364a;font-size:20px;font-weight:720}
+html.z28-website-mode .dt-feature-card small{color:#929cab;font-size:10px}
+html.z28-website-mode .dt-two-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html.z28-website-mode .dt-two-cards .dt-feature-card{max-width:none}
+html.z28-website-mode .dt-content-panel{max-width:100%;padding:18px}
+html.z28-website-mode .dt-content-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+html.z28-website-mode .dt-content-panel header b{display:block;color:#35425a;font-size:12px}
+html.z28-website-mode .dt-content-panel header small{display:block;margin-top:4px;color:#929cab;font-size:9px}
+html.z28-website-mode .dt-content-panel kbd{padding:5px 7px;border:1px solid #e7eaf1;border-radius:5px;background:#f8f9fc;color:#8b96a5;font:9px ui-monospace,monospace}
+html.z28-website-mode .dt-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid #f0f2f6}
+html.z28-website-mode .dt-row>div{display:flex;min-width:0;flex:1;flex-direction:column;gap:5px}
+html.z28-website-mode .dt-row b{color:#46536a;font-size:10px;font-weight:650}
+html.z28-website-mode .dt-row span{color:#8792a1;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+html.z28-website-mode .dt-row>small{flex:0 0 auto;color:#a0a9b5;font-size:8px}
+html.z28-website-mode .dt-empty{padding:22px 8px;color:#98a2b0;font-size:10px;text-align:center}
+html.z28-website-mode #dt-command{width:100%;height:42px;padding:0 12px;border:1px solid #e2e7ef;border-radius:7px;background:#fbfcfe;color:#40506a;font-size:11px;outline:none}
+html.z28-website-mode #dt-command:focus{border-color:#aab4ed;box-shadow:0 0 0 3px #6574dc14}
+html.z28-website-mode #dt-command-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:11px}
+html.z28-website-mode #dt-command-results button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #edf0f5;border-radius:7px;background:#fff;color:#53617a;font-size:10px;text-align:left;cursor:pointer}
+html.z28-website-mode #dt-command-results button:hover{border-color:#d7dcf6;background:#f8f9ff}
+html.z28-website-mode #dt-command-results button small{color:#9aa4b1;font-size:9px}
+html.z28-website-mode #dt-clocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+html.z28-website-mode .dt-clock{display:flex;min-width:0;flex-direction:column;gap:5px;padding:13px;border:1px solid #edf0f5;border-radius:8px;background:#fbfcfe}
+html.z28-website-mode .dt-clock small,html.z28-website-mode .dt-clock span{color:#8b96a5;font-size:9px}
+html.z28-website-mode .dt-clock b{color:#2c3951;font-size:20px;font-variant-numeric:tabular-nums}
+html.z28-website-mode .dt-convert{margin-top:18px;padding-top:16px;border-top:1px solid #edf0f5}
+html.z28-website-mode .dt-convert>b{display:block;margin-bottom:11px;color:#43516a;font-size:11px}
+html.z28-website-mode .dt-convert>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html.z28-website-mode .dt-convert label{display:flex;min-width:0;flex-direction:column;gap:6px;color:#8490a0;font-size:9px}
+html.z28-website-mode .dt-convert select,html.z28-website-mode .dt-convert input{width:100%;height:38px;min-width:0;padding:0 9px;border:1px solid #e1e6ef;border-radius:6px;background:#fff;color:#46536a;font:inherit;font-size:10px}
+html.z28-website-mode #dt-result{display:block;margin-top:12px;padding:12px;border-radius:7px;background:#f5f6ff;color:#5968c9;font-size:11px;font-weight:650;line-height:1.5}
+@media(max-width:1050px){html.z28-website-mode #dt-clocks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){html.z28-website-mode .admin-sidebar{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}html.z28-website-mode .admin-nav{max-height:260px!important}html.z28-website-mode .dt-two-cards{grid-template-columns:1fr}}
+@media(max-width:560px){html.z28-website-mode .dt-two-cards{grid-template-columns:1fr}html.z28-website-mode #dt-clocks{grid-template-columns:repeat(2,minmax(0,1fr))}html.z28-website-mode .dt-convert>div{grid-template-columns:1fr 1fr}html.z28-website-mode #dt-command-results{grid-template-columns:1fr}}
 @media(max-width:900px){html.z28-website-mode .z28-dt-grid{grid-template-columns:repeat(2,1fr)}html.z28-website-mode #dt-clocks{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:650px){html.z28-website-mode .z28-dt-cols{grid-template-columns:1fr}html.z28-website-mode .z28-dt-head{align-items:flex-start;flex-direction:column}html.z28-website-mode #dt-clocks{grid-template-columns:repeat(2,1fr)}html.z28-website-mode .dt-convert>div{grid-template-columns:1fr 1fr}html.z28-website-mode #dt-command-results{grid-template-columns:1fr 1fr}}
 `;
@@ -963,33 +1030,49 @@ html.z28-website-mode .dt-note{color:#9aa4b1;font-size:9px}
   if (dashboardWithHero === dashboardHtml) throw new Error("Could not attach the Z28 animated command banner.");
   const withLogout = dashboardWithHero.replace('<div class="admin-session">', '<button class="z28-website-logout" id="z28-website-logout" type="button" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign out</span></button><div class="admin-session">');
   const withLogoutHandler = withLogout.replace("</body>", '<script>(function(){var button=document.getElementById("z28-website-logout");if(!button)return;button.addEventListener("click",async function(){button.disabled=true;try{await fetch("/api/admin/website-login/logout",{method:"POST",credentials:"same-origin",headers:{"Accept":"application/json"}});}finally{window.location.replace("/admin-website");}});})();</script></body>');
-  const websiteNavigation = `<script>
+  const websiteNavigation = \`<script>
 (function(){
   var nav=document.querySelector(".admin-nav");
   var folderStrip=document.querySelector(".admin-folder-strip");
   var heading=document.querySelector(".admin-heading");
   var subtitle=document.querySelector(".admin-heading-sub");
-  if(!nav||!folderStrip)return;
-
   var main=document.querySelector(".admin-main");
-  if(main&&!document.getElementById("admin-devtools"))main.insertAdjacentHTML("beforeend",'<section class="admin-section" id="admin-devtools"><div class="z28-dt-head"><div><small>OPERATIONS / DEVELOPER TOOLS</small><h2>System workspace</h2><p>Live diagnostics and browser-based utilities. No new database tables or stored preferences.</p></div><button id="z28-dt-refresh">Refresh</button></div><div class="z28-dt-grid"><article><label>System resources</label><b id="dt-memory">—</b><small id="dt-memory-sub">Server memory</small><div class="dt-bar"><i id="dt-memory-bar"></i></div><small id="dt-uptime">Uptime —</small></article><article><label>Telegram connection</label><b id="dt-telegram">Checking</b><small id="dt-telegram-sub">Telegram API latency</small></article><article><label>API health</label><b id="dt-api">Checking</b><small id="dt-api-sub">Health endpoint latency</small></article><article><label>Storage health</label><b id="dt-storage">Checking</b><small id="dt-storage-sub">Database snapshot latency</small></article></div><div class="z28-dt-cols"><article class="z28-dt-panel"><header><div><b>Live event log</b><small>Recent admin audit events</small></div><button id="dt-logs-refresh">Refresh</button></header><div id="dt-logs">Loading…</div></article><article class="z28-dt-panel"><header><div><b>Notification center</b><small>Recent system and dashboard errors</small></div><button id="dt-notices-refresh">Refresh</button></header><div id="dt-notices">Loading…</div></article></div><article class="z28-dt-panel"><header><div><b>Quick command center</b><small>Search dashboard pages and utilities</small></div><kbd>Ctrl K</kbd></header><input id="dt-command" placeholder="Search commands…"><div id="dt-command-results"></div></article><article class="z28-dt-panel" id="dt-world-clock"><header><div><b>World clock & timezone converter</b><small>Live clocks and time conversion using browser Intl API</small></div><em>LIVE</em></header><div id="dt-clocks"></div><div class="dt-convert"><b>Timezone converter</b><div><label>From<select id="dt-from"><option value="Asia/Bangkok">Bangkok</option><option value="Asia/Yangon">Yangon</option><option value="Asia/Singapore">Singapore</option><option value="Asia/Dubai">Dubai</option><option value="Africa/Addis_Ababa">Addis Ababa</option><option value="Europe/London">London</option><option value="America/New_York">New York</option></select></label><label>To<select id="dt-to"><option value="Africa/Addis_Ababa">Addis Ababa</option><option value="Asia/Bangkok">Bangkok</option><option value="Asia/Yangon">Yangon</option><option value="Asia/Singapore">Singapore</option><option value="Asia/Dubai">Dubai</option><option value="Europe/London">London</option><option value="America/New_York">New York</option></select></label><label>Date & time<input id="dt-date" type="datetime-local"></label></div><output id="dt-result">Choose a date and time.</output></div></article><p class="dt-note">Diagnostics are read-only. Event logs show existing audit events, not raw Render stdout. Utilities do not save data.</p></section>');
+  if(!nav||!folderStrip||!main)return;
+
+  var toolsMarkup="<section class=\"admin-section\" id=\"dt-page-system-monitor\"><div class=\"dt-page-intro\"><small>MONITORING / 01</small><h2>Live system monitor</h2><p>Server resource usage and runtime information.</p></div><div class=\"dt-metric-layout\"><article class=\"dt-stat-card dt-stat-card-wide\"><div class=\"dt-stat-top\"><span>Heap memory usage</span><span class=\"dt-live-pill\">LIVE STATUS</span></div><strong id=\"dt-memory\">—</strong><p id=\"dt-memory-sub\">Server memory</p><div class=\"dt-bar\"><i id=\"dt-memory-bar\"></i></div><small id=\"dt-uptime\">Uptime —</small></article></div><div class=\"dt-page-actions\"><button id=\"z28-dt-refresh\" type=\"button\">Refresh system status</button></div></section><section class=\"admin-section\" id=\"dt-page-telegram-monitor\"><div class=\"dt-page-intro\"><small>MONITORING / 02</small><h2>Telegram connection</h2><p>Current Telegram Bot API connectivity and response latency.</p></div><article class=\"dt-feature-card\"><div class=\"dt-feature-icon\">TG</div><div><span>Telegram Bot API</span><strong id=\"dt-telegram\">Checking</strong><small id=\"dt-telegram-sub\">Waiting for connection check</small></div></article><div class=\"dt-page-actions\"><button id=\"dt-telegram-refresh\" type=\"button\">Check connection</button></div></section><section class=\"admin-section\" id=\"dt-page-api-health\"><div class=\"dt-page-intro\"><small>MONITORING / 03</small><h2>API health</h2><p>Admin API response and storage availability.</p></div><div class=\"dt-two-cards\"><article class=\"dt-feature-card\"><div class=\"dt-feature-icon\">API</div><div><span>Admin API</span><strong id=\"dt-api\">Checking</strong><small id=\"dt-api-sub\">Waiting for health check</small></div></article><article class=\"dt-feature-card\"><div class=\"dt-feature-icon\">DB</div><div><span>Storage service</span><strong id=\"dt-storage\">Checking</strong><small id=\"dt-storage-sub\">Waiting for storage check</small></div></article></div><div class=\"dt-page-actions\"><button id=\"dt-api-refresh\" type=\"button\">Run health check</button></div></section><section class=\"admin-section\" id=\"dt-page-live-logs\"><div class=\"dt-page-intro\"><small>ACTIVITY / 01</small><h2>Live log viewer</h2><p>Recent administrator audit events from the existing audit log.</p></div><article class=\"dt-content-panel\"><header><div><b>Recent events</b><small>Latest 25 entries</small></div><button id=\"dt-logs-refresh\" type=\"button\">Refresh logs</button></header><div id=\"dt-logs\">Loading recent events…</div></article></section><section class=\"admin-section\" id=\"dt-page-notifications\"><div class=\"dt-page-intro\"><small>ACTIVITY / 02</small><h2>Notification center</h2><p>System and dashboard error notifications.</p></div><article class=\"dt-content-panel\"><header><div><b>System notifications</b><small>Existing notification records</small></div><button id=\"dt-notices-refresh\" type=\"button\">Refresh notifications</button></header><div id=\"dt-notices\">Loading notifications…</div></article></section><section class=\"admin-section\" id=\"dt-page-command-center\"><div class=\"dt-page-intro\"><small>UTILITIES / 01</small><h2>Quick command center</h2><p>Find dashboard sections and open them directly.</p></div><article class=\"dt-content-panel\"><header><div><b>Command search</b><small>Search for a page or tool</small></div><kbd>Ctrl K</kbd></header><input id=\"dt-command\" type=\"search\" autocomplete=\"off\" placeholder=\"Search commands…\"><div id=\"dt-command-results\"></div></article></section><section class=\"admin-section\" id=\"dt-page-world-clock\"><div class=\"dt-page-intro\"><small>UTILITIES / 02</small><h2>World clock & timezone converter</h2><p>Compare local times and convert dates between time zones.</p></div><article class=\"dt-content-panel\"><header><div><b>World clock</b><small>Live local time across selected cities</small></div><span class=\"dt-live-pill\">LIVE</span></header><div id=\"dt-clocks\"></div><div class=\"dt-convert\"><b>Timezone converter</b><div><label>From<select id=\"dt-from\"><option value=\"Asia/Bangkok\">Bangkok</option><option value=\"Asia/Yangon\">Yangon</option><option value=\"Asia/Singapore\">Singapore</option><option value=\"Asia/Dubai\">Dubai</option><option value=\"Africa/Addis_Ababa\">Addis Ababa</option><option value=\"Europe/London\">London</option><option value=\"America/New_York\">New York</option></select></label><label>To<select id=\"dt-to\"><option value=\"Africa/Addis_Ababa\">Addis Ababa</option><option value=\"Asia/Bangkok\">Bangkok</option><option value=\"Asia/Yangon\">Yangon</option><option value=\"Asia/Singapore\">Singapore</option><option value=\"Asia/Dubai\">Dubai</option><option value=\"Europe/London\">London</option><option value=\"America/New_York\">New York</option></select></label><label>Date & time<input id=\"dt-date\" type=\"datetime-local\"></label></div><output id=\"dt-result\">Choose a date and time.</output></div></article></section><p class=\"dt-note\">Monitoring panels are read-only. Logs use the existing audit endpoint; timezone calculations run in your browser. No new database tables or saved preferences are added.</p>";
+  main.insertAdjacentHTML("beforeend",toolsMarkup);
+
   var pages=[
-    {id:"developer-tools",label:"Developer tools",folder:"operations",sections:["admin-devtools"],title:"Developer tools",description:"System diagnostics, event logs and utilities."},
-    {id:"overview",label:"Overview",folder:"dashboard",sections:["admin-overview","admin-health"],title:"Overview",description:"A live summary of your Z28 attendance system."},
-    {id:"users",label:"Users",folder:"management",sections:["admin-users-management"],title:"User management",description:"Search users and review their attendance activity."},
-    {id:"groups",label:"Groups",folder:"management",sections:["admin-groups-management"],title:"Group management",description:"Review managed groups, connections and group health."},
-    {id:"analytics",label:"Analytics",folder:"analytics",sections:["admin-analytics"],title:"Analytics",description:"Explore attendance trends and export reports."},
-    {id:"duration",label:"Activity limits",folder:"configuration",sections:["admin-duration"],title:"Activity limits",description:"Set global duration rules for each activity."},
-    {id:"counts",label:"Daily limits",folder:"configuration",sections:["admin-counts"],title:"Daily usage limits",description:"Control how often activities can be used each day."},
-    {id:"automation",label:"Automation",folder:"configuration",sections:["admin-automation"],title:"Automation",description:"Configure automatic overdue reminders."},
-    {id:"broadcast",label:"Broadcast",folder:"operations",sections:["admin-broadcast"],title:"Broadcast center",description:"Send announcements or direct messages to users."},
-    {id:"backup",label:"Data backup",folder:"operations",sections:["admin-backup"],title:"Data backup",description:"Download a backup of stored attendance data."},
-    {id:"maintenance",label:"Maintenance",folder:"operations",sections:["admin-maintenance"],title:"Maintenance",description:"Manage administrative log retention."},
-    {id:"audit",label:"Audit log",folder:"security",sections:["admin-audit"],title:"Audit log",description:"Review administrative changes and activity."},
-    {id:"world-clock",label:"World clock",folder:"operations",sections:["admin-devtools"],title:"World clock",description:"Compare live local times and convert time zones."}
+    {id:"overview",label:"Overview",group:"Workspace",folder:"dashboard",sections:["admin-overview","admin-health"],title:"Overview",description:"A live summary of your Z28 attendance system."},
+    {id:"users",label:"Users",group:"Management",folder:"management",sections:["admin-users-management"],title:"User management",description:"Search users and review their attendance activity."},
+    {id:"groups",label:"Groups",group:"Management",folder:"management",sections:["admin-groups-management"],title:"Group management",description:"Review managed groups, connections and group health."},
+    {id:"analytics",label:"Analytics",group:"Insights",folder:"analytics",sections:["admin-analytics"],title:"Analytics",description:"Explore attendance trends and export reports."},
+    {id:"duration",label:"Activity limits",group:"Configuration",folder:"configuration",sections:["admin-duration"],title:"Activity limits",description:"Set global duration rules for each activity."},
+    {id:"counts",label:"Daily limits",group:"Configuration",folder:"configuration",sections:["admin-counts"],title:"Daily usage limits",description:"Control how often activities can be used each day."},
+    {id:"automation",label:"Automation",group:"Configuration",folder:"configuration",sections:["admin-automation"],title:"Automation",description:"Configure automatic overdue reminders."},
+    {id:"broadcast",label:"Broadcast",group:"Operations",folder:"operations",sections:["admin-broadcast"],title:"Broadcast center",description:"Send announcements or direct messages to users."},
+    {id:"backup",label:"Data backup",group:"Operations",folder:"operations",sections:["admin-backup"],title:"Data backup",description:"Download a backup of stored attendance data."},
+    {id:"maintenance",label:"Maintenance",group:"Operations",folder:"operations",sections:["admin-maintenance"],title:"Maintenance",description:"Manage administrative log retention."},
+    {id:"audit",label:"Audit log",group:"Security",folder:"security",sections:["admin-audit"],title:"Audit log",description:"Review administrative changes and activity."},
+    {id:"system-monitor",label:"Live System Monitor",group:"Monitoring",folder:"operations",sections:["dt-page-system-monitor"],title:"Live system monitor",description:"Monitor server memory usage and uptime."},
+    {id:"telegram-monitor",label:"Telegram Connection",group:"Monitoring",folder:"operations",sections:["dt-page-telegram-monitor"],title:"Telegram connection",description:"Check Telegram Bot API availability and latency."},
+    {id:"api-health",label:"API Health",group:"Monitoring",folder:"operations",sections:["dt-page-api-health"],title:"API health",description:"Check API response and storage availability."},
+    {id:"live-logs",label:"Live Log Viewer",group:"Activity",folder:"security",sections:["dt-page-live-logs"],title:"Live log viewer",description:"Review recent administrator audit events."},
+    {id:"notifications",label:"Notification Center",group:"Activity",folder:"security",sections:["dt-page-notifications"],title:"Notification center",description:"Review system and dashboard error notifications."},
+    {id:"command-center",label:"Quick Command Center",group:"Utilities",folder:"operations",sections:["dt-page-command-center"],title:"Quick command center",description:"Find and open dashboard pages quickly."},
+    {id:"world-clock",label:"World Clock",group:"Utilities",folder:"operations",sections:["dt-page-world-clock"],title:"World clock & timezone converter",description:"Compare live times and convert between time zones."}
   ];
-  nav.innerHTML='<div class="admin-nav-label">Workspace</div>'+pages.map(function(page){return '<button class="admin-nav-item website-page-link" type="button" data-website-page="'+page.id+'"><span class="website-page-mark" aria-hidden="true"></span><span>'+page.label+'</span></button>';}).join("");
+  var groupOrder=["Workspace","Management","Insights","Configuration","Operations","Security","Monitoring","Activity","Utilities"];
+  nav.innerHTML=groupOrder.map(function(group){
+    var links=pages.filter(function(page){return page.group===group;});
+    if(!links.length)return "";
+    return '<div class="website-nav-group"><div class="website-nav-group-title">'+group+'</div>'+links.map(function(page){
+      return '<button class="admin-nav-item website-page-link" type="button" data-website-page="'+page.id+'"><span class="website-page-mark" aria-hidden="true"></span><span>'+page.label+'</span></button>';
+    }).join("")+'</div>';
+  }).join("");
+
   function showPage(id){
+    if(id==="developer-tools")id="system-monitor";
     var page=pages.find(function(item){return item.id===id;})||pages[0];
     var folderButton=folderStrip.querySelector('[data-admin-folder="'+page.folder+'"]');
     if(folderButton)folderButton.click();
@@ -1004,36 +1087,106 @@ html.z28-website-mode .dt-note{color:#9aa4b1;font-size:9px}
     if(heading)heading.textContent=page.title;
     if(subtitle)subtitle.textContent=page.description;
     try{history.replaceState(null,"","#"+page.id);}catch(_){}
+    if(page.id==="system-monitor"||page.id==="telegram-monitor"||page.id==="api-health")dtMonitor();
+    if(page.id==="live-logs")dtLogs();
+    if(page.id==="notifications")dtNotices();
+    if(page.id==="world-clock"){dtClocks();dtConvert();}
   }
 
   var zones=[["Bangkok","Asia/Bangkok"],["Yangon","Asia/Yangon"],["Singapore","Asia/Singapore"],["Dubai","Asia/Dubai"],["Addis Ababa","Africa/Addis_Ababa"],["London","Europe/London"],["New York","America/New_York"]];
-  function dt(id){return document.getElementById(id);}function dtText(id,v){if(dt(id))dt(id).textContent=v;}
-  function dtSafe(v){return String(v==null?"":v).replace(/[&<>"']/g,function(x){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x];});}
-  async function dtGet(path){var r=await fetch("/api/admin"+path,{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json();}
-  async function dtMonitor(){var t=performance.now();try{var d=await dtGet("/health"),m=d.memory||{},s=d.services||{},pct=Number(m.heapUsagePercent)||0;dtText("dt-memory",Number(m.heapUsedMb).toFixed(1)+" MB");dtText("dt-memory-sub",pct.toFixed(1)+"% of "+Number(m.heapLimitMb).toFixed(1)+" MB heap");if(dt("dt-memory-bar"))dt("dt-memory-bar").style.width=Math.min(100,pct)+"%";dtText("dt-uptime","Uptime "+Math.floor((d.uptimeSeconds||0)/3600)+"h "+Math.floor((d.uptimeSeconds||0)%3600/60)+"m");dtText("dt-telegram",s.telegram.status==="healthy"?"Connected":"Unavailable");dtText("dt-telegram-sub","API "+s.telegram.latencyMs+" ms");dtText("dt-storage",s.storage.status==="healthy"?"Healthy":"Unavailable");dtText("dt-storage-sub","Snapshot "+s.storage.latencyMs+" ms");dtText("dt-api","Healthy");dtText("dt-api-sub",Math.round(performance.now()-t)+" ms response");}catch(e){["dt-memory","dt-telegram","dt-storage","dt-api"].forEach(function(id){dtText(id,"Unavailable");});dtText("dt-api-sub",e.message);}}
-  function dtRows(id,items){var el=dt(id);if(!el)return;el.innerHTML=items&&items.length?items.map(function(x){return '<div class="dt-row"><b>'+dtSafe(x.title||x.action||x.target||"System event")+'</b><span>'+dtSafe(x.message||x.details||"")+'</span><small>'+dtSafe(x.createdAt?new Date(x.createdAt).toLocaleString():"")+'</small></div>';}).join(""):'<p class="dt-empty">No recent events.</p>';}
-  async function dtLogs(){try{var d=await dtGet("/audit-logs?page=1&pageSize=25");dtRows("dt-logs",d.logs||[]);}catch(e){dtRows("dt-logs",[{title:"Unable to load audit events",details:e.message}]);}}
-  async function dtNotices(){try{var d=await dtGet("/notifications?pageSize=20");dtRows("dt-notices",d.notifications||[]);}catch(e){dtRows("dt-notices",[{title:"Unable to load notifications",message:e.message}]);}}
-  function dtClocks(){if(!dt("dt-clocks"))return;dt("dt-clocks").innerHTML=zones.map(function(z){var time=new Intl.DateTimeFormat("en-GB",{timeZone:z[1],hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());var off=new Intl.DateTimeFormat("en",{timeZone:z[1],timeZoneName:"shortOffset"}).formatToParts(new Date()).filter(function(p){return p.type==="timeZoneName";})[0].value;return '<div class="dt-clock"><small>'+z[0]+'</small><b>'+time+'</b><span>'+off+'</span></div>';}).join("");}
-  function dtConvert(){var v=dt("dt-date").value;if(!v){dtText("dt-result","Choose a date and time.");return;}var from=dt("dt-from").value,to=dt("dt-to").value,p=v.split("T"),a=p[0].split("-").map(Number),b=p[1].split(":").map(Number),guess=Date.UTC(a[0],a[1]-1,a[2],b[0],b[1]);function off(ms,z){var f=new Intl.DateTimeFormat("en-US",{timeZone:z,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}),o={};f.formatToParts(new Date(ms)).forEach(function(q){o[q.type]=Number(q.value)});return Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute)-ms;}var utc=guess-off(guess,from);utc=guess-off(utc,from);dtText("dt-result",new Intl.DateTimeFormat("en-GB",{timeZone:to,dateStyle:"full",timeStyle:"short"}).format(new Date(utc)));}
-  var commandList=[["overview","Overview"],["users","Users"],["groups","Groups"],["analytics","Analytics"],["developer-tools","Developer tools"],["world-clock","World clock"]];
-  function dtCommands(q){if(!dt("dt-command-results"))return;var found=commandList.filter(function(x){return x.join(" ").toLowerCase().indexOf(String(q||"").toLowerCase())>=0;});dt("dt-command-results").innerHTML=found.map(function(x){return '<button type="button" data-dt-command="'+x[0]+'">'+x[1]+'</button>';}).join("")||'<p class="dt-empty">No matching commands.</p>';}
-  if(dt("z28-dt-refresh"))dt("z28-dt-refresh").onclick=dtMonitor;if(dt("dt-logs-refresh"))dt("dt-logs-refresh").onclick=dtLogs;if(dt("dt-notices-refresh"))dt("dt-notices-refresh").onclick=dtNotices;
-  if(dt("dt-command"))dt("dt-command").oninput=function(){dtCommands(this.value);};if(dt("dt-command-results"))dt("dt-command-results").onclick=function(e){var b=e.target.closest("[data-dt-command]");if(b)showPage(b.dataset.dtCommand);};
-  document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();showPage("developer-tools");if(dt("dt-command"))dt("dt-command").focus();}});
+  function dt(id){return document.getElementById(id);}
+  function dtText(id,value){var el=dt(id);if(el)el.textContent=value;}
+  function dtSafe(value){return String(value==null?"":value).replace(/[&<>"']/g,function(x){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x];});}
+  async function dtGet(path){var response=await fetch("/api/admin"+path,{credentials:"same-origin",cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);return response.json();}
+  async function dtMonitor(){
+    var started=performance.now();
+    try{
+      var data=await dtGet("/health"),memory=data.memory||{},services=data.services||{},percent=Number(memory.heapUsagePercent)||0;
+      dtText("dt-memory",Number(memory.heapUsedMb).toFixed(1)+" MB");
+      dtText("dt-memory-sub",percent.toFixed(1)+"% of "+Number(memory.heapLimitMb).toFixed(1)+" MB heap");
+      if(dt("dt-memory-bar"))dt("dt-memory-bar").style.width=Math.min(100,percent)+"%";
+      dtText("dt-uptime","Server uptime "+Math.floor((data.uptimeSeconds||0)/3600)+"h "+Math.floor((data.uptimeSeconds||0)%3600/60)+"m");
+      dtText("dt-telegram",services.telegram.status==="healthy"?"Connected":"Unavailable");
+      dtText("dt-telegram-sub","Telegram API response: "+services.telegram.latencyMs+" ms");
+      dtText("dt-storage",services.storage.status==="healthy"?"Healthy":"Unavailable");
+      dtText("dt-storage-sub","Snapshot response: "+services.storage.latencyMs+" ms");
+      dtText("dt-api","Healthy");
+      dtText("dt-api-sub","Admin health response: "+Math.round(performance.now()-started)+" ms");
+    }catch(error){
+      ["dt-memory","dt-telegram","dt-storage","dt-api"].forEach(function(id){dtText(id,"Unavailable");});
+      dtText("dt-api-sub",error.message||"Health check failed");
+      dtText("dt-telegram-sub","Connection status unavailable");
+    }
+  }
+  function dtRows(target,items){
+    var element=dt(target);if(!element)return;
+    if(!items||!items.length){element.innerHTML='<p class="dt-empty">No recent entries found.</p>';return;}
+    element.innerHTML=items.map(function(item){
+      var title=item.title||item.action||item.target||"System event";
+      var detail=item.message||item.details||"";
+      var timestamp=item.createdAt?new Date(item.createdAt).toLocaleString():"";
+      return '<div class="dt-row"><div><b>'+dtSafe(title)+'</b><span>'+dtSafe(detail)+'</span></div><small>'+dtSafe(timestamp)+'</small></div>';
+    }).join("");
+  }
+  async function dtLogs(){try{var data=await dtGet("/audit-logs?page=1&pageSize=25");dtRows("dt-logs",data.logs||[]);}catch(error){dtRows("dt-logs",[{title:"Unable to load audit events",details:error.message}]);}}
+  async function dtNotices(){try{var data=await dtGet("/notifications?pageSize=20");dtRows("dt-notices",data.notifications||[]);}catch(error){dtRows("dt-notices",[{title:"Unable to load notifications",message:error.message}]);}}
+  function dtClocks(){
+    var element=dt("dt-clocks");if(!element)return;
+    element.innerHTML=zones.map(function(zone){
+      var time=new Intl.DateTimeFormat("en-GB",{timeZone:zone[1],hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
+      var parts=new Intl.DateTimeFormat("en",{timeZone:zone[1],timeZoneName:"shortOffset"}).formatToParts(new Date());
+      var offset=(parts.filter(function(part){return part.type==="timeZoneName";})[0]||{}).value||"UTC";
+      return '<div class="dt-clock"><small>'+dtSafe(zone[0])+'</small><b>'+time+'</b><span>'+dtSafe(offset)+'</span></div>';
+    }).join("");
+  }
+  function dtConvert(){
+    var input=dt("dt-date"),from=dt("dt-from"),to=dt("dt-to");if(!input||!from||!to)return;
+    var value=input.value;if(!value){dtText("dt-result","Choose a date and time.");return;}
+    var split=value.split("T"),date=split[0].split("-").map(Number),clock=split[1].split(":").map(Number);
+    var guess=Date.UTC(date[0],date[1]-1,date[2],clock[0],clock[1]);
+    function offsetAt(timestamp,zone){
+      var format=new Intl.DateTimeFormat("en-US",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}),parts={};
+      format.formatToParts(new Date(timestamp)).forEach(function(part){parts[part.type]=Number(part.value);});
+      return Date.UTC(parts.year,parts.month-1,parts.day,parts.hour,parts.minute)-timestamp;
+    }
+    var utc=guess-offsetAt(guess,from.value);utc=guess-offsetAt(utc,from.value);
+    dtText("dt-result",new Intl.DateTimeFormat("en-GB",{timeZone:to.value,dateStyle:"full",timeStyle:"short"}).format(new Date(utc)));
+  }
+
+  function dtCommands(query){
+    var results=dt("dt-command-results");if(!results)return;
+    var search=String(query||"").toLowerCase();
+    var matches=pages.filter(function(page){return (page.label+" "+page.title+" "+page.group).toLowerCase().indexOf(search)!==-1;});
+    results.innerHTML=matches.map(function(page){return '<button type="button" data-dt-command="'+page.id+'"><span>'+dtSafe(page.label)+'</span><small>'+dtSafe(page.group)+'</small></button>';}).join("")||'<p class="dt-empty">No matching pages.</p>';
+  }
+  if(dt("z28-dt-refresh"))dt("z28-dt-refresh").addEventListener("click",dtMonitor);
+  if(dt("dt-telegram-refresh"))dt("dt-telegram-refresh").addEventListener("click",dtMonitor);
+  if(dt("dt-api-refresh"))dt("dt-api-refresh").addEventListener("click",dtMonitor);
+  if(dt("dt-logs-refresh"))dt("dt-logs-refresh").addEventListener("click",dtLogs);
+  if(dt("dt-notices-refresh"))dt("dt-notices-refresh").addEventListener("click",dtNotices);
+  if(dt("dt-command"))dt("dt-command").addEventListener("input",function(){dtCommands(this.value);});
+  if(dt("dt-command-results"))dt("dt-command-results").addEventListener("click",function(event){var button=event.target.closest("[data-dt-command]");if(button)showPage(button.getAttribute("data-dt-command"));});
   ["dt-from","dt-to","dt-date"].forEach(function(id){if(dt(id))dt(id).addEventListener("change",dtConvert);});
-  var now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());if(dt("dt-date"))dt("dt-date").value=now.toISOString().slice(0,16);
-  dtCommands("");dtClocks();dtConvert();dtMonitor();dtLogs();dtNotices();setInterval(dtClocks,1000);setInterval(function(){if(location.hash==="#developer-tools")dtMonitor();},15000);
+  document.addEventListener("keydown",function(event){
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){
+      event.preventDefault();showPage("command-center");if(dt("dt-command"))dt("dt-command").focus();
+    }
+  });
+  var localNow=new Date();localNow.setMinutes(localNow.getMinutes()-localNow.getTimezoneOffset());
+  if(dt("dt-date"))dt("dt-date").value=localNow.toISOString().slice(0,16);
+  dtCommands("");dtClocks();dtConvert();dtMonitor();dtLogs();dtNotices();
+  setInterval(dtClocks,1000);
+  setInterval(function(){var id=(location.hash||"").slice(1);if(["system-monitor","telegram-monitor","api-health"].indexOf(id)!==-1)dtMonitor();if(id==="live-logs")dtLogs();if(id==="notifications")dtNotices();},15000);
+
   nav.addEventListener("click",function(event){
     var button=event.target.closest("[data-website-page]");
     if(button)showPage(button.getAttribute("data-website-page"));
   });
-  folderStrip.hidden=true;
-  folderStrip.style.display="none";
+  folderStrip.hidden=true;folderStrip.style.display="none";
   var requested=(location.hash||"").slice(1);
-  showPage(pages.some(function(page){return page.id===requested;})?requested:"overview");
+  showPage(pages.some(function(page){return page.id===requested;})?requested:(requested==="developer-tools"?"system-monitor":"overview"));
 })();
-</script>`;
+</script>\`;
   const withWebsiteNavigation = withLogoutHandler.replace("</body>", websiteNavigation + "</body>");
   return withWebsiteNavigation.replace("</head>", "<style id=\"z28-website-theme\">" + websiteTheme + "</style></head>");
 };
