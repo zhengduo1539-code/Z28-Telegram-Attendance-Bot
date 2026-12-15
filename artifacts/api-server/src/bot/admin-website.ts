@@ -1498,109 +1498,134 @@ html.z28-website-mode .dt-design-footnote{margin-top:12px;color:#748291;font-siz
 @media(max-width:650px){html.z28-website-mode .dt-design-topline,html.z28-website-mode .dt-design-savebar,html.z28-website-mode .dt-design-output-head{align-items:flex-start;flex-direction:column}html.z28-website-mode .dt-design-savebar .dt-design-primary{width:100%}html.z28-website-mode .dt-design-drop{min-height:210px}html.z28-website-mode .dt-design-control-grid{grid-template-columns:1fr 1fr}}
 
 
-/* GIF Maker — isolated styles for the standalone Z28 Admin Website. */
-html.z28-website-mode .dt-gif-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 13px;color:#8f9ba8;font-size:10px}
-html.z28-website-mode .dt-gif-topline>span:first-child{display:inline-flex;align-items:center;gap:8px;color:#c0cbd5;font-size:9px;font-weight:750;letter-spacing:.12em}
-html.z28-website-mode .dt-gif-topline i{width:6px;height:6px;border-radius:50%;background:#a9bdcd;box-shadow:0 0 9px #a9bdcd66}
-html.z28-website-mode .dt-gif-upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
-html.z28-website-mode .dt-gif-panel{min-width:0;border:1px solid #2b3947;border-radius:11px;background:linear-gradient(155deg,#131c26,#0d141d);box-shadow:0 12px 30px #0003}
-html.z28-website-mode .dt-gif-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #26323f}
-html.z28-website-mode .dt-gif-panel-head>div{display:flex;flex-direction:column;gap:5px}
-html.z28-website-mode .dt-gif-panel-head b{color:#e0e6ec;font-size:12px}
-html.z28-website-mode .dt-gif-panel-head small{color:#83909e;font-size:9px}
-html.z28-website-mode .dt-gif-panel-head>span{color:#9eacba;font-size:8px;font-weight:750;letter-spacing:.12em;white-space:nowrap}
-html.z28-website-mode .dt-gif-upload-button,html.z28-website-mode .dt-gif-secondary{margin:14px 15px 8px;padding:9px 13px;border:1px solid #66788a;border-radius:6px;background:#c2ccd5;color:#101720;font-size:10px;font-weight:750;cursor:pointer}
-html.z28-website-mode .dt-gif-drop{margin:0 15px 14px;padding:12px;border:1px dashed #435364;border-radius:7px;color:#8997a5;font-size:9px;text-align:center}
-html.z28-website-mode .dt-gif-drop.dragover{border-color:#d2dbe4;background:#202c39;color:#e4e9ef}
-html.z28-website-mode .dt-gif-muted{margin:0 15px 14px;color:#8997a5;font-size:9px}
-html.z28-website-mode .dt-gif-video-tools{margin-bottom:13px;padding-bottom:14px;border:1px solid #2b3947;border-radius:11px;background:#101822}
+/* GIF Maker — compact Imgflip-inspired workflow, branded for Z28. */
+html.z28-website-mode #dt-page-gif-maker{max-width:1180px}
+html.z28-website-mode .dt-gif-mode-tabs{display:flex;gap:4px;margin:0 0 13px;border-bottom:1px solid #35414d}
+html.z28-website-mode .dt-gif-mode-tabs button{padding:10px 17px;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;background:transparent;color:#8f9ba8;font-size:11px;font-weight:650;cursor:pointer}
+html.z28-website-mode .dt-gif-mode-tabs button.active{border-color:#3a4653;background:#17212b;color:#edf1f5}
+html.z28-website-mode .dt-gif-media-row{display:block;margin:0 0 13px;padding:10px 12px;border:1px solid #2b3947;border-radius:7px;background:#111923}
+html.z28-website-mode .dt-gif-media-source{display:flex;align-items:center;gap:12px;min-height:40px}
+html.z28-website-mode .dt-gif-media-source[hidden]{display:none!important}
+html.z28-website-mode .dt-gif-media-source>span{color:#91a0ae;font-size:9px}
+html.z28-website-mode .dt-gif-upload-button{padding:8px 13px;border:1px solid #697989;border-radius:5px;background:#c4ced8;color:#121a22;font-size:10px;font-weight:750;cursor:pointer;white-space:nowrap}
+html.z28-website-mode .dt-gif-editor-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(350px,.9fr);gap:14px;align-items:start}
+html.z28-website-mode .dt-gif-preview-column,html.z28-website-mode .dt-gif-control-column{min-width:0;border:1px solid #2b3947;border-radius:8px;background:#111923;overflow:hidden}
+html.z28-website-mode .dt-gif-preview-head{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-bottom:1px solid #2a3744}
+html.z28-website-mode .dt-gif-preview-head>div{display:flex;align-items:center;gap:10px}
+html.z28-website-mode .dt-gif-preview-head b{color:#e2e7ed;font-size:11px}
+html.z28-website-mode .dt-gif-preview-head span{color:#8998a7;font-size:9px}
+html.z28-website-mode .dt-gif-preview-state{font-size:8px!important;font-weight:750;letter-spacing:.11em}
+html.z28-website-mode .dt-gif-canvas-wrap{position:relative;display:grid;min-height:280px;place-items:center;padding:12px;background:#080c11}
+html.z28-website-mode .dt-gif-canvas-wrap canvas{display:block;width:100%;max-height:520px;object-fit:contain;touch-action:none;background:#101318;border:1px solid #2b3947}
+html.z28-website-mode .dt-gif-empty{display:flex;min-height:250px;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+html.z28-website-mode .dt-gif-empty b{color:#dce3ea;font-size:12px}
+html.z28-website-mode .dt-gif-empty span{color:#8998a6;font-size:10px}
+html.z28-website-mode .dt-gif-image-drop{position:absolute;inset:10px;display:grid;place-items:center;border:1px dashed #697989;border-radius:6px;background:#131e29e8;color:#e0e7ee;font-size:11px;pointer-events:none}
+html.z28-website-mode .dt-gif-image-drop[hidden],html.z28-website-mode #dt-gif-canvas[hidden],html.z28-website-mode .dt-gif-empty[hidden]{display:none!important}
+html.z28-website-mode .dt-gif-playbar{display:flex;align-items:center;gap:7px;padding:9px 12px;border-top:1px solid #2a3744}
+html.z28-website-mode .dt-gif-playbar button{padding:6px 12px;border:1px solid #536273;border-radius:4px;background:#1b2733;color:#d4dde6;font-size:9px;cursor:pointer}
+html.z28-website-mode .dt-gif-playbar button:first-child{background:#c4ced8;color:#111923;border-color:#aeb9c4;font-weight:750}
+html.z28-website-mode .dt-gif-playbar button:disabled,html.z28-website-mode button:disabled{opacity:.4;cursor:not-allowed}
+html.z28-website-mode .dt-gif-playbar span{margin-left:auto;color:#99a6b3;font-size:9px;font-variant-numeric:tabular-nums}
+html.z28-website-mode .dt-gif-timeline{padding:10px 13px 12px;border-top:1px solid #2a3744;background:#0d141c}
+html.z28-website-mode .dt-gif-timeline-labels,html.z28-website-mode .dt-gif-timeline-ends{display:flex;justify-content:space-between;align-items:center}
+html.z28-website-mode .dt-gif-timeline-labels b{color:#d5dde5;font-size:9px}
+html.z28-website-mode .dt-gif-timeline-labels span,html.z28-website-mode .dt-gif-timeline-ends{color:#8998a6;font-size:8px}
+html.z28-website-mode .dt-gif-timeline input{display:block;width:100%;margin:9px 0 5px;accent-color:#aebdca}
+html.z28-website-mode .dt-gif-video-tools{padding:9px 12px;border-top:1px solid #2a3744;background:#111923}
 html.z28-website-mode .dt-gif-video-tools[hidden]{display:none!important}
-html.z28-website-mode .dt-gif-fields{display:grid;gap:9px;padding:13px 15px}
+html.z28-website-mode .dt-gif-video-tools .dt-gif-fields{padding:0 0 8px}
+html.z28-website-mode .dt-gif-fields{display:grid;gap:8px;padding:11px 12px}
 html.z28-website-mode .dt-gif-fields-2{grid-template-columns:1fr 1fr}
 html.z28-website-mode .dt-gif-fields-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 html.z28-website-mode .dt-gif-fields-4{grid-template-columns:repeat(4,minmax(0,1fr))}
-html.z28-website-mode .dt-gif-fields label,html.z28-website-mode .dt-gif-field{display:flex;min-width:0;flex-direction:column;gap:5px;color:#93a1af;font-size:9px}
-html.z28-website-mode .dt-gif-fields input:not([type=color]),html.z28-website-mode .dt-gif-fields select,html.z28-website-mode .dt-gif-field input,html.z28-website-mode .dt-gif-field textarea,html.z28-website-mode .dt-gif-field select{width:100%;min-width:0;box-sizing:border-box;padding:8px;border:1px solid #354555;border-radius:5px;background:#0d141d;color:#dce3ea;font:inherit;font-size:10px}
-html.z28-website-mode .dt-gif-fields input[type=color]{width:100%;height:31px;padding:2px;border:1px solid #354555;border-radius:5px;background:#0d141d}
-html.z28-website-mode .dt-gif-workspace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,.75fr);gap:13px;align-items:start}
-html.z28-website-mode .dt-gif-canvas-wrap{display:grid;min-height:230px;place-items:center;padding:14px;background:radial-gradient(ellipse at center,#1c2733,#0b1118)}
-html.z28-website-mode .dt-gif-canvas-wrap canvas{display:block;width:100%;max-height:560px;object-fit:contain;touch-action:none;border:1px solid #344353;background:#101318;box-shadow:0 12px 30px #0005}
-html.z28-website-mode .dt-gif-empty{display:flex;min-height:200px;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
-html.z28-website-mode .dt-gif-empty b{color:#dce3ea;font-size:12px}
-html.z28-website-mode .dt-gif-empty span{color:#81909f;font-size:10px}
-html.z28-website-mode .dt-gif-preview-controls{display:flex;align-items:center;gap:8px;padding:11px 14px;border-top:1px solid #26323f}
-html.z28-website-mode .dt-gif-preview-controls button,html.z28-website-mode .dt-gif-layer-actions button{padding:7px 10px;border:1px solid #3b4a59;border-radius:5px;background:#182330;color:#cbd4dd;font-size:9px;cursor:pointer}
-html.z28-website-mode .dt-gif-preview-controls button:disabled,html.z28-website-mode button:disabled{opacity:.42;cursor:not-allowed}
-html.z28-website-mode .dt-gif-preview-controls span{margin-left:auto;color:#91a0ae;font-size:9px;font-variant-numeric:tabular-nums}
-html.z28-website-mode .dt-gif-message{padding:9px 14px;color:#aab8c6;font-size:9px}
+html.z28-website-mode .dt-gif-fields label,html.z28-website-mode .dt-gif-field{display:flex;min-width:0;flex-direction:column;gap:4px;color:#9aa7b4;font-size:9px}
+html.z28-website-mode .dt-gif-fields input:not([type=color]),html.z28-website-mode .dt-gif-fields select,html.z28-website-mode .dt-gif-field input,html.z28-website-mode .dt-gif-field textarea,html.z28-website-mode .dt-gif-field select{box-sizing:border-box;width:100%;min-width:0;padding:7px 8px;border:1px solid #354453;border-radius:4px;background:#0a1118;color:#e0e6ec;font:inherit;font-size:10px}
+html.z28-website-mode .dt-gif-fields input[type=color]{width:100%;height:29px;padding:2px;border:1px solid #354453;border-radius:4px;background:#0a1118}
+html.z28-website-mode .dt-gif-secondary{padding:7px 10px;border:1px solid #536273;border-radius:4px;background:#1b2733;color:#d4dde6;font-size:9px;cursor:pointer}
+html.z28-website-mode .dt-gif-frames-panel{padding:11px 12px;border-top:1px solid #2a3744}
+html.z28-website-mode .dt-gif-section-head{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 12px;border-bottom:1px solid #283541}
+html.z28-website-mode .dt-gif-section-head b{color:#e0e6ec;font-size:10px}
+html.z28-website-mode .dt-gif-section-head span{color:#83919f;font-size:8px}
+html.z28-website-mode .dt-gif-section-head button{border:0;background:transparent;color:#b4c0cb;font-size:9px;cursor:pointer}
+html.z28-website-mode .dt-gif-scene-list{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+html.z28-website-mode .dt-gif-scene{position:relative;display:flex;flex:0 0 125px;flex-direction:column;gap:5px;padding:6px;border:1px solid #344251;border-radius:5px;background:#0d151e;cursor:grab}
+html.z28-website-mode .dt-gif-scene.dragging{opacity:.45}
+html.z28-website-mode .dt-gif-scene-thumb{display:block;width:100%;height:68px;object-fit:cover;border-radius:3px;background:#1b2733}
+html.z28-website-mode .dt-gif-scene-name{overflow:hidden;color:#cbd4dd;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+html.z28-website-mode .dt-gif-scene-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#8493a1;font-size:8px}
+html.z28-website-mode .dt-gif-scene-meta input{width:45px;padding:4px;border:1px solid #394958;border-radius:3px;background:#080f16;color:#dce3ea;font-size:8px}
+html.z28-website-mode .dt-gif-scene-remove{position:absolute;top:9px;right:9px;padding:3px 5px;border:1px solid #697989;border-radius:3px;background:#0c1219d9;color:#e0e6ec;font-size:8px;cursor:pointer}
+html.z28-website-mode .dt-gif-empty-list{padding:11px 5px;color:#82909d;font-size:9px;text-align:left}
+html.z28-website-mode .dt-gif-layer-timeline{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-top:1px solid #293642;color:#82909d;font-size:8px}
+html.z28-website-mode .dt-gif-track{display:grid;grid-template-columns:95px 1fr;align-items:center;gap:8px}
+html.z28-website-mode .dt-gif-track>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.z28-website-mode .dt-gif-track>div{position:relative;height:7px;overflow:hidden;border-radius:4px;background:#263341}
+html.z28-website-mode .dt-gif-track i{position:absolute;top:0;height:100%;border-radius:4px;background:#a5b2bf}
+html.z28-website-mode .dt-gif-message{min-height:25px;padding:7px 12px;border-top:1px solid #293642;color:#aab8c6;font-size:8px}
 html.z28-website-mode .dt-gif-message.error{color:#e0a4a4}
-html.z28-website-mode .dt-gif-inspector-body{padding:12px}
-html.z28-website-mode .dt-gif-add-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-html.z28-website-mode .dt-gif-add-row button,html.z28-website-mode .dt-gif-export-actions>button{padding:9px 12px;border:1px solid #7c8b99;border-radius:6px;background:#c2ccd5;color:#101720;font-size:10px;font-weight:750;cursor:pointer}
-html.z28-website-mode .dt-gif-layer-list{display:flex;flex-direction:column;gap:5px;margin:10px 0}
-html.z28-website-mode .dt-gif-layer-row{display:flex;align-items:center;gap:6px;padding:6px;border:1px solid #2d3a48;border-radius:6px;background:#111a24}
-html.z28-website-mode .dt-gif-layer-row.selected{border-color:#94a6b8;background:#1b2937}
-html.z28-website-mode .dt-gif-layer-name{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px;padding:3px;border:0;background:transparent;color:#dce3ea;text-align:left;cursor:pointer}
+html.z28-website-mode .dt-gif-width-panel{padding-bottom:10px;border-bottom:1px solid #293642}
+html.z28-website-mode .dt-gif-width-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px 12px 4px}
+html.z28-website-mode .dt-gif-width-presets button{padding:7px 3px;border:1px solid #354453;border-radius:4px;background:#0c141d;color:#9daab7;font-size:8px;cursor:pointer}
+html.z28-website-mode .dt-gif-width-presets button.active{border-color:#a8b6c3;background:#25313d;color:#edf1f5}
+html.z28-website-mode .dt-gif-size-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 12px 0}
+html.z28-website-mode .dt-gif-size-fields label{display:flex;flex-direction:column;gap:4px;color:#94a2af;font-size:8px}
+html.z28-website-mode .dt-gif-size-fields input{width:100%;box-sizing:border-box;padding:6px 7px;border:1px solid #354453;border-radius:4px;background:#0a1118;color:#e0e6ec;font-size:9px}
+html.z28-website-mode .dt-gif-tools-panel{padding:0 12px 11px;border-bottom:1px solid #293642}
+html.z28-website-mode .dt-gif-tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:10px 0}
+html.z28-website-mode .dt-gif-tool-grid button{min-height:31px;padding:6px 4px;border:1px solid #354453;border-radius:4px;background:#1a2632;color:#cbd4dd;font-size:8px;cursor:pointer}
+html.z28-website-mode .dt-gif-tool-grid button:hover,html.z28-website-mode .dt-gif-tool-grid button.active{border-color:#91a1b0;background:#2a3948;color:#f1f4f7}
+html.z28-website-mode .dt-gif-subpanel{margin:8px 0;padding:8px 0;border:1px solid #2c3b49;border-radius:5px;background:#0d151e}
+html.z28-website-mode .dt-gif-subpanel[hidden]{display:none!important}
+html.z28-website-mode .dt-gif-subpanel-title{padding:0 10px;color:#d0d8e0;font-size:9px;font-weight:700}
+html.z28-website-mode .dt-gif-subpanel .dt-gif-fields{padding:8px 10px}
+html.z28-website-mode .dt-gif-panel-actions{display:flex;gap:6px;padding:0 10px}
+html.z28-website-mode .dt-gif-panel-actions button,html.z28-website-mode .dt-gif-inline-action{padding:6px 9px;border:1px solid #536273;border-radius:4px;background:#1b2733;color:#d4dde6;font-size:8px;cursor:pointer}
+html.z28-website-mode .dt-gif-check-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:10px;color:#aab6c1;font-size:8px}
+html.z28-website-mode .dt-gif-check-grid label{display:flex;align-items:center;gap:6px}
+html.z28-website-mode .dt-gif-layer-editor{padding:0 12px 10px;border-bottom:1px solid #293642}
+html.z28-website-mode .dt-gif-layer-list{display:flex;flex-direction:column;gap:5px;padding:8px 0}
+html.z28-website-mode .dt-gif-layer-row{display:flex;align-items:center;gap:6px;padding:5px 6px;border:1px solid #2e3c49;border-radius:4px;background:#0d151e}
+html.z28-website-mode .dt-gif-layer-row.selected{border-color:#94a6b8;background:#1c2936}
+html.z28-website-mode .dt-gif-layer-name{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px;padding:3px;border:0;background:transparent;color:#dce3ea;text-align:left;cursor:pointer}
 html.z28-website-mode .dt-gif-layer-name span{color:#91a0ad;font-size:7px;font-weight:750;letter-spacing:.1em}
 html.z28-website-mode .dt-gif-layer-name b{overflow:hidden;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
-html.z28-website-mode .dt-gif-configure{display:grid;width:30px;height:28px;flex:0 0 30px;place-items:center;padding:0;border:1px solid #435363;border-radius:5px;background:#182330;color:#b8c4cf;cursor:pointer}html.z28-website-mode .dt-gif-configure svg{width:15px;height:15px}
-html.z28-website-mode .dt-gif-empty-list{padding:10px;border:1px dashed #354454;border-radius:6px;color:#81909f;font-size:9px;text-align:center}
-html.z28-website-mode .dt-gif-properties{margin-top:12px;border-top:1px solid #2a3846}
-html.z28-website-mode .dt-gif-properties-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 3px}
-html.z28-website-mode .dt-gif-properties-head b{color:#dce3ea;font-size:10px}
-html.z28-website-mode .dt-gif-properties-head span,html.z28-website-mode .dt-gif-subpanel-head span{color:#8291a0;font-size:7px;font-weight:750;letter-spacing:.12em}
-html.z28-website-mode .dt-gif-field{padding:10px 0 3px}
-html.z28-website-mode .dt-gif-field textarea{resize:vertical;min-height:52px}
-html.z28-website-mode .dt-gif-subpanel{margin:9px 0;border:1px solid #2d3b49;border-radius:7px;background:#101822}
-html.z28-website-mode .dt-gif-subpanel[hidden]{display:none!important}
-html.z28-website-mode .dt-gif-subpanel-head{display:flex;justify-content:space-between;padding:9px 10px 0}
-html.z28-website-mode .dt-gif-subpanel-head b{color:#cbd4dd;font-size:9px}
-html.z28-website-mode .dt-gif-subpanel .dt-gif-fields{padding:9px}
-html.z28-website-mode .dt-gif-motion-row{display:grid;grid-template-columns:.8fr 1.2fr;align-items:end;gap:8px;padding:7px 0}
-html.z28-website-mode .dt-gif-motion-row>label:not(.dt-gif-check){display:flex;flex-direction:column;gap:5px;color:#93a1af;font-size:9px}
-html.z28-website-mode .dt-gif-motion-row select{padding:7px;border:1px solid #354555;border-radius:5px;background:#0d141d;color:#dce3ea;font-size:9px}
-html.z28-website-mode .dt-gif-check{display:flex;align-items:center;gap:6px;color:#b5c0ca;font-size:9px}
-html.z28-website-mode .dt-gif-layer-actions{display:flex;align-items:center;gap:8px;padding:8px 0}
-html.z28-website-mode .dt-gif-layer-actions span{color:#8291a0;font-size:8px;line-height:1.4}
-html.z28-website-mode .dt-gif-timeline,html.z28-website-mode .dt-gif-export{margin-top:13px}
-html.z28-website-mode .dt-gif-timeline-body{padding:12px 15px}
-html.z28-website-mode .dt-gif-scene-list{display:flex;flex-direction:column;gap:6px}
-html.z28-website-mode .dt-gif-scene{display:grid;grid-template-columns:28px minmax(80px,1fr) 115px auto auto auto;align-items:center;gap:6px;padding:7px;border:1px solid #2d3a48;border-radius:6px;background:#111a24}
-html.z28-website-mode .dt-gif-scene-index{color:#95a4b2;font-size:9px;font-weight:750}
-html.z28-website-mode .dt-gif-scene-name{overflow:hidden;color:#d2dbe3;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
-html.z28-website-mode .dt-gif-scene label{display:flex;align-items:center;gap:4px;color:#8796a4;font-size:8px}
-html.z28-website-mode .dt-gif-scene input{width:49px;padding:5px;border:1px solid #3b4b5b;border-radius:4px;background:#0c131b;color:#dce3ea;font-size:9px}
-html.z28-website-mode .dt-gif-scene button{padding:5px 6px;border:1px solid #3b4a59;border-radius:4px;background:#17222e;color:#b9c4ce;font-size:8px;cursor:pointer}
-html.z28-website-mode .dt-gif-scrubber{margin-top:13px;padding:10px;border:1px solid #2d3a48;border-radius:6px;background:#101822}
-html.z28-website-mode .dt-gif-scrubber-head{display:flex;justify-content:space-between;color:#b7c2cc;font-size:9px}
-html.z28-website-mode .dt-gif-scrubber input{width:100%;margin:10px 0 0;accent-color:#aebdca}
-html.z28-website-mode .dt-gif-layer-timeline{display:flex;flex-direction:column;gap:6px;margin-top:10px;color:#8291a0;font-size:8px}
-html.z28-website-mode .dt-gif-track{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px}
-html.z28-website-mode .dt-gif-track>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.z28-website-mode .dt-gif-track>div{position:relative;height:8px;overflow:hidden;border-radius:5px;background:#202b36}
-html.z28-website-mode .dt-gif-track i{position:absolute;top:0;height:100%;border-radius:5px;background:#a5b2bf}
-html.z28-website-mode .dt-gif-export-body{padding:5px 0 13px}
-html.z28-website-mode .dt-gif-watermark-note{display:flex;align-items:center;gap:10px;margin:4px 15px 12px;padding:10px;border:1px solid #354454;border-radius:7px;background:#111a24}
-html.z28-website-mode .dt-gif-watermark-mark{display:grid;width:36px;height:36px;place-items:center;border:1px solid #697a8b;border-radius:7px;color:#d5dde5;font-size:10px;font-weight:800;letter-spacing:.08em}
-html.z28-website-mode .dt-gif-watermark-note>div{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
-html.z28-website-mode .dt-gif-watermark-note b{color:#dbe2e9;font-size:9px}
-html.z28-website-mode .dt-gif-watermark-note span{color:#8795a3;font-size:8px;line-height:1.4}
-html.z28-website-mode .dt-gif-watermark-lock{padding:4px 6px;border:1px solid #3c4b5a;border-radius:4px;color:#a7b4c1!important;font-size:7px!important;font-weight:750;letter-spacing:.1em}
-html.z28-website-mode .dt-gif-export-actions{display:flex;align-items:center;gap:12px;padding:0 15px 12px}
-html.z28-website-mode .dt-gif-export-actions>button{padding:10px 17px}
-html.z28-website-mode .dt-gif-export-actions>span{color:#8998a6;font-size:8px;line-height:1.4}
-html.z28-website-mode .dt-gif-output{margin:0 15px 12px;padding:12px;border:1px solid #344353;border-radius:7px;background:#101822}
+html.z28-website-mode .dt-gif-configure{display:grid;width:27px;height:26px;place-items:center;padding:0;border:1px solid #435363;border-radius:4px;background:#182330;color:#b8c4cf;cursor:pointer}
+html.z28-website-mode .dt-gif-configure svg{width:14px;height:14px}
+html.z28-website-mode .dt-gif-properties{margin-top:4px;border-top:1px solid #2c3b49}
+html.z28-website-mode .dt-gif-properties-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0 4px}
+html.z28-website-mode .dt-gif-properties-head b{color:#e0e6ec;font-size:9px}
+html.z28-website-mode .dt-gif-properties-head button{padding:5px 8px;border:1px solid #4c5b69;border-radius:4px;background:#192530;color:#c9d3dc;font-size:8px;cursor:pointer}
+html.z28-website-mode .dt-gif-layer-kind{color:#81909e;font-size:8px;padding:2px 0}
+html.z28-website-mode .dt-gif-field{display:flex;flex-direction:column;gap:4px;padding:7px 0;color:#9aa7b4;font-size:8px}
+html.z28-website-mode .dt-gif-field[hidden]{display:none!important}
+html.z28-website-mode .dt-gif-field textarea{width:100%;box-sizing:border-box;resize:vertical;padding:7px;border:1px solid #354453;border-radius:4px;background:#0a1118;color:#e0e6ec;font-size:9px}
+html.z28-website-mode .dt-gif-text-style{margin:6px 0}
+html.z28-website-mode .dt-gif-motion-row{display:grid;grid-template-columns:.9fr 1.1fr;align-items:end;gap:8px;padding:5px 0}
+html.z28-website-mode .dt-gif-motion-row>label:not(.dt-gif-check){display:flex;flex-direction:column;gap:4px;color:#9aa7b4;font-size:8px}
+html.z28-website-mode .dt-gif-motion-row select{padding:6px;border:1px solid #354453;border-radius:4px;background:#0a1118;color:#e0e6ec;font-size:9px}
+html.z28-website-mode .dt-gif-check{display:flex;align-items:center;gap:6px;color:#b5c0ca;font-size:8px}
+html.z28-website-mode .dt-gif-help{margin:7px 0 0;color:#82909d;font-size:8px;line-height:1.5}
+html.z28-website-mode .dt-gif-settings-panel{padding:0 12px 13px}
+html.z28-website-mode .dt-gif-watermark-note{display:flex;align-items:center;gap:8px;margin:7px 0 10px;padding:8px;border:1px solid #354454;border-radius:5px;background:#0d151e}
+html.z28-website-mode .dt-gif-watermark-mark{display:grid;width:31px;height:31px;flex:0 0 31px;place-items:center;border:1px solid #697a8b;border-radius:4px;color:#d5dde5;font-size:9px;font-weight:800;letter-spacing:.08em}
+html.z28-website-mode .dt-gif-watermark-note>div{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+html.z28-website-mode .dt-gif-watermark-note b{color:#dbe2e9;font-size:8px}
+html.z28-website-mode .dt-gif-watermark-note small{color:#8795a3;font-size:7px;line-height:1.4}
+html.z28-website-mode .dt-gif-watermark-note>span:last-child{padding:4px 5px;border:1px solid #3c4b5a;border-radius:3px;color:#a7b4c1;font-size:6px;font-weight:750;letter-spacing:.1em}
+html.z28-website-mode .dt-gif-generate{width:100%;padding:11px 13px;border:1px solid #b8c5d1;border-radius:5px;background:#c4ced8;color:#101820;font-size:11px;font-weight:800;cursor:pointer}
+html.z28-website-mode .dt-gif-export-progress{padding:8px 0;color:#8795a3;font-size:8px}
+html.z28-website-mode .dt-gif-output{margin:8px 0;padding:10px;border:1px solid #354454;border-radius:5px;background:#0d151e}
 html.z28-website-mode .dt-gif-output[hidden]{display:none!important}
-html.z28-website-mode .dt-gif-output-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-html.z28-website-mode .dt-gif-output-head>div{display:flex;flex-direction:column;gap:4px}
-html.z28-website-mode .dt-gif-output-head b{color:#dce3ea;font-size:10px}
-html.z28-website-mode .dt-gif-output-head span{color:#8c9aa8;font-size:8px}
-html.z28-website-mode .dt-gif-output-head a{padding:8px 11px;border:1px solid #8797a6;border-radius:5px;background:#c2ccd5;color:#101720;font-size:9px;font-weight:750;text-decoration:none;white-space:nowrap}
-html.z28-website-mode .dt-gif-output img{display:block;max-width:100%;max-height:480px;margin:auto;border:1px solid #354454;border-radius:5px}
-html.z28-website-mode .dt-gif-footnote{margin-top:12px;color:#748291;font-size:9px;line-height:1.6}
-@media(max-width:1050px){html.z28-website-mode .dt-gif-workspace{grid-template-columns:1fr}}
-@media(max-width:760px){html.z28-website-mode .dt-gif-upload-grid{grid-template-columns:1fr}html.z28-website-mode .dt-gif-fields-4{grid-template-columns:1fr 1fr}html.z28-website-mode .dt-gif-scene{grid-template-columns:24px minmax(70px,1fr) 92px auto auto}html.z28-website-mode .dt-gif-scene button:last-child{grid-column:5}html.z28-website-mode .dt-gif-topline,html.z28-website-mode .dt-gif-export-actions,html.z28-website-mode .dt-gif-output-head{align-items:flex-start;flex-direction:column}}
-@media(max-width:520px){html.z28-website-mode .dt-gif-fields-3{grid-template-columns:1fr}html.z28-website-mode .dt-gif-fields-4{grid-template-columns:1fr 1fr}html.z28-website-mode .dt-gif-scene{grid-template-columns:24px 1fr 82px auto auto}html.z28-website-mode .dt-gif-track{grid-template-columns:80px 1fr}}
+html.z28-website-mode .dt-gif-output-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+html.z28-website-mode .dt-gif-output-head>div{display:flex;flex-direction:column;gap:3px}
+html.z28-website-mode .dt-gif-output-head b{color:#dce3ea;font-size:9px}
+html.z28-website-mode .dt-gif-output-head span{color:#8c9aa8;font-size:7px}
+html.z28-website-mode .dt-gif-output-head a{padding:7px 9px;border:1px solid #8797a6;border-radius:4px;background:#c2ccd5;color:#101720;font-size:8px;font-weight:750;text-decoration:none;white-space:nowrap}
+html.z28-website-mode .dt-gif-output img{display:block;max-width:100%;max-height:360px;margin:auto;border:1px solid #354454;border-radius:4px}
+html.z28-website-mode .dt-gif-footnote{margin-top:10px;color:#748291;font-size:8px;line-height:1.5}
+@media(max-width:1060px){html.z28-website-mode .dt-gif-editor-grid{grid-template-columns:1fr}}
+@media(max-width:650px){html.z28-website-mode .dt-gif-media-source{align-items:flex-start;flex-direction:column;gap:6px}html.z28-website-mode .dt-gif-fields-3{grid-template-columns:1fr 1fr}html.z28-website-mode .dt-gif-fields-4{grid-template-columns:1fr 1fr}html.z28-website-mode .dt-gif-check-grid{grid-template-columns:1fr 1fr}html.z28-website-mode .dt-gif-canvas-wrap{min-height:210px}html.z28-website-mode .dt-gif-empty{min-height:185px}}
 
 `;
   const dashboardHtml = assembleMiniApp(adminIndex, adminCss, bootstrap + websiteJs);
@@ -1631,31 +1656,47 @@ html.z28-website-mode .dt-gif-footnote{margin-top:12px;color:#748291;font-size:9
 
   toolsMarkup +=
     "<section class='admin-section' id='dt-page-gif-maker'>" +
-    "<div class='dt-page-intro'><small>ANIMATION STUDIO / 01</small><h2>GIF Maker</h2><p>Create animated GIFs from image sequences or video clips, with editable text and image layers.</p></div>" +
-    "<div class='dt-gif-topline'><span><i></i> LOCAL ANIMATION WORKSPACE</span><span>Files stay in this browser and are not saved to the Z28 database.</span></div>" +
-    "<div class='dt-gif-upload-grid'>" +
-      "<article class='dt-gif-panel'><div class='dt-gif-panel-head'><div><b>Image sequence</b><small>Upload multiple JPG, PNG or WEBP images as scenes.</small></div><span>01 / MEDIA</span></div><button id='dt-gif-pick-images' type='button' class='dt-gif-upload-button'>Choose images</button><input id='dt-gif-images' type='file' accept='image/jpeg,image/png,image/webp' multiple hidden><div id='dt-gif-image-drop' class='dt-gif-drop'>Drop multiple images here</div></article>" +
-      "<article class='dt-gif-panel'><div class='dt-gif-panel-head'><div><b>Video to GIF</b><small>Import a supported video and select a time range.</small></div><span>02 / VIDEO</span></div><button id='dt-gif-pick-video' type='button' class='dt-gif-upload-button'>Choose video</button><input id='dt-gif-video' type='file' accept='video/mp4,video/webm,video/ogg,video/quicktime' hidden><div id='dt-gif-video-meta' class='dt-gif-muted'>MP4, WEBM, OGG or MOV where supported by this browser.</div></article>" +
-    "</div>" +
-    "<div id='dt-gif-video-tools' class='dt-gif-video-tools' hidden><div class='dt-gif-panel-head'><div><b>Video time range</b><small>Select the section to extract into editable frames.</small></div><span>CLIP RANGE</span></div><div class='dt-gif-fields dt-gif-fields-3'><label>Start time (seconds)<input id='dt-gif-video-start' type='number' min='0' step='0.1' value='0'></label><label>End time (seconds)<input id='dt-gif-video-end' type='number' min='0' step='0.1' value='3'></label><label>Extraction FPS<select id='dt-gif-video-fps'><option value='4'>4 FPS</option><option value='6' selected>6 FPS</option><option value='8'>8 FPS</option><option value='10'>10 FPS</option></select></label></div><button id='dt-gif-extract-video' class='dt-gif-secondary' type='button'>Extract selected video range</button></div>" +
-    "<div class='dt-gif-workspace'>" +
-      "<article class='dt-gif-panel dt-gif-canvas-panel'><div class='dt-gif-panel-head'><div><b>Preview canvas</b><small>Drag a selected layer to move it. Use the lower-right handle to resize.</small></div><span id='dt-gif-canvas-size'>640 × 360</span></div><div id='dt-gif-canvas-wrap' class='dt-gif-canvas-wrap'><div id='dt-gif-empty' class='dt-gif-empty'><b>Your animation starts here</b><span>Upload an image sequence or extract a video range.</span></div><canvas id='dt-gif-canvas' width='640' height='360' hidden aria-label='GIF animation preview canvas'></canvas></div><div class='dt-gif-preview-controls'><button id='dt-gif-play' type='button' disabled>Play preview</button><button id='dt-gif-stop' type='button' disabled>Stop</button><span id='dt-gif-preview-time'>00:00.0 / 00:00.0</span></div><div id='dt-gif-message' class='dt-gif-message' role='status' aria-live='polite'>Upload images or a video to begin.</div></article>" +
-      "<aside class='dt-gif-panel dt-gif-inspector'><div class='dt-gif-panel-head'><div><b>Layer editor</b><small>Each text and image is independently editable.</small></div><span>LAYERS</span></div><div class='dt-gif-inspector-body'>" +
-        "<div class='dt-gif-add-row'><button id='dt-gif-add-text' type='button' disabled>Add text</button><button id='dt-gif-add-image' type='button' disabled>Add image</button><input id='dt-gif-image-layer-file' type='file' accept='image/jpeg,image/png,image/webp' hidden></div>" +
-        "<div id='dt-gif-layer-list' class='dt-gif-layer-list'><div class='dt-gif-empty-list'>No overlay layers yet.</div></div>" +
-        "<div class='dt-gif-properties'><div class='dt-gif-properties-head'><b id='dt-gif-properties-title'>Layer properties</b><span id='dt-gif-layer-kind'>NOT SELECTED</span></div>" +
-          "<label id='dt-gif-text-field' class='dt-gif-field'>Text content<textarea id='dt-gif-text-value' rows='2' maxlength='300' placeholder='Enter text for this textbox' disabled></textarea></label>" +
-          "<div id='dt-gif-text-style' class='dt-gif-subpanel' hidden><div class='dt-gif-subpanel-head'><b>Textbox typography</b><span>SETTINGS</span></div><div class='dt-gif-fields dt-gif-fields-2'><label>Font family<select id='dt-gif-font' disabled><option value='Arial, sans-serif'>Arial</option><option value='Inter, sans-serif'>Inter</option><option value='Verdana, sans-serif'>Verdana</option><option value='Georgia, serif'>Georgia</option><option value='Times New Roman, serif'>Times New Roman</option><option value='Courier New, monospace'>Courier New</option></select></label><label>Font size<input id='dt-gif-font-size' type='number' min='8' max='160' value='32' disabled></label><label>Font weight<select id='dt-gif-font-weight' disabled><option value='400'>Regular</option><option value='600'>Semi-bold</option><option value='700' selected>Bold</option><option value='800'>Extra bold</option></select></label><label>Text color<input id='dt-gif-font-color' type='color' value='#ffffff' disabled></label><label>Alignment<select id='dt-gif-text-align' disabled><option value='left'>Left</option><option value='center' selected>Center</option><option value='right'>Right</option></select></label><label>Outline color<input id='dt-gif-outline-color' type='color' value='#111827' disabled></label></div></div>" +
-          "<div class='dt-gif-fields dt-gif-fields-2'><label>Start time (s)<input id='dt-gif-layer-start' type='number' min='0' step='0.1' value='0' disabled></label><label>End time (s)<input id='dt-gif-layer-end' type='number' min='0.1' step='0.1' value='1.5' disabled></label></div>" +
-          "<div class='dt-gif-motion-row'><label class='dt-gif-check'><input id='dt-gif-motion-enabled' type='checkbox' disabled> Enable motion</label><label>Motion preset<select id='dt-gif-motion' disabled><option value='none'>None</option><option value='float-up'>Float up</option><option value='slide-left'>Slide from right</option><option value='slide-right'>Slide from left</option><option value='zoom'>Zoom in</option><option value='fade'>Fade in</option></select></label></div>" +
-          "<div class='dt-gif-fields dt-gif-fields-4'><label>X %<input id='dt-gif-x' type='number' min='0' max='100' value='30' disabled></label><label>Y %<input id='dt-gif-y' type='number' min='0' max='100' value='38' disabled></label><label>Width %<input id='dt-gif-w' type='number' min='2' max='100' value='40' disabled></label><label>Height %<input id='dt-gif-h' type='number' min='2' max='100' value='18' disabled></label></div>" +
-          "<div class='dt-gif-layer-actions'><button id='dt-gif-layer-remove' type='button' disabled>Remove layer</button><span>Use the canvas handles for direct positioning and resizing.</span></div>" +
-        "</div>" +
-      "</div></aside>" +
-    "</div>" +
-    "<div class='dt-gif-panel dt-gif-timeline'><div class='dt-gif-panel-head'><div><b>Animation timeline</b><small>Arrange image scenes and set the display duration of each scene.</small></div><span>TIME RANGE</span></div><div class='dt-gif-timeline-body'><div id='dt-gif-scene-list' class='dt-gif-scene-list'><div class='dt-gif-empty-list'>No frames loaded.</div></div><div class='dt-gif-scrubber'><div class='dt-gif-scrubber-head'><b>Preview position</b><span id='dt-gif-scrub-label'>00:00.0</span></div><input id='dt-gif-scrub' type='range' min='0' max='1' step='0.05' value='0' disabled></div><div id='dt-gif-layer-timeline' class='dt-gif-layer-timeline'><span>Overlay time ranges will appear here after adding layers.</span></div></div></div>" +
-    "<div class='dt-gif-panel dt-gif-export'><div class='dt-gif-panel-head'><div><b>GIF export settings</b><small>Review the preview, then generate the final animated GIF.</small></div><span>EXPORT</span></div><div class='dt-gif-export-body'><div class='dt-gif-fields dt-gif-fields-4'><label>Frame rate<select id='dt-gif-export-fps'><option value='4'>4 FPS</option><option value='6' selected>6 FPS</option><option value='8'>8 FPS</option><option value='10'>10 FPS</option><option value='12'>12 FPS</option></select></label><label>Output width<select id='dt-gif-export-width'><option value='480'>480 px</option><option value='640' selected>640 px</option><option value='800'>800 px</option><option value='960'>960 px</option></select></label><label>Quality<select id='dt-gif-quality'><option value='5'>High</option><option value='10' selected>Balanced</option><option value='15'>Compact</option><option value='20'>Small file</option></select></label><label>Loop<select id='dt-gif-loop'><option value='0' selected>Infinite</option><option value='-1'>Play once</option><option value='3'>3 times</option><option value='5'>5 times</option></select></label></div><div class='dt-gif-watermark-note'><span class='dt-gif-watermark-mark'>Z28</span><div><b>Automatic branding watermark</b><span>Created with Z28 Studio · Bottom right · Included in every exported frame</span></div><span class='dt-gif-watermark-lock'>LOCKED</span></div><div class='dt-gif-export-actions'><button id='dt-gif-export-button' type='button' disabled>Generate GIF</button><span id='dt-gif-export-progress'>The watermark is applied automatically during export.</span></div><div id='dt-gif-output' class='dt-gif-output' hidden></div></div></div>" +
-    "<p class='dt-gif-footnote'>Processing is performed locally in this browser. Large videos or long timelines may require lower FPS or resolution. No media is uploaded to the Z28 database.</p></section>";
+      "<div class='dt-page-intro'><small>ANIMATION STUDIO</small><h2>GIF Maker</h2><p>Create an animated GIF from a video clip or a sequence of images.</p></div>" +
+      "<div class='dt-gif-mode-tabs' role='tablist' aria-label='GIF source type'><button id='dt-gif-mode-video' class='active' type='button' role='tab' aria-selected='true'>Video to GIF</button><button id='dt-gif-mode-images' type='button' role='tab' aria-selected='false'>Images to GIF</button></div>" +
+      "<div class='dt-gif-media-row'>" +
+        "<div id='dt-gif-video-source' class='dt-gif-media-source'><button id='dt-gif-pick-video' class='dt-gif-upload-button' type='button'>Upload or choose video</button><input id='dt-gif-video' type='file' accept='video/mp4,video/webm,video/ogg,video/quicktime' hidden><span id='dt-gif-video-meta'>Select a video file from your device.</span></div>" +
+        "<div id='dt-gif-images-source' class='dt-gif-media-source' hidden><button id='dt-gif-pick-images' class='dt-gif-upload-button' type='button'>Upload images</button><input id='dt-gif-images' type='file' accept='image/jpeg,image/png,image/webp' multiple hidden><span>Choose several images, or drop them into the preview area.</span></div>" +
+      "</div>" +
+      "<div class='dt-gif-editor-grid'>" +
+        "<section class='dt-gif-preview-column'>" +
+          "<div class='dt-gif-preview-head'><div><b>Preview</b><span id='dt-gif-canvas-size'>640 × 360</span></div><span class='dt-gif-preview-state'>LIVE CANVAS</span></div>" +
+          "<div id='dt-gif-canvas-wrap' class='dt-gif-canvas-wrap'><div id='dt-gif-empty' class='dt-gif-empty'><b>Choose a video or upload images</b><span>Your GIF preview will appear here.</span></div><canvas id='dt-gif-canvas' width='640' height='360' hidden aria-label='GIF preview'></canvas><div id='dt-gif-image-drop' class='dt-gif-image-drop' hidden>Drop image files here</div></div>" +
+          "<div class='dt-gif-playbar'><button id='dt-gif-play' type='button' disabled>Preview</button><button id='dt-gif-stop' type='button' disabled>Stop</button><span id='dt-gif-preview-time'>00:00.0 / 00:00.0</span></div>" +
+          "<div class='dt-gif-timeline'><div class='dt-gif-timeline-labels'><b>Time range</b><span id='dt-gif-scrub-label'>00:00.0</span></div><input id='dt-gif-scrub' type='range' min='0' max='1' step='0.05' value='0' disabled><div class='dt-gif-timeline-ends'><span>Start</span><span>End</span></div></div>" +
+          "<div id='dt-gif-video-tools' class='dt-gif-video-tools' hidden><div class='dt-gif-fields dt-gif-fields-3'><label>Start time (sec)<input id='dt-gif-video-start' type='number' min='0' step='0.1' value='0'></label><label>End time (sec)<input id='dt-gif-video-end' type='number' min='0' step='0.1' value='3'></label><label>Extract FPS<select id='dt-gif-video-fps'><option value='4'>4</option><option value='6' selected>6</option><option value='8'>8</option><option value='10'>10</option></select></label></div><button id='dt-gif-extract-video' class='dt-gif-secondary' type='button'>Use selected video range</button></div>" +
+          "<div class='dt-gif-frames-panel'><div class='dt-gif-section-head'><b>Arrange your images</b><span>Drag frames to reorder</span></div><div id='dt-gif-scene-list' class='dt-gif-scene-list'><div class='dt-gif-empty-list'>Frames appear here after images are uploaded or a video range is extracted.</div></div></div>" +
+          "<div id='dt-gif-layer-timeline' class='dt-gif-layer-timeline'><span>Layer time ranges will appear here after adding text or images.</span></div>" +
+          "<div id='dt-gif-message' class='dt-gif-message' role='status' aria-live='polite'>Ready to create your GIF.</div>" +
+        "</section>" +
+        "<aside class='dt-gif-control-column'>" +
+          "<div class='dt-gif-width-panel'><div class='dt-gif-section-head'><b>Output width</b><button id='dt-gif-custom-size' type='button'>Custom</button></div><div class='dt-gif-width-presets'><button type='button' data-gif-width='360'>360 px</button><button type='button' data-gif-width='480'>480 px</button><button type='button' data-gif-width='640' class='active'>640 px</button><button type='button' data-gif-width='800'>800 px</button></div><div class='dt-gif-size-fields'><label>Width<input id='dt-gif-export-width' type='number' min='120' max='960' value='640'></label><label>Height<input id='dt-gif-export-height' type='number' min='80' max='960' value='360'></label></div></div>" +
+          "<div class='dt-gif-tools-panel'><div class='dt-gif-tool-grid'><button id='dt-gif-add-text' type='button' disabled>Add Text</button><button id='dt-gif-crop-toggle' type='button' disabled>Crop</button><button id='dt-gif-rotate' type='button' disabled>Rotate</button><button id='dt-gif-add-image' type='button' disabled>Add Image</button><button id='dt-gif-draw-toggle' type='button' disabled>Draw</button><button id='dt-gif-spacing-toggle' type='button'>Spacing</button><button id='dt-gif-more-toggle' type='button'>More Options</button><input id='dt-gif-image-layer-file' type='file' accept='image/jpeg,image/png,image/webp' hidden></div>" +
+            "<div id='dt-gif-crop-panel' class='dt-gif-subpanel' hidden><div class='dt-gif-subpanel-title'>Crop area (%)</div><div class='dt-gif-fields dt-gif-fields-4'><label>Left<input id='dt-gif-crop-x' type='number' min='0' max='95' value='0'></label><label>Top<input id='dt-gif-crop-y' type='number' min='0' max='95' value='0'></label><label>Width<input id='dt-gif-crop-w' type='number' min='5' max='100' value='100'></label><label>Height<input id='dt-gif-crop-h' type='number' min='5' max='100' value='100'></label></div><div class='dt-gif-panel-actions'><button id='dt-gif-crop-apply' type='button'>Apply crop</button><button id='dt-gif-crop-reset' type='button'>Reset</button></div></div>" +
+            "<div id='dt-gif-spacing-panel' class='dt-gif-subpanel' hidden><div class='dt-gif-fields dt-gif-fields-2'><label>Frame delay<input id='dt-gif-frame-delay' type='number' min='50' max='5000' step='50' value='1500'> ms</label><label>Fit method<select id='dt-gif-fit-method'><option value='cover'>Fill frame</option><option value='contain'>Fit inside</option></select></label></div><button id='dt-gif-apply-delay' type='button' class='dt-gif-inline-action'>Apply delay to all frames</button></div>" +
+            "<div id='dt-gif-more-panel' class='dt-gif-subpanel' hidden><div class='dt-gif-check-grid'><label><input id='dt-gif-reverse' type='checkbox'> Reverse GIF</label><label><input id='dt-gif-forverse' type='checkbox'> Forward then backward</label><label><input id='dt-gif-flip-v' type='checkbox'> Flip vertically</label><label><input id='dt-gif-flip-h' type='checkbox'> Flip horizontally</label><label><input id='dt-gif-grayscale' type='checkbox'> Black and white</label><label><input id='dt-gif-no-dither' type='checkbox'> Disable dithering</label></div></div>" +
+            "<div id='dt-gif-layer-editor' class='dt-gif-layer-editor'><div class='dt-gif-section-head'><b>Layers</b><span>Text and images</span></div><div id='dt-gif-layer-list' class='dt-gif-layer-list'><div class='dt-gif-empty-list'>No overlay layers yet.</div></div>" +
+              "<div class='dt-gif-properties'><div class='dt-gif-properties-head'><b id='dt-gif-properties-title'>Selected layer</b><button id='dt-gif-layer-remove' type='button' disabled>Remove</button></div><div id='dt-gif-layer-kind' class='dt-gif-layer-kind'>Select a layer to edit its settings.</div>" +
+                "<label id='dt-gif-text-field' class='dt-gif-field'>Text content<textarea id='dt-gif-text-value' rows='2' maxlength='300' placeholder='Enter text for this textbox' disabled></textarea></label>" +
+                "<div id='dt-gif-text-style' class='dt-gif-subpanel dt-gif-text-style' hidden><div class='dt-gif-subpanel-title'>Textbox settings</div><div class='dt-gif-fields dt-gif-fields-2'><label>Font<select id='dt-gif-font' disabled><option value='Arial, sans-serif'>Arial</option><option value='Inter, sans-serif'>Inter</option><option value='Verdana, sans-serif'>Verdana</option><option value='Georgia, serif'>Georgia</option><option value='Times New Roman, serif'>Times New Roman</option><option value='Courier New, monospace'>Courier New</option></select></label><label>Size<input id='dt-gif-font-size' type='number' min='8' max='160' value='32' disabled></label><label>Weight<select id='dt-gif-font-weight' disabled><option value='400'>Regular</option><option value='600'>Semi-bold</option><option value='700' selected>Bold</option><option value='800'>Extra bold</option></select></label><label>Text color<input id='dt-gif-font-color' type='color' value='#ffffff' disabled></label><label>Alignment<select id='dt-gif-text-align' disabled><option value='left'>Left</option><option value='center' selected>Center</option><option value='right'>Right</option></select></label><label>Outline<input id='dt-gif-outline-color' type='color' value='#111827' disabled></label></div></div>" +
+                "<div class='dt-gif-fields dt-gif-fields-2'><label>Time start<input id='dt-gif-layer-start' type='number' min='0' step='0.1' value='0' disabled></label><label>Time end<input id='dt-gif-layer-end' type='number' min='0.1' step='0.1' value='1.5' disabled></label></div>" +
+                "<div class='dt-gif-motion-row'><label class='dt-gif-check'><input id='dt-gif-motion-enabled' type='checkbox' disabled> Enable motion</label><label>Motion<select id='dt-gif-motion' disabled><option value='none'>None</option><option value='float-up'>Float up</option><option value='slide-left'>Slide from right</option><option value='slide-right'>Slide from left</option><option value='zoom'>Zoom in</option><option value='fade'>Fade in</option></select></label></div>" +
+                "<div class='dt-gif-fields dt-gif-fields-4'><label>X %<input id='dt-gif-x' type='number' min='0' max='100' value='30' disabled></label><label>Y %<input id='dt-gif-y' type='number' min='0' max='100' value='38' disabled></label><label>W %<input id='dt-gif-w' type='number' min='2' max='100' value='40' disabled></label><label>H %<input id='dt-gif-h' type='number' min='2' max='100' value='18' disabled></label></div>" +
+                "<p class='dt-gif-help'>Enable drag/drop &amp; resize to position the selected layer on the canvas. Use the gear icon for individual font settings.</p>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          "<div class='dt-gif-settings-panel'><div class='dt-gif-section-head'><b>GIF settings</b><span>OUTPUT</span></div><div class='dt-gif-fields dt-gif-fields-3'><label>Max FPS<select id='dt-gif-export-fps'><option value='6'>6</option><option value='8'>8</option><option value='10' selected>10</option><option value='12'>12</option><option value='15'>15</option></select></label><label>Speed %<input id='dt-gif-speed' type='number' min='10' max='300' value='100'></label><label>Play count<select id='dt-gif-loop'><option value='0' selected>Forever</option><option value='1'>1</option><option value='3'>3</option><option value='5'>5</option></select></label></div><div class='dt-gif-fields dt-gif-fields-2'><label>Quality<select id='dt-gif-quality'><option value='5'>High</option><option value='10' selected>Balanced</option><option value='15'>Compact</option><option value='20'>Small file</option></select></label><label>Title<input id='dt-gif-title' type='text' maxlength='60' placeholder='Z28 animation'></label></div>" +
+            "<div class='dt-gif-watermark-note'><span class='dt-gif-watermark-mark'>Z28</span><div><b>Created with Z28 Studio</b><small>Automatic watermark · Bottom right · Every frame</small></div><span>LOCKED</span></div><button id='dt-gif-export-button' class='dt-gif-generate' type='button' disabled>Generate GIF</button><div id='dt-gif-export-progress' class='dt-gif-export-progress'>The Z28 Studio watermark is added automatically.</div><div id='dt-gif-output' class='dt-gif-output' hidden></div>" +
+          "</div>" +
+        "</aside>" +
+      "</div>" +
+      "<p class='dt-gif-footnote'>Media is processed locally in this browser. Large clips may need a lower frame rate or output width. Nothing is uploaded to the Z28 database.</p>" +
+    "</section>";
 
   main.insertAdjacentHTML("beforeend",toolsMarkup);
 
