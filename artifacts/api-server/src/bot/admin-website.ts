@@ -1914,14 +1914,6 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
       var ctx=out.getContext("2d");if(!ctx)throw Error("The browser could not create the full-resolution export.");
       var preview=dtPhotoEl("dt-photo-canvas");
       var sx=out.width/preview.width,sy=out.height/preview.height;
-      if(dtPhoto.redactions.length){
-        dtPhoto.redactions.forEach(function(mark){
-          var x=Math.round(mark.x*sx),y=Math.round(mark.y*sy);
-          var w=Math.max(1,Math.round(mark.w*sx)),h=Math.max(1,Math.round(mark.h*sy));
-          ctx.fillStyle="#050607";ctx.fillRect(x,y,w,h);
-          ctx.strokeStyle="rgba(220,228,237,.8)";ctx.lineWidth=Math.max(1,Math.round(out.width/2400));ctx.strokeRect(x,y,w,h);
-        });
-      }
       if(dtPhoto.previewMode==="edited"){
         var area=dtPhotoEl("dt-photo-lines");
         var fields=area?Array.prototype.slice.call(area.querySelectorAll(".dt-photo-line-input")):[];
@@ -1947,6 +1939,14 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
           }
           ctx.fillStyle="#8a5b21";ctx.font="700 "+Math.max(8,Math.round(8*sx))+"px Arial, sans-serif";
           ctx.textBaseline="top";ctx.fillText("EDITED",x+2,Math.max(0,y-Math.max(9,Math.round(10*sy))));
+        });
+      }
+      if(dtPhoto.redactions.length){
+        dtPhoto.redactions.forEach(function(mark){
+          var x=Math.round(mark.x*sx),y=Math.round(mark.y*sy);
+          var w=Math.max(1,Math.round(mark.w*sx)),h=Math.max(1,Math.round(mark.h*sy));
+          ctx.fillStyle="#050607";ctx.fillRect(x,y,w,h);
+          ctx.strokeStyle="rgba(220,228,237,.8)";ctx.lineWidth=Math.max(1,Math.round(out.width/2400));ctx.strokeRect(x,y,w,h);
         });
       }
       // Keep the original pixel dimensions; PNG encoding is lossless.
