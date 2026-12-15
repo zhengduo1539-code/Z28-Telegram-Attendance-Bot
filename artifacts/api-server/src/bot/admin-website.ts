@@ -905,6 +905,48 @@ html.z28-website-mode .admin-section button:not(.admin-save):not(.save):not(.ref
 }
 
 
+
+html.z28-website-mode #admin-devtools{display:none;width:100%;color:#29364a}
+html.z28-website-mode #admin-devtools.admin-folder-visible{display:block!important}
+html.z28-website-mode .z28-dt-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 0 16px;padding:20px;border:1px solid #e5e9f3;border-radius:12px;background:linear-gradient(115deg,#fff,#f4f5ff)}
+html.z28-website-mode .z28-dt-head small{color:#6472d8;font-size:10px;font-weight:750;letter-spacing:.12em}
+html.z28-website-mode .z28-dt-head h2{margin:7px 0 4px;color:#263248;font-size:22px}
+html.z28-website-mode .z28-dt-head p{margin:0;color:#8490a0;font-size:11px}
+html.z28-website-mode .z28-dt-head button,html.z28-website-mode .z28-dt-panel header button{padding:8px 11px;border:1px solid #dfe4f1;border-radius:7px;background:#fff;color:#5969d1;font-size:10px;font-weight:650;cursor:pointer}
+html.z28-website-mode .z28-dt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+html.z28-website-mode .z28-dt-grid article,html.z28-website-mode .z28-dt-panel{padding:15px;border:1px solid #e6eaf1;border-radius:10px;background:#fff;box-shadow:0 2px 8px #26344a06}
+html.z28-website-mode .z28-dt-grid label{display:block;color:#788599;font-size:10px;font-weight:650}
+html.z28-website-mode .z28-dt-grid b{display:block;margin:14px 0 3px;color:#29364a;font-size:23px;font-variant-numeric:tabular-nums}
+html.z28-website-mode .z28-dt-grid small{display:block;color:#929cab;font-size:9px}
+html.z28-website-mode .dt-bar{height:4px;margin:10px 0;background:#edf0f6;border-radius:5px;overflow:hidden}
+html.z28-website-mode .dt-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8290f3,#55b8bc)}
+html.z28-website-mode .z28-dt-cols{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+html.z28-website-mode .z28-dt-panel{margin-bottom:12px}
+html.z28-website-mode .z28-dt-panel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+html.z28-website-mode .z28-dt-panel header b{display:block;color:#35425a;font-size:12px}
+html.z28-website-mode .z28-dt-panel header small{display:block;margin-top:3px;color:#929cab;font-size:9px}
+html.z28-website-mode .z28-dt-panel kbd,html.z28-website-mode .z28-dt-panel em{padding:4px 7px;border-radius:5px;background:#f1f3ff;color:#6875d9;font-size:9px;font-style:normal}
+html.z28-website-mode .dt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid #f0f2f6}
+html.z28-website-mode .dt-row b{color:#4b5870;font-size:10px}
+html.z28-website-mode .dt-row span{grid-column:1/-1;color:#8792a1;font-size:9px;overflow-wrap:anywhere}
+html.z28-website-mode .dt-row small{color:#a0a9b5;font-size:8px}
+html.z28-website-mode .dt-empty{padding:15px;color:#98a2b0;font-size:10px;text-align:center}
+html.z28-website-mode #dt-command{width:100%;height:38px;padding:0 10px;border:1px solid #e3e7ef;border-radius:7px;color:#40506a;font-size:11px}
+html.z28-website-mode #dt-command-results{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+html.z28-website-mode #dt-command-results button{padding:9px;border:1px solid #edf0f5;border-radius:6px;background:#fff;color:#5968c9;font-size:10px;text-align:left;cursor:pointer}
+html.z28-website-mode #dt-clocks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+html.z28-website-mode .dt-clock{display:flex;flex-direction:column;gap:4px;padding:11px;border:1px solid #edf0f5;border-radius:7px;background:#fbfcfe}
+html.z28-website-mode .dt-clock small,html.z28-website-mode .dt-clock span{color:#8b96a5;font-size:9px}
+html.z28-website-mode .dt-clock b{color:#2c3951;font-size:19px;font-variant-numeric:tabular-nums}
+html.z28-website-mode .dt-convert{margin-top:15px;padding-top:14px;border-top:1px solid #edf0f5}
+html.z28-website-mode .dt-convert>b{display:block;margin-bottom:9px;color:#4a5870;font-size:11px}
+html.z28-website-mode .dt-convert>div{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+html.z28-website-mode .dt-convert label{display:flex;flex-direction:column;gap:5px;color:#8591a1;font-size:9px}
+html.z28-website-mode .dt-convert select,html.z28-website-mode .dt-convert input{height:36px;min-width:0;padding:0 8px;border:1px solid #e1e6ef;border-radius:6px;background:white;color:#46536a;font-size:10px}
+html.z28-website-mode #dt-result{display:block;margin-top:10px;padding:10px;border-radius:6px;background:#f5f6ff;color:#5968c9;font-size:11px;font-weight:650}
+html.z28-website-mode .dt-note{color:#9aa4b1;font-size:9px}
+@media(max-width:900px){html.z28-website-mode .z28-dt-grid{grid-template-columns:repeat(2,1fr)}html.z28-website-mode #dt-clocks{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){html.z28-website-mode .z28-dt-cols{grid-template-columns:1fr}html.z28-website-mode .z28-dt-head{align-items:flex-start;flex-direction:column}html.z28-website-mode #dt-clocks{grid-template-columns:repeat(2,1fr)}html.z28-website-mode .dt-convert>div{grid-template-columns:1fr 1fr}html.z28-website-mode #dt-command-results{grid-template-columns:1fr 1fr}}
 `;
   const dashboardHtml = assembleMiniApp(adminIndex, adminCss, bootstrap + websiteJs);
   const commandHero = `<section class="z28-command-hero" aria-label="Z28 platform identity">
@@ -928,7 +970,11 @@ html.z28-website-mode .admin-section button:not(.admin-save):not(.save):not(.ref
   var heading=document.querySelector(".admin-heading");
   var subtitle=document.querySelector(".admin-heading-sub");
   if(!nav||!folderStrip)return;
+
+  var main=document.querySelector(".admin-main");
+  if(main&&!document.getElementById("admin-devtools"))main.insertAdjacentHTML("beforeend",'<section class="admin-section" id="admin-devtools"><div class="z28-dt-head"><div><small>OPERATIONS / DEVELOPER TOOLS</small><h2>System workspace</h2><p>Live diagnostics and browser-based utilities. No new database tables or stored preferences.</p></div><button id="z28-dt-refresh">Refresh</button></div><div class="z28-dt-grid"><article><label>System resources</label><b id="dt-memory">—</b><small id="dt-memory-sub">Server memory</small><div class="dt-bar"><i id="dt-memory-bar"></i></div><small id="dt-uptime">Uptime —</small></article><article><label>Telegram connection</label><b id="dt-telegram">Checking</b><small id="dt-telegram-sub">Telegram API latency</small></article><article><label>API health</label><b id="dt-api">Checking</b><small id="dt-api-sub">Health endpoint latency</small></article><article><label>Storage health</label><b id="dt-storage">Checking</b><small id="dt-storage-sub">Database snapshot latency</small></article></div><div class="z28-dt-cols"><article class="z28-dt-panel"><header><div><b>Live event log</b><small>Recent admin audit events</small></div><button id="dt-logs-refresh">Refresh</button></header><div id="dt-logs">Loading…</div></article><article class="z28-dt-panel"><header><div><b>Notification center</b><small>Recent system and dashboard errors</small></div><button id="dt-notices-refresh">Refresh</button></header><div id="dt-notices">Loading…</div></article></div><article class="z28-dt-panel"><header><div><b>Quick command center</b><small>Search dashboard pages and utilities</small></div><kbd>Ctrl K</kbd></header><input id="dt-command" placeholder="Search commands…"><div id="dt-command-results"></div></article><article class="z28-dt-panel" id="dt-world-clock"><header><div><b>World clock & timezone converter</b><small>Live clocks and time conversion using browser Intl API</small></div><em>LIVE</em></header><div id="dt-clocks"></div><div class="dt-convert"><b>Timezone converter</b><div><label>From<select id="dt-from"><option value="Asia/Bangkok">Bangkok</option><option value="Asia/Yangon">Yangon</option><option value="Asia/Singapore">Singapore</option><option value="Asia/Dubai">Dubai</option><option value="Africa/Addis_Ababa">Addis Ababa</option><option value="Europe/London">London</option><option value="America/New_York">New York</option></select></label><label>To<select id="dt-to"><option value="Africa/Addis_Ababa">Addis Ababa</option><option value="Asia/Bangkok">Bangkok</option><option value="Asia/Yangon">Yangon</option><option value="Asia/Singapore">Singapore</option><option value="Asia/Dubai">Dubai</option><option value="Europe/London">London</option><option value="America/New_York">New York</option></select></label><label>Date & time<input id="dt-date" type="datetime-local"></label></div><output id="dt-result">Choose a date and time.</output></div></article><p class="dt-note">Diagnostics are read-only. Event logs show existing audit events, not raw Render stdout. Utilities do not save data.</p></section>');
   var pages=[
+    {id:"developer-tools",label:"Developer tools",folder:"operations",sections:["admin-devtools"],title:"Developer tools",description:"System diagnostics, event logs and utilities."},
     {id:"overview",label:"Overview",folder:"dashboard",sections:["admin-overview","admin-health"],title:"Overview",description:"A live summary of your Z28 attendance system."},
     {id:"users",label:"Users",folder:"management",sections:["admin-users-management"],title:"User management",description:"Search users and review their attendance activity."},
     {id:"groups",label:"Groups",folder:"management",sections:["admin-groups-management"],title:"Group management",description:"Review managed groups, connections and group health."},
@@ -939,7 +985,8 @@ html.z28-website-mode .admin-section button:not(.admin-save):not(.save):not(.ref
     {id:"broadcast",label:"Broadcast",folder:"operations",sections:["admin-broadcast"],title:"Broadcast center",description:"Send announcements or direct messages to users."},
     {id:"backup",label:"Data backup",folder:"operations",sections:["admin-backup"],title:"Data backup",description:"Download a backup of stored attendance data."},
     {id:"maintenance",label:"Maintenance",folder:"operations",sections:["admin-maintenance"],title:"Maintenance",description:"Manage administrative log retention."},
-    {id:"audit",label:"Audit log",folder:"security",sections:["admin-audit"],title:"Audit log",description:"Review administrative changes and activity."}
+    {id:"audit",label:"Audit log",folder:"security",sections:["admin-audit"],title:"Audit log",description:"Review administrative changes and activity."},
+    {id:"world-clock",label:"World clock",folder:"operations",sections:["admin-devtools"],title:"World clock",description:"Compare live local times and convert time zones."}
   ];
   nav.innerHTML='<div class="admin-nav-label">Workspace</div>'+pages.map(function(page){return '<button class="admin-nav-item website-page-link" type="button" data-website-page="'+page.id+'"><span class="website-page-mark" aria-hidden="true"></span><span>'+page.label+'</span></button>';}).join("");
   function showPage(id){
@@ -958,6 +1005,25 @@ html.z28-website-mode .admin-section button:not(.admin-save):not(.save):not(.ref
     if(subtitle)subtitle.textContent=page.description;
     try{history.replaceState(null,"","#"+page.id);}catch(_){}
   }
+
+  var zones=[["Bangkok","Asia/Bangkok"],["Yangon","Asia/Yangon"],["Singapore","Asia/Singapore"],["Dubai","Asia/Dubai"],["Addis Ababa","Africa/Addis_Ababa"],["London","Europe/London"],["New York","America/New_York"]];
+  function dt(id){return document.getElementById(id);}function dtText(id,v){if(dt(id))dt(id).textContent=v;}
+  function dtSafe(v){return String(v==null?"":v).replace(/[&<>"']/g,function(x){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x];});}
+  async function dtGet(path){var r=await fetch("/api/admin"+path,{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json();}
+  async function dtMonitor(){var t=performance.now();try{var d=await dtGet("/health"),m=d.memory||{},s=d.services||{},pct=Number(m.heapUsagePercent)||0;dtText("dt-memory",Number(m.heapUsedMb).toFixed(1)+" MB");dtText("dt-memory-sub",pct.toFixed(1)+"% of "+Number(m.heapLimitMb).toFixed(1)+" MB heap");if(dt("dt-memory-bar"))dt("dt-memory-bar").style.width=Math.min(100,pct)+"%";dtText("dt-uptime","Uptime "+Math.floor((d.uptimeSeconds||0)/3600)+"h "+Math.floor((d.uptimeSeconds||0)%3600/60)+"m");dtText("dt-telegram",s.telegram.status==="healthy"?"Connected":"Unavailable");dtText("dt-telegram-sub","API "+s.telegram.latencyMs+" ms");dtText("dt-storage",s.storage.status==="healthy"?"Healthy":"Unavailable");dtText("dt-storage-sub","Snapshot "+s.storage.latencyMs+" ms");dtText("dt-api","Healthy");dtText("dt-api-sub",Math.round(performance.now()-t)+" ms response");}catch(e){["dt-memory","dt-telegram","dt-storage","dt-api"].forEach(function(id){dtText(id,"Unavailable");});dtText("dt-api-sub",e.message);}}
+  function dtRows(id,items){var el=dt(id);if(!el)return;el.innerHTML=items&&items.length?items.map(function(x){return '<div class="dt-row"><b>'+dtSafe(x.title||x.action||x.target||"System event")+'</b><span>'+dtSafe(x.message||x.details||"")+'</span><small>'+dtSafe(x.createdAt?new Date(x.createdAt).toLocaleString():"")+'</small></div>';}).join(""):'<p class="dt-empty">No recent events.</p>';}
+  async function dtLogs(){try{var d=await dtGet("/audit-logs?page=1&pageSize=25");dtRows("dt-logs",d.logs||[]);}catch(e){dtRows("dt-logs",[{title:"Unable to load audit events",details:e.message}]);}}
+  async function dtNotices(){try{var d=await dtGet("/notifications?pageSize=20");dtRows("dt-notices",d.notifications||[]);}catch(e){dtRows("dt-notices",[{title:"Unable to load notifications",message:e.message}]);}}
+  function dtClocks(){if(!dt("dt-clocks"))return;dt("dt-clocks").innerHTML=zones.map(function(z){var time=new Intl.DateTimeFormat("en-GB",{timeZone:z[1],hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());var off=new Intl.DateTimeFormat("en",{timeZone:z[1],timeZoneName:"shortOffset"}).formatToParts(new Date()).filter(function(p){return p.type==="timeZoneName";})[0].value;return '<div class="dt-clock"><small>'+z[0]+'</small><b>'+time+'</b><span>'+off+'</span></div>';}).join("");}
+  function dtConvert(){var v=dt("dt-date").value;if(!v){dtText("dt-result","Choose a date and time.");return;}var from=dt("dt-from").value,to=dt("dt-to").value,p=v.split("T"),a=p[0].split("-").map(Number),b=p[1].split(":").map(Number),guess=Date.UTC(a[0],a[1]-1,a[2],b[0],b[1]);function off(ms,z){var f=new Intl.DateTimeFormat("en-US",{timeZone:z,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}),o={};f.formatToParts(new Date(ms)).forEach(function(q){o[q.type]=Number(q.value)});return Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute)-ms;}var utc=guess-off(guess,from);utc=guess-off(utc,from);dtText("dt-result",new Intl.DateTimeFormat("en-GB",{timeZone:to,dateStyle:"full",timeStyle:"short"}).format(new Date(utc)));}
+  var commandList=[["overview","Overview"],["users","Users"],["groups","Groups"],["analytics","Analytics"],["developer-tools","Developer tools"],["world-clock","World clock"]];
+  function dtCommands(q){if(!dt("dt-command-results"))return;var found=commandList.filter(function(x){return x.join(" ").toLowerCase().indexOf(String(q||"").toLowerCase())>=0;});dt("dt-command-results").innerHTML=found.map(function(x){return '<button type="button" data-dt-command="'+x[0]+'">'+x[1]+'</button>';}).join("")||'<p class="dt-empty">No matching commands.</p>';}
+  if(dt("z28-dt-refresh"))dt("z28-dt-refresh").onclick=dtMonitor;if(dt("dt-logs-refresh"))dt("dt-logs-refresh").onclick=dtLogs;if(dt("dt-notices-refresh"))dt("dt-notices-refresh").onclick=dtNotices;
+  if(dt("dt-command"))dt("dt-command").oninput=function(){dtCommands(this.value);};if(dt("dt-command-results"))dt("dt-command-results").onclick=function(e){var b=e.target.closest("[data-dt-command]");if(b)showPage(b.dataset.dtCommand);};
+  document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();showPage("developer-tools");if(dt("dt-command"))dt("dt-command").focus();}});
+  ["dt-from","dt-to","dt-date"].forEach(function(id){if(dt(id))dt(id).addEventListener("change",dtConvert);});
+  var now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());if(dt("dt-date"))dt("dt-date").value=now.toISOString().slice(0,16);
+  dtCommands("");dtClocks();dtConvert();dtMonitor();dtLogs();dtNotices();setInterval(dtClocks,1000);setInterval(function(){if(location.hash==="#developer-tools")dtMonitor();},15000);
   nav.addEventListener("click",function(event){
     var button=event.target.closest("[data-website-page]");
     if(button)showPage(button.getAttribute("data-website-page"));
