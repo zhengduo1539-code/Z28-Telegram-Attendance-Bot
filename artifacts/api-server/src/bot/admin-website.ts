@@ -951,6 +951,9 @@ html.z28-website-mode .admin-sidebar{overflow:hidden!important}
 html.z28-website-mode .admin-nav{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;gap:12px!important;padding:2px 3px 12px!important;scrollbar-width:thin!important;scrollbar-color:#d8dee8 transparent!important}
 html.z28-website-mode .website-nav-group{display:flex!important;flex-direction:column!important;gap:2px!important}
 html.z28-website-mode .website-nav-group-title{margin:7px 9px 5px!important;color:#9aa4b1!important;font-size:9px!important;font-weight:750!important;letter-spacing:.11em!important;text-transform:uppercase!important}
+html.z28-website-mode .website-nav-group:nth-child(2) .website-nav-group-title{color:#6472d8!important}
+html.z28-website-mode .website-nav-group:nth-child(2){padding:7px 6px 8px!important;border:1px solid #e7eafd!important;border-radius:8px!important;background:#f8f9ff!important}
+html.z28-website-mode .website-nav-group:nth-child(2) .admin-nav-item.active{background:#e9edff!important;border-color:#dce2ff!important;color:#4758bd!important}
 html.z28-website-mode .website-page-link{min-height:36px!important;padding:0 9px!important;font-size:10px!important}
 html.z28-website-mode .website-page-mark{width:6px!important;height:6px!important;flex:0 0 6px!important;border-radius:50%!important;border:0!important;background:#c4ccd7!important}
 html.z28-website-mode .website-page-link.active .website-page-mark{background:#6574dc!important;box-shadow:0 0 0 3px #6574dc18!important}
@@ -1054,15 +1057,15 @@ html.z28-website-mode #dt-result{display:block;margin-top:12px;padding:12px;bord
     {id:"backup",label:"Data backup",group:"Operations",folder:"operations",sections:["admin-backup"],title:"Data backup",description:"Download a backup of stored attendance data."},
     {id:"maintenance",label:"Maintenance",group:"Operations",folder:"operations",sections:["admin-maintenance"],title:"Maintenance",description:"Manage administrative log retention."},
     {id:"audit",label:"Audit log",group:"Security",folder:"security",sections:["admin-audit"],title:"Audit log",description:"Review administrative changes and activity."},
-    {id:"system-monitor",label:"Live System Monitor",group:"Monitoring",folder:"operations",sections:["dt-page-system-monitor"],title:"Live system monitor",description:"Monitor server memory usage and uptime."},
-    {id:"telegram-monitor",label:"Telegram Connection",group:"Monitoring",folder:"operations",sections:["dt-page-telegram-monitor"],title:"Telegram connection",description:"Check Telegram Bot API availability and latency."},
-    {id:"api-health",label:"API Health",group:"Monitoring",folder:"operations",sections:["dt-page-api-health"],title:"API health",description:"Check API response and storage availability."},
-    {id:"live-logs",label:"Live Log Viewer",group:"Activity",folder:"security",sections:["dt-page-live-logs"],title:"Live log viewer",description:"Review recent administrator audit events."},
-    {id:"notifications",label:"Notification Center",group:"Activity",folder:"security",sections:["dt-page-notifications"],title:"Notification center",description:"Review system and dashboard error notifications."},
-    {id:"command-center",label:"Quick Command Center",group:"Utilities",folder:"operations",sections:["dt-page-command-center"],title:"Quick command center",description:"Find and open dashboard pages quickly."},
-    {id:"world-clock",label:"World Clock",group:"Utilities",folder:"operations",sections:["dt-page-world-clock"],title:"World clock & timezone converter",description:"Compare live times and convert between time zones."}
+    {id:"system-monitor",label:"Live System Monitor",group:"Developer tools",folder:"operations",sections:["dt-page-system-monitor"],title:"Live system monitor",description:"Monitor server memory usage and uptime."},
+    {id:"telegram-monitor",label:"Telegram Connection",group:"Developer tools",folder:"operations",sections:["dt-page-telegram-monitor"],title:"Telegram connection",description:"Check Telegram Bot API availability and latency."},
+    {id:"api-health",label:"API Health",group:"Developer tools",folder:"operations",sections:["dt-page-api-health"],title:"API health",description:"Check API response and storage availability."},
+    {id:"live-logs",label:"Live Log Viewer",group:"Developer tools",folder:"security",sections:["dt-page-live-logs"],title:"Live log viewer",description:"Review recent administrator audit events."},
+    {id:"notifications",label:"Notification Center",group:"Developer tools",folder:"security",sections:["dt-page-notifications"],title:"Notification center",description:"Review system and dashboard error notifications."},
+    {id:"command-center",label:"Quick Command Center",group:"Developer tools",folder:"operations",sections:["dt-page-command-center"],title:"Quick command center",description:"Find and open dashboard pages quickly."},
+    {id:"world-clock",label:"World Clock",group:"Developer tools",folder:"operations",sections:["dt-page-world-clock"],title:"World clock & timezone converter",description:"Compare live times and convert between time zones."}
   ];
-  var groupOrder=["Workspace","Management","Insights","Configuration","Operations","Security","Monitoring","Activity","Utilities"];
+  var groupOrder=["Workspace","Developer tools","Management","Insights","Configuration","Operations","Security"];
   nav.innerHTML=groupOrder.map(function(group){
     var links=pages.filter(function(page){return page.group===group;});
     if(!links.length)return "";
