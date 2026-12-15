@@ -1850,24 +1850,55 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     }
     dtPhotoRender();
   }
+  function dtPhotoCreateNativeCanvas(){
+    var image=dtPhoto.image;
+    if(!image)throw Error("No source image is available.");
+    var iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;
+    var angle=((dtPhoto.rotation%360)+360)%360;
+    var width=(angle===90||angle===270)?ih:iw;
+    var height=(angle===90||angle===270)?iw:ih;
+    var canvas=document.createElement("canvas");
+    canvas.width=width;canvas.height=height;
+    var ctx=canvas.getContext("2d");
+    if(!ctx)throw Error("The browser could not create an image canvas.");
+    if(angle===90){ctx.translate(width,0);ctx.rotate(Math.PI/2);ctx.drawImage(image,0,0,ih,iw);}
+    else if(angle===180){ctx.translate(width,height);ctx.rotate(Math.PI);ctx.drawImage(image,0,0,width,height);}
+    else if(angle===270){ctx.translate(0,height);ctx.rotate(-Math.PI/2);ctx.drawImage(image,0,0,ih,iw);}
+    else{ctx.drawImage(image,0,0,width,height);}
+    return canvas;
+  }
   function dtPhotoApplyCrop(){
     if(!dtPhoto.crop||!dtPhoto.image)return;
-    var r=dtPhoto.crop;dtPhoto.selection=null;dtPhotoDraw();
-    var source=dtPhotoEl("dt-photo-canvas"),next=document.createElement("canvas");
-    next.width=Math.max(1,r.w);next.height=Math.max(1,r.h);
-    next.getContext("2d").drawImage(source,r.x,r.y,r.w,r.h,0,0,next.width,next.height);
-    var img=new Image();
-    img.onload=function(){dtPhoto.image=img;dtPhoto.rotation=0;dtPhoto.redactions=[];dtPhoto.crop=null;dtPhoto.textRegions=[];dtPhoto.previewMode="original";dtPhotoRender();dtPhotoUpdateSwitch();dtPhotoSetMode("view");dtPhotoStatus("Crop applied to the working copy. Run Extract text again to edit text positions on the cropped image.",false);};
-    img.src=next.toDataURL("image/png");
+    var preview=dtPhotoEl("dt-photo-canvas"),r=dtPhoto.crop;
+    dtPhoto.selection=null;
+    try{
+      var native=dtPhotoCreateNativeCanvas();
+      var sx=native.width/preview.width,sy=native.height/preview.height;
+      var x=Math.max(0,Math.min(native.width-1,Math.round(r.x*sx)));
+      var y=Math.max(0,Math.min(native.height-1,Math.round(r.y*sy)));
+      var width=Math.max(1,Math.min(native.width-x,Math.round(r.w*sx)));
+      var height=Math.max(1,Math.min(native.height-y,Math.round(r.h*sy)));
+      var next=document.createElement("canvas");next.width=width;next.height=height;
+      var ctx=next.getContext("2d");if(!ctx)throw Error("The browser could not create the cropped image.");
+      ctx.drawImage(native,x,y,width,height,0,0,width,height);
+      var img=new Image();
+      img.onload=function(){
+        dtPhoto.image=img;dtPhoto.rotation=0;dtPhoto.redactions=[];dtPhoto.crop=null;
+        dtPhoto.textRegions=[];dtPhoto.previewMode="original";
+        dtPhotoRender();dtPhotoUpdateSwitch();dtPhotoSetMode("view");
+        dtPhotoStatus("Crop applied at the source image resolution. Run Extract text again to refresh text positions.",false);
+      };
+      img.onerror=function(){dtPhotoStatus("The cropped image could not be generated.",true);};
+      img.src=next.toDataURL("image/png");
+    }catch(error){dtPhotoStatus(error&&error.message?error.message:"Could not apply the crop.",true);}
   }
   function dtPhotoRotate(){
     if(!dtPhoto.image)return;
-    dtPhoto.selection=null;dtPhoto.crop=null;dtPhotoDraw();
-    var source=dtPhotoEl("dt-photo-canvas"),snapshot=document.createElement("canvas");
-    snapshot.width=source.width;snapshot.height=source.height;snapshot.getContext("2d").drawImage(source,0,0);
-    var img=new Image();
-    img.onload=function(){dtPhoto.image=img;dtPhoto.rotation=90;dtPhoto.redactions=[];dtPhoto.crop=null;dtPhoto.selection=null;dtPhoto.textRegions=[];dtPhoto.previewMode="original";dtPhotoRender();dtPhotoUpdateSwitch();dtPhotoStatus("Image rotated. Run Extract text again to refresh editable text positions.",false);};
-    img.src=snapshot.toDataURL("image/png");
+    dtPhoto.selection=null;dtPhoto.crop=null;dtPhoto.textRegions=[];
+    dtPhoto.previewMode="original";
+    dtPhoto.rotation=((dtPhoto.rotation+90)%360);
+    dtPhotoRender();dtPhotoUpdateSwitch();dtPhotoSetMode("view");
+    dtPhotoStatus("Image rotated for preview and export without reducing source resolution. Run Extract text again to refresh text positions.",false);
   }
   function dtPhotoClearMarks(){
     dtPhoto.redactions=[];dtPhoto.crop=null;dtPhoto.selection=null;dtPhotoRender();dtPhotoStatus("Redaction and crop marks cleared from the working copy.",false);
@@ -1879,60 +1910,75 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     var save=dtPhotoEl("dt-photo-save");if(save)save.disabled=true;
     try{
       dtPhoto.previewMode="edited";
-      dtPhotoDraw();
-      var source=dtPhotoEl("dt-photo-canvas"),lines=dtPhotoReadLines().filter(Boolean),width=Math.max(1000,source.width),margin=36,imageWidth=width-margin*2,scale=imageWidth/source.width,imageHeight=Math.round(source.height*scale);
-      var panelWidth=width-margin*2,textWidth=panelWidth-58,lineHeight=34,wrapped=[];
-      var measure=document.createElement("canvas").getContext("2d");measure.font="15px Arial";
-      (lines.length?lines:["No transcription has been added."]).forEach(function(line,index){
-        var words=line.split(/\s+/),current="";
-        words.forEach(function(word){
-          var candidate=current?current+" "+word:word;
-          if(current&&measure.measureText(candidate).width>textWidth-60){wrapped.push({number:index+1,text:current});current=word;}
-          else current=candidate;
+      var out=dtPhotoCreateNativeCanvas();
+      var ctx=out.getContext("2d");if(!ctx)throw Error("The browser could not create the full-resolution export.");
+      var preview=dtPhotoEl("dt-photo-canvas");
+      var sx=out.width/preview.width,sy=out.height/preview.height;
+      if(dtPhoto.redactions.length){
+        dtPhoto.redactions.forEach(function(mark){
+          var x=Math.round(mark.x*sx),y=Math.round(mark.y*sy);
+          var w=Math.max(1,Math.round(mark.w*sx)),h=Math.max(1,Math.round(mark.h*sy));
+          ctx.fillStyle="#050607";ctx.fillRect(x,y,w,h);
+          ctx.strokeStyle="rgba(220,228,237,.8)";ctx.lineWidth=Math.max(1,Math.round(out.width/2400));ctx.strokeRect(x,y,w,h);
         });
-        if(current)wrapped.push({number:index+1,text:current});
-      });
-      if(wrapped.length>80)wrapped=wrapped.slice(0,80);
-      var panelHeight=106+wrapped.length*lineHeight+42,headerHeight=88,between=30,totalHeight=headerHeight+margin+imageHeight+between+panelHeight+margin;
-      var out=document.createElement("canvas");out.width=width;out.height=totalHeight;
-      var ctx=out.getContext("2d");
-      ctx.fillStyle="#0a0e14";ctx.fillRect(0,0,width,totalHeight);
-      ctx.fillStyle="#111923";ctx.fillRect(0,0,width,headerHeight);
-      ctx.fillStyle="#d9e0e8";ctx.font="700 23px Arial";ctx.fillText("Z28  /  DOCUMENT WORKSPACE",margin,35);
-      ctx.fillStyle="#929eab";ctx.font="12px Arial";ctx.fillText("SOURCE REVIEW  ·  REDACTION  ·  TRANSCRIPTION",margin,60);
-      ctx.textAlign="right";ctx.fillStyle="#f0f3f6";ctx.font="700 14px Arial";ctx.fillText("EDITED COPY  ·  NOT ORIGINAL",width-margin,39);ctx.textAlign="left";
-      ctx.fillStyle="#111923";ctx.fillRect(margin,headerHeight+margin,panelWidth,imageHeight);
-      ctx.drawImage(source,margin,headerHeight+margin,imageWidth,imageHeight);
-      dtPhoto.previewMode=previousPreview;
-      dtPhotoDraw();
-      dtPhotoUpdateSwitch();
-      var panelY=headerHeight+margin+imageHeight+between;
-      ctx.fillStyle="#111923";ctx.fillRect(margin,panelY,panelWidth,panelHeight);
-      ctx.strokeStyle="#293543";ctx.lineWidth=1;ctx.strokeRect(margin+.5,panelY+.5,panelWidth-1,panelHeight-1);
-      ctx.fillStyle="#c6d0db";ctx.font="700 16px Arial";ctx.fillText("EDITED TRANSCRIPTION",margin+28,panelY+38);
-      ctx.fillStyle="#83909e";ctx.font="12px Arial";ctx.fillText("OCR TEXT  /  USER-REVIEWED COPY",margin+28,panelY+60);
-      var y=panelY+96;
-      wrapped.forEach(function(row){
-        ctx.fillStyle="#697887";ctx.font="11px Arial";ctx.fillText(String(row.number).padStart(2,"0"),margin+28,y);
-        ctx.fillStyle="#e3e8ed";ctx.font="15px Arial";ctx.fillText(row.text,margin+70,y);
-        y+=lineHeight;
-      });
-      ctx.fillStyle="#8995a2";ctx.font="11px Arial";
-      ctx.fillText("Transcription may contain recognition errors. Verify against the source document.",margin+28,panelY+panelHeight-20);
-      ctx.fillStyle="#75818f";ctx.font="11px Arial";
-      ctx.fillText("Generated "+new Date().toLocaleString()+"  ·  "+(dtPhoto.fileName||"document"),margin,totalHeight-13);
-      ctx.textAlign="right";ctx.fillStyle="#c4cdd6";ctx.font="700 11px Arial";ctx.fillText("EDITED COPY — NOT ORIGINAL",width-margin,totalHeight-13);ctx.textAlign="left";
+      }
+      if(dtPhoto.previewMode==="edited"){
+        var area=dtPhotoEl("dt-photo-lines");
+        var fields=area?Array.prototype.slice.call(area.querySelectorAll(".dt-photo-line-input")):[];
+        fields.forEach(function(input,index){
+          var text=String(input.value||"").trim(),region=dtPhoto.textRegions[index];
+          if(!region||text===String(region.originalText||"").trim())return;
+          var x=Math.max(0,Math.round(region.left*sx)),y=Math.max(0,Math.round(region.top*sy));
+          var originalWidth=Math.max(1,Math.round((region.right-region.left)*sx));
+          var originalHeight=Math.max(1,Math.round((region.bottom-region.top)*sy));
+          var fontSize=Math.max(12,Math.round(originalHeight*.76));
+          ctx.font="600 "+fontSize+"px Arial, sans-serif";
+          var pad=Math.max(4,Math.round(fontSize*.28));
+          var measured=Math.ceil(ctx.measureText(text).width)+pad*2;
+          var boxWidth=Math.min(Math.max(originalWidth,measured),Math.max(1,out.width-x-3));
+          var boxHeight=Math.max(originalHeight+4,fontSize+pad*2);
+          if(y+boxHeight>out.height)boxHeight=Math.max(1,out.height-y);
+          ctx.fillStyle="#f4f1e9";ctx.fillRect(x,y,boxWidth,boxHeight);
+          ctx.strokeStyle="#c18a43";ctx.lineWidth=Math.max(1,Math.round(out.width/2400));
+          ctx.strokeRect(x+.5,y+.5,Math.max(1,boxWidth-1),Math.max(1,boxHeight-1));
+          if(text){
+            ctx.fillStyle="#17212b";ctx.textBaseline="middle";
+            ctx.fillText(text,x+pad,y+boxHeight/2,Math.max(1,boxWidth-pad*2));
+          }
+          ctx.fillStyle="#8a5b21";ctx.font="700 "+Math.max(8,Math.round(8*sx))+"px Arial, sans-serif";
+          ctx.textBaseline="top";ctx.fillText("EDITED",x+2,Math.max(0,y-Math.max(9,Math.round(10*sy))));
+        });
+      }
+      // Keep the original pixel dimensions; PNG encoding is lossless.
+      var watermarkText="EDITED COPY — NOT ORIGINAL";
+      var watermarkSize=Math.max(12,Math.round(Math.min(out.width,out.height)*.018));
+      ctx.save();
+      ctx.font="700 "+watermarkSize+"px Arial, sans-serif";
+      var watermarkWidth=Math.ceil(ctx.measureText(watermarkText).width)+watermarkSize*1.5;
+      var watermarkHeight=watermarkSize*2.2;
+      var wx=Math.max(0,out.width-watermarkWidth-12),wy=12;
+      ctx.fillStyle="rgba(5,8,12,.82)";ctx.fillRect(wx,wy,watermarkWidth,watermarkHeight);
+      ctx.fillStyle="#f0f3f6";ctx.textBaseline="middle";
+      ctx.fillText(watermarkText,wx+watermarkSize*.75,wy+watermarkHeight/2);
+      ctx.restore();
+      var width=out.width,height=out.height;
       out.toBlob(function(blob){
-        if(!blob){dtPhotoStatus("The browser could not create the export file.",true);if(save)save.disabled=false;return;}
+        if(!blob){dtPhotoStatus("The browser could not create the full-resolution PNG.",true);if(save)save.disabled=false;return;}
         var url=URL.createObjectURL(blob),output=dtPhotoEl("dt-photo-output");
         if(output){
-          output.hidden=false;output.innerHTML='<div class="dt-photo-output-head"><div><b>Export ready</b><span>Watermarked document copy generated successfully.</span></div><a id="dt-photo-download" download="'+dtSafe(dtPhoto.fileName||"document")+'-edited-copy.png" href="'+url+'">Download PNG</a></div><img class="dt-photo-output-image" alt="Watermarked edited document copy" src="'+url+'">';
+          output.hidden=false;
+          output.innerHTML='<div class="dt-photo-output-head"><div><b>Full-resolution export ready</b><span>'+width.toLocaleString()+' × '+height.toLocaleString()+' px · Lossless PNG</span></div><a id="dt-photo-download" download="'+dtSafe(dtPhoto.fileName||"document")+'-edited-copy.png" href="'+url+'">Download PNG</a></div><img class="dt-photo-output-image" alt="Full-resolution edited image copy" src="'+url+'">';
           output.scrollIntoView({behavior:"smooth",block:"nearest"});
         }
-        dtPhotoStatus("Edited copy created. The source upload remains unchanged.",false);
+        dtPhoto.previewMode=previousPreview;dtPhotoDraw();dtPhotoUpdateSwitch();
+        dtPhotoStatus("Full-resolution edited copy created. Original pixel dimensions preserved; PNG export is lossless.",false);
         if(save)save.disabled=false;
       },"image/png");
-    }catch(error){dtPhoto.previewMode=previousPreview;dtPhotoDraw();dtPhotoUpdateSwitch();dtPhotoStatus(error&&error.message?error.message:"Could not export this image.",true);if(save)save.disabled=false;}
+    }catch(error){
+      dtPhoto.previewMode=previousPreview;dtPhotoDraw();dtPhotoUpdateSwitch();
+      dtPhotoStatus(error&&error.message?error.message:"Could not export the full-resolution image.",true);
+      if(save)save.disabled=false;
+    }
   }
   function dtPhotoInit(){
     var file=dtPhotoEl("dt-photo-file"),drop=dtPhotoEl("dt-photo-drop"),canvas=dtPhotoEl("dt-photo-canvas");
