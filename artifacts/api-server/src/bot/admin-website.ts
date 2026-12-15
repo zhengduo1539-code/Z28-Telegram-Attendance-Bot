@@ -1861,9 +1861,9 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     canvas.width=width;canvas.height=height;
     var ctx=canvas.getContext("2d");
     if(!ctx)throw Error("The browser could not create an image canvas.");
-    if(angle===90){ctx.translate(width,0);ctx.rotate(Math.PI/2);ctx.drawImage(image,0,0,ih,iw);}
-    else if(angle===180){ctx.translate(width,height);ctx.rotate(Math.PI);ctx.drawImage(image,0,0,width,height);}
-    else if(angle===270){ctx.translate(0,height);ctx.rotate(-Math.PI/2);ctx.drawImage(image,0,0,ih,iw);}
+    if(angle===90){ctx.translate(width,0);ctx.rotate(Math.PI/2);ctx.drawImage(image,0,0,iw,ih);}
+    else if(angle===180){ctx.translate(width,height);ctx.rotate(Math.PI);ctx.drawImage(image,0,0,iw,ih);}
+    else if(angle===270){ctx.translate(0,height);ctx.rotate(-Math.PI/2);ctx.drawImage(image,0,0,iw,ih);}
     else{ctx.drawImage(image,0,0,width,height);}
     return canvas;
   }
