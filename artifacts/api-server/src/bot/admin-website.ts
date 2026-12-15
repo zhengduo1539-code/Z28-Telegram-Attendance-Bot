@@ -1625,7 +1625,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
   }
   function dtPhotoReadLines(){
     var area=dtPhotoEl("dt-photo-lines");if(!area)return [];
-    return Array.prototype.slice.call(area.querySelectorAll(".dt-photo-line-input")).map(function(input){return input.value.trim();}).filter(Boolean);
+    return Array.prototype.slice.call(area.querySelectorAll(".dt-photo-line-input")).map(function(input){return input.value.trim();});
   }
   function dtPhotoRenderLines(lines){
     var area=dtPhotoEl("dt-photo-lines");if(!area)return;
@@ -1747,7 +1747,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
       dtPhoto.image=img;dtPhoto.fileName=(file.name||"document").replace(/\\.[^.]+$/,"").replace(/[^a-z0-9_-]+/gi,"-").slice(0,48)||"document";
       dtPhoto.rotation=0;dtPhoto.redactions=[];dtPhoto.crop=null;dtPhoto.selection=null;dtPhoto.previewMode="original";dtPhoto.textRegions=[];
       var name=dtPhotoEl("dt-photo-filename");if(name)name.textContent=file.name+" · "+img.naturalWidth+" × "+img.naturalHeight;
-      dtPhotoRender();dtPhotoSetMode("view");dtPhotoRenderLines([]);
+      dtPhotoRender();dtPhotoSetMode("view");dtPhotoRenderLines([]);dtPhotoUpdateSwitch();
       dtPhotoOcrStatus("Image ready. Run OCR to extract text, or add a transcription manually.");
       dtPhotoStatus("Image loaded locally. The original file has not been changed.",false);
       var output=dtPhotoEl("dt-photo-output");if(output){output.hidden=true;output.innerHTML="";}
