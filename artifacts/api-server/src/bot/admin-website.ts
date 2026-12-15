@@ -1295,6 +1295,38 @@ html.z28-website-mode .dt-clock{border-color:#35414e!important;background:linear
 html.z28-website-mode .dt-clock small,
 html.z28-website-mode .dt-clock span{color:#8f9baa!important}
 html.z28-website-mode .dt-clock b{color:#e0e6ec!important}
+
+/* Live analogue timezone clocks — brushed titanium face and precision hands. */
+html.z28-website-mode #dt-clocks{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+html.z28-website-mode .dt-clock{
+ align-items:center!important;gap:9px!important;padding:15px 10px 13px!important;
+ border:1px solid #35414e!important;border-radius:11px!important;
+ background:linear-gradient(155deg,#1a242f 0%,#131c26 62%,#101720 100%)!important;
+ box-shadow:0 8px 20px rgba(0,0,0,.20),inset 0 1px 0 rgba(225,234,243,.055)!important;
+}
+html.z28-website-mode .dt-clock-heading{display:flex!important;width:100%!important;align-items:center!important;justify-content:space-between!important;gap:6px!important}
+html.z28-website-mode .dt-clock-heading small{color:#d2dae3!important;font-size:10px!important;font-weight:680!important;letter-spacing:.015em!important}
+html.z28-website-mode .dt-clock-heading span{color:#8290a0!important;font-size:8px!important;white-space:nowrap!important}
+html.z28-website-mode .dt-clock-face{
+ position:relative!important;width:clamp(82px,8vw,104px)!important;aspect-ratio:1!important;flex:0 0 auto!important;
+ border:1px solid #697787!important;border-radius:50%!important;overflow:hidden!important;
+ background:radial-gradient(circle at 36% 28%,#293644 0%,#17212c 43%,#0d141c 100%)!important;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.12),inset 0 -5px 13px rgba(0,0,0,.48),0 4px 14px rgba(0,0,0,.24),0 0 0 4px rgba(171,185,201,.035)!important;
+}
+html.z28-website-mode .dt-clock-dial{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:visible!important}
+html.z28-website-mode .dt-clock-ring{fill:none!important;stroke:rgba(193,204,216,.27)!important;stroke-width:1!important}
+html.z28-website-mode .dt-clock-major-ticks{fill:none!important;stroke:#aebbc8!important;stroke-width:2.1!important;stroke-linecap:round!important;opacity:.78!important}
+html.z28-website-mode .dt-clock-pin-ring{fill:#d1d9e2!important;stroke:#778595!important;stroke-width:1!important}
+html.z28-website-mode .dt-clock-hand{position:absolute!important;z-index:2!important;left:50%!important;bottom:50%!important;display:block!important;width:2px!important;border-radius:3px!important;transform-origin:50% 100%!important;pointer-events:none!important}
+html.z28-website-mode .dt-clock-hour{height:25%!important;background:linear-gradient(180deg,#e0e6ec,#9eabb9)!important;box-shadow:0 0 4px rgba(209,220,231,.16)!important}
+html.z28-website-mode .dt-clock-minute{height:35%!important;width:1.7px!important;background:linear-gradient(180deg,#e2e8ee,#aab6c3)!important}
+html.z28-website-mode .dt-clock-second{height:39%!important;width:1px!important;background:#a6b6c7!important;opacity:.9!important}
+html.z28-website-mode .dt-clock-hub{position:absolute!important;z-index:4!important;left:50%!important;top:50%!important;width:7px!important;height:7px!important;border:1px solid #d9e0e7!important;border-radius:50%!important;background:#7d8b9b!important;transform:translate(-50%,-50%)!important;box-shadow:0 0 6px rgba(213,223,233,.25)!important}
+html.z28-website-mode .dt-clock-digital{color:#e2e7ed!important;font-size:17px!important;font-weight:720!important;font-variant-numeric:tabular-nums!important;letter-spacing:.035em!important}
+html.z28-website-mode .dt-clock-date{color:#8996a5!important;font-size:8px!important;letter-spacing:.03em!important}
+@media(max-width:1050px){html.z28-website-mode #dt-clocks{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:650px){html.z28-website-mode #dt-clocks{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(prefers-reduced-motion:reduce){html.z28-website-mode .dt-clock-hand{transition:none!important}}
 html.z28-website-mode .dt-convert{border-top-color:#303b47!important}
 html.z28-website-mode .dt-convert>b{color:#cbd4de!important}
 html.z28-website-mode .dt-convert label{color:#8d99a8!important}
@@ -1453,11 +1485,43 @@ html.z28-website-mode ::-webkit-scrollbar-thumb:hover{background:#657486!importa
   async function dtNotices(){try{var data=await dtGet("/notifications?pageSize=20");dtRows("dt-notices",data.notifications||[]);}catch(error){dtRows("dt-notices",[{title:"Unable to load notifications",message:error.message}]);}}
   function dtClocks(){
     var element=dt("dt-clocks");if(!element)return;
+    var now=new Date();
     element.innerHTML=zones.map(function(zone){
-      var time=new Intl.DateTimeFormat("en-GB",{timeZone:zone[1],hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
-      var parts=new Intl.DateTimeFormat("en",{timeZone:zone[1],timeZoneName:"shortOffset"}).formatToParts(new Date());
-      var offset=(parts.filter(function(part){return part.type==="timeZoneName";})[0]||{}).value||"UTC";
-      return '<div class="dt-clock"><small>'+dtSafe(zone[0])+'</small><b>'+time+'</b><span>'+dtSafe(offset)+'</span></div>';
+      var parts=new Intl.DateTimeFormat("en-GB",{
+        timeZone:zone[1],hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"
+      }).formatToParts(now);
+      var values={};
+      parts.forEach(function(part){if(part.type==="hour"||part.type==="minute"||part.type==="second")values[part.type]=Number(part.value);});
+      var hour=values.hour||0,minute=values.minute||0,second=values.second||0;
+      var hourAngle=(hour%12)*30+minute*.5;
+      var minuteAngle=minute*6+second*.1;
+      var secondAngle=second*6;
+      var time=new Intl.DateTimeFormat("en-GB",{
+        timeZone:zone[1],hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"
+      }).format(now);
+      var date=new Intl.DateTimeFormat("en-GB",{
+        timeZone:zone[1],weekday:"short",day:"2-digit",month:"short"
+      }).format(now);
+      var offsetParts=new Intl.DateTimeFormat("en",{
+        timeZone:zone[1],timeZoneName:"shortOffset"
+      }).formatToParts(now);
+      var offset=(offsetParts.filter(function(part){return part.type==="timeZoneName";})[0]||{}).value||"UTC";
+      return '<article class="dt-clock">'+
+        '<div class="dt-clock-heading"><small>'+dtSafe(zone[0])+'</small><span>'+dtSafe(offset)+'</span></div>'+
+        '<div class="dt-clock-face" role="img" aria-label="'+dtSafe(zone[0])+' local time '+dtSafe(time)+'">'+
+          '<svg class="dt-clock-dial" viewBox="0 0 120 120" aria-hidden="true">'+
+            '<circle class="dt-clock-ring" cx="60" cy="60" r="55"/>'+
+            '<path class="dt-clock-major-ticks" d="M60 8V17 M112 60H103 M60 112V103 M8 60H17 M23.2 23.2L29.6 29.6 M96.8 23.2L90.4 29.6 M96.8 96.8L90.4 90.4 M23.2 96.8L29.6 90.4"/>'+
+            '<circle class="dt-clock-pin-ring" cx="60" cy="60" r="3.2"/>'+
+          '</svg>'+
+          '<i class="dt-clock-hand dt-clock-hour" style="transform:translateX(-50%) rotate('+hourAngle+'deg)"></i>'+
+          '<i class="dt-clock-hand dt-clock-minute" style="transform:translateX(-50%) rotate('+minuteAngle+'deg)"></i>'+
+          '<i class="dt-clock-hand dt-clock-second" style="transform:translateX(-50%) rotate('+secondAngle+'deg)"></i>'+
+          '<i class="dt-clock-hub"></i>'+
+        '</div>'+
+        '<strong class="dt-clock-digital">'+dtSafe(time)+'</strong>'+
+        '<small class="dt-clock-date">'+dtSafe(date)+'</small>'+
+      '</article>';
     }).join("");
   }
   function dtConvert(){
