@@ -2173,7 +2173,7 @@ html.z28-website-mode .dt-design-footnote{margin-top:12px;color:#748291;font-siz
   }
   function dtDesignSetFile(file){
     if(!file)return;
-    if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){dtDesignStatus("Unsupported file type. Choose a JPG, PNG or WEBP image.",true);return;}
+    if(!/^image\\/(jpeg|png|webp)$/i.test(file.type)){dtDesignStatus("Unsupported file type. Choose a JPG, PNG or WEBP image.",true);return;}
     if(file.size>15*1024*1024){dtDesignStatus("This image is larger than 15 MB.",true);return;}
     if(dtDesign.loadedUrl)URL.revokeObjectURL(dtDesign.loadedUrl);
     var url=URL.createObjectURL(file),img=new Image();dtDesign.loadedUrl=url;
