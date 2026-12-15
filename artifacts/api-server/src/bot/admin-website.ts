@@ -2157,7 +2157,7 @@ html.z28-website-mode .dt-design-footnote{margin-top:12px;color:#748291;font-siz
   function dtDesignUpdateLayers(){
     var list=dtDesignEl("dt-design-layer-list"),remove=dtDesignEl("dt-design-remove-layer");
     if(list){
-      list.innerHTML=dtDesign.layers.map(function(layer,index){return '<option value="'+index+'">'+dtSafe((layer.text||"Text layer "+(index+1)).replace(/\s+/g," ").slice(0,42))+'</option>';}).join("")||'<option value="">No text layers</option>';
+      list.innerHTML=dtDesign.layers.map(function(layer,index){return '<option value="'+index+'">'+dtSafe((layer.text||"Text layer "+(index+1)).replace(/\\s+/g," ").slice(0,42))+'</option>';}).join("")||'<option value="">No text layers</option>';
       list.disabled=!dtDesign.layers.length;
       if(dtDesign.selected>=0&&dtDesign.selected<dtDesign.layers.length)list.value=String(dtDesign.selected);
     }
@@ -2244,7 +2244,9 @@ html.z28-website-mode .dt-design-footnote{margin-top:12px;color:#748291;font-siz
       var width=dtDesign.image.naturalWidth||dtDesign.image.width,height=dtDesign.image.naturalHeight||dtDesign.image.height;
       var out=document.createElement("canvas");out.width=width;out.height=height;
       var ctx=out.getContext("2d");if(!ctx)throw Error("The browser could not create the full-resolution image.");
+      var wasPreview=dtDesign.previewMode;dtDesign.previewMode=true;
       dtDesignDraw(ctx,width,height,false);
+      dtDesign.previewMode=wasPreview;
       out.toBlob(function(blob){
         if(!blob){dtDesignStatus("The browser could not create the PNG file.",true);if(save)save.disabled=false;return;}
         var url=URL.createObjectURL(blob),output=dtDesignEl("dt-design-output");
@@ -2270,7 +2272,7 @@ html.z28-website-mode .dt-design-footnote{margin-top:12px;color:#748291;font-siz
       var page=dtDesignEl("dt-page-design-editor");if(!page||!page.classList.contains("admin-folder-visible"))return;
       var target=event.target;if(target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable))return;
       var items=event.clipboardData&&event.clipboardData.items;if(!items)return;
-      for(var i=0;i<items.length;i++){var item=items[i];if(item.kind==="file"&&/^image\//i.test(item.type)){var pasted=item.getAsFile();if(pasted){event.preventDefault();dtDesignSetFile(pasted);dtDesignStatus("Clipboard image loaded locally.",false);}return;}}
+      for(var i=0;i<items.length;i++){var item=items[i];if(item.kind==="file"&&/^image\\//i.test(item.type)){var pasted=item.getAsFile();if(pasted){event.preventDefault();dtDesignSetFile(pasted);dtDesignStatus("Clipboard image loaded locally.",false);}return;}}
     });
     canvas.addEventListener("pointerdown",dtDesignPointerDown);canvas.addEventListener("pointermove",dtDesignPointerMove);canvas.addEventListener("pointerup",dtDesignPointerUp);canvas.addEventListener("pointercancel",dtDesignPointerUp);
     if(dtDesignEl("dt-design-add-layer"))dtDesignEl("dt-design-add-layer").addEventListener("click",dtDesignAddLayer);
