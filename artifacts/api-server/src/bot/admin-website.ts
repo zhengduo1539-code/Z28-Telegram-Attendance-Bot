@@ -2163,12 +2163,16 @@ html.z28-website-mode .dt-design-footnote{margin-top:12px;color:#748291;font-siz
       if(dtDesign.selected>=0&&dtDesign.selected<dtDesign.layers.length)list.value=String(dtDesign.selected);
     }
     if(remove)remove.disabled=dtDesign.selected<0||!dtDesign.layers[dtDesign.selected];
-    var ids=["dt-design-text","dt-design-font","dt-design-weight","dt-design-size","dt-design-colour","dt-design-align","dt-design-x","dt-design-y"];
+    var ids=["dt-design-font","dt-design-weight","dt-design-size","dt-design-colour","dt-design-align","dt-design-x","dt-design-y"];
     var layer=dtDesign.layers[dtDesign.selected];
+    var textInput=dtDesignEl("dt-design-text");
+    if(textInput)textInput.disabled=!dtDesign.image;
     ids.forEach(function(id){var el=dtDesignEl(id);if(el)el.disabled=!layer;});
     if(layer){
       var values={"dt-design-text":layer.text,"dt-design-font":layer.font,"dt-design-weight":layer.weight,"dt-design-size":layer.size,"dt-design-colour":layer.colour,"dt-design-align":layer.align,"dt-design-x":layer.x,"dt-design-y":layer.y};
       Object.keys(values).forEach(function(id){var el=dtDesignEl(id);if(el&&document.activeElement!==el)el.value=values[id];});
+    }else if(!dtDesign.image&&textInput){
+      textInput.value="";
     }
   }
   function dtDesignSetFile(file){
@@ -2280,8 +2284,18 @@ html.z28-website-mode .dt-design-footnote{margin-top:12px;color:#748291;font-siz
     if(dtDesignEl("dt-design-switch"))dtDesignEl("dt-design-switch").addEventListener("click",dtDesignSwitch);
     if(dtDesignEl("dt-design-save"))dtDesignEl("dt-design-save").addEventListener("click",dtDesignExport);
     if(dtDesignEl("dt-design-layer-list"))dtDesignEl("dt-design-layer-list").addEventListener("change",function(){dtDesign.selected=Number(this.value);dtDesignUpdateLayers();dtDesignRender();});
-    if(dtDesignEl("dt-design-remove-layer"))dtDesignEl("dt-design-remove-layer").addEventListener("click",function(){if(dtDesign.selected<0)return;dtDesign.layers.splice(dtDesign.selected,1);dtDesign.selected=dtDesign.layers.length?Math.min(dtDesign.selected,dtDesign.layers.length-1):-1;dtDesignUpdateLayers();dtDesignRender();});
-    ["dt-design-text","dt-design-font","dt-design-weight","dt-design-size","dt-design-colour","dt-design-align","dt-design-x","dt-design-y"].forEach(function(id){var el=dtDesignEl(id);if(el)el.addEventListener("input",dtDesignUpdateSelected);});
+    if(dtDesignEl("dt-design-remove-layer"))dtDesignEl("dt-design-remove-layer").addEventListener("click",function(){
+      if(dtDesign.selected<0)return;
+      dtDesign.layers.splice(dtDesign.selected,1);
+      dtDesign.selected=dtDesign.layers.length?Math.min(dtDesign.selected,dtDesign.layers.length-1):-1;
+      if(dtDesign.selected<0&&dtDesignEl("dt-design-text"))dtDesignEl("dt-design-text").value="";
+      dtDesignUpdateLayers();dtDesignRender();
+    });
+    ["dt-design-text","dt-design-font","dt-design-weight","dt-design-size","dt-design-colour","dt-design-align","dt-design-x","dt-design-y"].forEach(function(id){
+      var el=dtDesignEl(id);if(!el)return;
+      el.addEventListener("input",dtDesignUpdateSelected);
+      el.addEventListener("change",dtDesignUpdateSelected);
+    });
     if(dtDesignEl("dt-design-remove-image"))dtDesignEl("dt-design-remove-image").addEventListener("click",function(){
       if(dtDesign.loadedUrl)URL.revokeObjectURL(dtDesign.loadedUrl);
       dtDesign.image=null;dtDesign.loadedUrl="";dtDesign.layers=[];dtDesign.selected=-1;dtDesign.previewMode=false;
