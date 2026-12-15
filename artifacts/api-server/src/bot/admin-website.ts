@@ -1723,6 +1723,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
       var engine=await dtPhotoLoadOcr();
       dtPhotoOcrStatus("Recognizing text in your browser…");
       var language=(dtPhotoEl("dt-photo-language")||{}).value||"eng";
+      dtPhoto.selection=null;dtPhotoDraw();
       var result=await engine.recognize(dtPhotoEl("dt-photo-canvas"),language,{logger:function(info){
         if(info&&info.status==="recognizing text"&&typeof info.progress==="number")dtPhotoOcrStatus("Recognizing text… "+Math.round(info.progress*100)+"%");
         else if(info&&info.status==="loading language traineddata")dtPhotoOcrStatus("Downloading language data…");
@@ -1765,7 +1766,8 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
   }
   function dtPhotoApplyCrop(){
     if(!dtPhoto.crop||!dtPhoto.image)return;
-    var r=dtPhoto.crop,source=dtPhotoEl("dt-photo-canvas"),next=document.createElement("canvas");
+    var r=dtPhoto.crop;dtPhoto.selection=null;dtPhotoDraw();
+    var source=dtPhotoEl("dt-photo-canvas"),next=document.createElement("canvas");
     next.width=Math.max(1,r.w);next.height=Math.max(1,r.h);
     next.getContext("2d").drawImage(source,r.x,r.y,r.w,r.h,0,0,next.width,next.height);
     var img=new Image();
@@ -1774,6 +1776,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
   }
   function dtPhotoRotate(){
     if(!dtPhoto.image)return;
+    dtPhoto.selection=null;dtPhoto.crop=null;dtPhotoDraw();
     var source=dtPhotoEl("dt-photo-canvas"),snapshot=document.createElement("canvas");
     snapshot.width=source.width;snapshot.height=source.height;snapshot.getContext("2d").drawImage(source,0,0);
     var img=new Image();
@@ -1785,6 +1788,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
   }
   function dtPhotoExport(){
     if(!dtPhoto.image){dtPhotoStatus("Upload an image before exporting.",true);return;}
+    dtPhoto.selection=null;dtPhoto.crop=null;dtPhotoDraw();
     var save=dtPhotoEl("dt-photo-save");if(save)save.disabled=true;
     try{
       var source=dtPhotoEl("dt-photo-canvas"),lines=dtPhotoReadLines(),width=Math.max(1000,source.width),margin=36,imageWidth=width-margin*2,scale=imageWidth/source.width,imageHeight=Math.round(source.height*scale);
