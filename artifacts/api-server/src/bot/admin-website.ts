@@ -1439,6 +1439,64 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
  html.z28-website-mode .dt-photo-tools{gap:5px}
  html.z28-website-mode .dt-photo-tool{flex:1 1 auto}
 }
+
+/* Z28 Photo & Design Editor — independent text layers, standalone website only. */
+html.z28-website-mode .dt-design-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 13px;color:#8f9ba8;font-size:10px}
+html.z28-website-mode .dt-design-topline>span:first-child{display:inline-flex;align-items:center;gap:8px;color:#c0cbd5;font-size:9px;font-weight:750;letter-spacing:.12em}
+html.z28-website-mode .dt-design-topline i{width:6px;height:6px;border-radius:50%;background:#a9bdcd;box-shadow:0 0 9px #a9bdcd66}
+html.z28-website-mode .dt-design-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:14px;align-items:start}
+html.z28-website-mode .dt-design-panel{min-width:0;overflow:hidden;border:1px solid #2b3947;border-radius:12px;background:linear-gradient(155deg,#131c26,#0d141d);box-shadow:0 12px 30px #0003}
+html.z28-website-mode .dt-design-panel>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 17px;border-bottom:1px solid #26323f}
+html.z28-website-mode .dt-design-panel>header>div{display:flex;flex-direction:column;gap:5px}
+html.z28-website-mode .dt-design-panel>header b{color:#e0e6ec;font-size:12px}
+html.z28-website-mode .dt-design-panel>header small{color:#83909e;font-size:9px}
+html.z28-website-mode .dt-design-tag{padding:5px 8px;border:1px solid #344252;border-radius:5px;color:#a9b6c4;font-size:8px;font-weight:750;letter-spacing:.12em}
+html.z28-website-mode .dt-design-drop{display:flex;min-height:245px;margin:16px;align-items:center;justify-content:center;flex-direction:column;gap:9px;border:1px dashed #526171;border-radius:9px;background:linear-gradient(145deg,#111a24,#0b1118);color:#d5dde5;cursor:pointer;text-align:center}
+html.z28-website-mode .dt-design-drop:hover,html.z28-website-mode .dt-design-drop.dragover{border-color:#aebdca;background:#182331}
+html.z28-website-mode .dt-design-drop[hidden],html.z28-website-mode .dt-design-stage[hidden],html.z28-website-mode .dt-design-output[hidden],html.z28-website-mode [hidden]{display:none!important}
+html.z28-website-mode .dt-design-drop-icon{display:grid;width:42px;height:42px;place-items:center;border:1px solid #475767;border-radius:11px;background:#1b2632;color:#d7e0e8;font-size:25px}
+html.z28-website-mode .dt-design-drop b{font-size:12px}
+html.z28-website-mode .dt-design-drop span{color:#a0acb8;font-size:10px}
+html.z28-website-mode .dt-design-drop small{color:#6f7e8d;font-size:9px}
+html.z28-website-mode .dt-design-stage{margin:16px;padding:10px;border:1px solid #293644;border-radius:9px;background:#080c11}
+html.z28-website-mode #dt-design-canvas{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;border-radius:4px;background:#05080c;touch-action:none;cursor:move}
+html.z28-website-mode .dt-design-stage-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px 0;color:#8794a2;font-size:9px}
+html.z28-website-mode .dt-design-stage-foot button,html.z28-website-mode .dt-design-control-actions button{padding:7px 9px;border:1px solid #364555;border-radius:6px;background:#18222e;color:#b8c3ce;font-size:9px;cursor:pointer}
+html.z28-website-mode .dt-design-canvas-actions{display:flex;align-items:center;gap:10px;margin:0 16px 14px;padding-top:12px;border-top:1px solid #26323f}
+html.z28-website-mode .dt-design-canvas-actions button{min-height:34px;padding:0 12px;border:1px solid #8292a2;border-radius:6px;background:linear-gradient(180deg,#d5dde5,#8997a5);color:#111923;font-size:9px;font-weight:800;cursor:pointer}
+html.z28-website-mode .dt-design-canvas-actions button:disabled{opacity:.45;cursor:not-allowed}
+html.z28-website-mode .dt-design-canvas-actions span{color:#82909e;font-size:9px}
+html.z28-website-mode .dt-design-control-body{display:flex;flex-direction:column;gap:12px;padding:15px 16px}
+html.z28-website-mode .dt-design-field{display:flex;min-width:0;flex-direction:column;gap:6px;color:#93a0ad;font-size:9px}
+html.z28-website-mode .dt-design-field input:not([type=color]),html.z28-website-mode .dt-design-field select,html.z28-website-mode .dt-design-field textarea{width:100%;min-width:0;min-height:36px;padding:8px 9px;border:1px solid #364554;border-radius:6px;background:#0b121a;color:#e0e6ec;font:inherit;font-size:10px;outline:none}
+html.z28-website-mode .dt-design-field textarea{resize:vertical;line-height:1.5}
+html.z28-website-mode .dt-design-field input:focus,html.z28-website-mode .dt-design-field select:focus,html.z28-website-mode .dt-design-field textarea:focus{border-color:#8294a5;box-shadow:0 0 0 2px #8294a522}
+html.z28-website-mode .dt-design-field input[type=color]{width:100%;height:36px;padding:3px;border:1px solid #364554;border-radius:6px;background:#0b121a}
+html.z28-website-mode .dt-design-field :disabled{opacity:.48}
+html.z28-website-mode .dt-design-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html.z28-website-mode .dt-design-primary{min-height:36px;padding:0 13px;border:1px solid #8292a2;border-radius:6px;background:linear-gradient(180deg,#d5dde5,#8997a5);color:#111923;font-size:10px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px #0003}
+html.z28-website-mode .dt-design-primary:disabled{opacity:.45;cursor:not-allowed}
+html.z28-website-mode .dt-design-control-actions{display:flex;justify-content:flex-end}
+html.z28-website-mode .dt-design-control-actions button:disabled{opacity:.45;cursor:not-allowed}
+html.z28-website-mode .dt-design-help{margin:0;padding:10px 11px;border:1px solid #334150;border-radius:7px;background:#111a23;color:#8493a1;font-size:9px;line-height:1.6}
+html.z28-website-mode .dt-design-message{display:none;margin:0 16px 14px;padding:10px 11px;border:1px solid #344252;border-radius:6px;background:#121b25;color:#aebbc7;font-size:9px;line-height:1.5}
+html.z28-website-mode .dt-design-message.visible{display:block}
+html.z28-website-mode .dt-design-message.error{border-color:#654349;color:#e2aeb3}
+html.z28-website-mode .dt-design-savebar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:15px 17px;border:1px solid #2d3a47;border-radius:10px;background:linear-gradient(115deg,#141e28,#0d141c)}
+html.z28-website-mode .dt-design-savebar>div{display:flex;flex-direction:column;gap:5px}
+html.z28-website-mode .dt-design-savebar b{color:#e1e7ed;font-size:11px}
+html.z28-website-mode .dt-design-savebar span{color:#8996a4;font-size:9px;line-height:1.5}
+html.z28-website-mode .dt-design-output{margin-top:14px;padding:14px;border:1px solid #344252;border-radius:10px;background:#0e151e}
+html.z28-website-mode .dt-design-output-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+html.z28-website-mode .dt-design-output-head>div{display:flex;flex-direction:column;gap:5px}
+html.z28-website-mode .dt-design-output-head b{color:#e0e6ec;font-size:11px}
+html.z28-website-mode .dt-design-output-head span{color:#8693a1;font-size:9px}
+html.z28-website-mode .dt-design-output-head a{padding:9px 12px;border:1px solid #8797a6;border-radius:6px;background:#c2ccd5;color:#101720;font-size:9px;font-weight:800;text-decoration:none}
+html.z28-website-mode .dt-design-output-image{display:block;width:min(100%,900px);height:auto;margin:0 auto;border:1px solid #364453;border-radius:5px}
+html.z28-website-mode .dt-design-footnote{margin-top:12px;color:#748291;font-size:9px;line-height:1.6}
+@media(max-width:980px){html.z28-website-mode .dt-design-workspace{grid-template-columns:1fr}}
+@media(max-width:650px){html.z28-website-mode .dt-design-topline,html.z28-website-mode .dt-design-savebar,html.z28-website-mode .dt-design-output-head{align-items:flex-start;flex-direction:column}html.z28-website-mode .dt-design-savebar .dt-design-primary{width:100%}html.z28-website-mode .dt-design-drop{min-height:210px}html.z28-website-mode .dt-design-control-grid{grid-template-columns:1fr 1fr}}
+
 `;
   const dashboardHtml = assembleMiniApp(adminIndex, adminCss, bootstrap + websiteJs);
   const commandHero = `<section class="z28-command-hero" aria-label="Z28 platform identity">
@@ -1464,8 +1522,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
   var main=document.querySelector(".admin-main");
   if(!nav||!folderStrip||!main)return;
 
-  var toolsMarkup="<section class='admin-section' id='dt-page-system-monitor'><div class='dt-page-intro'><small>MONITORING / 01</small><h2>Live system monitor</h2><p>Server resource usage and runtime information.</p></div><div class='dt-metric-layout'><article class='dt-stat-card dt-stat-card-wide'><div class='dt-stat-top'><span>Heap memory usage</span><span class='dt-live-pill'>LIVE STATUS</span></div><strong id='dt-memory'>—</strong><p id='dt-memory-sub'>Server memory</p><div class='dt-bar'><i id='dt-memory-bar'></i></div><small id='dt-uptime'>Uptime —</small></article></div><div class='dt-page-actions'><button id='z28-dt-refresh' type='button'>Refresh system status</button></div></section><section class='admin-section' id='dt-page-telegram-monitor'><div class='dt-page-intro'><small>MONITORING / 02</small><h2>Telegram connection</h2><p>Current Telegram Bot API connectivity and response latency.</p></div><article class='dt-feature-card'><div class='dt-feature-icon'>TG</div><div><span>Telegram Bot API</span><strong id='dt-telegram'>Checking</strong><small id='dt-telegram-sub'>Waiting for connection check</small></div></article><div class='dt-page-actions'><button id='dt-telegram-refresh' type='button'>Check connection</button></div></section><section class='admin-section' id='dt-page-api-health'><div class='dt-page-intro'><small>MONITORING / 03</small><h2>API health</h2><p>Admin API response and storage availability.</p></div><div class='dt-two-cards'><article class='dt-feature-card'><div class='dt-feature-icon'>API</div><div><span>Admin API</span><strong id='dt-api'>Checking</strong><small id='dt-api-sub'>Waiting for health check</small></div></article><article class='dt-feature-card'><div class='dt-feature-icon'>DB</div><div><span>Storage service</span><strong id='dt-storage'>Checking</strong><small id='dt-storage-sub'>Waiting for storage check</small></div></article></div><div class='dt-page-actions'><button id='dt-api-refresh' type='button'>Run health check</button></div></section><section class='admin-section' id='dt-page-live-logs'><div class='dt-page-intro'><small>ACTIVITY / 01</small><h2>Live log viewer</h2><p>Recent administrator audit events from the existing audit log.</p></div><article class='dt-content-panel'><header><div><b>Recent events</b><small>Latest 25 entries</small></div><button id='dt-logs-refresh' type='button'>Refresh logs</button></header><div id='dt-logs'>Loading recent events…</div></article></section><section class='admin-section' id='dt-page-notifications'><div class='dt-page-intro'><small>ACTIVITY / 02</small><h2>Notification center</h2><p>System and dashboard error notifications.</p></div><article class='dt-content-panel'><header><div><b>System notifications</b><small>Existing notification records</small></div><button id='dt-notices-refresh' type='button'>Refresh notifications</button></header><div id='dt-notices'>Loading notifications…</div></article></section><section class='admin-section' id='dt-page-command-center'><div class='dt-page-intro'><small>UTILITIES / 01</small><h2>Quick command center</h2><p>Find dashboard sections and open them directly.</p></div><article class='dt-content-panel'><header><div><b>Command search</b><small>Search for a page or tool</small></div><kbd>Ctrl K</kbd></header><input id='dt-command' type='search' autocomplete='off' placeholder='Search commands…'><div id='dt-command-results'></div></article></section><section class='admin-section' id='dt-page-world-clock'><div class='dt-page-intro'><small>UTILITIES / 02</small><h2>World clock & timezone converter</h2><p>Compare local times and convert dates between time zones.</p></div><article class='dt-content-panel'><header><div><b>World clock</b><small>Live local time across selected cities</small></div><span class='dt-live-pill'>LIVE</span></header><div id='dt-clocks'></div><div class='dt-convert'><b>Timezone converter</b><div><label>From<select id='dt-from'><option value='Asia/Bangkok'>Bangkok</option><option value='Asia/Yangon'>Yangon</option><option value='Asia/Singapore'>Singapore</option><option value='Asia/Dubai'>Dubai</option><option value='Africa/Addis_Ababa'>Ethiopia — Addis Ababa</option><option value='Africa/Abidjan'>Ivory Coast — Abidjan</option><option value='America/Caracas'>Venezuela — Caracas</option><option value='Africa/Johannesburg'>South Africa — Johannesburg</option><option value='America/Asuncion'>Paraguay — Asunción</option><option value='Europe/London'>London</option><option value='America/New_York'>New York</option></select></label><label>To<select id='dt-to'><option value='Africa/Addis_Ababa'>Ethiopia — Addis Ababa</option><option value='Africa/Abidjan'>Ivory Coast — Abidjan</option><option value='America/Caracas'>Venezuela — Caracas</option><option value='Africa/Johannesburg'>South Africa — Johannesburg</option><option value='America/Asuncion'>Paraguay — Asunción</option><option value='Asia/Bangkok'>Bangkok</option><option value='Asia/Yangon'>Yangon</option><option value='Asia/Singapore'>Singapore</option><option value='Asia/Dubai'>Dubai</option><option value='Europe/London'>London</option><option value='America/New_York'>New York</option></select></label><label>Date & time<input id='dt-date' type='datetime-local'></label></div><output id='dt-result'>Choose a date and time.</output></div></article></section><p class='dt-note'>Monitoring panels are read-only. Logs use the existing audit endpoint; timezone calculations run in your browser. No new database tables or saved preferences are added.</p><section class='admin-section' id='dt-page-photo-editor'><div class='dt-page-intro'><small>DOCUMENT TOOLS / 01</small><h2>Photo document editor</h2><p>Review, redact and transcribe image documents in a controlled workspace.</p></div><div class='dt-photo-topline'><span class='dt-photo-local'><i></i> LOCAL PROCESSING</span><span>Source files stay in this browser session</span></div><div class='dt-photo-workspace'><article class='dt-photo-panel dt-photo-source'><header><div><b>Source image</b><small>Upload JPG, PNG or WEBP</small></div><span class='dt-photo-tag'>SOURCE</span></header><div id='dt-photo-drop' class='dt-photo-drop' role='button' tabindex='0' aria-label='Upload a photo document'><div class='dt-photo-drop-icon'>＋</div><b>Drop an image here</b><span>or browse files from this device</span><small>Paste a copied screenshot with Ctrl + V · Recommended maximum size: 15 MB</small><input id='dt-photo-file' type='file' accept='image/jpeg,image/png,image/webp' hidden></div><div id='dt-photo-stage' class='dt-photo-stage' hidden><canvas id='dt-photo-canvas' aria-label='Photo document preview'></canvas><div class='dt-photo-stage-foot'><span id='dt-photo-filename'>No image selected</span><button id='dt-photo-remove' type='button' class='dt-photo-quiet'>Remove image</button></div></div><div class='dt-photo-tools'><button type='button' class='dt-photo-tool active' data-photo-mode='view'>View</button><button type='button' class='dt-photo-tool' id='dt-photo-switch'>Switch</button><button type='button' class='dt-photo-tool' data-photo-mode='redact'>Redact area</button><button type='button' class='dt-photo-tool' data-photo-mode='crop'>Crop</button><button type='button' class='dt-photo-tool' id='dt-photo-rotate'>Rotate 90°</button><button type='button' class='dt-photo-tool' id='dt-photo-clear-marks'>Clear marks</button></div><div class='dt-photo-crop-row'><span><span id='dt-photo-mode-hint'>Select an editing tool to begin.</span><br><small id='dt-photo-switch-hint'>Original image is active.</small></span><button id='dt-photo-apply-crop' type='button' hidden>Apply crop</button></div></article><article class='dt-photo-panel dt-photo-transcription'><header><div><b>Text recognition</b><small>Extracted text is kept separate from the source image</small></div><span class='dt-photo-tag'>OCR</span></header><div class='dt-photo-ocr-controls'><label>Recognition language<select id='dt-photo-language'><option value='eng'>English</option><option value='eng+amh'>English + Amharic</option><option value='eng+mya'>English + Burmese</option></select></label><button id='dt-photo-ocr' type='button' class='dt-photo-primary'>Extract text</button></div><div id='dt-photo-ocr-status' class='dt-photo-ocr-status'>Upload an image to begin. OCR runs locally in your browser.</div><div class='dt-photo-text-heading'><div><b>Editable transcription</b><small>Review OCR results and correct recognition errors here.</small></div><button id='dt-photo-add-line' type='button' class='dt-photo-quiet'>＋ Add line</button></div><div id='dt-photo-lines' class='dt-photo-lines'><div class='dt-photo-empty'>Recognized text will appear here after extraction. You can also add lines manually.</div></div><div class='dt-photo-note'><b>Document integrity</b><span>Use Switch to preview corrected OCR text over its detected position. Exported copies visibly mark corrected areas and carry an EDITED COPY watermark.</span></div></article></div><div class='dt-photo-savebar'><div><b>Export edited copy</b><span>Includes the edited image preview, redactions, and a separate transcription record.</span></div><button id='dt-photo-save' type='button' class='dt-photo-primary' disabled>Save edited copy</button></div><div id='dt-photo-output' class='dt-photo-output' hidden></div><div id='dt-photo-message' class='dt-photo-message' role='status' aria-live='polite'></div><p class='dt-note dt-photo-footnote'>Privacy: image editing and OCR processing happen in this browser. OCR requires an internet connection to load its recognition engine and language data. Nothing is saved to the Z28 database.</p></section>";
-  main.insertAdjacentHTML("beforeend",toolsMarkup);
+  var toolsMarkup="<section class='admin-section' id='dt-page-system-monitor'><div class='dt-page-intro'><small>MONITORING / 01</small><h2>Live system monitor</h2><p>Server resource usage and runtime information.</p></div><div class='dt-metric-layout'><article class='dt-stat-card dt-stat-card-wide'><div class='dt-stat-top'><span>Heap memory usage</span><span class='dt-live-pill'>LIVE STATUS</span></div><strong id='dt-memory'>—</strong><p id='dt-memory-sub'>Server memory</p><div class='dt-bar'><i id='dt-memory-bar'></i></div><small id='dt-uptime'>Uptime —</small></article></div><div class='dt-page-actions'><button id='z28-dt-refresh' type='button'>Refresh system status</button></div></section><section class='admin-section' id='dt-page-telegram-monitor'><div class='dt-page-intro'><small>MONITORING / 02</small><h2>Telegram connection</h2><p>Current Telegram Bot API connectivity and response latency.</p></div><article class='dt-feature-card'><div class='dt-feature-icon'>TG</div><div><span>Telegram Bot API</span><strong id='dt-telegram'>Checking</strong><small id='dt-telegram-sub'>Waiting for connection check</small></div></article><div class='dt-page-actions'><button id='dt-telegram-refresh' type='button'>Check connection</button></div></section><section class='admin-section' id='dt-page-api-health'><div class='dt-page-intro'><small>MONITORING / 03</small><h2>API health</h2><p>Admin API response and storage availability.</p></div><div class='dt-two-cards'><article class='dt-feature-card'><div class='dt-feature-icon'>API</div><div><span>Admin API</span><strong id='dt-api'>Checking</strong><small id='dt-api-sub'>Waiting for health check</small></div></article><article class='dt-feature-card'><div class='dt-feature-icon'>DB</div><div><span>Storage service</span><strong id='dt-storage'>Checking</strong><small id='dt-storage-sub'>Waiting for storage check</small></div></article></div><div class='dt-page-actions'><button id='dt-api-refresh' type='button'>Run health check</button></div></section><section class='admin-section' id='dt-page-live-logs'><div class='dt-page-intro'><small>ACTIVITY / 01</small><h2>Live log viewer</h2><p>Recent administrator audit events from the existing audit log.</p></div><article class='dt-content-panel'><header><div><b>Recent events</b><small>Latest 25 entries</small></div><button id='dt-logs-refresh' type='button'>Refresh logs</button></header><div id='dt-logs'>Loading recent events…</div></article></section><section class='admin-section' id='dt-page-notifications'><div class='dt-page-intro'><small>ACTIVITY / 02</small><h2>Notification center</h2><p>System and dashboard error notifications.</p></div><article class='dt-content-panel'><header><div><b>System notifications</b><small>Existing notification records</small></div><button id='dt-notices-refresh' type='button'>Refresh notifications</button></header><div id='dt-notices'>Loading notifications…</div></article></section><section class='admin-section' id='dt-page-command-center'><div class='dt-page-intro'><small>UTILITIES / 01</small><h2>Quick command center</h2><p>Find dashboard sections and open them directly.</p></div><article class='dt-content-panel'><header><div><b>Command search</b><small>Search for a page or tool</small></div><kbd>Ctrl K</kbd></header><input id='dt-command' type='search' autocomplete='off' placeholder='Search commands…'><div id='dt-command-results'></div></article></section><section class='admin-section' id='dt-page-world-clock'><div class='dt-page-intro'><small>UTILITIES / 02</small><h2>World clock & timezone converter</h2><p>Compare local times and convert dates between time zones.</p></div><article class='dt-content-panel'><header><div><b>World clock</b><small>Live local time across selected cities</small></div><span class='dt-live-pill'>LIVE</span></header><div id='dt-clocks'></div><div class='dt-convert'><b>Timezone converter</b><div><label>From<select id='dt-from'><option value='Asia/Bangkok'>Bangkok</option><option value='Asia/Yangon'>Yangon</option><option value='Asia/Singapore'>Singapore</option><option value='Asia/Dubai'>Dubai</option><option value='Africa/Addis_Ababa'>Ethiopia — Addis Ababa</option><option value='Africa/Abidjan'>Ivory Coast — Abidjan</option><option value='America/Caracas'>Venezuela — Caracas</option><option value='Africa/Johannesburg'>South Africa — Johannesburg</option><option value='America/Asuncion'>Paraguay — Asunción</option><option value='Europe/London'>London</option><option value='America/New_York'>New York</option></select></label><label>To<select id='dt-to'><option value='Africa/Addis_Ababa'>Ethiopia — Addis Ababa</option><option value='Africa/Abidjan'>Ivory Coast — Abidjan</option><option value='America/Caracas'>Venezuela — Caracas</option><option value='Africa/Johannesburg'>South Africa — Johannesburg</option><option value='America/Asuncion'>Paraguay — Asunción</option><option value='Asia/Bangkok'>Bangkok</option><option value='Asia/Yangon'>Yangon</option><option value='Asia/Singapore'>Singapore</option><option value='Asia/Dubai'>Dubai</option><option value='Europe/London'>London</option><option value='America/New_York'>New York</option></select></label><label>Date & time<input id='dt-date' type='datetime-local'></label></div><output id='dt-result'>Choose a date and time.</output></div></article></section><p class='dt-note'>Monitoring panels are read-only. Logs use the existing audit endpoint; timezone calculations run in your browser. No new database tables or saved preferences are added.</p><section class='admin-section' id='dt-page-photo-editor'><div class='dt-page-intro'><small>DOCUMENT TOOLS / 01</small><h2>Photo document editor</h2><p>Review, redact and transcribe image documents in a controlled workspace.</p></div><div class='dt-photo-topline'><span class='dt-photo-local'><i></i> LOCAL PROCESSING</span><span>Source files stay in this browser session</span></div><div class='dt-photo-workspace'><article class='dt-photo-panel dt-photo-source'><header><div><b>Source image</b><small>Upload JPG, PNG or WEBP</small></div><span class='dt-photo-tag'>SOURCE</span></header><div id='dt-photo-drop' class='dt-photo-drop' role='button' tabindex='0' aria-label='Upload a photo document'><div class='dt-photo-drop-icon'>＋</div><b>Drop an image here</b><span>or browse files from this device</span><small>Paste a copied screenshot with Ctrl + V · Recommended maximum size: 15 MB</small><input id='dt-photo-file' type='file' accept='image/jpeg,image/png,image/webp' hidden></div><div id='dt-photo-stage' class='dt-photo-stage' hidden><canvas id='dt-photo-canvas' aria-label='Photo document preview'></canvas><div class='dt-photo-stage-foot'><span id='dt-photo-filename'>No image selected</span><button id='dt-photo-remove' type='button' class='dt-photo-quiet'>Remove image</button></div></div><div class='dt-photo-tools'><button type='button' class='dt-photo-tool active' data-photo-mode='view'>View</button><button type='button' class='dt-photo-tool' id='dt-photo-switch'>Switch</button><button type='button' class='dt-photo-tool' data-photo-mode='redact'>Redact area</button><button type='button' class='dt-photo-tool' data-photo-mode='crop'>Crop</button><button type='button' class='dt-photo-tool' id='dt-photo-rotate'>Rotate 90°</button><button type='button' class='dt-photo-tool' id='dt-photo-clear-marks'>Clear marks</button></div><div class='dt-photo-crop-row'><span><span id='dt-photo-mode-hint'>Select an editing tool to begin.</span><br><small id='dt-photo-switch-hint'>Original image is active.</small></span><button id='dt-photo-apply-crop' type='button' hidden>Apply crop</button></div></article><article class='dt-photo-panel dt-photo-transcription'><header><div><b>Text recognition</b><small>Extracted text is kept separate from the source image</small></div><span class='dt-photo-tag'>OCR</span></header><div class='dt-photo-ocr-controls'><label>Recognition language<select id='dt-photo-language'><option value='eng'>English</option><option value='eng+amh'>English + Amharic</option><option value='eng+mya'>English + Burmese</option></select></label><button id='dt-photo-ocr' type='button' class='dt-photo-primary'>Extract text</button></div><div id='dt-photo-ocr-status' class='dt-photo-ocr-status'>Upload an image to begin. OCR runs locally in your browser.</div><div class='dt-photo-text-heading'><div><b>Editable transcription</b><small>Review OCR results and correct recognition errors here.</small></div><button id='dt-photo-add-line' type='button' class='dt-photo-quiet'>＋ Add line</button></div><div id='dt-photo-lines' class='dt-photo-lines'><div class='dt-photo-empty'>Recognized text will appear here after extraction. You can also add lines manually.</div></div><div class='dt-photo-note'><b>Document integrity</b><span>Use Switch to preview corrected OCR text over its detected position. Exported copies visibly mark corrected areas and carry an EDITED COPY watermark.</span></div></article></div><div class='dt-photo-savebar'><div><b>Export edited copy</b><span>Includes the edited image preview, redactions, and a separate transcription record.</span></div><button id='dt-photo-save' type='button' class='dt-photo-primary' disabled>Save edited copy</button></div><div id='dt-photo-output' class='dt-photo-output' hidden></div><div id='dt-photo-message' class='dt-photo-message' role='status' aria-live='polite'></div><p class='dt-note dt-photo-footnote'>Privacy: image editing and OCR processing happen in this browser. OCR requires an internet connection to load its recognition engine and language data. Nothing is saved to the Z28 database.</p></section><section class='admin-section' id='dt-page-design-editor'><div class='dt-page-intro'><small>IMAGE DESIGN / 01</small><h2>Photo &amp; Design Editor</h2><p>Create editable text layers on photos and artwork with precise typography, colour, size and placement.</p></div><div class='dt-design-topline'><span><i></i> LOCAL IMAGE WORKSPACE</span><span>Original image pixels are kept intact beneath separate text layers.</span></div><div class='dt-design-workspace'><article class='dt-design-panel'><header><div><b>Image canvas</b><small>Upload JPG, PNG or WEBP · Paste with Ctrl + V</small></div><span class='dt-design-tag'>CANVAS</span></header><div id='dt-design-drop' class='dt-design-drop' role='button' tabindex='0' aria-label='Upload a photo or design'><div class='dt-design-drop-icon'>＋</div><b>Drop an image here</b><span>or browse files from this device</span><small>Maximum file size: 15 MB</small><input id='dt-design-file' type='file' accept='image/jpeg,image/png,image/webp' hidden></div><div id='dt-design-stage' class='dt-design-stage' hidden><canvas id='dt-design-canvas' aria-label='Photo and design preview'></canvas><div class='dt-design-stage-foot'><span id='dt-design-filename'>No image selected</span><button id='dt-design-remove-image' type='button'>Remove image</button></div></div><div class='dt-design-canvas-actions'><button id='dt-design-switch' type='button' disabled>Switch to edited preview</button><span id='dt-design-preview-hint'>Original image preview</span></div><div id='dt-design-message' class='dt-design-message' role='status' aria-live='polite'></div></article><aside class='dt-design-panel dt-design-controls'><header><div><b>Text design controls</b><small>Each text item is an independent editable layer</small></div><span class='dt-design-tag'>TYPE</span></header><div class='dt-design-control-body'><label class='dt-design-field'>Text content<textarea id='dt-design-text' rows='3' maxlength='500' placeholder='Enter the text to add to your image'></textarea></label><button id='dt-design-add-layer' type='button' class='dt-design-primary' disabled>Add text layer</button><label class='dt-design-field'>Selected text layer<select id='dt-design-layer-list' disabled><option value=''>No text layers</option></select></label><div class='dt-design-control-grid'><label class='dt-design-field'>Font family<select id='dt-design-font' disabled><option value='Arial, sans-serif'>Arial</option><option value='Helvetica, sans-serif'>Helvetica</option><option value='Verdana, sans-serif'>Verdana</option><option value='Tahoma, sans-serif'>Tahoma</option><option value='Georgia, serif'>Georgia</option><option value='Times New Roman, serif'>Times New Roman</option><option value='Courier New, monospace'>Courier New</option></select></label><label class='dt-design-field'>Weight<select id='dt-design-weight' disabled><option value='400'>Regular</option><option value='600'>Medium</option><option value='700' selected>Bold</option><option value='800'>Extra bold</option></select></label><label class='dt-design-field'>Font size (px)<input id='dt-design-size' type='number' min='8' max='500' value='48' disabled></label><label class='dt-design-field'>Text colour<input id='dt-design-colour' type='color' value='#ffffff' disabled></label><label class='dt-design-field'>Alignment<select id='dt-design-align' disabled><option value='left'>Left</option><option value='center' selected>Center</option><option value='right'>Right</option></select></label><label class='dt-design-field'>Horizontal position<input id='dt-design-x' type='number' min='0' max='100' value='50' disabled></label><label class='dt-design-field'>Vertical position<input id='dt-design-y' type='number' min='0' max='100' value='50' disabled></label></div><div class='dt-design-control-actions'><button id='dt-design-remove-layer' type='button' disabled>Remove selected layer</button></div><p class='dt-design-help'>Switch to the edited preview, then drag a text layer on the canvas to position it. The original image remains unchanged; text is added as a separate layer.</p></div></aside></div><div class='dt-design-savebar'><div><b>Export edited design</b><span>PNG export uses the original image dimensions and preserves its source pixels.</span></div><button id='dt-design-save' type='button' class='dt-design-primary' disabled>Save edited copy</button></div><div id='dt-design-output' class='dt-design-output' hidden></div><p class='dt-design-footnote'>All editing runs locally in this browser. Images and text layers are not uploaded or saved to the Z28 database.</p></section>");
 
   var pages=[
     {id:"overview",label:"Overview",group:"Workspace",folder:"dashboard",sections:["admin-overview","admin-health"],title:"Overview",description:"A live summary of your Z28 attendance system."},
@@ -1486,7 +1543,8 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     {id:"notifications",label:"Notification Center",group:"Developer tools",folder:"security",sections:["dt-page-notifications"],title:"Notification center",description:"Review system and dashboard error notifications."},
     {id:"command-center",label:"Quick Command Center",group:"Developer tools",folder:"operations",sections:["dt-page-command-center"],title:"Quick command center",description:"Find and open dashboard pages quickly."},
     {id:"world-clock",label:"World Clock",group:"Developer tools",folder:"operations",sections:["dt-page-world-clock"],title:"World clock & timezone converter",description:"Compare live times and convert between time zones."},
-    {id:"photo-editor",label:"Photo Document Editor",group:"Developer tools",folder:"operations",sections:["dt-page-photo-editor"],title:"Photo document editor",description:"Review, redact and transcribe image documents."}
+    {id:"photo-editor",label:"Photo Document Editor",group:"Developer tools",folder:"operations",sections:["dt-page-photo-editor"],title:"Photo document editor",description:"Review, redact and transcribe image documents."},
+    {id:"design-editor",label:"Photo & Design Editor",group:"Developer tools",folder:"operations",sections:["dt-page-design-editor"],title:"Photo & design editor",description:"Add and style independent text layers on photos and artwork."}
   ];
   var groupOrder=["Workspace","Developer tools","Management","Insights","Configuration","Operations","Security"];
   nav.innerHTML=groupOrder.map(function(group){
@@ -1518,6 +1576,7 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     if(page.id==="notifications")dtNotices();
     if(page.id==="world-clock"){dtClocks();dtConvert();}
     if(page.id==="photo-editor")dtPhotoRender();
+    if(page.id==="design-editor")dtDesignRender();
   }
 
   var zones=[["Bangkok","Asia/Bangkok"],["Yangon","Asia/Yangon"],["Singapore","Asia/Singapore"],["Dubai","Asia/Dubai"],["Ethiopia · Addis Ababa","Africa/Addis_Ababa"],["Ivory Coast · Abidjan","Africa/Abidjan"],["Venezuela · Caracas","America/Caracas"],["South Africa · Johannesburg","Africa/Johannesburg"],["Paraguay · Asunción","America/Asuncion"],["London","Europe/London"],["New York","America/New_York"]];
@@ -2035,6 +2094,201 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
     dtPhotoSetMode("view");
   }
   dtPhotoInit();
+  var dtDesign={image:null,fileName:"design",loadedUrl:"",layers:[],selected:-1,previewMode:false,dragging:false};
+  function dtDesignEl(id){return document.getElementById(id);}
+  function dtDesignStatus(message,isError){
+    var el=dtDesignEl("dt-design-message");if(!el)return;
+    el.textContent=message||"";el.classList.toggle("error",!!isError);el.classList.toggle("visible",!!message);
+  }
+  function dtDesignScale(){
+    if(!dtDesign.image)return 1;
+    return Math.min(1,1800/Math.max(dtDesign.image.naturalWidth||dtDesign.image.width,dtDesign.image.naturalHeight||dtDesign.image.height));
+  }
+  function dtDesignFont(ctx,layer,scale){
+    ctx.font=String(layer.weight||"700")+" "+Math.max(1,(Number(layer.size)||48)*scale)+"px "+(layer.font||"Arial, sans-serif");
+  }
+  function dtDesignMetrics(ctx,layer,width,height,scale){
+    dtDesignFont(ctx,layer,scale);
+    var lines=String(layer.text||"").split(String.fromCharCode(10)).slice(0,20);
+    if(!lines.length)lines=[""];
+    var size=Math.max(1,(Number(layer.size)||48)*scale),lineHeight=size*1.2;
+    var maxWidth=0;
+    lines.forEach(function(line){maxWidth=Math.max(maxWidth,ctx.measureText(line).width);});
+    var x=(Number(layer.x)||0)*width/100,y=(Number(layer.y)||0)*height/100;
+    var left=layer.align==="left"?x:layer.align==="right"?x-maxWidth:x-maxWidth/2;
+    return {lines:lines,x:x,y:y,left:left,right:left+maxWidth,top:y-(lines.length*lineHeight)/2,bottom:y+(lines.length*lineHeight)/2,lineHeight:lineHeight};
+  }
+  function dtDesignDraw(ctx,width,height,showSelection){
+    if(!dtDesign.image)return;
+    ctx.drawImage(dtDesign.image,0,0,width,height);
+    if(!dtDesign.previewMode)return;
+    dtDesign.layers.forEach(function(layer,index){
+      if(!layer.text)return;
+      var scale=width/(dtDesign.image.naturalWidth||dtDesign.image.width);
+      var bounds=dtDesignMetrics(ctx,layer,width,height,scale);
+      dtDesignFont(ctx,layer,scale);
+      ctx.fillStyle=layer.colour||"#ffffff";
+      ctx.textAlign=layer.align||"center";ctx.textBaseline="middle";
+      bounds.lines.forEach(function(line,lineIndex){
+        var y=bounds.y+(lineIndex-(bounds.lines.length-1)/2)*bounds.lineHeight;
+        ctx.fillText(line,bounds.x,y);
+      });
+      if(showSelection&&index===dtDesign.selected){
+        var pad=Math.max(5,8*scale);
+        ctx.save();ctx.strokeStyle="rgba(205,218,230,.9)";ctx.lineWidth=Math.max(1,1.5*scale);
+        ctx.setLineDash([6*scale,4*scale]);
+        ctx.strokeRect(bounds.left-pad,bounds.top-pad,Math.max(1,bounds.right-bounds.left+pad*2),Math.max(1,bounds.bottom-bounds.top+pad*2));
+        ctx.restore();
+      }
+    });
+  }
+  function dtDesignRender(){
+    var canvas=dtDesignEl("dt-design-canvas");if(!canvas||!dtDesign.image)return;
+    var scale=dtDesignScale(),width=Math.max(1,Math.round((dtDesign.image.naturalWidth||dtDesign.image.width)*scale)),height=Math.max(1,Math.round((dtDesign.image.naturalHeight||dtDesign.image.height)*scale));
+    canvas.width=width;canvas.height=height;
+    var ctx=canvas.getContext("2d");if(!ctx){dtDesignStatus("The browser could not render the image canvas.",true);return;}
+    dtDesignDraw(ctx,width,height,true);
+    var stage=dtDesignEl("dt-design-stage"),drop=dtDesignEl("dt-design-drop"),save=dtDesignEl("dt-design-save"),add=dtDesignEl("dt-design-add-layer"),switchButton=dtDesignEl("dt-design-switch");
+    if(stage)stage.hidden=false;if(drop)drop.hidden=true;if(save)save.disabled=false;if(add)add.disabled=false;if(switchButton)switchButton.disabled=false;
+    dtDesignUpdateLayers();
+    var hint=dtDesignEl("dt-design-preview-hint");if(hint)hint.textContent=dtDesign.previewMode?"Edited preview · drag text to reposition":"Original image preview";
+    if(switchButton)switchButton.textContent=dtDesign.previewMode?"Switch to original":"Switch to edited preview";
+  }
+  function dtDesignUpdateLayers(){
+    var list=dtDesignEl("dt-design-layer-list"),remove=dtDesignEl("dt-design-remove-layer");
+    if(list){
+      list.innerHTML=dtDesign.layers.map(function(layer,index){return '<option value="'+index+'">'+dtSafe((layer.text||"Text layer "+(index+1)).replace(/\s+/g," ").slice(0,42))+'</option>';}).join("")||'<option value="">No text layers</option>';
+      list.disabled=!dtDesign.layers.length;
+      if(dtDesign.selected>=0&&dtDesign.selected<dtDesign.layers.length)list.value=String(dtDesign.selected);
+    }
+    if(remove)remove.disabled=dtDesign.selected<0||!dtDesign.layers[dtDesign.selected];
+    var ids=["dt-design-text","dt-design-font","dt-design-weight","dt-design-size","dt-design-colour","dt-design-align","dt-design-x","dt-design-y"];
+    var layer=dtDesign.layers[dtDesign.selected];
+    ids.forEach(function(id){var el=dtDesignEl(id);if(el)el.disabled=!layer;});
+    if(layer){
+      var values={"dt-design-text":layer.text,"dt-design-font":layer.font,"dt-design-weight":layer.weight,"dt-design-size":layer.size,"dt-design-colour":layer.colour,"dt-design-align":layer.align,"dt-design-x":layer.x,"dt-design-y":layer.y};
+      Object.keys(values).forEach(function(id){var el=dtDesignEl(id);if(el&&document.activeElement!==el)el.value=values[id];});
+    }
+  }
+  function dtDesignSetFile(file){
+    if(!file)return;
+    if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){dtDesignStatus("Unsupported file type. Choose a JPG, PNG or WEBP image.",true);return;}
+    if(file.size>15*1024*1024){dtDesignStatus("This image is larger than 15 MB.",true);return;}
+    if(dtDesign.loadedUrl)URL.revokeObjectURL(dtDesign.loadedUrl);
+    var url=URL.createObjectURL(file),img=new Image();dtDesign.loadedUrl=url;
+    img.onload=function(){
+      dtDesign.image=img;dtDesign.layers=[];dtDesign.selected=-1;dtDesign.previewMode=false;
+      var base=file.name||"design",dot=base.lastIndexOf(".");if(dot>0)base=base.slice(0,dot);
+      dtDesign.fileName=base.replace(/[^a-z0-9_-]+/gi,"-").slice(0,48)||"design";
+      var label=dtDesignEl("dt-design-filename");if(label)label.textContent=(file.name||"Image")+" · "+img.naturalWidth+" × "+img.naturalHeight;
+      var output=dtDesignEl("dt-design-output");if(output){output.hidden=true;output.innerHTML="";}
+      dtDesignRender();dtDesignStatus("Image loaded locally. Add text layers to build your design.",false);
+    };
+    img.onerror=function(){dtDesignStatus("The selected image could not be opened.",true);URL.revokeObjectURL(url);dtDesign.loadedUrl="";};
+    img.src=url;
+  }
+  function dtDesignAddLayer(){
+    if(!dtDesign.image){dtDesignStatus("Upload an image before adding text.",true);return;}
+    var input=dtDesignEl("dt-design-text"),text=String(input&&input.value||"").trim();
+    if(!text){dtDesignStatus("Enter text before adding a layer.",true);if(input)input.focus();return;}
+    dtDesign.layers.push({text:text,font:"Arial, sans-serif",weight:"700",size:48,colour:"#ffffff",align:"center",x:50,y:50});
+    dtDesign.selected=dtDesign.layers.length-1;dtDesign.previewMode=true;
+    dtDesignUpdateLayers();dtDesignRender();dtDesignStatus("Text layer added. Adjust its style or drag it to position.",false);
+  }
+  function dtDesignUpdateSelected(){
+    var layer=dtDesign.layers[dtDesign.selected];if(!layer)return;
+    var map={"dt-design-text":"text","dt-design-font":"font","dt-design-weight":"weight","dt-design-size":"size","dt-design-colour":"colour","dt-design-align":"align","dt-design-x":"x","dt-design-y":"y"};
+    Object.keys(map).forEach(function(id){
+      var el=dtDesignEl(id);if(!el)return;
+      var key=map[id],value=el.value;
+      if(key==="size")value=Math.max(8,Math.min(500,Number(value)||48));
+      if(key==="x"||key==="y")value=Math.max(0,Math.min(100,Number(value)||0));
+      layer[key]=value;
+    });
+    dtDesignUpdateLayers();dtDesignRender();
+  }
+  function dtDesignPoint(event){
+    var canvas=dtDesignEl("dt-design-canvas"),rect=canvas.getBoundingClientRect();
+    return {x:(event.clientX-rect.left)*(canvas.width/rect.width),y:(event.clientY-rect.top)*(canvas.height/rect.height)};
+  }
+  function dtDesignPointerDown(event){
+    if(!dtDesign.image||!dtDesign.previewMode||!dtDesign.layers.length)return;
+    var point=dtDesignPoint(event),ctx=dtDesignEl("dt-design-canvas").getContext("2d"),scale=dtDesignScale(),found=-1;
+    for(var i=dtDesign.layers.length-1;i>=0;i--){
+      var bounds=dtDesignMetrics(ctx,dtDesign.layers[i],ctx.canvas.width,ctx.canvas.height,scale),pad=Math.max(8,12*scale);
+      if(point.x>=bounds.left-pad&&point.x<=bounds.right+pad&&point.y>=bounds.top-pad&&point.y<=bounds.bottom+pad){found=i;break;}
+    }
+    if(found<0)return;
+    dtDesign.selected=found;dtDesign.dragging=true;
+    var layer=dtDesign.layers[found];layer.x=Math.max(0,Math.min(100,point.x/ctx.canvas.width*100));layer.y=Math.max(0,Math.min(100,point.y/ctx.canvas.height*100));
+    dtDesignUpdateLayers();dtDesignRender();
+    var canvas=dtDesignEl("dt-design-canvas");if(canvas&&canvas.setPointerCapture)canvas.setPointerCapture(event.pointerId);
+  }
+  function dtDesignPointerMove(event){
+    if(!dtDesign.dragging||dtDesign.selected<0)return;
+    var point=dtDesignPoint(event),canvas=dtDesignEl("dt-design-canvas"),layer=dtDesign.layers[dtDesign.selected];
+    layer.x=Math.max(0,Math.min(100,point.x/canvas.width*100));layer.y=Math.max(0,Math.min(100,point.y/canvas.height*100));
+    dtDesignUpdateLayers();dtDesignRender();
+  }
+  function dtDesignPointerUp(){dtDesign.dragging=false;}
+  function dtDesignSwitch(){
+    if(!dtDesign.image){dtDesignStatus("Upload an image first.",true);return;}
+    dtDesign.previewMode=!dtDesign.previewMode;dtDesignRender();
+    dtDesignStatus(dtDesign.previewMode?"Edited preview is active. Text layers are visible on the image.":"Original image preview is active.",false);
+  }
+  function dtDesignExport(){
+    if(!dtDesign.image){dtDesignStatus("Upload an image before exporting.",true);return;}
+    if(!dtDesign.layers.length){dtDesignStatus("Add at least one text layer before exporting.",true);return;}
+    var save=dtDesignEl("dt-design-save");if(save)save.disabled=true;
+    try{
+      var width=dtDesign.image.naturalWidth||dtDesign.image.width,height=dtDesign.image.naturalHeight||dtDesign.image.height;
+      var out=document.createElement("canvas");out.width=width;out.height=height;
+      var ctx=out.getContext("2d");if(!ctx)throw Error("The browser could not create the full-resolution image.");
+      dtDesignDraw(ctx,width,height,false);
+      out.toBlob(function(blob){
+        if(!blob){dtDesignStatus("The browser could not create the PNG file.",true);if(save)save.disabled=false;return;}
+        var url=URL.createObjectURL(blob),output=dtDesignEl("dt-design-output");
+        if(output){
+          output.hidden=false;
+          output.innerHTML='<div class="dt-design-output-head"><div><b>Edited design ready</b><span>'+width.toLocaleString()+' × '+height.toLocaleString()+' px · PNG</span></div><a download="'+dtSafe(dtDesign.fileName||"design")+'-edited.png" href="'+url+'">Download PNG</a></div><img class="dt-design-output-image" alt="Edited design preview" src="'+url+'">';
+          output.scrollIntoView({behavior:"smooth",block:"nearest"});
+        }
+        dtDesignStatus("Edited design exported at the original image dimensions.",false);if(save)save.disabled=false;
+      },"image/png");
+    }catch(error){dtDesignStatus(error&&error.message?error.message:"Could not export the image.",true);if(save)save.disabled=false;}
+  }
+  function dtDesignInit(){
+    var file=dtDesignEl("dt-design-file"),drop=dtDesignEl("dt-design-drop"),canvas=dtDesignEl("dt-design-canvas");
+    if(!file||!drop||!canvas)return;
+    file.addEventListener("change",function(){if(file.files&&file.files[0])dtDesignSetFile(file.files[0]);file.value="";});
+    drop.addEventListener("click",function(){file.click();});
+    drop.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();file.click();}});
+    ["dragenter","dragover"].forEach(function(name){drop.addEventListener(name,function(event){event.preventDefault();drop.classList.add("dragover");});});
+    ["dragleave","drop"].forEach(function(name){drop.addEventListener(name,function(event){event.preventDefault();drop.classList.remove("dragover");});});
+    drop.addEventListener("drop",function(event){var picked=event.dataTransfer&&event.dataTransfer.files&&event.dataTransfer.files[0];dtDesignSetFile(picked);});
+    document.addEventListener("paste",function(event){
+      var page=dtDesignEl("dt-page-design-editor");if(!page||!page.classList.contains("admin-folder-visible"))return;
+      var target=event.target;if(target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable))return;
+      var items=event.clipboardData&&event.clipboardData.items;if(!items)return;
+      for(var i=0;i<items.length;i++){var item=items[i];if(item.kind==="file"&&/^image\//i.test(item.type)){var pasted=item.getAsFile();if(pasted){event.preventDefault();dtDesignSetFile(pasted);dtDesignStatus("Clipboard image loaded locally.",false);}return;}}
+    });
+    canvas.addEventListener("pointerdown",dtDesignPointerDown);canvas.addEventListener("pointermove",dtDesignPointerMove);canvas.addEventListener("pointerup",dtDesignPointerUp);canvas.addEventListener("pointercancel",dtDesignPointerUp);
+    if(dtDesignEl("dt-design-add-layer"))dtDesignEl("dt-design-add-layer").addEventListener("click",dtDesignAddLayer);
+    if(dtDesignEl("dt-design-switch"))dtDesignEl("dt-design-switch").addEventListener("click",dtDesignSwitch);
+    if(dtDesignEl("dt-design-save"))dtDesignEl("dt-design-save").addEventListener("click",dtDesignExport);
+    if(dtDesignEl("dt-design-layer-list"))dtDesignEl("dt-design-layer-list").addEventListener("change",function(){dtDesign.selected=Number(this.value);dtDesignUpdateLayers();dtDesignRender();});
+    if(dtDesignEl("dt-design-remove-layer"))dtDesignEl("dt-design-remove-layer").addEventListener("click",function(){if(dtDesign.selected<0)return;dtDesign.layers.splice(dtDesign.selected,1);dtDesign.selected=dtDesign.layers.length?Math.min(dtDesign.selected,dtDesign.layers.length-1):-1;dtDesignUpdateLayers();dtDesignRender();});
+    ["dt-design-text","dt-design-font","dt-design-weight","dt-design-size","dt-design-colour","dt-design-align","dt-design-x","dt-design-y"].forEach(function(id){var el=dtDesignEl(id);if(el)el.addEventListener("input",dtDesignUpdateSelected);});
+    if(dtDesignEl("dt-design-remove-image"))dtDesignEl("dt-design-remove-image").addEventListener("click",function(){
+      if(dtDesign.loadedUrl)URL.revokeObjectURL(dtDesign.loadedUrl);
+      dtDesign.image=null;dtDesign.loadedUrl="";dtDesign.layers=[];dtDesign.selected=-1;dtDesign.previewMode=false;
+      var stage=dtDesignEl("dt-design-stage"),placeholder=dtDesignEl("dt-design-drop"),save=dtDesignEl("dt-design-save"),add=dtDesignEl("dt-design-add-layer"),switchButton=dtDesignEl("dt-design-switch"),output=dtDesignEl("dt-design-output");
+      if(stage)stage.hidden=true;if(placeholder)placeholder.hidden=false;if(save)save.disabled=true;if(add)add.disabled=true;if(switchButton)switchButton.disabled=true;if(output){output.hidden=true;output.innerHTML="";}
+      dtDesignUpdateLayers();dtDesignStatus("Image removed from the editing session.",false);
+    });
+    dtDesignUpdateLayers();
+  }
+  dtDesignInit();
   function dtCommands(query){
     var results=dt("dt-command-results");if(!results)return;
     var search=String(query||"").toLowerCase();
@@ -2176,3 +2430,5 @@ export const getWebsiteSessionUser = (req: Request) => {
   const user = context?.config.token && token ? getAdminSession(token, context.config.token) : undefined;
   return user && isConfiguredAdmin(user.id, context?.config.botOwnerId, context?.config.adminIds) ? user : undefined;
 };
+
+  main.insertAdjacentHTML("beforeend",toolsMarkup);
