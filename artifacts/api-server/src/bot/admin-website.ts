@@ -1030,7 +1030,7 @@ html.z28-website-mode #dt-result{display:block;margin-top:12px;padding:12px;bord
   if (dashboardWithHero === dashboardHtml) throw new Error("Could not attach the Z28 animated command banner.");
   const withLogout = dashboardWithHero.replace('<div class="admin-session">', '<button class="z28-website-logout" id="z28-website-logout" type="button" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign out</span></button><div class="admin-session">');
   const withLogoutHandler = withLogout.replace("</body>", '<script>(function(){var button=document.getElementById("z28-website-logout");if(!button)return;button.addEventListener("click",async function(){button.disabled=true;try{await fetch("/api/admin/website-login/logout",{method:"POST",credentials:"same-origin",headers:{"Accept":"application/json"}});}finally{window.location.replace("/admin-website");}});})();</script></body>');
-  const websiteNavigation = \`<script>
+  const websiteNavigation = `<script>
 (function(){
   var nav=document.querySelector(".admin-nav");
   var folderStrip=document.querySelector(".admin-folder-strip");
@@ -1186,7 +1186,7 @@ html.z28-website-mode #dt-result{display:block;margin-top:12px;padding:12px;bord
   var requested=(location.hash||"").slice(1);
   showPage(pages.some(function(page){return page.id===requested;})?requested:(requested==="developer-tools"?"system-monitor":"overview"));
 })();
-</script>\`;
+</script>`;
   const withWebsiteNavigation = withLogoutHandler.replace("</body>", websiteNavigation + "</body>");
   return withWebsiteNavigation.replace("</head>", "<style id=\"z28-website-theme\">" + websiteTheme + "</style></head>");
 };
