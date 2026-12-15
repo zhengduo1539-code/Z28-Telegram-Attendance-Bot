@@ -1685,13 +1685,13 @@ html.z28-website-mode .dt-photo-footnote{margin-top:12px;color:#748291;font-size
   }
   function dtPhotoAcceptFile(file){
     if(!file)return;
-    if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){dtPhotoStatus("Unsupported file type. Please choose a JPG, PNG or WEBP image.",true);return;}
+    if(!/^image\\/(jpeg|png|webp)$/i.test(file.type)){dtPhotoStatus("Unsupported file type. Please choose a JPG, PNG or WEBP image.",true);return;}
     if(file.size>15*1024*1024){dtPhotoStatus("This image is larger than 15 MB. Please choose a smaller file.",true);return;}
     if(dtPhoto.loadedUrl)URL.revokeObjectURL(dtPhoto.loadedUrl);
     var url=URL.createObjectURL(file),img=new Image();
     dtPhoto.loadedUrl=url;
     img.onload=function(){
-      dtPhoto.image=img;dtPhoto.fileName=(file.name||"document").replace(/\.[^.]+$/,"").replace(/[^a-z0-9_-]+/gi,"-").slice(0,48)||"document";
+      dtPhoto.image=img;dtPhoto.fileName=(file.name||"document").replace(/\\.[^.]+$/,"").replace(/[^a-z0-9_-]+/gi,"-").slice(0,48)||"document";
       dtPhoto.rotation=0;dtPhoto.redactions=[];dtPhoto.crop=null;dtPhoto.selection=null;
       var name=dtPhotoEl("dt-photo-filename");if(name)name.textContent=file.name+" · "+img.naturalWidth+" × "+img.naturalHeight;
       dtPhotoRender();dtPhotoSetMode("view");dtPhotoRenderLines([]);
