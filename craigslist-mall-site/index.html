@@ -296,6 +296,8 @@
      .prize-track{display:flex;width:100%;will-change:transform;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
      .prize-item{box-sizing:border-box;flex:0 0 100%;width:100%;min-width:100%;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px;border:1px solid #e1edf8;border-radius:11px;background:linear-gradient(145deg,#fff,#f7fbff)}
      .prize-image{display:block;width:100%;max-width:390px;height:170px;object-fit:contain;object-position:center;border-radius:7px;background:#fff;pointer-events:none}
+     .cash-prize-art{display:block;width:100%;max-width:310px;height:170px;pointer-events:none}
+     .cash-prize-art text{font-family:Arial,sans-serif}
      .prize-name{color:#294d6a;font-size:10px;font-weight:800;line-height:1.35;text-align:center}
      .prize-carousel-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
      .prize-nav{width:27px;height:27px;flex:0 0 27px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid #d7e8f8;border-radius:50%;background:#fff;color:#0068cc;font-size:15px;line-height:1;cursor:pointer}
@@ -523,7 +525,37 @@
                     <div class="prize-item"><img class="prize-image" src="https://st.bigc-cs.com/cdn-cgi/image/format%3Dwebp%2Cquality%3D90/public/media/catalog/product/25/88/8806094909425/8806094909425_2-20230407134848-.jpg" alt="Refrigerator product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Refrigerator</span></div>
                     <div class="prize-item"><img class="prize-image" src="https://image.made-in-china.com/2f0j00jkNfYOTPEZqo/Good-Waterproof-IP67-Full-Touch-Screen-Smartwatch.jpg" alt="Smartwatch product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Smartwatch</span></div>
                     <div class="prize-item"><img class="prize-image" src="https://www.apple.com/v/airpods/ag/images/overview/hero_endframe__calpooy4ucr6_large.jpg" alt="Apple AirPods product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">AirPods</span></div>
-                    <div class="prize-item"><img class="prize-image" src="https://cdn.pixabay.com/photo/2021/06/14/08/28/cash-6335254_1280.jpg" alt="Cash prize banknotes" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Cash Prizes</span></div>
+                    <div class="prize-item">
+                      <svg class="cash-prize-art" viewBox="0 0 320 170" role="img" aria-label="Professional cash reward voucher illustration" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                          <linearGradient id="cash-card-bg" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#f7fbff"/>
+                            <stop offset="1" stop-color="#e8f3ff"/>
+                          </linearGradient>
+                          <linearGradient id="cash-card-blue" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#168cff"/>
+                            <stop offset="1" stop-color="#0068cc"/>
+                          </linearGradient>
+                          <linearGradient id="cash-card-gold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#ffe8a3"/>
+                            <stop offset="1" stop-color="#e8b94f"/>
+                          </linearGradient>
+                        </defs>
+                        <rect x="18" y="19" width="284" height="132" rx="18" fill="url(#cash-card-bg)" stroke="#cfe3f8" stroke-width="1.5"/>
+                        <path d="M18 44h284" stroke="#d9e9f8" stroke-width="1.5"/>
+                        <path d="M42 34h55" stroke="#007fff" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="241" cy="86" r="43" fill="url(#cash-card-gold)" opacity=".95"/>
+                        <circle cx="241" cy="86" r="34" fill="none" stroke="#fff8e4" stroke-width="2.5"/>
+                        <text x="241" y="101" font-size="48" font-weight="700" fill="#986b17" text-anchor="middle">$</text>
+                        <text x="43" y="82" font-size="11" font-weight="700" letter-spacing="1.5" fill="#5682ab">SPECIAL REWARD</text>
+                        <text x="43" y="105" font-size="19" font-weight="800" fill="#14548b">CASH PRIZE</text>
+                        <path d="M43 119h95" stroke="#b6d6f4" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M43 130h66" stroke="#d0e4f7" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="24" cy="86" r="4" fill="#fff"/>
+                        <circle cx="296" cy="86" r="4" fill="#fff"/>
+                      </svg>
+                      <span class="prize-name">Cash Prizes</span>
+                    </div>
                   </div>
                 </div>
                 <div class="prize-carousel-controls" aria-label="Prize slideshow controls">
