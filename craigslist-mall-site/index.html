@@ -29,6 +29,23 @@
     .float-card{position:absolute;z-index:2;background:rgba(255,255,255,.94);border:1px solid rgba(226,232,227,.95);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center}.float-card.one{top:42px;right:-3px}.float-card.two{bottom:45px;left:-8px}.float-icon{width:36px;height:36px;border-radius:10px;background:var(--pale);display:grid;place-items:center;color:var(--green);font-size:15px;font-weight:800}.float-card strong{display:block;font-size:11px}.float-card small{display:block;margin-top:4px;color:var(--muted);font-size:9px}
     .section{padding:92px 0}.section-head{max-width:670px;margin-bottom:40px}.section-kicker{font-size:10px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:1.8px}.section h2{margin:13px 0 15px;font-family:Georgia,serif;font-weight:500;letter-spacing:-1.2px;font-size:clamp(34px,4vw,46px);line-height:1.13}.section-head p{color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:0}
     .intro-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px;align-items:start}.intro-aside{border-left:2px solid var(--gold);padding:7px 0 7px 24px;color:#56675d;font-family:Georgia,serif;font-size:21px;line-height:1.5}.intro-main{color:var(--muted);font-size:14px;line-height:1.9}.intro-main strong{color:var(--ink)}
+
+    .information-shell{max-width:900px}
+    .info-list{border-top:1px solid var(--line);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 16px 42px rgba(26,48,37,.045)}
+    .info-item{padding:0;margin:0;border-bottom:1px solid var(--line);background:#fff}
+    .info-item:last-child{border-bottom:0}
+    .info-item summary{min-height:61px;padding:0 22px;display:flex;align-items:center;gap:16px;cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:#26372e;transition:background .18s,color .18s}
+    .info-item summary::-webkit-details-marker{display:none}
+    .info-item summary:hover{background:#f7faf7;color:var(--green)}
+    .info-index{width:28px;flex:0 0 28px;color:#9aac9f;font-family:Georgia,serif;font-size:14px;font-weight:500}
+    .info-title{flex:1}
+    .info-chevron{color:#87978c;font-size:26px;font-weight:300;line-height:1;transform:translateY(-1px);transition:transform .18s,color .18s}
+    .info-item[open] summary{background:#f5f8f5;color:var(--green2)}
+    .info-item[open] .info-chevron{transform:rotate(90deg);color:var(--green)}
+    .info-item-content{padding:0 66px 19px;background:#f5f8f5}
+    .info-item-content p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+    @media(max-width:720px){.info-item summary{min-height:56px;padding:0 15px;gap:12px;font-size:12px}.info-index{width:23px;flex-basis:23px}.info-item-content{padding:0 50px 17px}}
+
     .guide-section{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.guide-card{min-height:230px;border:1px solid var(--line);border-radius:12px;padding:25px;background:linear-gradient(180deg,#fff,#fbfcfb);transition:transform .2s,border-color .2s,box-shadow .2s}.guide-card:hover{transform:translateY(-4px);border-color:#b8cfc0;box-shadow:0 18px 40px rgba(23,53,37,.07)}.guide-number{font-family:Georgia,serif;font-size:29px;color:#c2d2c6}.guide-card h3{font-size:16px;letter-spacing:-.3px;margin:23px 0 10px}.guide-card p{font-size:12px;line-height:1.75;color:var(--muted);margin-bottom:20px}.card-link{font-size:10px;color:var(--green);font-weight:800;letter-spacing:.7px;text-transform:uppercase}
     .history-panel{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:center}.history-card{border-radius:14px;background:#142f25;color:#fff;padding:34px;min-height:260px;position:relative;overflow:hidden}.history-card:after{content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(255,255,255,.15);border-radius:50%;right:-85px;bottom:-125px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 76px rgba(255,255,255,.025)}.history-card small{position:relative;z-index:1;text-transform:uppercase;letter-spacing:1.5px;color:#b8cfc0;font-size:9px;font-weight:800}.history-card strong{position:relative;z-index:1;display:block;font-family:Georgia,serif;font-size:34px;font-weight:500;line-height:1.15;margin-top:25px;max-width:230px}.history-card span{position:relative;z-index:1;display:block;margin-top:16px;color:rgba(255,255,255,.65);font-size:11px;line-height:1.65;max-width:220px}.history-copy p{font-size:13px;color:var(--muted);line-height:1.85}.pending-list{display:grid;gap:12px;margin-top:23px}.pending-item{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;font-size:12px;color:#48594f}.pending-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--gold)}
     .remote{background:#eef4ef}.remote-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}.remote-copy p{font-size:14px;line-height:1.9;color:var(--muted)}.remote-note{border:1px solid #d9e5dc;border-radius:13px;background:rgba(255,255,255,.74);padding:25px}.remote-note .label{font-size:9px;text-transform:uppercase;letter-spacing:1.4px;color:var(--green);font-weight:800}.remote-note h3{font-family:Georgia,serif;font-size:24px;font-weight:500;line-height:1.25;margin:13px 0}.remote-note p{font-size:12px;line-height:1.75;color:var(--muted);margin:0}
@@ -50,7 +67,7 @@
         <span class="brandtext"><strong>Craigslist Mall</strong><small>Information Centre</small></span>
       </a>
       <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-        <a href="#overview">Overview</a><a href="#guides">Guides</a><a href="#history">Background</a><a href="#remote-work">Remote Work</a><a href="#faq">FAQ</a>
+        <a href="#overview">Overview</a><a href="#guides">Information</a><a href="#contact">Contact</a>
       </nav>
       <a class="nav-cta" href="#contact">Contact Information <span aria-hidden="true">↗</span></a>
       <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
@@ -99,79 +116,45 @@
     </section>
 
     <section class="section guide-section" id="guides">
-      <div class="shell">
+      <div class="shell information-shell">
         <div class="section-head">
-          <div class="section-kicker">02 / Information library</div>
-          <h2>Everything explained, one section at a time.</h2>
-          <p>Explore the main topics planned for this information centre. Each section will be expanded with the verified details and explanations provided for clients.</p>
+          <div class="section-kicker">02 / Client Information</div>
+          <h2>Platform introductions and information.</h2>
+          <p>Select a topic to view its information. The detailed content for each topic will be added as you provide it.</p>
         </div>
-        <div class="guide-grid">
-          <article class="guide-card"><div class="guide-number">01</div><h3>Platform Overview</h3><p>An introduction to Craigslist Mall, its purpose, main features and the services it describes.</p><a class="card-link" href="#overview">Introduction section ↗</a></article>
-          <article class="guide-card"><div class="guide-number">02</div><h3>Background &amp; History</h3><p>The confirmed launch date, important milestones and background information will be presented here.</p><a class="card-link" href="#history">History section ↗</a></article>
-          <article class="guide-card"><div class="guide-number">03</div><h3>Remote-work Information</h3><p>Work descriptions, responsibilities, requirements and other relevant details will be added after review.</p><a class="card-link" href="#remote-work">Remote-work section ↗</a></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="history">
-      <div class="shell history-panel">
-        <div class="history-card"><small>Company background</small><strong>History deserves accuracy.</strong><span>Confirmed dates and milestones will be displayed here once the source information is provided.</span></div>
-        <div class="history-copy">
-          <div class="section-kicker">03 / Background &amp; timeline</div>
-          <h2>A timeline built on confirmed details.</h2>
-          <p>The background section will explain when Craigslist Mall began, how the project developed and which milestones are relevant to clients. No founding year or company history is being assumed in advance.</p>
-          <div class="pending-list">
-            <div class="pending-item"><span class="pending-dot"></span><span>Confirmed establishment or launch date</span></div>
-            <div class="pending-item"><span class="pending-dot"></span><span>Key development milestones</span></div>
-            <div class="pending-item"><span class="pending-dot"></span><span>Platform purpose and background</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section remote" id="remote-work">
-      <div class="shell remote-grid">
-        <div class="remote-copy">
-          <div class="section-kicker">04 / Remote-work information</div>
-          <h2>Understand the work before getting started.</h2>
-          <p>This section is reserved for a clear explanation of the remote-work opportunity described by Craigslist Mall. It will cover the nature of the work, expected responsibilities, eligibility, working arrangements and any applicable conditions.</p>
-          <p>Specific job terms, payment details and requirements will only be added from information supplied for this project and checked for clarity.</p>
-        </div>
-        <aside class="remote-note">
-          <div class="label">Client guide · In preparation</div>
-          <h3>Practical details matter.</h3>
-          <p>The completed guide will help clients understand what the work involves, what is expected of them and where to find the relevant terms before making a decision.</p>
-        </aside>
-      </div>
-    </section>
-
-    <section class="section" id="how-it-works">
-      <div class="shell">
-        <div class="section-head">
-          <div class="section-kicker">05 / Getting started</div>
-          <h2>A simple path through the information.</h2>
-          <p>The final step-by-step process will be added when the actual client workflow has been provided.</p>
-        </div>
-        <div class="steps">
-          <article class="step"><div class="step-no">01</div><h3>Learn about the platform</h3><p>Review the introduction and understand the purpose of the platform.</p></article>
-          <article class="step"><div class="step-no">02</div><h3>Review the work details</h3><p>Read the confirmed responsibilities, requirements and applicable conditions.</p></article>
-          <article class="step"><div class="step-no">03</div><h3>Follow the verified process</h3><p>Use the official instructions and support information supplied for clients.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section faq-section" id="faq">
-      <div class="shell faq-grid">
-        <div class="faq-side">
-          <div class="section-kicker">06 / Client support</div>
-          <h2>Frequently asked questions.</h2>
-          <p>Common client questions will be answered here using the confirmed platform and work information.</p>
-        </div>
-        <div class="faq-list">
-          <details><summary>What is Craigslist Mall?</summary><p>The full platform description will be published here after the official project information has been provided.</p></details>
-          <details><summary>When was Craigslist Mall established?</summary><p>The confirmed establishment or launch date will be added to the background section. It will not be inferred from the history of any similarly named website.</p></details>
-          <details><summary>What does the remote work involve?</summary><p>The work description, responsibilities and requirements will be added once the relevant details have been supplied and reviewed.</p></details>
-          <details><summary>Where can clients find the applicable terms?</summary><p>The final website will include a dedicated place for the relevant terms, conditions and support information when these materials are provided.</p></details>
+        <div class="info-list" aria-label="Craigslist Mall information topics">
+          <details class="info-item">
+            <summary><span class="info-index">01</span><span class="info-title">Platform Introduction</span><span class="info-chevron" aria-hidden="true">›</span></summary>
+            <div class="info-item-content"><p>Information about the platform, its background and purpose will be added here.</p></div>
+          </details>
+          <details class="info-item">
+            <summary><span class="info-index">02</span><span class="info-title">Mall Wealth</span><span class="info-chevron" aria-hidden="true">›</span></summary>
+            <div class="info-item-content"><p>The details for this topic will be added after you provide the relevant information.</p></div>
+          </details>
+          <details class="info-item">
+            <summary><span class="info-index">03</span><span class="info-title">Amazon</span><span class="info-chevron" aria-hidden="true">›</span></summary>
+            <div class="info-item-content"><p>The details for this topic will be added after you provide the relevant information.</p></div>
+          </details>
+          <details class="info-item">
+            <summary><span class="info-index">04</span><span class="info-title">How to Join Us and Start Working?</span><span class="info-chevron" aria-hidden="true">›</span></summary>
+            <div class="info-item-content"><p>The joining process and starting instructions will be added here after you provide them.</p></div>
+          </details>
+          <details class="info-item">
+            <summary><span class="info-index">05</span><span class="info-title">Nature of the Work</span><span class="info-chevron" aria-hidden="true">›</span></summary>
+            <div class="info-item-content"><p>The work description and related information will be added here after you provide them.</p></div>
+          </details>
+          <details class="info-item">
+            <summary><span class="info-index">06</span><span class="info-title">Rule Description</span><span class="info-chevron" aria-hidden="true">›</span></summary>
+            <div class="info-item-content"><p>The applicable rules and explanations will be added here after you provide them.</p></div>
+          </details>
+          <details class="info-item">
+            <summary><span class="info-index">07</span><span class="info-title">Work Agreements and Rules</span><span class="info-chevron" aria-hidden="true">›</span></summary>
+            <div class="info-item-content"><p>The agreement details and working rules will be added here after you provide them.</p></div>
+          </details>
+          <details class="info-item">
+            <summary><span class="info-index">08</span><span class="info-title">Company Qualification</span><span class="info-chevron" aria-hidden="true">›</span></summary>
+            <div class="info-item-content"><p>The company background and qualification information will be added here after you provide them.</p></div>
+          </details>
         </div>
       </div>
     </section>
@@ -191,7 +174,7 @@
           <div class="footer-brand"><span class="brandmark">CM</span><strong>Craigslist Mall</strong></div>
           <p class="footer-description">A client information website for platform background, remote-work explanations and helpful guidance.</p>
         </div>
-        <nav class="footer-links" aria-label="Footer navigation"><a href="#overview">Overview</a><a href="#history">Background</a><a href="#remote-work">Remote Work</a><a href="#faq">FAQ</a></nav>
+        <nav class="footer-links" aria-label="Footer navigation"><a href="#overview">Overview</a><a href="#guides">Information</a><a href="#contact">Contact</a></nav>
       </div>
       <div class="footer-bottom"><span>© <span id="year"></span> Craigslist Mall. All rights reserved.</span><span class="disclaimer">Independent website. Not affiliated with, endorsed by, or operated by craigslist.org.</span></div>
     </div>
