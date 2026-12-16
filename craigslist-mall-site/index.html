@@ -255,6 +255,44 @@
     footer{background:#004b87}
     .footer-brand .brandmark{background:#eaf4ff;color:#0068cc;box-shadow:none}
 
+  
+    /* Platform Operation — dual workflow overview */
+    .operation-section{background:linear-gradient(145deg,#f1f8ff 0%,#fff 52%,#f4f7ff 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .operation-heading{max-width:760px;margin:0 0 34px}
+    .operation-heading h2{margin:13px 0 14px;font-family:Georgia,serif;font-size:clamp(34px,4vw,46px);font-weight:500;letter-spacing:-1.2px;line-height:1.13}
+    .operation-heading p{margin:0;color:var(--muted);font-size:14px;line-height:1.85}
+    .operation-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    .operation-card{background:#fff;border:1px solid #d8e8f7;border-radius:16px;overflow:hidden;box-shadow:0 18px 48px rgba(22,91,151,.065)}
+    .operation-card-top{display:flex;gap:17px;align-items:flex-start;padding:25px 25px 22px;background:linear-gradient(120deg,#eaf4ff,#f6fbff);border-bottom:1px solid #e0edf9}
+    .operation-card-top.promotion{background:linear-gradient(120deg,#eef2ff,#f7f9ff)}
+    .operation-number{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:13px;background:#007fff;color:#fff;font-family:Georgia,serif;font-size:18px;box-shadow:0 8px 18px rgba(0,127,255,.18)}
+    .operation-card-top.promotion .operation-number{background:#536edb;box-shadow:0 8px 18px rgba(83,110,219,.18)}
+    .operation-label{margin:1px 0 7px;color:#007fff;font-size:9px;font-weight:850;letter-spacing:1.5px}
+    .operation-card-top.promotion .operation-label{color:#536edb}
+    .operation-card-top h3{margin:0 0 7px;color:var(--ink);font-size:19px;letter-spacing:-.45px}
+    .operation-card-top p{margin:0;color:var(--muted);font-size:11px;line-height:1.65}
+    .operation-steps{padding:8px 25px 16px}
+    .operation-step{display:grid;grid-template-columns:31px 1fr;gap:13px;padding:16px 0;border-bottom:1px solid #edf2f7}
+    .operation-step:last-child{border-bottom:0}
+    .operation-step>span{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#eaf4ff;color:#0068cc;font-family:Georgia,serif;font-size:11px}
+    .operation-step strong{display:block;margin:1px 0 5px;font-size:12px;color:#29465f}
+    .operation-step p{margin:0;color:#6c8296;font-size:11px;line-height:1.75}
+    .operation-subheading{margin:48px 0 18px}
+    .operation-subheading .section-kicker{font-size:9px}
+    .operation-subheading h3{margin:9px 0 0;font-family:Georgia,serif;font-weight:500;font-size:26px;letter-spacing:-.5px}
+    .operation-roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .operation-role{padding:19px 17px;border:1px solid #dceaf7;border-radius:12px;background:rgba(255,255,255,.88)}
+    .operation-role strong{display:block;font-size:12px;color:#29465f;margin-bottom:8px}
+    .operation-role p{margin:0;color:#6c8296;font-size:10px;line-height:1.7}
+    .operation-transparency{display:flex;gap:15px;align-items:flex-start;margin-top:24px;padding:21px 22px;border:1px solid #c9e1f7;border-left:4px solid #007fff;border-radius:12px;background:#edf7ff}
+    .operation-transparency-mark{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:50%;background:#007fff;color:#fff;font-size:15px;font-weight:800}
+    .operation-transparency strong{display:block;margin:2px 0 7px;color:#174d7d;font-size:12px}
+    .operation-transparency p{margin:0;color:#58758f;font-size:11px;line-height:1.8}
+    .operation-disclaimer{max-width:900px;margin:16px 0 0;color:#8598a9;font-size:10px;line-height:1.7}
+    @media(max-width:900px){.operation-paths{grid-template-columns:1fr}.operation-roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:720px){.operation-heading{margin-bottom:25px}.operation-card-top{padding:21px 18px}.operation-steps{padding:5px 18px 12px}.operation-step{gap:10px;padding:14px 0}.operation-roles{grid-template-columns:1fr 1fr;gap:9px}.operation-role{padding:15px 13px}.operation-subheading{margin-top:37px}.operation-transparency{padding:17px 15px;gap:11px}}
+    @media(max-width:420px){.operation-roles{grid-template-columns:1fr}.operation-card-top h3{font-size:17px}}
+
   </style>
 </head>
 <body>
@@ -266,7 +304,7 @@
         <span class="brandtext"><strong>Craigslist Mall</strong><small>Information Centre</small></span>
       </a>
       <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-        <a href="#overview">Overview</a><a href="#guides">Information</a><a href="#contact">Contact</a>
+        <a href="#overview">Overview</a><a href="#platform-operation">Platform Operation</a><a href="#guides">Information</a><a href="#contact">Contact</a>
       </nav>
       <a class="nav-cta" href="#contact">Contact Information <span aria-hidden="true">↗</span></a>
       <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
@@ -458,10 +496,78 @@
       </div>
     </section>
 
+    <section class="section operation-section" id="platform-operation">
+      <div class="shell">
+        <div class="operation-heading">
+          <div class="section-kicker">02 / Platform Operation</div>
+          <h2>How the platform is intended to operate.</h2>
+          <p>This overview presents two distinct activity streams described for Craigslist Mall: merchant order coordination and product promotion or sales tasks. Each activity should be offered with clear instructions, verified authorization, and written terms before a participant chooses to take part.</p>
+        </div>
+
+        <div class="operation-paths">
+          <article class="operation-card">
+            <div class="operation-card-top">
+              <span class="operation-number">01</span>
+              <div>
+                <div class="operation-label">ORDER MANAGEMENT</div>
+                <h3>Merchant Order Coordination</h3>
+                <p>How a merchant request can be documented, assigned, carried out and reconciled.</p>
+              </div>
+            </div>
+            <div class="operation-steps">
+              <div class="operation-step"><span>01</span><div><strong>Merchant request</strong><p>The merchant provides the product or order details, scope of work, availability, delivery responsibilities and applicable terms.</p></div></div>
+              <div class="operation-step"><span>02</span><div><strong>Request review</strong><p>The request is checked for completeness, legitimacy and consistency with the relevant marketplace rules. Any claimed authorization should be independently verifiable.</p></div></div>
+              <div class="operation-step"><span>03</span><div><strong>Task information</strong><p>Participants are shown the exact task, required actions, deadline, data needed and any costs or compensation conditions before accepting.</p></div></div>
+              <div class="operation-step"><span>04</span><div><strong>Order-related work</strong><p>Accepted work is carried out only within the merchant's documented instructions and the applicable marketplace policies. Customer and order information must be handled appropriately.</p></div></div>
+              <div class="operation-step"><span>05</span><div><strong>Review and settlement</strong><p>Completion records and order status are reviewed. Any payment or settlement follows the written terms disclosed before the work began.</p></div></div>
+            </div>
+          </article>
+
+          <article class="operation-card">
+            <div class="operation-card-top promotion">
+              <span class="operation-number">02</span>
+              <div>
+                <div class="operation-label">PROMOTION &amp; SALES</div>
+                <h3>Product Promotion &amp; Sales Tasks</h3>
+                <p>How approved promotional activities can be briefed, completed and reported.</p>
+              </div>
+            </div>
+            <div class="operation-steps">
+              <div class="operation-step"><span>01</span><div><strong>Campaign brief</strong><p>The merchant supplies accurate product information, the campaign objective, approved channels and any restrictions on promotional claims.</p></div></div>
+              <div class="operation-step"><span>02</span><div><strong>Task briefing</strong><p>The participant receives the requested activity, audience, channel, deadline, evidence requirements and compensation terms in advance.</p></div></div>
+              <div class="operation-step"><span>03</span><div><strong>Genuine promotion</strong><p>Participants may share truthful product information through permitted channels. They must not create fake orders, fabricated reviews, false ratings or misleading engagement.</p></div></div>
+              <div class="operation-step"><span>04</span><div><strong>Activity reporting</strong><p>Work records are submitted accurately and reviewed against the original task brief. Personal information should not be collected beyond what is necessary.</p></div></div>
+              <div class="operation-step"><span>05</span><div><strong>Outcome and payment</strong><p>Results and any eligible compensation are recorded under the published conditions. Earnings are not guaranteed and should not be represented as fixed or risk-free.</p></div></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="operation-subheading">
+          <div class="section-kicker">OPERATING RESPONSIBILITIES</div>
+          <h3>Who is responsible for each part?</h3>
+        </div>
+        <div class="operation-roles">
+          <div class="operation-role"><strong>Merchants</strong><p>Provide accurate product and order information, valid instructions, fulfilment details and agreed payments.</p></div>
+          <div class="operation-role"><strong>Platform operator</strong><p>Explain the process, publish complete task terms, protect records and provide a way to raise questions or disputes.</p></div>
+          <div class="operation-role"><strong>Participants</strong><p>Review the requirements before opting in, follow lawful instructions and submit truthful work records.</p></div>
+          <div class="operation-role"><strong>Customers</strong><p>Receive honest product information and have their order, privacy and consumer rights respected.</p></div>
+        </div>
+
+        <div class="operation-transparency">
+          <div class="operation-transparency-mark">!</div>
+          <div>
+            <strong>Payment and partnership information must be transparent.</strong>
+            <p>Before participation, the website should state whether any deposit, purchase or personal payment is requested, why it is required, who receives it, whether it is refundable, and what withdrawal conditions apply. Do not describe a payment or return as guaranteed without verifiable contractual evidence. This overview does not establish an official partnership with Amazon or any other marketplace; any such relationship must be supported by confirmation from the relevant company.</p>
+          </div>
+        </div>
+        <p class="operation-disclaimer">This section is an operational information framework, not independent verification that every described process, merchant relationship or payment arrangement is currently active. The published procedures should be checked against the platform's actual written policies and supporting records.</p>
+      </div>
+    </section>
+
     <section class="section guide-section" id="guides">
       <div class="shell information-shell">
         <div class="section-head">
-          <div class="section-kicker">02 / Client Information</div>
+          <div class="section-kicker">03 / Client Information</div>
           <h2>Platform introductions and information.</h2>
           <p>Select a topic to view its information. The detailed content for each topic will be added as you provide it.</p>
         </div>
@@ -547,7 +653,7 @@
           <div class="footer-brand"><span class="brandmark">CM</span><strong>Craigslist Mall</strong></div>
           <p class="footer-description">A client information website for platform background, remote-work explanations and helpful guidance.</p>
         </div>
-        <nav class="footer-links" aria-label="Footer navigation"><a href="#overview">Overview</a><a href="#guides">Information</a><a href="#contact">Contact</a></nav>
+        <nav class="footer-links" aria-label="Footer navigation"><a href="#overview">Overview</a><a href="#platform-operation">Platform Operation</a><a href="#guides">Information</a><a href="#contact">Contact</a></nav>
       </div>
       <div class="footer-bottom"><div class="footer-meta"><span>© <span id="year"></span> Craigslist Mall. All rights reserved.</span><div class="footer-badges" aria-label="Website information categories"><span class="footer-badge">PLATFORM INFORMATION</span><span class="footer-badge">WORK GUIDANCE</span><span class="footer-badge">POLICIES &amp; AGREEMENTS</span></div></div><span class="footer-note">A central information resource covering platform introductions, Mall Wealth, joining guidance, work processes, platform rules and work agreements.</span></div>
     </div>
