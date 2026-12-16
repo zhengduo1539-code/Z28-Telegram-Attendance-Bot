@@ -290,10 +290,20 @@
      .work-update-copy{min-width:0;display:flex;flex-direction:column;gap:7px}
      .work-update-heading{color:#294d6a;font-size:12px;font-weight:850;line-height:1.4}
      .work-update-description{color:#6e8498;font-size:9px;line-height:1.55}
-     .prize-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}
-     .prize-item{min-width:0;min-height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:11px 10px;border:1px solid #e1edf8;border-radius:11px;background:linear-gradient(145deg,#fff,#f7fbff)}
-     .prize-image{display:block;width:100%;height:108px;object-fit:contain;object-position:center;border-radius:7px;background:#fff}
-     .prize-name{color:#294d6a;font-size:9px;font-weight:800;line-height:1.35;text-align:center}
+     .prize-carousel{position:relative;width:100%;min-width:0;overflow:hidden;border-radius:12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline:none}
+     .prize-carousel:focus-visible{outline:2px solid #007fff;outline-offset:3px}
+     .prize-carousel.is-dragging{cursor:grabbing}
+     .prize-track{display:flex;width:100%;will-change:transform;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
+     .prize-item{box-sizing:border-box;flex:0 0 100%;width:100%;min-width:100%;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px;border:1px solid #e1edf8;border-radius:11px;background:linear-gradient(145deg,#fff,#f7fbff)}
+     .prize-image{display:block;width:100%;max-width:390px;height:170px;object-fit:contain;object-position:center;border-radius:7px;background:#fff;pointer-events:none}
+     .prize-name{color:#294d6a;font-size:10px;font-weight:800;line-height:1.35;text-align:center}
+     .prize-carousel-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+     .prize-nav{width:27px;height:27px;flex:0 0 27px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid #d7e8f8;border-radius:50%;background:#fff;color:#0068cc;font-size:15px;line-height:1;cursor:pointer}
+     .prize-nav:hover{background:#eaf4ff;border-color:#9fcdf8}
+     .prize-dots{display:flex;align-items:center;justify-content:center;gap:5px}
+     .prize-dot{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:#c9dced;cursor:pointer;transition:width .2s,background .2s}
+     .prize-dot[aria-current="true"]{width:18px;border-radius:6px;background:#007fff}
+     .prize-count{min-width:30px;color:#71879b;font-size:8px;font-variant-numeric:tabular-nums;text-align:center}
      .prize-image-note{margin-top:9px;color:#899aaa;font-size:7px;line-height:1.5;text-align:center}
      .prize-qualification{margin-top:11px;padding:9px 11px;border-left:3px solid #007fff;border-radius:0 8px 8px 0;background:#f0f7ff;color:#627d94;font-size:8px;line-height:1.55}
      @media(max-width:720px){
@@ -303,10 +313,10 @@
        .work-updates-subtitle{font-size:8px}
        .work-update-heading{font-size:11px}
        .work-update-description{font-size:8px}
-       .prize-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
-       .prize-item{min-height:126px;padding:8px}
-       .prize-image{height:88px}
-       .prize-name{font-size:8px}
+       .prize-item{min-height:190px;padding:10px}
+       .prize-image{height:142px}
+       .prize-name{font-size:9px}
+       .prize-carousel-controls{gap:8px;margin-top:8px}
      }
      @media(prefers-reduced-motion:reduce){.work-updates-track{animation:none}}
      @media(max-width:720px){
@@ -506,13 +516,28 @@
               <div class="work-update-copy">
                 <span class="work-update-heading">Christmas Lucky Draw</span>
                 <span class="work-update-description">Celebrate the Christmas holiday with our online work team and discover the prizes featured in this special event.</span>
-                <div class="prize-grid" aria-label="Christmas Lucky Draw prizes">
-                  <div class="prize-item"><img class="prize-image" src="https://api.priceinkenya.com/media/153139/conversions/iphone-18-pro---pro-max-a-original.webp" alt="iPhone 18 Pro Max product image" loading="lazy" decoding="async"><span class="prize-name">iPhone 18 Pro Max</span></div>
-                  <div class="prize-item"><img class="prize-image" src="https://images.samsung.com/is/image/samsung/p6pim/th/ua75u8000hkxxt/gallery/th-uhd-u8000h-ua75u8000hkxxt-551627360?%241164_776_PNG%24=" alt="Samsung Smart TV product image" loading="lazy" decoding="async"><span class="prize-name">Samsung Smart TV</span></div>
-                  <div class="prize-item"><img class="prize-image" src="https://st.bigc-cs.com/cdn-cgi/image/format%3Dwebp%2Cquality%3D90/public/media/catalog/product/25/88/8806094909425/8806094909425_2-20230407134848-.jpg" alt="Refrigerator product image" loading="lazy" decoding="async"><span class="prize-name">Refrigerator</span></div>
-                  <div class="prize-item"><img class="prize-image" src="https://image.made-in-china.com/2f0j00jkNfYOTPEZqo/Good-Waterproof-IP67-Full-Touch-Screen-Smartwatch.jpg" alt="Smartwatch product image" loading="lazy" decoding="async"><span class="prize-name">Smartwatch</span></div>
-                  <div class="prize-item"><img class="prize-image" src="https://www.apple.com/v/airpods/ag/images/overview/hero_endframe__calpooy4ucr6_large.jpg" alt="Apple AirPods product image" loading="lazy" decoding="async"><span class="prize-name">AirPods</span></div>
-                  <div class="prize-item"><img class="prize-image" src="https://cdn.pixabay.com/photo/2021/06/14/08/28/cash-6335254_1280.jpg" alt="Cash prize banknotes" loading="lazy" decoding="async"><span class="prize-name">Cash Prizes</span></div>
+                <div class="prize-carousel" data-prize-carousel tabindex="0" aria-label="Christmas Lucky Draw prize slideshow. Swipe or drag horizontally to browse prizes.">
+                  <div class="prize-track">
+                    <div class="prize-item"><img class="prize-image" src="https://api.priceinkenya.com/media/153139/conversions/iphone-18-pro---pro-max-a-original.webp" alt="iPhone 18 Pro Max product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">iPhone 18 Pro Max</span></div>
+                    <div class="prize-item"><img class="prize-image" src="https://images.samsung.com/is/image/samsung/p6pim/th/ua75u8000hkxxt/gallery/th-uhd-u8000h-ua75u8000hkxxt-551627360?%241164_776_PNG%24=" alt="Samsung Smart TV product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Samsung Smart TV</span></div>
+                    <div class="prize-item"><img class="prize-image" src="https://st.bigc-cs.com/cdn-cgi/image/format%3Dwebp%2Cquality%3D90/public/media/catalog/product/25/88/8806094909425/8806094909425_2-20230407134848-.jpg" alt="Refrigerator product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Refrigerator</span></div>
+                    <div class="prize-item"><img class="prize-image" src="https://image.made-in-china.com/2f0j00jkNfYOTPEZqo/Good-Waterproof-IP67-Full-Touch-Screen-Smartwatch.jpg" alt="Smartwatch product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Smartwatch</span></div>
+                    <div class="prize-item"><img class="prize-image" src="https://www.apple.com/v/airpods/ag/images/overview/hero_endframe__calpooy4ucr6_large.jpg" alt="Apple AirPods product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">AirPods</span></div>
+                    <div class="prize-item"><img class="prize-image" src="https://cdn.pixabay.com/photo/2021/06/14/08/28/cash-6335254_1280.jpg" alt="Cash prize banknotes" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Cash Prizes</span></div>
+                  </div>
+                </div>
+                <div class="prize-carousel-controls" aria-label="Prize slideshow controls">
+                  <button class="prize-nav" type="button" data-prize-prev aria-label="Previous prize">‹</button>
+                  <div class="prize-dots" role="group" aria-label="Choose a prize">
+                    <button class="prize-dot" type="button" data-prize-dot="0" aria-label="Show prize 1" aria-current="true"></button>
+                    <button class="prize-dot" type="button" data-prize-dot="1" aria-label="Show prize 2" aria-current="false"></button>
+                    <button class="prize-dot" type="button" data-prize-dot="2" aria-label="Show prize 3" aria-current="false"></button>
+                    <button class="prize-dot" type="button" data-prize-dot="3" aria-label="Show prize 4" aria-current="false"></button>
+                    <button class="prize-dot" type="button" data-prize-dot="4" aria-label="Show prize 5" aria-current="false"></button>
+                    <button class="prize-dot" type="button" data-prize-dot="5" aria-label="Show prize 6" aria-current="false"></button>
+                  </div>
+                  <span class="prize-count" data-prize-count aria-live="polite">01 / 06</span>
+                  <button class="prize-nav" type="button" data-prize-next aria-label="Next prize">›</button>
                 </div>
                 <p class="prize-image-note">Product images are shown for visual reference. Actual prize models and details are subject to the event rules.</p>
                 <div class="prize-qualification">Complete the required tasks and meet regular-member eligibility to enter the lucky draw. Event rules apply.</div>
@@ -662,6 +687,129 @@
   </footer>
   <script>
     (function(){var b=document.getElementById("mobileToggle"),n=document.getElementById("navlinks");if(b&&n){b.addEventListener("click",function(){var open=n.classList.toggle("open");b.setAttribute("aria-expanded",String(open));b.setAttribute("aria-label",open?"Close navigation":"Open navigation");b.textContent=open?"×":"☰";});n.addEventListener("click",function(e){if(e.target.closest("a")){n.classList.remove("open");b.setAttribute("aria-expanded","false");b.setAttribute("aria-label","Open navigation");b.textContent="☰";}});}var y=document.getElementById("year");if(y)y.textContent=String(new Date().getFullYear());})();
+    (function(){
+      var carousel=document.querySelector("[data-prize-carousel]");
+      if(!carousel)return;
+      var track=carousel.querySelector(".prize-track");
+      var slides=Array.prototype.slice.call(track.children);
+      var total=slides.length;
+      if(total<2)return;
+      var dots=Array.prototype.slice.call(document.querySelectorAll("[data-prize-dot]"));
+      var counter=document.querySelector("[data-prize-count]");
+      var prev=document.querySelector("[data-prize-prev]");
+      var next=document.querySelector("[data-prize-next]");
+      var lastClone=slides[total-1].cloneNode(true);
+      var firstClone=slides[0].cloneNode(true);
+      lastClone.setAttribute("aria-hidden","true");
+      firstClone.setAttribute("aria-hidden","true");
+      lastClone.querySelectorAll("img").forEach(function(img){img.alt="";});
+      firstClone.querySelectorAll("img").forEach(function(img){img.alt="";});
+      track.insertBefore(lastClone,slides[0]);
+      track.appendChild(firstClone);
+      var index=1;
+      var timer=null;
+      var resumeTimer=null;
+      var startX=0;
+      var startY=0;
+      var currentX=0;
+      var pointerId=null;
+      var horizontalDrag=false;
+      var reducedMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      function realIndex(){return index===0?total-1:(index===total+1?0:index-1);}
+      function render(animate){
+        track.style.transition=animate?"":"none";
+        track.style.transform="translate3d("+(-index*carousel.clientWidth)+"px,0,0)";
+        var active=realIndex();
+        dots.forEach(function(dot,i){
+          dot.setAttribute("aria-current",String(i===active));
+        });
+        if(counter)counter.textContent=String(active+1).padStart(2,"0")+" / "+String(total).padStart(2,"0");
+      }
+      function normalizeLoop(){
+        if(index===0){index=total;render(false);}
+        else if(index===total+1){index=1;render(false);}
+      }
+      track.addEventListener("transitionend",function(event){
+        if(event.target===track)normalizeLoop();
+      });
+      function stopAuto(){
+        if(timer){window.clearInterval(timer);timer=null;}
+      }
+      function startAuto(){
+        stopAuto();
+        if(reducedMotion||document.hidden)return;
+        timer=window.setInterval(function(){index+=1;render(true);},4200);
+      }
+      function resumeAuto(){
+        if(resumeTimer)window.clearTimeout(resumeTimer);
+        resumeTimer=window.setTimeout(startAuto,2600);
+      }
+      function goTo(real){
+        index=real+1;
+        render(true);
+        resumeAuto();
+      }
+      function move(direction){
+        index+=direction;
+        render(true);
+        resumeAuto();
+      }
+      if(prev)prev.addEventListener("click",function(){move(-1);});
+      if(next)next.addEventListener("click",function(){move(1);});
+      dots.forEach(function(dot){
+        dot.addEventListener("click",function(){goTo(Number(dot.getAttribute("data-prize-dot")));});
+      });
+      carousel.addEventListener("pointerdown",function(event){
+        if(event.pointerType==="mouse"&&event.button!==0)return;
+        stopAuto();
+        if(resumeTimer)window.clearTimeout(resumeTimer);
+        pointerId=event.pointerId;
+        startX=event.clientX;
+        startY=event.clientY;
+        currentX=startX;
+        horizontalDrag=false;
+        carousel.setPointerCapture(pointerId);
+      });
+      carousel.addEventListener("pointermove",function(event){
+        if(pointerId===null||event.pointerId!==pointerId)return;
+        var dx=event.clientX-startX;
+        var dy=event.clientY-startY;
+        currentX=event.clientX;
+        if(!horizontalDrag&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))horizontalDrag=true;
+        if(horizontalDrag){
+          carousel.classList.add("is-dragging");
+          track.style.transition="none";
+          track.style.transform="translate3d("+(-index*carousel.clientWidth+dx)+"px,0,0)";
+        }
+      });
+      function finishDrag(event,cancelled){
+        if(pointerId===null||event.pointerId!==pointerId)return;
+        var dx=currentX-startX;
+        if(horizontalDrag&&!cancelled&&Math.abs(dx)>Math.max(36,carousel.clientWidth*.16)){
+          index+=dx<0?1:-1;
+        }
+        pointerId=null;
+        horizontalDrag=false;
+        carousel.classList.remove("is-dragging");
+        render(true);
+        resumeAuto();
+      }
+      carousel.addEventListener("pointerup",function(event){finishDrag(event,false);});
+      carousel.addEventListener("pointercancel",function(event){finishDrag(event,true);});
+      carousel.addEventListener("keydown",function(event){
+        if(event.key==="ArrowRight"){event.preventDefault();move(1);}
+        else if(event.key==="ArrowLeft"){event.preventDefault();move(-1);}
+      });
+      carousel.addEventListener("focusin",stopAuto);
+      carousel.addEventListener("focusout",resumeAuto);
+      document.addEventListener("visibilitychange",function(){
+        if(document.hidden)stopAuto();
+        else startAuto();
+      });
+      window.addEventListener("resize",function(){render(false);});
+      render(false);
+      startAuto();
+    })();
   </script>
 </body>
 </html>
