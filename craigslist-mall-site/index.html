@@ -43,6 +43,11 @@
     .info-item[open] summary{background:#f5f8f5;color:var(--green2)}
     .info-item[open] .info-chevron{transform:rotate(90deg);color:var(--green)}
     .info-item-content{padding:0 66px 19px;background:#f5f8f5}
+    .qualification-reference{margin:0;max-width:760px}
+    .qualification-reference img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:#f3f6fa;box-shadow:0 12px 32px rgba(24,43,67,.08)}
+    .qualification-reference figcaption{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+    @media(max-width:720px){.qualification-reference{max-width:100%}}
+
     .info-item-content p{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
     .info-item-content p.source-note{margin:0 0 9px;color:#89958e;font-size:10px;line-height:1.5;letter-spacing:.15px}
     @media(max-width:720px){.info-item summary{min-height:56px;padding:0 15px;gap:12px;font-size:12px}.info-index{width:23px;flex-basis:23px}.info-item-content{padding:0 50px 17px}}
@@ -187,7 +192,12 @@
           </details>
           <details class="info-item">
             <summary><span class="info-index">08</span><span class="info-title">Company Qualification</span><span class="info-chevron" aria-hidden="true">›</span></summary>
-            <div class="info-item-content"><p>The company background and qualification information will be added here after you provide them.</p></div>
+            <div class="info-item-content">
+              <figure class="qualification-reference">
+                <img src="assets/company-qualification-reference.svg" alt="Reference summary transcribed from the supplied image showing the document title, company and entity details, registration number, dates, representative, authorization number, professional account, and certification number. Clearly marked as not verified and not a certificate." loading="lazy" />
+                <figcaption>Reference summary transcribed from the image supplied. The document's authenticity and the statements shown have not been independently verified.</figcaption>
+              </figure>
+            </div>
           </details>
         </div>
       </div>
