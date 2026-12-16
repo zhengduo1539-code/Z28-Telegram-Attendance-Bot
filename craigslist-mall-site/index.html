@@ -258,6 +258,26 @@
 
   
   
+  
+    /* Third-party marketplace logo strip */
+    .marketplace-section{position:relative;margin-top:22px;padding:18px 19px 13px;border:1px solid #d7e8f8;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 16px 42px rgba(39,72,101,.055)}
+    .marketplace-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 3px 14px}
+    .marketplace-kicker{color:#007fff;font-size:8px;font-weight:850;letter-spacing:1.55px}
+    .marketplace-title{color:#627d94;font-size:10px;font-weight:650}
+    .marketplace-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .marketplace-brand-card{min-width:0;min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:13px 12px;border:1px solid #e2edf8;border-radius:12px;background:linear-gradient(180deg,#fff,#fafdff);transition:transform .2s,border-color .2s,box-shadow .2s}
+    .marketplace-brand-card:hover{transform:translateY(-3px);border-color:#aed5fb;box-shadow:0 12px 24px rgba(0,127,255,.08)}
+    .marketplace-logo-frame{width:100%;height:38px;display:flex;align-items:center;justify-content:center}
+    .marketplace-logo-frame img{display:block;max-width:88%;max-height:100%;width:auto;height:auto;object-fit:contain}
+    .marketplace-logo-frame.amazon-logo img{max-width:86%;max-height:36px}
+    .marketplace-logo-frame.mercado-logo img{max-width:74%;max-height:43px}
+    .marketplace-logo-frame.shein-logo img{max-width:82%;max-height:34px}
+    .marketplace-logo-frame.aliexpress-logo img{max-width:88%;max-height:36px}
+    .marketplace-brand-card>span{color:#405d75;font-size:10px;font-weight:750;letter-spacing:.15px}
+    .marketplace-disclaimer{margin:12px 3px 0;color:#899aaa;font-size:8px;line-height:1.6;text-align:center}
+    @media(max-width:900px){.marketplace-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}}
+    @media(max-width:720px){.marketplace-section{margin-top:16px;padding:14px 12px 11px;border-radius:15px}.marketplace-heading{align-items:flex-start;flex-direction:column;gap:4px;margin-bottom:11px}.marketplace-kicker{font-size:8px}.marketplace-title{font-size:9px}.marketplace-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.marketplace-brand-card{min-height:82px;padding:11px 9px;gap:7px}.marketplace-brand-card>span{font-size:9px}.marketplace-logo-frame{height:34px}.marketplace-disclaimer{font-size:7px;margin-top:10px}}
+
   </style>
 </head>
 <body>
@@ -426,23 +446,38 @@
           </div>
         </div>
       </div>
-      <div class="vibrant-shortcuts" aria-label="Quick information links">
-        <a class="vibrant-shortcut" href="#guides">
-          <span class="vibrant-shortcut-icon">01</span>
-          <span><strong>Order Information</strong><small>Review order details and information</small></span>
-        </a>
-        <a class="vibrant-shortcut" href="#overview">
-          <span class="vibrant-shortcut-icon">02</span>
-          <span><strong>Remote-Work Guidance</strong><small>Explore the work information provided</small></span>
-        </a>
-        <a class="vibrant-shortcut" href="#guides">
-          <span class="vibrant-shortcut-icon">03</span>
-          <span><strong>Rules &amp; Policies</strong><small>Read the listed rules and agreements</small></span>
-        </a>
-        <a class="vibrant-shortcut" href="contact.html">
-          <span class="vibrant-shortcut-icon">04</span>
-          <span><strong>Contact Official</strong><small>View the contact information section</small></span>
-        </a>
+      <div class="marketplace-section" aria-label="Marketplace names and logos">
+        <div class="marketplace-heading">
+          <span class="marketplace-kicker">MARKETPLACE REFERENCES</span>
+          <span class="marketplace-title">Recognised marketplace brands</span>
+        </div>
+        <div class="marketplace-strip">
+          <div class="marketplace-brand-card">
+            <div class="marketplace-logo-frame amazon-logo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Amazon_2024.svg" alt="Amazon logo" loading="lazy" decoding="async">
+            </div>
+            <span>Amazon</span>
+          </div>
+          <div class="marketplace-brand-card">
+            <div class="marketplace-logo-frame mercado-logo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/MercadoLibre_logo.PNG" alt="Mercado Libre logo" loading="lazy" decoding="async">
+            </div>
+            <span>MercadoLibre</span>
+          </div>
+          <div class="marketplace-brand-card">
+            <div class="marketplace-logo-frame shein-logo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Shein-logo.png" alt="SHEIN logo" loading="lazy" decoding="async">
+            </div>
+            <span>SHEIN</span>
+          </div>
+          <div class="marketplace-brand-card">
+            <div class="marketplace-logo-frame aliexpress-logo">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/AliExpress_2024.svg" alt="AliExpress logo" loading="lazy" decoding="async">
+            </div>
+            <span>AliExpress</span>
+          </div>
+        </div>
+        <p class="marketplace-disclaimer">Marketplace names and logos are the property of their respective owners and are displayed for identification only. No affiliation or endorsement is implied.</p>
       </div>
     </section>
 
