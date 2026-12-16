@@ -284,23 +284,30 @@
      .work-updates-kicker{color:#007fff;font-size:8px;font-weight:850;letter-spacing:1.45px}
      .work-updates-title{margin:0;color:#193d5c;font-size:13px;font-weight:850;line-height:1.35}
      .work-updates-subtitle{color:#71879b;font-size:9px;line-height:1.55}
-     .work-updates-window{height:var(--work-slide-height);overflow:hidden;position:relative;min-width:0}
-     .work-updates-track{display:flex;flex-direction:column;animation:workUpdatesRise 24s ease-in-out infinite;will-change:transform}
-     .work-update-slide{height:var(--work-slide-height);min-height:var(--work-slide-height);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 3px;border-bottom:1px solid #e6f0fa}
-     .work-update-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
-     .work-update-heading{color:#294d6a;font-size:10px;font-weight:800;line-height:1.35}
-     .work-update-description{color:#6e8498;font-size:9px;line-height:1.5}
-     .work-update-link{flex:0 0 auto;color:#0068cc;font-size:9px;font-weight:800;text-decoration:none;white-space:nowrap}
-     .work-update-link:hover{text-decoration:underline}
-     .work-updates-window:hover .work-updates-track,.work-updates-window:focus-within .work-updates-track{animation-play-state:paused}
-     @keyframes workUpdatesRise{
-       0%,13%{transform:translateY(0)}
-       17%,30%{transform:translateY(calc(0px - var(--work-slide-height)))}
-       34%,47%{transform:translateY(calc(0px - var(--work-slide-height) - var(--work-slide-height)))}
-       51%,64%{transform:translateY(calc(0px - var(--work-slide-height) - var(--work-slide-height) - var(--work-slide-height)))}
-       68%,81%{transform:translateY(calc(0px - var(--work-slide-height) - var(--work-slide-height) - var(--work-slide-height) - var(--work-slide-height)))}
-       85%,100%{transform:translateY(calc(0px - var(--work-slide-height) - var(--work-slide-height) - var(--work-slide-height) - var(--work-slide-height) - var(--work-slide-height)))}
+     .work-updates-window{height:auto;overflow:visible;position:relative;min-width:0}
+     .work-updates-track{display:block;animation:none;will-change:auto}
+     .work-update-slide{height:auto;min-height:0;box-sizing:border-box;display:block;padding:4px 3px;border:0}
+     .work-update-copy{min-width:0;display:flex;flex-direction:column;gap:7px}
+     .work-update-heading{color:#294d6a;font-size:12px;font-weight:850;line-height:1.4}
+     .work-update-description{color:#6e8498;font-size:9px;line-height:1.55}
+     .prize-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}
+     .prize-item{min-width:0;min-height:66px;display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #e1edf8;border-radius:11px;background:linear-gradient(145deg,#fff,#f7fbff)}
+     .prize-icon{width:32px;height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#eaf4ff;font-size:19px;line-height:1}
+     .prize-name{color:#294d6a;font-size:9px;font-weight:800;line-height:1.35}
+     .prize-qualification{margin-top:11px;padding:9px 11px;border-left:3px solid #007fff;border-radius:0 8px 8px 0;background:#f0f7ff;color:#627d94;font-size:8px;line-height:1.55}
+     @media(max-width:720px){
+       .work-updates{grid-template-columns:1fr;gap:10px;margin-top:14px;padding:12px 13px;border-radius:14px}
+       .work-updates-label{gap:3px}
+       .work-updates-title{font-size:12px}
+       .work-updates-subtitle{font-size:8px}
+       .work-update-heading{font-size:11px}
+       .work-update-description{font-size:8px}
+       .prize-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+       .prize-item{min-height:58px;padding:8px}
+       .prize-icon{width:29px;height:29px;flex-basis:29px;font-size:17px}
+       .prize-name{font-size:8px}
      }
+     @media(prefers-reduced-motion:reduce){.work-updates-track{animation:none}}
      @media(max-width:720px){
        .work-updates{--work-slide-height:104px;grid-template-columns:1fr;gap:8px;margin-top:14px;padding:12px 13px;border-radius:14px}
        .work-updates-label{gap:3px}
@@ -496,45 +503,18 @@
           <div class="work-updates-track" aria-live="off">
             <div class="work-update-slide">
               <div class="work-update-copy">
-                <span class="work-update-heading">Work Information</span>
-                <span class="work-update-description">Review the work activities and process before deciding whether to participate.</span>
-              </div>
-              <a class="work-update-link" href="#guides">View details &rarr;</a>
-            </div>
-            <div class="work-update-slide">
-              <div class="work-update-copy">
-                <span class="work-update-heading">Participation Requirements</span>
-                <span class="work-update-description">Read the eligibility information, instructions and responsibilities before starting.</span>
-              </div>
-              <a class="work-update-link" href="#guides">View details &rarr;</a>
-            </div>
-            <div class="work-update-slide">
-              <div class="work-update-copy">
-                <span class="work-update-heading">Order &amp; Payment Conditions</span>
-                <span class="work-update-description">Review all fees, order conditions, cancellation, refund and withdrawal terms before making a payment.</span>
-              </div>
-              <a class="work-update-link" href="#guides">View details &rarr;</a>
-            </div>
-            <div class="work-update-slide">
-              <div class="work-update-copy">
-                <span class="work-update-heading">Platform Rules &amp; Notices</span>
-                <span class="work-update-description">Read the published rules carefully and request written clarification when a condition is unclear.</span>
-              </div>
-              <a class="work-update-link" href="#guides">View details &rarr;</a>
-            </div>
-            <div class="work-update-slide">
-              <div class="work-update-copy">
                 <span class="work-update-heading">Christmas Lucky Draw</span>
-                <span class="work-update-description">Complete the required tasks and meet regular-member eligibility to enter. Listed prizes: iPhone 18 Pro Max, Samsung Smart TV, refrigerator, smartwatch, AirPods and cash prizes. Event rules apply; winning is not guaranteed.</span>
+                <span class="work-update-description">Celebrate the Christmas holiday with our online work team and discover the prizes featured in this special event.</span>
+                <div class="prize-grid" aria-label="Christmas Lucky Draw prizes">
+                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">📱</span><span class="prize-name">iPhone 18 Pro Max</span></div>
+                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">📺</span><span class="prize-name">Samsung Smart TV</span></div>
+                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">🧊</span><span class="prize-name">Refrigerator</span></div>
+                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">⌚</span><span class="prize-name">Smartwatch</span></div>
+                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">🎧</span><span class="prize-name">AirPods</span></div>
+                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">💵</span><span class="prize-name">Cash Prizes</span></div>
+                </div>
+                <div class="prize-qualification">Complete the required tasks and meet regular-member eligibility to enter the lucky draw. Event rules apply. Winning is not guaranteed.</div>
               </div>
-              <a class="work-update-link" href="#guides">Event information &rarr;</a>
-            </div>
-            <div class="work-update-slide" aria-hidden="true">
-              <div class="work-update-copy">
-                <span class="work-update-heading">Work Information</span>
-                <span class="work-update-description">Review the work activities and process before deciding whether to participate.</span>
-              </div>
-              <span class="work-update-link">View details &rarr;</span>
             </div>
           </div>
         </div>
