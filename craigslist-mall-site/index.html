@@ -201,6 +201,60 @@
       .vibrant-shortcut small{font-size:7px}
     }
 
+  
+    /* Azure Blue brand identity — primary #007FFF, secondary #0068CC */
+    :root{
+      --brand-primary:#007fff;
+      --brand-secondary:#0068cc;
+      --shadow:0 24px 70px rgba(0,127,255,.12);
+      --paper:#f5f9ff;
+      --pale:#eaf4ff;
+    }
+    .topline{background:linear-gradient(90deg,#0068cc 0%,#007fff 52%,#91bfff 100%)}
+    .brandmark{background:var(--brand-secondary);box-shadow:0 7px 18px rgba(0,127,255,.18)}
+    .navlinks a:hover{color:var(--brand-primary)}
+    .nav-cta,.hero-actions .button:not(.secondary){
+      background:var(--brand-primary);
+      border-color:var(--brand-primary);
+      box-shadow:0 8px 18px rgba(0,127,255,.18)
+    }
+    .nav-cta:hover,.hero-actions .button:not(.secondary):hover{
+      background:var(--brand-secondary);
+      border-color:var(--brand-secondary);
+      box-shadow:0 12px 24px rgba(0,127,255,.22)
+    }
+    .button.secondary{border-color:var(--brand-primary);color:var(--brand-primary)}
+    .button.secondary:hover{background:#eaf4ff}
+    .eyebrow,.section-kicker,.card-link,h1 em{color:var(--brand-primary)}
+    .eyebrow:before{background:var(--brand-primary)}
+    .hero{background:linear-gradient(112deg,#edf7ff 0%,#f2f0ff 48%,#e8f5ff 100%)}
+    .hero:before{
+      border-color:rgba(0,127,255,.14);
+      box-shadow:0 0 0 52px rgba(0,127,255,.035),0 0 0 112px rgba(0,127,255,.025),0 0 0 180px rgba(0,127,255,.018)
+    }
+    .visual-core{
+      background:linear-gradient(145deg,#007fff,#0068cc);
+      box-shadow:0 30px 80px rgba(0,127,255,.22)
+    }
+    .mall-showcase{
+      border-color:#cfe5fb;
+      background:linear-gradient(145deg,#eef7ff,#edf7ff 62%,#f4f0ff);
+      box-shadow:0 28px 70px rgba(0,127,255,.10),0 10px 30px rgba(0,127,255,.055)
+    }
+    .vibrant-shortcut:hover{background:#eef7ff}
+    .vibrant-shortcut-icon{color:#0068cc;background:#eaf4ff}
+    .info-item summary:hover{background:#eef7ff;color:var(--brand-primary)}
+    .info-item[open] summary{background:#eaf4ff;color:var(--brand-secondary)}
+    .info-item-content{background:#f3f9ff}
+    .info-item[open] .info-chevron{color:var(--brand-primary)}
+    .guide-card:hover{border-color:#b9dcff;box-shadow:0 18px 40px rgba(0,127,255,.08)}
+    .guide-number,.step-no{color:#9ecbff}
+    .remote{background:linear-gradient(115deg,#eaf4ff,#f2efff 54%,#e8f5ff)}
+    .contact-band{background:linear-gradient(105deg,#0068cc 0%,#007fff 66%,#398fe8 100%)}
+    .contact-placeholder{border-color:rgba(255,255,255,.62)}
+    footer{background:#004b87}
+    .footer-brand .brandmark{background:#eaf4ff;color:#0068cc;box-shadow:none}
+
   </style>
 </head>
 <body>
