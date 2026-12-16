@@ -257,21 +257,17 @@
 
   
   
-    /* Contact and Support section */
-    .contact-support{padding:76px 0;background:linear-gradient(115deg,#005eb8 0%,#007fff 58%,#398fe8 100%)}
+    /* Contact and Support page preview */
+    .contact-support{padding:68px 0;background:linear-gradient(115deg,#005eb8 0%,#007fff 58%,#398fe8 100%)}
     .contact-support-inner{display:block}
     .contact-support-heading{max-width:760px}
     .contact-support-kicker{margin-bottom:13px;color:rgba(255,255,255,.68);font-size:9px;font-weight:850;letter-spacing:1.8px}
     .contact-support-heading h2{margin:0 0 11px;font-family:Georgia,serif;font-weight:500;font-size:clamp(34px,4vw,46px);line-height:1.12;letter-spacing:-1px;color:#fff}
     .contact-support-lead{margin:0 0 10px!important;color:#fff!important;font-size:15px!important;font-weight:750;line-height:1.5}
     .contact-support-copy{max-width:690px;margin:0!important;color:rgba(255,255,255,.78)!important;font-size:13px!important;line-height:1.85}
-    .contact-support-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:32px}
-    .contact-support-option{min-height:82px;display:flex;align-items:center;gap:13px;padding:17px 18px;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:rgba(255,255,255,.11);backdrop-filter:blur(8px)}
-    .contact-support-number{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.16);color:#fff;font-family:Georgia,serif;font-size:13px}
-    .contact-support-option strong{color:#fff;font-size:12px;line-height:1.5}
-    .contact-support-note{margin-top:22px;padding-top:17px;border-top:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.74);font-size:11px;line-height:1.7}
-    @media(max-width:720px){.contact-support{padding:58px 0}.contact-support-options{grid-template-columns:1fr;gap:9px;margin-top:25px}.contact-support-option{min-height:65px;padding:13px 15px}.contact-support-note{margin-top:18px}}
-
+    .contact-support-button{display:inline-flex;align-items:center;gap:10px;margin-top:23px;padding:12px 17px;border:1px solid rgba(255,255,255,.65);border-radius:8px;color:#fff;font-size:11px;font-weight:800;transition:background .2s,transform .2s}
+    .contact-support-button:hover{background:rgba(255,255,255,.13);transform:translateY(-2px)}
+    @media(max-width:720px){.contact-support{padding:54px 0}}
   </style>
 </head>
 <body>
@@ -556,22 +552,8 @@
           <h2>Contact and Support</h2>
           <p class="contact-support-lead">We are here to help.</p>
           <p class="contact-support-copy">For questions regarding the platform, general assistance, business inquiries, or to file a complaint, you may contact an officially designated support representative.</p>
+          <a class="contact-support-button" href="contact.html">View Contact and Support <span aria-hidden="true">→</span></a>
         </div>
-        <div class="contact-support-options" aria-label="Contact and support categories">
-          <div class="contact-support-option">
-            <span class="contact-support-number">01</span>
-            <strong>Customer Support</strong>
-          </div>
-          <div class="contact-support-option">
-            <span class="contact-support-number">02</span>
-            <strong>Business Inquiries</strong>
-          </div>
-          <div class="contact-support-option">
-            <span class="contact-support-number">03</span>
-            <strong>Complaints and Assistance</strong>
-          </div>
-        </div>
-        <div class="contact-support-note">Official contact details will be provided once confirmed.</div>
       </div>
     </section>
   </main>
@@ -583,7 +565,7 @@
           <div class="footer-brand"><span class="brandmark">CM</span><strong>Craigslist Mall</strong></div>
           <p class="footer-description">A client information website for platform background, remote-work explanations and helpful guidance.</p>
         </div>
-        <nav class="footer-links" aria-label="Footer navigation"><a href="#overview">Overview</a><a href="#guides">Information</a><a href="terms.html">Terms &amp; Conditions</a><a href="privacy.html">Privacy Policy</a><a href="#contact">Contact</a></nav>
+        <nav class="footer-links" aria-label="Footer navigation"><a href="#overview">Overview</a><a href="#guides">Information</a><a href="terms.html">Terms &amp; Conditions</a><a href="privacy.html">Privacy Policy</a><a href="contact.html">Contact and Support</a></nav>
       </div>
       <div class="footer-bottom"><div class="footer-meta"><span>© <span id="year"></span> Craigslist Mall. All rights reserved.</span><div class="footer-badges" aria-label="Website information categories"><span class="footer-badge">PLATFORM INFORMATION</span><span class="footer-badge">WORK GUIDANCE</span><span class="footer-badge">POLICIES &amp; AGREEMENTS</span></div></div><span class="footer-note">A central information resource covering platform introductions, Mall Wealth, joining guidance, work processes, platform rules and work agreements.</span></div>
     </div>
