@@ -1,73 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2180" viewBox="0 0 1080 2180" role="img" aria-labelledby="title desc">
-  <title id="title">Company Qualification — Reference Summary</title>
-  <desc id="desc">A non-certificate reference summary of details transcribed from the user-provided image. Authenticity and authorization are not verified.</desc>
-  <defs>
-    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10264d"/><stop offset="1" stop-color="#173f70"/></linearGradient>
-    <linearGradient id="aqua" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9e9e8"/><stop offset="1" stop-color="#d8f4ef"/></linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#19314f" flood-opacity=".09"/></filter>
-  </defs>
-  <rect width="1080" height="2180" fill="#edf2f7"/>
-  <rect x="34" y="34" width="1012" height="2112" rx="30" fill="#fff" filter="url(#shadow)"/>
-  <path d="M34 64Q34 34 64 34H1016Q1046 34 1046 64V300H34Z" fill="url(#navy)"/>
-  <path d="M34 262Q310 304 540 280T1046 249V300H34Z" fill="url(#aqua)" opacity=".95"/>
-  <text x="82" y="94" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#9ee7e1">COMPANY QUALIFICATION</text>
-  <text x="82" y="160" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="700" fill="#ffffff">Commercial Registration</text>
-  <text x="82" y="210" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="700" fill="#ffffff">Certificate</text>
-  <text x="84" y="252" font-family="Arial,Helvetica,sans-serif" font-size="19" fill="#e5eef8">Details transcribed from the supplied image</text>
-  <rect x="82" y="330" width="916" height="142" rx="18" fill="#fff3f1" stroke="#e7a59e" stroke-width="2"/>
-  <rect x="105" y="354" width="230" height="38" rx="19" fill="#a9332d"/>
-  <text x="220" y="379" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" letter-spacing="1" fill="#ffffff">REFERENCE ONLY</text>
-  <text x="105" y="425" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" fill="#8e2823">NOT VERIFIED — NOT A VALID CERTIFICATE</text>
-  <text x="105" y="454" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="#793c37">The source document and the claims shown have not been independently verified.</text>
-  <text x="82" y="530" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" letter-spacing="1.2" fill="#17365e">DOCUMENT DETAILS</text>
-  <line x1="82" y1="550" x2="998" y2="550" stroke="#d8e1eb" stroke-width="2"/>
-  <text x="82" y="592" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">DATE OF ISSUE</text>
-  <text x="82" y="625" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" fill="#1e2f45">March 15, 2023</text>
-  <text x="560" y="592" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">EFFECTIVE DATE</text>
-  <text x="560" y="625" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" fill="#1e2f45">October 3, 2024</text>
-  <text x="82" y="682" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">SUBJECT</text>
-  <text x="82" y="715" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1e2f45">Confirmation of creation — Amazon International S.A. Branch</text>
-  <rect x="82" y="752" width="916" height="154" rx="16" fill="#f5f8fb" stroke="#dce5ef"/>
-  <text x="108" y="790" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">STATEMENT SHOWN IN THE SOURCE IMAGE</text>
-  <text x="108" y="830" font-family="Arial,Helvetica,sans-serif" font-size="19" fill="#24364d">“The branch of Amazon International S.A. has been officially</text>
-  <text x="108" y="860" font-family="Arial,Helvetica,sans-serif" font-size="19" fill="#24364d">registered and established in accordance with the applicable</text>
-  <text x="108" y="890" font-family="Arial,Helvetica,sans-serif" font-size="19" fill="#24364d">regulations.”</text>
-  <text x="82" y="966" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" letter-spacing="1.2" fill="#17365e">COMPANY &amp; REGISTRATION</text>
-  <line x1="82" y1="986" x2="998" y2="986" stroke="#d8e1eb" stroke-width="2"/>
-  <text x="82" y="1028" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">COMPANY NAME</text>
-  <text x="82" y="1060" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#1e2f45">Amazon International Branch</text>
-  <text x="560" y="1028" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">UNIFIED REGISTRATION NUMBER</text>
-  <text x="560" y="1060" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#1e2f45">202023599D</text>
-  <text x="82" y="1116" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">RECOGNITION / AUTHORIZATION DATE STATED</text>
-  <text x="82" y="1148" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1e2f45">March 10, 2024</text>
-  <text x="560" y="1116" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">PREVIOUS NAME (IF APPLICABLE)</text>
-  <text x="560" y="1148" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1e2f45">Amazon International S.A</text>
-  <text x="82" y="1204" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">ADDITIONAL STATEMENT IN SOURCE</text>
-  <text x="82" y="1236" font-family="Arial,Helvetica,sans-serif" font-size="18" fill="#1e2f45">The establishment is stated to be consistent with provisions of the</text>
-  <text x="82" y="1264" font-family="Arial,Helvetica,sans-serif" font-size="18" fill="#1e2f45">Constitution regarding establishment of foreign organizations in the government.</text>
-  <text x="82" y="1330" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" letter-spacing="1.2" fill="#17365e">ENTITY INFORMATION</text>
-  <line x1="82" y1="1350" x2="998" y2="1350" stroke="#d8e1eb" stroke-width="2"/>
-  <text x="82" y="1392" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">REGISTERED NAME</text>
-  <text x="82" y="1424" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#1e2f45">Amazon</text>
-  <text x="560" y="1392" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">PRIMARY BUSINESS</text>
-  <text x="560" y="1424" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1e2f45">E-commerce (online retail and services)</text>
-  <rect x="82" y="1460" width="916" height="108" rx="16" fill="#fff5f0" stroke="#e6b9a9"/>
-  <text x="108" y="1498" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#a24c2e">VALID UNTIL — DATE SHOWN IN SOURCE</text>
-  <text x="108" y="1536" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" fill="#8e3029">October 3, 2026 — DATE HAS PASSED</text>
-  <text x="82" y="1604" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="#52667e">Note in source: Only the five most recently used names are recorded in our system.</text>
-  <text x="82" y="1664" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">LEGAL REPRESENTATIVE AS SHOWN</text>
-  <text x="82" y="1696" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1e2f45">Black-Rock (On behalf of Amazon International S.A.)</text>
-  <text x="82" y="1744" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#1e2f45">“All intellectual property rights are owned by the legal entity at the registered office.”</text>
-  <text x="82" y="1804" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">AUTHORIZATION NUMBER</text>
-  <text x="82" y="1836" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1e2f45">ACRA181011153137</text>
-  <text x="560" y="1804" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">CERTIFICATION NUMBER</text>
-  <text x="560" y="1836" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1e2f45">X18730145Y</text>
-  <text x="82" y="1888" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#61738a">PROFESSIONAL ACCOUNT LISTED</text>
-  <text x="82" y="1920" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1e2f45">YH433145@gmail.com</text>
-  <rect x="82" y="1960" width="916" height="145" rx="16" fill="#f1f5f9" stroke="#d7e0e9"/>
-  <text x="108" y="1998" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#52667e">IMPORTANT REFERENCE NOTE</text>
-  <text x="108" y="2032" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#33485f">This graphic records text visible in the supplied image only. It does not</text>
-  <text x="108" y="2060" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#33485f">verify the document, registration, company identity, or any Amazon affiliation.</text>
-  <text x="108" y="2088" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#9c352e">The handwritten signature, QR code, and seal are not reproduced.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1540" viewBox="0 0 1100 1540" role="img" aria-labelledby="title desc">
+<title id="title">Company Qualification — Reference Details</title>
+<desc id="desc">An informational summary of details appearing in a user-supplied image. It is not a certificate and has not been verified.</desc>
+<defs>
+ <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#061b55"/><stop offset="1" stop-color="#082a75"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#baf3f2"/><stop offset="1" stop-color="#d6f9f5"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8bb14"/><stop offset="1" stop-color="#ffdf43"/></linearGradient>
+</defs>
+<rect width="1100" height="1540" fill="#fff"/>
+<path d="M0 0H1100V148C880 124 660 143 475 180 280 218 130 275 0 334Z" fill="url(#navy)"/>
+<path d="M0 218C220 156 385 107 590 83 778 61 950 51 1100 58V143C900 123 716 150 530 193 308 244 141 303 0 381Z" fill="url(#cyan)"/>
+<text x="550" y="102" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="32" font-weight="700" fill="url(#gold)">COMPANY QUALIFICATION</text>
+<text x="550" y="145" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#fff">REFERENCE DETAILS FROM SUPPLIED IMAGE</text>
+<rect x="65" y="235" width="970" height="94" rx="12" fill="#fff6df" stroke="#dfb24a" stroke-width="2"/>
+<text x="92" y="274" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" fill="#754b00">REFERENCE ONLY — NOT AN OFFICIAL CERTIFICATE</text>
+<text x="92" y="305" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#634f29">The details below are transcribed from the image provided and are not independently verified.</text>
+
+<text x="90" y="385" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#142d60">DOCUMENT DETAILS</text>
+<line x1="90" y1="400" x2="1010" y2="400" stroke="#d6e0ed" stroke-width="2"/>
+<text x="90" y="440" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#596c85">DATE OF ISSUE</text>
+<text x="90" y="470" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" fill="#1b2432">March 15, 2023</text>
+<text x="610" y="440" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" fill="#596c85">SUBJECT</text>
+<text x="610" y="470" font-family="Arial,Helvetica,sans-serif" font-size="20" fill="#1b2432">Confirmation of creation —</text>
+<text x="610" y="498" font-family="Arial,Helvetica,sans-serif" font-size="20" fill="#1b2432">Amazon International S.A. Branch</text>
+
+<rect x="75" y="525" width="950" height="130" rx="10" fill="#f7f9fc" stroke="#e0e7ef"/>
+<text x="100" y="560" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">STATEMENT SHOWN IN THE SUPPLIED IMAGE</text>
+<text x="100" y="594" font-family="Arial,Helvetica,sans-serif" font-size="18" fill="#1b2432">“The branch of Amazon International S.A. has been officially registered</text>
+<text x="100" y="622" font-family="Arial,Helvetica,sans-serif" font-size="18" fill="#1b2432">and established in accordance with the applicable regulations.”</text>
+
+<text x="90" y="710" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" fill="#142d60">COMPANY &amp; REGISTRATION INFORMATION</text>
+<line x1="90" y1="725" x2="1010" y2="725" stroke="#d6e0ed" stroke-width="2"/>
+<text x="90" y="766" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">COMPANY NAME</text>
+<text x="90" y="797" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1b2432">Amazon International Branch</text>
+<text x="610" y="766" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">UNIFIED REGISTRATION NUMBER</text>
+<text x="610" y="797" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1b2432">202023599D</text>
+<text x="90" y="846" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">RECOGNITION / AUTHORIZATION DATE STATED</text>
+<text x="90" y="877" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1b2432">March 10, 2024</text>
+<text x="610" y="846" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">PREVIOUS NAME (IF APPLICABLE)</text>
+<text x="610" y="877" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1b2432">Amazon International S.A</text>
+<text x="90" y="926" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">REGISTERED NAME</text>
+<text x="90" y="957" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1b2432">Amazon</text>
+<text x="610" y="926" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">PRIMARY BUSINESS</text>
+<text x="610" y="957" font-family="Arial,Helvetica,sans-serif" font-size="21" fill="#1b2432">E-commerce (online retail and services)</text>
+<rect x="75" y="990" width="950" height="78" rx="10" fill="#fff1eb" stroke="#e5b2a3"/>
+<text x="100" y="1020" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#8e3a30">VALID UNTIL — DATE SHOWN IN SOURCE</text>
+<text x="100" y="1052" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" fill="#8e3029">October 3, 2026 (date has passed)</text>
+
+<text x="90" y="1112" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#1b2432">Note in source: Only the five most recently used names are recorded in our system.</text>
+<text x="90" y="1162" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">LEGAL REPRESENTATIVE AS SHOWN</text>
+<text x="90" y="1193" font-family="Arial,Helvetica,sans-serif" font-size="20" fill="#1b2432">Black-Rock (On behalf of Amazon International S.A.)</text>
+<text x="90" y="1234" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#1b2432">Source statement: All intellectual property rights are owned by the legal entity at the registered office.</text>
+<text x="90" y="1288" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">EFFECTIVE DATE</text>
+<text x="90" y="1318" font-family="Arial,Helvetica,sans-serif" font-size="20" fill="#1b2432">October 3, 2024</text>
+<text x="610" y="1288" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">AUTHORIZATION NUMBER</text>
+<text x="610" y="1318" font-family="Arial,Helvetica,sans-serif" font-size="20" fill="#1b2432">ACRA181011153137</text>
+<text x="90" y="1360" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">PROFESSIONAL ACCOUNT</text>
+<text x="90" y="1390" font-family="Arial,Helvetica,sans-serif" font-size="20" fill="#1b2432">YH433145@gmail.com</text>
+<text x="610" y="1360" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#596c85">CERTIFICATION NUMBER</text>
+<text x="610" y="1390" font-family="Arial,Helvetica,sans-serif" font-size="20" fill="#1b2432">X18730145Y</text>
+<path d="M0 1460C275 1500 495 1482 700 1453 868 1430 997 1410 1100 1390V1540H0Z" fill="url(#navy)"/>
+<path d="M0 1458C275 1497 495 1479 700 1450 868 1427 997 1407 1100 1387V1445C960 1465 844 1485 695 1502 480 1525 260 1518 0 1495Z" fill="#a8eaf1"/>
 </svg>
