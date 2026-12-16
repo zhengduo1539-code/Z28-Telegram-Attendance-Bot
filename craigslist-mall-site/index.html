@@ -277,6 +277,43 @@
     .marketplace-disclaimer{margin:12px 3px 0;color:#899aaa;font-size:8px;line-height:1.6;text-align:center}
     @media(max-width:900px){.marketplace-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}}
     @media(max-width:720px){.marketplace-section{margin-top:16px;padding:14px 12px 11px;border-radius:15px}.marketplace-heading{align-items:flex-start;flex-direction:column;gap:4px;margin-bottom:11px}.marketplace-kicker{font-size:8px}.marketplace-title{font-size:9px}.marketplace-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.marketplace-brand-card{min-height:82px;padding:11px 9px;gap:7px}.marketplace-brand-card>span{font-size:9px}.marketplace-logo-frame{height:34px}.marketplace-disclaimer{font-size:7px;margin-top:10px}}
+ 
+     /* Vertical work and platform announcement slider */
+     .work-updates{--work-slide-height:78px;display:grid;grid-template-columns:minmax(180px,.34fr) minmax(0,1fr);align-items:center;gap:20px;margin:18px auto 0;padding:13px 18px;border:1px solid #d7e8f8;border-radius:16px;background:linear-gradient(110deg,#fff 0%,#f3f9ff 100%);box-shadow:0 14px 34px rgba(39,72,101,.055)}
+     .work-updates-label{display:flex;flex-direction:column;gap:6px}
+     .work-updates-kicker{color:#007fff;font-size:8px;font-weight:850;letter-spacing:1.45px}
+     .work-updates-title{margin:0;color:#193d5c;font-size:13px;font-weight:850;line-height:1.35}
+     .work-updates-subtitle{color:#71879b;font-size:9px;line-height:1.55}
+     .work-updates-window{height:var(--work-slide-height);overflow:hidden;position:relative;min-width:0}
+     .work-updates-track{display:flex;flex-direction:column;animation:workUpdatesRise 20s ease-in-out infinite;will-change:transform}
+     .work-update-slide{height:var(--work-slide-height);min-height:var(--work-slide-height);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 3px;border-bottom:1px solid #e6f0fa}
+     .work-update-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+     .work-update-heading{color:#294d6a;font-size:10px;font-weight:800;line-height:1.35}
+     .work-update-description{color:#6e8498;font-size:9px;line-height:1.5}
+     .work-update-link{flex:0 0 auto;color:#0068cc;font-size:9px;font-weight:800;text-decoration:none;white-space:nowrap}
+     .work-update-link:hover{text-decoration:underline}
+     .work-updates-window:hover .work-updates-track,.work-updates-window:focus-within .work-updates-track{animation-play-state:paused}
+     @keyframes workUpdatesRise{
+       0%,18%{transform:translateY(0)}
+       22%,40%{transform:translateY(calc(0px - var(--work-slide-height)))}
+       44%,62%{transform:translateY(calc(0px - var(--work-slide-height) - var(--work-slide-height)))}
+       66%,84%{transform:translateY(calc(0px - var(--work-slide-height) - var(--work-slide-height) - var(--work-slide-height)))}
+       88%,100%{transform:translateY(calc(0px - var(--work-slide-height) - var(--work-slide-height) - var(--work-slide-height) - var(--work-slide-height)))}
+     }
+     @media(max-width:720px){
+       .work-updates{grid-template-columns:1fr;gap:8px;margin-top:14px;padding:12px 13px;border-radius:14px}
+       .work-updates-label{gap:3px}
+       .work-updates-title{font-size:12px}
+       .work-updates-subtitle{font-size:8px}
+       .work-update-heading{font-size:9px}
+       .work-update-description{font-size:8px}
+       .work-update-link{font-size:8px}
+     }
+     @media(prefers-reduced-motion:reduce){
+       .work-updates-track{animation:none;transform:none}
+       .work-update-slide:not(:first-child){display:none}
+     }
+
 
   </style>
 </head>
@@ -442,6 +479,52 @@
               <span>PRODUCT CATEGORIES</span>
               <span class="mall-foot-line"></span>
               <span>ORDER INFORMATION</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="work-updates" aria-label="Work opportunity and platform announcements">
+        <div class="work-updates-label">
+          <span class="work-updates-kicker">LATEST ANNOUNCEMENTS</span>
+          <h2 class="work-updates-title">Work &amp; Platform Updates</h2>
+          <span class="work-updates-subtitle">Important work information and participation notices.</span>
+        </div>
+        <div class="work-updates-window">
+          <div class="work-updates-track" aria-live="off">
+            <div class="work-update-slide">
+              <div class="work-update-copy">
+                <span class="work-update-heading">Work Information</span>
+                <span class="work-update-description">Review the work activities and process before deciding whether to participate.</span>
+              </div>
+              <a class="work-update-link" href="#guides">View details &rarr;</a>
+            </div>
+            <div class="work-update-slide">
+              <div class="work-update-copy">
+                <span class="work-update-heading">Participation Requirements</span>
+                <span class="work-update-description">Read the eligibility information, instructions and responsibilities before starting.</span>
+              </div>
+              <a class="work-update-link" href="#guides">View details &rarr;</a>
+            </div>
+            <div class="work-update-slide">
+              <div class="work-update-copy">
+                <span class="work-update-heading">Order &amp; Payment Conditions</span>
+                <span class="work-update-description">Review all fees, order conditions, cancellation, refund and withdrawal terms before making a payment.</span>
+              </div>
+              <a class="work-update-link" href="#guides">View details &rarr;</a>
+            </div>
+            <div class="work-update-slide">
+              <div class="work-update-copy">
+                <span class="work-update-heading">Platform Rules &amp; Notices</span>
+                <span class="work-update-description">Read the published rules carefully and request written clarification when a condition is unclear.</span>
+              </div>
+              <a class="work-update-link" href="#guides">View details &rarr;</a>
+            </div>
+            <div class="work-update-slide" aria-hidden="true">
+              <div class="work-update-copy">
+                <span class="work-update-heading">Work Information</span>
+                <span class="work-update-description">Review the work activities and process before deciding whether to participate.</span>
+              </div>
+              <span class="work-update-link">View details &rarr;</span>
             </div>
           </div>
         </div>
