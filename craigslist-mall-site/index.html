@@ -291,9 +291,10 @@
      .work-update-heading{color:#294d6a;font-size:12px;font-weight:850;line-height:1.4}
      .work-update-description{color:#6e8498;font-size:9px;line-height:1.55}
      .prize-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}
-     .prize-item{min-width:0;min-height:66px;display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #e1edf8;border-radius:11px;background:linear-gradient(145deg,#fff,#f7fbff)}
-     .prize-icon{width:32px;height:32px;flex:0 0 32px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#eaf4ff;font-size:19px;line-height:1}
-     .prize-name{color:#294d6a;font-size:9px;font-weight:800;line-height:1.35}
+     .prize-item{min-width:0;min-height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:11px 10px;border:1px solid #e1edf8;border-radius:11px;background:linear-gradient(145deg,#fff,#f7fbff)}
+     .prize-image{display:block;width:100%;height:108px;object-fit:contain;object-position:center;border-radius:7px;background:#fff}
+     .prize-name{color:#294d6a;font-size:9px;font-weight:800;line-height:1.35;text-align:center}
+     .prize-image-note{margin-top:9px;color:#899aaa;font-size:7px;line-height:1.5;text-align:center}
      .prize-qualification{margin-top:11px;padding:9px 11px;border-left:3px solid #007fff;border-radius:0 8px 8px 0;background:#f0f7ff;color:#627d94;font-size:8px;line-height:1.55}
      @media(max-width:720px){
        .work-updates{grid-template-columns:1fr;gap:10px;margin-top:14px;padding:12px 13px;border-radius:14px}
@@ -303,8 +304,8 @@
        .work-update-heading{font-size:11px}
        .work-update-description{font-size:8px}
        .prize-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
-       .prize-item{min-height:58px;padding:8px}
-       .prize-icon{width:29px;height:29px;flex-basis:29px;font-size:17px}
+       .prize-item{min-height:126px;padding:8px}
+       .prize-image{height:88px}
        .prize-name{font-size:8px}
      }
      @media(prefers-reduced-motion:reduce){.work-updates-track{animation:none}}
@@ -506,13 +507,14 @@
                 <span class="work-update-heading">Christmas Lucky Draw</span>
                 <span class="work-update-description">Celebrate the Christmas holiday with our online work team and discover the prizes featured in this special event.</span>
                 <div class="prize-grid" aria-label="Christmas Lucky Draw prizes">
-                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">📱</span><span class="prize-name">iPhone 18 Pro Max</span></div>
-                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">📺</span><span class="prize-name">Samsung Smart TV</span></div>
-                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">🧊</span><span class="prize-name">Refrigerator</span></div>
-                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">⌚</span><span class="prize-name">Smartwatch</span></div>
-                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">🎧</span><span class="prize-name">AirPods</span></div>
-                  <div class="prize-item"><span class="prize-icon" aria-hidden="true">💵</span><span class="prize-name">Cash Prizes</span></div>
+                  <div class="prize-item"><img class="prize-image" src="https://api.priceinkenya.com/media/153139/conversions/iphone-18-pro---pro-max-a-original.webp" alt="iPhone 18 Pro Max product image" loading="lazy" decoding="async"><span class="prize-name">iPhone 18 Pro Max</span></div>
+                  <div class="prize-item"><img class="prize-image" src="https://images.samsung.com/is/image/samsung/p6pim/th/ua75u8000hkxxt/gallery/th-uhd-u8000h-ua75u8000hkxxt-551627360?%241164_776_PNG%24=" alt="Samsung Smart TV product image" loading="lazy" decoding="async"><span class="prize-name">Samsung Smart TV</span></div>
+                  <div class="prize-item"><img class="prize-image" src="https://st.bigc-cs.com/cdn-cgi/image/format%3Dwebp%2Cquality%3D90/public/media/catalog/product/25/88/8806094909425/8806094909425_2-20230407134848-.jpg" alt="Refrigerator product image" loading="lazy" decoding="async"><span class="prize-name">Refrigerator</span></div>
+                  <div class="prize-item"><img class="prize-image" src="https://image.made-in-china.com/2f0j00jkNfYOTPEZqo/Good-Waterproof-IP67-Full-Touch-Screen-Smartwatch.jpg" alt="Smartwatch product image" loading="lazy" decoding="async"><span class="prize-name">Smartwatch</span></div>
+                  <div class="prize-item"><img class="prize-image" src="https://www.apple.com/v/airpods/ag/images/overview/hero_endframe__calpooy4ucr6_large.jpg" alt="Apple AirPods product image" loading="lazy" decoding="async"><span class="prize-name">AirPods</span></div>
+                  <div class="prize-item"><img class="prize-image" src="https://cdn.pixabay.com/photo/2021/06/14/08/28/cash-6335254_1280.jpg" alt="Cash prize banknotes" loading="lazy" decoding="async"><span class="prize-name">Cash Prizes</span></div>
                 </div>
+                <p class="prize-image-note">Product images are shown for visual reference. Actual prize models and details are subject to the event rules.</p>
                 <div class="prize-qualification">Complete the required tasks and meet regular-member eligibility to enter the lucky draw. Event rules apply.</div>
               </div>
             </div>
