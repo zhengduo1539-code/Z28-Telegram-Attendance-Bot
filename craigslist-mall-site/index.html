@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f8f6">
-  <meta name="description" content="Craigslist Mall information centre: platform overview, background, remote-work guidance and client resources.">
+  <meta name="description" content="Craigslist Mall information centre: order-related information, remote-work details, participation requirements and platform terms.">
   <title>Craigslist Mall | Information Centre</title>
   <style>
     :root{--ink:#17251f;--muted:#64736b;--paper:#f7f8f6;--white:#fff;--green:#176b50;--green2:#0d4b39;--line:#e2e8e3;--pale:#edf4ef;--gold:#c19a59;--shadow:0 24px 70px rgba(26,48,37,.09);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);scroll-behavior:smooth}
@@ -62,6 +62,44 @@
     @media(max-width:900px){.navlinks{gap:16px}.navlinks a{font-size:11px}.hero-grid{gap:25px}.hero-visual{min-height:370px}.orbit{width:320px;height:320px}.intro-grid,.history-panel,.remote-grid,.faq-grid{gap:35px}}
     @media(max-width:720px){.shell{width:min(100% - 36px,560px)}.nav{height:70px}.brand{min-width:0}.nav-cta{display:none}.mobile-toggle{display:block}.navlinks{display:none;position:absolute;left:0;right:0;top:70px;padding:16px 22px 22px;background:#f7f8f6;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}.navlinks.open{display:flex}.navlinks a{padding:13px 0;border-bottom:1px solid var(--line);font-size:12px}.hero{padding:66px 0 45px}.hero-grid{grid-template-columns:1fr;gap:20px}h1{font-size:49px;letter-spacing:-1.8px}.hero-copy{font-size:14px}.hero-visual{min-height:350px;margin-top:4px}.orbit{width:300px;height:300px}.visual-core{width:270px;border-radius:23px;padding:22px}.core-title{font-size:31px}.float-card.one{right:0;top:22px}.float-card.two{left:0;bottom:20px}.section{padding:67px 0}.section-head{margin-bottom:28px}.intro-grid,.history-panel,.remote-grid,.faq-grid{grid-template-columns:1fr;gap:26px}.intro-aside{font-size:19px}.guide-grid{grid-template-columns:1fr;gap:12px}.guide-card{min-height:0;padding:22px}.guide-card h3{margin-top:15px}.history-card{min-height:220px}.steps{grid-template-columns:1fr}.step{border-right:0;border-bottom:1px solid var(--line);padding:22px}.step:last-child{border-bottom:0}.contact-inner{align-items:flex-start;flex-direction:column}.footer-top,.footer-bottom{flex-direction:column}.footer-note{text-align:left}.footer-links{gap:15px}.remote-note{padding:22px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+    /* Order and remote-work information hub */
+    .orbit{width:420px;height:420px;border-color:rgba(23,107,80,.16);animation:hub-orbit 34s linear infinite}
+    .orbit:before{inset:38px;border-color:rgba(23,107,80,.10)}
+    .orbit:after{inset:88px;border-color:rgba(23,107,80,.15)}
+    .info-panel{position:relative;z-index:2;width:min(410px,88%);padding:23px 23px 18px;border:1px solid rgba(218,230,221,.96);border-radius:20px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);box-shadow:0 28px 75px rgba(20,62,43,.14);animation:hub-enter .85s cubic-bezier(.2,.7,.2,1) both,hub-float 7s ease-in-out 1s infinite}
+    .info-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid #e8eee9}
+    .info-panel-head>div{display:grid;gap:6px}
+    .info-panel-kicker{color:#789083;font-size:8px;font-weight:800;letter-spacing:1.45px;text-transform:uppercase}
+    .info-panel-head strong{color:#173b2c;font-size:12px;letter-spacing:.55px}
+    .info-panel-count{padding:6px 8px;border:1px solid #dfe9e1;border-radius:6px;color:#668172;font-size:8px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
+    .process-list{padding-top:8px}
+    .process-item{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:69px;border-bottom:1px solid #edf1ed}
+    .process-item:last-child{border-bottom:0}
+    .process-number{position:relative;width:31px;height:31px;display:grid;place-items:center;border:1px solid #d7e5da;border-radius:10px;background:#f1f6f1;color:#286448;font-family:Georgia,serif;font-size:12px}
+    .process-item:nth-child(1) .process-number:after{content:"";position:absolute;inset:-4px;border:1px solid rgba(53,125,82,.25);border-radius:13px;animation:hub-pulse 3.2s ease-out infinite}
+    .process-copy{min-width:0}
+    .process-copy strong{display:block;color:#243a2e;font-size:11px;line-height:1.35}
+    .process-copy small{display:block;margin-top:4px;color:#7a8a80;font-size:9px;line-height:1.4}
+    .process-status{color:#8b9b91;font-size:7px;font-weight:800;letter-spacing:.8px}
+    .info-panel-foot{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #e8eee9;color:#7c8c82;font-size:8px;letter-spacing:.2px}
+    .panel-pulse{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#5b9872;box-shadow:0 0 0 4px rgba(91,152,114,.12);animation:hub-signal 2.4s ease-in-out infinite}
+    .hero-tag{position:absolute;z-index:3;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid rgba(225,234,227,.98);border-radius:10px;background:rgba(255,255,255,.96);box-shadow:0 12px 32px rgba(22,54,37,.10);animation:hub-tag-float 6s ease-in-out infinite}
+    .hero-tag strong{display:block;color:#294536;font-size:8px;letter-spacing:.8px}
+    .hero-tag small{display:block;margin-top:3px;color:#819086;font-size:8px}
+    .hero-tag-mark{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:#edf4ee;color:#2c6949;font-family:Georgia,serif;font-size:11px}
+    .tag-one{top:36px;right:-2px}
+    .tag-two{bottom:38px;left:-12px;animation-delay:-2.5s}
+    @keyframes hub-orbit{to{transform:rotate(360deg)}}
+    @keyframes hub-enter{from{opacity:0;transform:translateY(15px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes hub-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+    @keyframes hub-tag-float{0%,100%{translate:0 0}50%{translate:0 -5px}}
+    @keyframes hub-pulse{0%{opacity:.7;transform:scale(.94)}70%,100%{opacity:0;transform:scale(1.24)}}
+    @keyframes hub-signal{0%,100%{opacity:.55}50%{opacity:1}}
+    @media(max-width:900px){.orbit{width:350px;height:350px}.tag-one{right:-2px}.tag-two{left:-3px}}
+    @media(max-width:720px){.hero-visual{min-height:390px;margin-top:18px}.orbit{width:310px;height:310px}.info-panel{width:min(390px,94%);padding:19px 17px 15px}.process-item{min-height:65px;grid-template-columns:31px minmax(0,1fr) auto;gap:9px}.process-copy strong{font-size:10px}.process-copy small{font-size:8px}.process-status{font-size:6px}.tag-one{top:0;right:0}.tag-two{bottom:0;left:0}.hero-tag{padding:8px 9px}.hero-tag strong{font-size:7px}.hero-tag small{font-size:7px}}
+    @media(prefers-reduced-motion:reduce){.orbit,.info-panel,.hero-tag,.process-item:nth-child(1) .process-number:after,.panel-pulse{animation:none!important}}
+
   </style>
 </head>
 <body>
@@ -84,24 +122,46 @@
     <section class="hero" id="home">
       <div class="shell hero-grid">
         <div>
-          <div class="eyebrow">Craigslist Mall · Client Information</div>
-          <h1>Understand the platform. <em>Move forward</em> with clarity.</h1>
-          <p class="hero-copy">A central information space for learning about Craigslist Mall, understanding its background and reviewing the remote-work information shared with clients.</p>
+          <div class="eyebrow">Order &amp; Remote-Work Information</div>
+          <h1>Explore order details. <em>Understand the work.</em></h1>
+          <p class="hero-copy">Review the information provided about order matching, remote-work activities, participation requirements and platform rules. Check any fees, deposits, cancellation conditions and withdrawal terms carefully before making a decision.</p>
           <div class="hero-actions">
-            <a class="button" href="#overview">Explore the information <span aria-hidden="true">→</span></a>
-            <a class="button secondary" href="#guides">View guide sections</a>
+            <a class="button" href="#guides">Explore order information <span aria-hidden="true">→</span></a>
+            <a class="button secondary" href="#guides">Review work guidance</a>
           </div>
-          <p class="quiet-note">Clear information · Helpful guidance · Client resources</p>
+          <p class="quiet-note">Order details · Remote-work information · Rules and agreements</p>
         </div>
-        <div class="hero-visual" aria-label="Craigslist Mall information hub illustration">
-          <div class="orbit"></div>
-          <div class="visual-core">
-            <div class="core-top"><span class="core-label">Information hub</span><span class="core-symbol">C</span></div>
-            <div class="core-title">A clearer view of every step.</div>
-            <div class="core-bottom"><span>CRAIGSLIST MALL</span><span class="core-line"></span><span>01 / 04</span></div>
+        <div class="hero-visual" aria-label="Animated overview of order information, remote-work details and platform terms">
+          <div class="orbit" aria-hidden="true"></div>
+          <div class="info-panel">
+            <div class="info-panel-head">
+              <div>
+                <span class="info-panel-kicker">Client information hub</span>
+                <strong>ORDER &amp; WORK OVERVIEW</strong>
+              </div>
+              <span class="info-panel-count">03 TOPICS</span>
+            </div>
+            <div class="process-list">
+              <div class="process-item">
+                <span class="process-number">01</span>
+                <span class="process-copy"><strong>Order information</strong><small>Order matching and task details</small></span>
+                <span class="process-status">DETAILS</span>
+              </div>
+              <div class="process-item">
+                <span class="process-number">02</span>
+                <span class="process-copy"><strong>Remote-work overview</strong><small>Role descriptions and requirements</small></span>
+                <span class="process-status">GUIDE</span>
+              </div>
+              <div class="process-item">
+                <span class="process-number">03</span>
+                <span class="process-copy"><strong>Rules &amp; agreements</strong><small>Fees, cancellation and withdrawal terms</small></span>
+                <span class="process-status">TERMS</span>
+              </div>
+            </div>
+            <div class="info-panel-foot"><span class="panel-pulse"></span> Review the details before participating</div>
           </div>
-          <div class="float-card one"><span class="float-icon">i</span><span><strong>Platform overview</strong><small>Key information in one place</small></span></div>
-          <div class="float-card two"><span class="float-icon">↗</span><span><strong>Remote-work guidance</strong><small>Details and steps for clients</small></span></div>
+          <div class="hero-tag tag-one"><span class="hero-tag-mark">01</span><span><strong>ORDER DETAILS</strong><small>Information to review</small></span></div>
+          <div class="hero-tag tag-two"><span class="hero-tag-mark">02</span><span><strong>REMOTE WORK</strong><small>Guidance and requirements</small></span></div>
         </div>
       </div>
     </section>
