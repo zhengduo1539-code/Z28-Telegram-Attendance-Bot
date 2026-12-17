@@ -393,6 +393,167 @@
     .company-information-block{padding-top:20px;margin-top:20px;border-top:1px solid var(--line)}
     .company-information-block p{margin:0;color:var(--muted);font-size:13px;line-height:1.9}
     @media(max-width:720px){.company-information-card{padding:23px 20px}.company-information-meta{grid-template-columns:1fr;gap:10px}.company-information-block p{font-size:12px}}
+  
+    /* Professional Azure Blue refinement */
+    :root{
+      --ink:#17324b;
+      --muted:#627b92;
+      --line:#dce8f4;
+      --paper:#f6f9fd;
+      --brand-primary:#007fff;
+      --brand-secondary:#0068cc;
+      --pale:#eaf4ff;
+      --shadow:0 20px 54px rgba(20,68,112,.09);
+    }
+    body{
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+      background:var(--paper);
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+    .section{padding-top:clamp(64px,7vw,88px);padding-bottom:clamp(64px,7vw,88px)}
+    .section-head{max-width:720px;margin-bottom:34px}
+    .section-kicker,.eyebrow{color:var(--brand-primary);letter-spacing:1.55px}
+    .section h2{
+      color:var(--ink);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      font-size:clamp(29px,3.5vw,39px);
+      font-weight:760;
+      letter-spacing:-1.15px;
+      line-height:1.2;
+    }
+    .section-head p{max-width:650px;color:#657e94;font-size:13px;line-height:1.85}
+    .hero h1{
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      font-weight:780;
+      letter-spacing:-2.7px;
+      line-height:1.03;
+    }
+    .hero-copy{color:#58728a;line-height:1.9}
+    .button,.nav-cta{border-radius:9px;font-weight:750}
+    .button.secondary{border-color:#b9d9f5;color:#0068cc}
+    .button.secondary:hover{border-color:#8fc4f2;background:#f0f7ff}
+    .company-information-section{
+      background:linear-gradient(180deg,#f5f9fe 0%,#f8fbff 100%);
+      border-top:1px solid #e2edf7;
+      border-bottom:1px solid #e2edf7;
+      scroll-margin-top:96px;
+    }
+    .company-information-section .section-head{margin-bottom:25px}
+    .company-information-section .section-kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:9px;
+      font-size:9px;
+      font-weight:850;
+      letter-spacing:1.65px;
+    }
+    .company-information-section .section-head h2{margin-top:11px;margin-bottom:0}
+    .company-information-card{
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      width:100%;
+      max-width:900px;
+      padding:clamp(23px,3.2vw,36px);
+      border:1px solid #d9e7f4;
+      border-radius:17px;
+      background:#fff;
+      box-shadow:0 18px 46px rgba(28,72,112,.075);
+    }
+    .company-information-card:before{
+      content:"";
+      position:absolute;
+      z-index:-1;
+      top:0;left:0;right:0;
+      height:4px;
+      background:linear-gradient(90deg,#0068cc 0%,#007fff 58%,#8bc4fa 100%);
+    }
+    .company-information-meta{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:13px;
+      margin-bottom:25px;
+    }
+    .company-information-field{
+      min-height:94px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      padding:17px 19px;
+      border:1px solid #e0ebf6;
+      border-left:3px solid #7ebcf1;
+      border-radius:11px;
+      background:linear-gradient(135deg,#f7fbff 0%,#f1f7fe 100%);
+    }
+    .company-information-field span,.company-information-label{
+      display:block;
+      margin-bottom:8px;
+      color:#0068cc;
+      font-size:9px;
+      font-weight:850;
+      letter-spacing:1.25px;
+      line-height:1.4;
+      text-transform:uppercase;
+    }
+    .company-information-field strong{
+      color:#1b3a56;
+      font-size:13px;
+      font-weight:730;
+      line-height:1.65;
+    }
+    .company-information-block{
+      padding-top:22px;
+      margin-top:22px;
+      border-top:1px solid #e8eff6;
+    }
+    .company-information-block p{
+      max-width:820px;
+      margin:0;
+      color:#5e778e;
+      font-size:13px;
+      line-height:1.95;
+      letter-spacing:.03px;
+    }
+    .guide-section{
+      background:#fff;
+      border-top:0;
+      scroll-margin-top:96px;
+    }
+    .info-list{
+      border-color:#dce8f4;
+      border-radius:14px;
+      box-shadow:0 14px 38px rgba(28,72,112,.055);
+    }
+    .info-item summary{min-height:64px;color:#294760}
+    .info-item summary:hover{background:#f1f7fe;color:#0068cc}
+    .info-item[open] summary{background:#edf6ff;color:#005fae}
+    .info-item-content{background:#f5f9fe}
+    .info-item-content p{color:#5f778d;font-size:12px;line-height:1.9}
+    .marketplace-section,.work-updates{box-shadow:0 14px 36px rgba(28,72,112,.055)}
+    .marketplace-brand-card{border-color:#e1ebf5}
+    .marketplace-brand-card:hover{border-color:#a9d2f7;box-shadow:0 12px 25px rgba(0,127,255,.09)}
+    header{background:rgba(248,251,255,.94);border-bottom-color:#e0eaf4}
+    footer{background:linear-gradient(115deg,#073f70 0%,#004b87 58%,#075c9e 100%)}
+    .footer-description{color:rgba(255,255,255,.72)}
+    .footer-links a{color:rgba(255,255,255,.82)}
+    .footer-bottom{color:rgba(255,255,255,.62)}
+    .footer-note{color:rgba(255,255,255,.66)}
+    @media(max-width:720px){
+      .section{padding-top:62px;padding-bottom:62px}
+      .section-head{margin-bottom:25px}
+      .hero h1{letter-spacing:-1.8px}
+      .company-information-meta{grid-template-columns:1fr;gap:10px;margin-bottom:20px}
+      .company-information-field{min-height:0;padding:15px 16px}
+      .company-information-block{padding-top:18px;margin-top:18px}
+      .company-information-block p{font-size:12px;line-height:1.9}
+      .info-item summary{min-height:58px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .button,.nav-cta,.marketplace-brand-card{transition:none!important}
+    }
+
   </style>
 </head>
 <body>
