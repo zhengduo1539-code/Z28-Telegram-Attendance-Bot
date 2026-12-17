@@ -637,6 +637,22 @@
     @media(max-width:720px){
       .nav-group-primary .nav-menu-link[href="#marketplace-references"]{display:none!important}
     }
+
+    /* Custom Mercado Libre-style yellow marketplace logo */
+    .marketplace-logo-frame.mercado-logo{height:44px}
+    .marketplace-logo-frame.mercado-logo .mercado-logo-art{
+      display:block;
+      width:100%;
+      max-width:150px;
+      height:44px;
+      overflow:visible;
+      object-fit:contain;
+      flex:0 1 auto;
+    }
+    @media(max-width:720px){
+      .marketplace-logo-frame.mercado-logo{height:40px}
+      .marketplace-logo-frame.mercado-logo .mercado-logo-art{height:40px;max-width:142px}
+    }
 </style>
 </head>
 <body>
@@ -934,7 +950,16 @@
           </a>
           <a class="marketplace-brand-card" href="https://es.wikipedia.org/wiki/MercadoLibre" target="_blank" rel="noopener noreferrer" aria-label="View MercadoLibre information">
             <div class="marketplace-logo-frame mercado-logo">
-              <img src="data:image/webp;base64,UklGRgwHAABXRUJQVlA4WAoAAAAgAAAAcQAAMgAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggHgUAAHAaAJ0BKnIAMwA+bSyTRyQiIaErGipIgA2JbADTU676Z5qll/AfmiSy9p/6Tz8f7T2i/lX+zb6LzHfqz+uHvJf4j9gPdL50fmm+wB+wHsMfrd1oP7afsr7Qf//rU3G76IP7MOzIF3T5Jt4C4b/W/1f5B+2e4wY6n/X+Nn6l9gf9b+tuZA4KgO/jTaR3lcNBSXeUkpLz9tcm7EH5hOpVsaQUje+Dw7rJ/MqpGC0NSa/MO7T/V1st1c4wyn92b+SEmtU2R3OAupHp1q19nLgGdM/Q2ZPNRpyf6PsRD8gA/v8TP3LHFAgHv//R5+C+M3AZ5Nf+KafiTjb/VM+NHgrfzR3/mQFd0gwMWs5m0z1692dgqEUhGSoDcxKmQZPf/H9PADzG9D4NDOxluk/LanNEI92qipBQacbyrbqBKsMKiSnyGafBOkiYGrfGNFasZvAPVPLeif+BHXHj8/suHJ8IelNYqE37HS6fj6h/Clwkip/LYV9Q95A4RG59/coWSfR2/cZEd91HPGULIIcA2N8rHz/5WP3xXRgSTggcCtTjZtCnLTSvf1We0k2HwDZDDjX3iFFOn2+7h9ZcUHnS8HHD9RWNB1Iha0Ka5Gbtx50OPTI4kqLsZSXozkdaSlFjspgt+IAlIvI2Icm9WFl14A104Rsx2XWqSILyvv9WYmUy66LW9/UpheigP4roBVWXOKjxf+eceg6kcTxPclenmrpW63C8wVAGRi/jj52Cg2pwA5Wd3aVwU6Kwd2rizRBzLvLTPk1AGKkC4gIjmy0cEkBkYtbJa38SH8KI9u+QUR09zbcyzBoQTI6ZjA8Szn9+YBboe7yov9wehv7k1ZQ4ncKvY3TyTHxA72ViAfKaHHdX8aOlDH/tj9uai9e+WYyCQDO9xWzxPbC72ii2IXY4yo8YljbbIlXvvYFFLhtb/P1Sij31YC6o2jcMXfCdOuSnTt29xR30204K4nft6ACrzmnF7Cs2OXCOvongvZqDpFJRAV947jnQJakpnHUVKJYzV1B7C//fayh7/yFv6rs+h+6xHX/9YlsopjGlQNt+0QZxNrnh/85y5odM1WJNdvPJsYpKoATxE5JKeBhIalFZq47ihzkgRx34tZWg1unicklqKDbKemmrz8jwaiE5MBA/YLWN3iFndsUvFy6RcQGQ3KCAJs8ejj1rO6BfeDenbUj0AKtTDHfCRmNFw39qJ08X0TYkpjh++RJF8UJh4X/X+79HfruWxFZzLNShHJpd+Y/77RsUhBExYrTxidX/9e7wnLmK8AsK7Rp+yMlKFqfrk0f/1/K9itlMOe8JXRmycCI9TK/Hm6G3VOd9pe+oF/FqfEVyXQNi0fLUZZpKvDQWCmG/CNieUBKF8DkGlHMWT8Pkz5bmWy67t3Ry5mWrm9oMV/Kv9gSqRfYJM1rXQqCT2cdSIuu6j8bf0S94j3fg4CUH5kjSBv+dwrerTTUk1d1KfYv/qYnRvuwnrI0M7hhPUhv65qTU89M4Br0A6R/p75yRH0EP8AQ5DnB54gqtGJnDvEPHP5czdHH7vbdocl0Wn675R8JB/AL8U2hzMnIIgJeORZuk3izvHBkF69ffAm3COWcJQLK4WDvRvihTk6yFm7vKhyBw91HNH0H4B97T1k6ayFX8zASs1Jt9AWDzyOv2td5LaoHVMwTgeauffnJDveHFuG0pwNLdqND813IhUzXI6ff6LnjZnOwTu8R3kqkJ7+/y51mXlmSd04mwAANqgAA" alt="Mercado Libre logo on its yellow background" loading="lazy" decoding="async" width="114" height="51">
+              <svg class="mercado-logo-art" viewBox="0 0 300 100" role="img" aria-label="Mercado Libre logo design" xmlns="http://www.w3.org/2000/svg">
+              <rect width="300" height="100" rx="4" fill="#FFE600"/>
+              <ellipse cx="54" cy="50" rx="43" ry="29" fill="#fff" stroke="#24364a" stroke-width="3"/>
+              <path d="M22 49 34 41 44 43 54 53 63 44 75 42 86 49" fill="none" stroke="#183b61" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="m34 41 8-7 10 1 10 8 8-6 8 3 8 9-8 8-9-3-7 8-8-2-8-7-7 1-7-6z" fill="#fff" stroke="#183b61" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="m47 49 10 8m-3-15 11 9m-3-12 10 7" fill="none" stroke="#0077a8" stroke-width="3" stroke-linecap="round"/>
+              <path d="m27 49 8 9 7-1m31-15 8 7" fill="none" stroke="#183b61" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="108" y="45" fill="#1c2b3b" font-family="Arial,Helvetica,sans-serif" font-size="31" font-weight="800" letter-spacing="-1.2">mercado</text>
+              <text x="108" y="78" fill="#1c2b3b" font-family="Arial,Helvetica,sans-serif" font-size="31" font-weight="800" letter-spacing="-1.2">libre</text>
+            </svg>
             </div>
             <span>MercadoLibre</span>
           </a>
