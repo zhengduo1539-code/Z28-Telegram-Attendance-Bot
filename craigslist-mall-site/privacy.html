@@ -28,6 +28,9 @@
     .eyebrow:before{content:"";width:24px;height:1px;background:var(--blue)}
     h1{margin:17px 0 12px;font:500 clamp(38px,5vw,56px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-1.8px}
     .lead{max-width:700px;margin:0;color:var(--muted);font-size:14px;line-height:1.85}
+    .effective-date{display:flex;align-items:center;gap:8px;width:fit-content;margin:16px 0 28px;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.76);color:var(--muted);font-size:12px;line-height:1.4}
+    .effective-date svg{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:var(--blue-dark);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .effective-date strong{color:var(--ink);font-weight:750}
     .document{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 65px rgba(31,86,132,.07);overflow:hidden}
     .document-head{padding:23px 30px;background:linear-gradient(105deg,#edf7ff,#f8fbff);border-bottom:1px solid var(--line)}
     .document-head span{color:var(--blue-dark);font-size:9px;font-weight:850;letter-spacing:1.5px}
@@ -90,6 +93,15 @@
     <div class="eyebrow">Website Policies / 02</div>
     <h1>Privacy Policy</h1>
     <p class="lead">This Privacy Policy outlines how information may be collected, used, shared and protected when visitors access the Craigslist Mall information website.</p>
+
+    <div class="effective-date" aria-label="Effective Date: March 2022">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <rect x="3" y="4.5" width="14" height="12" rx="2"></rect>
+        <path d="M6.5 2.8v3.4M13.5 2.8v3.4M3 8h14"></path>
+      </svg>
+      <span>Effective Date:</span>
+      <strong>March 2022</strong>
+    </div>
 
     <article class="document">
       <div class="document-head">
