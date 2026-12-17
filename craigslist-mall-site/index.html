@@ -294,14 +294,19 @@
      .prize-carousel:focus-visible{outline:2px solid #007fff;outline-offset:3px}
      .prize-carousel.is-dragging{cursor:grabbing}
      .prize-track{display:flex;width:100%;will-change:transform;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
-     .prize-item{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;flex:0 0 100%;width:100%;min-width:100%;min-height:232px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:31px 12px 12px;border:1px solid #c9a45e;border-radius:11px;background:radial-gradient(circle at 9% 18%,rgba(226,190,105,.9) 0 3px,transparent 4px),radial-gradient(circle at 91% 18%,rgba(185,71,71,.95) 0 4px,transparent 5px),radial-gradient(circle at 17% 88%,rgba(226,190,105,.55) 0 2px,transparent 3px),radial-gradient(circle at 84% 86%,rgba(185,71,71,.65) 0 3px,transparent 4px),linear-gradient(135deg,#194a3a 0%,#10382d 53%,#7b2d3a 100%);box-shadow:inset 0 0 0 3px rgba(232,202,139,.2),0 5px 16px rgba(21,59,46,.12)}
-     .prize-item:before,.prize-item:after{position:absolute;top:5px;z-index:0;font-size:23px;line-height:1;opacity:.94;filter:drop-shadow(0 2px 2px rgba(0,0,0,.22));pointer-events:none}
-     .prize-item:before{content:"🎄";left:13px}
-     .prize-item:after{content:"🎄";right:13px}
-     .prize-image{position:relative;z-index:1;display:block;width:100%;max-width:390px;height:160px;object-fit:contain;object-position:center;padding:4px;border:1px solid rgba(218,190,128,.72);border-radius:7px;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.15);pointer-events:none}
-     .cash-prize-art{position:relative;z-index:1;display:block;width:100%;max-width:310px;height:160px;pointer-events:none}
+     .prize-item{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;flex:0 0 100%;width:100%;min-width:100%;min-height:244px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:39px 12px 12px;border:1px solid #d7a75f;border-radius:11px;background:radial-gradient(ellipse 78% 58% at 4% 100%,rgba(111,12,34,.72) 0%,transparent 72%),radial-gradient(ellipse 75% 66% at 100% 0%,rgba(237,67,75,.82) 0%,transparent 68%),linear-gradient(128deg,#8c172c 0%,#c52d3c 48%,#79182c 100%);box-shadow:inset 0 0 0 3px rgba(255,224,165,.16),0 5px 16px rgba(75,12,27,.2)}
+     .prize-item:before,.prize-item:after{content:"";position:absolute;z-index:0;pointer-events:none}
+     .prize-item:before{width:125%;height:105%;left:30%;bottom:-75%;border-radius:58% 0 0 0;transform:rotate(-12deg);background:linear-gradient(135deg,rgba(99,12,32,.68),rgba(117,17,38,.06))}
+     .prize-item:after{width:125%;height:78%;left:-42%;top:-54%;border-radius:0 0 58% 42%;transform:rotate(-9deg);background:linear-gradient(125deg,rgba(246,91,91,.52),rgba(207,37,54,.04))}
+     .christmas-overlay{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none}
+     .pine-stem{fill:none;stroke:#405f34;stroke-width:5;stroke-linecap:round}
+     .pine-needle-dark{fill:none;stroke:#164b31;stroke-width:3.2;stroke-linecap:round}
+     .pine-needle-mid{fill:none;stroke:#2f7044;stroke-width:2.8;stroke-linecap:round}
+     .pine-needle-light{fill:none;stroke:#78965a;stroke-width:1.8;stroke-linecap:round;opacity:.9}
+     .prize-image{position:relative;z-index:1;display:block;width:100%;max-width:390px;height:158px;object-fit:contain;object-position:center;padding:4px;border:1px solid rgba(218,190,128,.82);border-radius:7px;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.15);pointer-events:none}
+     .cash-prize-art{position:relative;z-index:1;display:block;width:100%;max-width:310px;height:158px;pointer-events:none}
      .cash-prize-art text{font-family:Arial,sans-serif}
-     .prize-name{position:relative;z-index:1;color:#fff7e5;font-size:10px;font-weight:800;line-height:1.35;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+     .prize-name{position:relative;z-index:3;color:#fff7e5;font-size:10px;font-weight:800;line-height:1.35;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.4)}
      .prize-carousel-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
      .prize-nav{width:27px;height:27px;flex:0 0 27px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid #d7e8f8;border-radius:50%;background:#fff;color:#0068cc;font-size:15px;line-height:1;cursor:pointer}
      .prize-nav:hover{background:#eaf4ff;border-color:#9fcdf8}
@@ -318,10 +323,7 @@
        .work-updates-subtitle{font-size:8px}
        .work-update-heading{font-size:11px}
        .work-update-description{font-size:8px}
-       .prize-item{min-height:202px;padding:27px 10px 9px}
-       .prize-item:before,.prize-item:after{top:4px;font-size:20px}
-       .prize-item:before{left:10px}
-       .prize-item:after{right:10px}
+       .prize-item{min-height:216px;padding:35px 10px 9px}
        .prize-image{height:132px}
        .cash-prize-art{height:132px}
        .prize-name{font-size:9px}
@@ -527,12 +529,240 @@
                 <span class="work-update-description">Celebrate the Christmas holiday with our online work team and discover the prizes featured in this special event.</span>
                 <div class="prize-carousel" data-prize-carousel tabindex="0" aria-label="Christmas Lucky Draw prize slideshow. Swipe or drag horizontally to browse prizes.">
                   <div class="prize-track">
-                    <div class="prize-item"><img class="prize-image" src="https://api.priceinkenya.com/media/153139/conversions/iphone-18-pro---pro-max-a-original.webp" alt="iPhone 18 Pro Max product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">iPhone 18 Pro Max</span></div>
-                    <div class="prize-item"><img class="prize-image" src="https://images.samsung.com/is/image/samsung/p6pim/th/ua75u8000hkxxt/gallery/th-uhd-u8000h-ua75u8000hkxxt-551627360?%241164_776_PNG%24=" alt="Samsung Smart TV product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Samsung Smart TV</span></div>
-                    <div class="prize-item"><img class="prize-image" src="https://st.bigc-cs.com/cdn-cgi/image/format%3Dwebp%2Cquality%3D90/public/media/catalog/product/25/88/8806094909425/8806094909425_2-20230407134848-.jpg" alt="Refrigerator product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Refrigerator</span></div>
-                    <div class="prize-item"><img class="prize-image" src="https://image.made-in-china.com/2f0j00jkNfYOTPEZqo/Good-Waterproof-IP67-Full-Touch-Screen-Smartwatch.jpg" alt="Smartwatch product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Smartwatch</span></div>
-                    <div class="prize-item"><img class="prize-image" src="https://www.apple.com/v/airpods/ag/images/overview/hero_endframe__calpooy4ucr6_large.jpg" alt="Apple AirPods product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">AirPods</span></div>
                     <div class="prize-item">
+                       <svg class="christmas-overlay" viewBox="0 0 800 244" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                         <g>
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <g transform="translate(800 0) scale(-1 1)">
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <path d="M232 17 C330 45 470 45 568 17" fill="none" stroke="#d6b36c" stroke-width="2" opacity=".9"/>
+                         <g stroke="#e8c57a" stroke-width="2" fill="none"><path d="M274 31v9 M318 38v9 M362 42v9 M406 42v9 M450 39v9 M494 33v9 M538 24v9"/></g>
+                         <g stroke="#f4d995" stroke-width="1"><path d="M270 40v4 M314 47v4 M358 51v4 M402 51v4 M446 48v4 M490 42v4 M534 33v4"/></g>
+                         <g>
+                           <circle cx="274" cy="48" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="318" cy="55" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="362" cy="59" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="406" cy="59" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="450" cy="56" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="494" cy="50" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="538" cy="41" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                         </g>
+                         <g stroke="#e2c37d" stroke-width="2"><path d="M128 54v10 M672 54v10 M177 80v9 M623 80v9"/></g>
+                         <g>
+                           <circle cx="128" cy="76" r="13" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M122 65h12v4h-12z" fill="#dcb76b"/>
+                           <circle cx="672" cy="76" r="13" fill="#c49a44" stroke="#f4dfa5" stroke-width="2"/>
+                           <path d="M666 65h12v4h-12z" fill="#edcf8b"/>
+                           <circle cx="177" cy="102" r="10" fill="#d6a64f" stroke="#f7e2ad" stroke-width="2"/>
+                           <path d="M172 92h10v4h-10z" fill="#f0d58f"/>
+                           <circle cx="623" cy="102" r="10" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M618 92h10v4h-10z" fill="#dcb76b"/>
+                         </g>
+                         <g fill="none" stroke="#8c623d" stroke-width="2" opacity=".95"><path d="M155 90c-10 10-10 22 0 31 10-9 10-21 0-31z M645 90c-10 10-10 22 0 31 10-9 10-21 0-31z"/><path d="M148 98l14 15 M151 93l10 24 M638 98l14 15 M641 93l10 24"/></g>
+                       </svg><img class="prize-image" src="https://api.priceinkenya.com/media/153139/conversions/iphone-18-pro---pro-max-a-original.webp" alt="iPhone 18 Pro Max product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">iPhone 18 Pro Max</span></div>
+                    <div class="prize-item">
+                       <svg class="christmas-overlay" viewBox="0 0 800 244" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                         <g>
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <g transform="translate(800 0) scale(-1 1)">
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <path d="M232 17 C330 45 470 45 568 17" fill="none" stroke="#d6b36c" stroke-width="2" opacity=".9"/>
+                         <g stroke="#e8c57a" stroke-width="2" fill="none"><path d="M274 31v9 M318 38v9 M362 42v9 M406 42v9 M450 39v9 M494 33v9 M538 24v9"/></g>
+                         <g stroke="#f4d995" stroke-width="1"><path d="M270 40v4 M314 47v4 M358 51v4 M402 51v4 M446 48v4 M490 42v4 M534 33v4"/></g>
+                         <g>
+                           <circle cx="274" cy="48" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="318" cy="55" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="362" cy="59" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="406" cy="59" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="450" cy="56" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="494" cy="50" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="538" cy="41" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                         </g>
+                         <g stroke="#e2c37d" stroke-width="2"><path d="M128 54v10 M672 54v10 M177 80v9 M623 80v9"/></g>
+                         <g>
+                           <circle cx="128" cy="76" r="13" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M122 65h12v4h-12z" fill="#dcb76b"/>
+                           <circle cx="672" cy="76" r="13" fill="#c49a44" stroke="#f4dfa5" stroke-width="2"/>
+                           <path d="M666 65h12v4h-12z" fill="#edcf8b"/>
+                           <circle cx="177" cy="102" r="10" fill="#d6a64f" stroke="#f7e2ad" stroke-width="2"/>
+                           <path d="M172 92h10v4h-10z" fill="#f0d58f"/>
+                           <circle cx="623" cy="102" r="10" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M618 92h10v4h-10z" fill="#dcb76b"/>
+                         </g>
+                         <g fill="none" stroke="#8c623d" stroke-width="2" opacity=".95"><path d="M155 90c-10 10-10 22 0 31 10-9 10-21 0-31z M645 90c-10 10-10 22 0 31 10-9 10-21 0-31z"/><path d="M148 98l14 15 M151 93l10 24 M638 98l14 15 M641 93l10 24"/></g>
+                       </svg><img class="prize-image" src="https://images.samsung.com/is/image/samsung/p6pim/th/ua75u8000hkxxt/gallery/th-uhd-u8000h-ua75u8000hkxxt-551627360?%241164_776_PNG%24=" alt="Samsung Smart TV product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Samsung Smart TV</span></div>
+                    <div class="prize-item">
+                       <svg class="christmas-overlay" viewBox="0 0 800 244" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                         <g>
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <g transform="translate(800 0) scale(-1 1)">
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <path d="M232 17 C330 45 470 45 568 17" fill="none" stroke="#d6b36c" stroke-width="2" opacity=".9"/>
+                         <g stroke="#e8c57a" stroke-width="2" fill="none"><path d="M274 31v9 M318 38v9 M362 42v9 M406 42v9 M450 39v9 M494 33v9 M538 24v9"/></g>
+                         <g stroke="#f4d995" stroke-width="1"><path d="M270 40v4 M314 47v4 M358 51v4 M402 51v4 M446 48v4 M490 42v4 M534 33v4"/></g>
+                         <g>
+                           <circle cx="274" cy="48" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="318" cy="55" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="362" cy="59" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="406" cy="59" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="450" cy="56" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="494" cy="50" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="538" cy="41" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                         </g>
+                         <g stroke="#e2c37d" stroke-width="2"><path d="M128 54v10 M672 54v10 M177 80v9 M623 80v9"/></g>
+                         <g>
+                           <circle cx="128" cy="76" r="13" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M122 65h12v4h-12z" fill="#dcb76b"/>
+                           <circle cx="672" cy="76" r="13" fill="#c49a44" stroke="#f4dfa5" stroke-width="2"/>
+                           <path d="M666 65h12v4h-12z" fill="#edcf8b"/>
+                           <circle cx="177" cy="102" r="10" fill="#d6a64f" stroke="#f7e2ad" stroke-width="2"/>
+                           <path d="M172 92h10v4h-10z" fill="#f0d58f"/>
+                           <circle cx="623" cy="102" r="10" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M618 92h10v4h-10z" fill="#dcb76b"/>
+                         </g>
+                         <g fill="none" stroke="#8c623d" stroke-width="2" opacity=".95"><path d="M155 90c-10 10-10 22 0 31 10-9 10-21 0-31z M645 90c-10 10-10 22 0 31 10-9 10-21 0-31z"/><path d="M148 98l14 15 M151 93l10 24 M638 98l14 15 M641 93l10 24"/></g>
+                       </svg><img class="prize-image" src="https://st.bigc-cs.com/cdn-cgi/image/format%3Dwebp%2Cquality%3D90/public/media/catalog/product/25/88/8806094909425/8806094909425_2-20230407134848-.jpg" alt="Refrigerator product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Refrigerator</span></div>
+                    <div class="prize-item">
+                       <svg class="christmas-overlay" viewBox="0 0 800 244" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                         <g>
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <g transform="translate(800 0) scale(-1 1)">
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <path d="M232 17 C330 45 470 45 568 17" fill="none" stroke="#d6b36c" stroke-width="2" opacity=".9"/>
+                         <g stroke="#e8c57a" stroke-width="2" fill="none"><path d="M274 31v9 M318 38v9 M362 42v9 M406 42v9 M450 39v9 M494 33v9 M538 24v9"/></g>
+                         <g stroke="#f4d995" stroke-width="1"><path d="M270 40v4 M314 47v4 M358 51v4 M402 51v4 M446 48v4 M490 42v4 M534 33v4"/></g>
+                         <g>
+                           <circle cx="274" cy="48" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="318" cy="55" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="362" cy="59" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="406" cy="59" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="450" cy="56" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="494" cy="50" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="538" cy="41" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                         </g>
+                         <g stroke="#e2c37d" stroke-width="2"><path d="M128 54v10 M672 54v10 M177 80v9 M623 80v9"/></g>
+                         <g>
+                           <circle cx="128" cy="76" r="13" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M122 65h12v4h-12z" fill="#dcb76b"/>
+                           <circle cx="672" cy="76" r="13" fill="#c49a44" stroke="#f4dfa5" stroke-width="2"/>
+                           <path d="M666 65h12v4h-12z" fill="#edcf8b"/>
+                           <circle cx="177" cy="102" r="10" fill="#d6a64f" stroke="#f7e2ad" stroke-width="2"/>
+                           <path d="M172 92h10v4h-10z" fill="#f0d58f"/>
+                           <circle cx="623" cy="102" r="10" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M618 92h10v4h-10z" fill="#dcb76b"/>
+                         </g>
+                         <g fill="none" stroke="#8c623d" stroke-width="2" opacity=".95"><path d="M155 90c-10 10-10 22 0 31 10-9 10-21 0-31z M645 90c-10 10-10 22 0 31 10-9 10-21 0-31z"/><path d="M148 98l14 15 M151 93l10 24 M638 98l14 15 M641 93l10 24"/></g>
+                       </svg><img class="prize-image" src="https://image.made-in-china.com/2f0j00jkNfYOTPEZqo/Good-Waterproof-IP67-Full-Touch-Screen-Smartwatch.jpg" alt="Smartwatch product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">Smartwatch</span></div>
+                    <div class="prize-item">
+                       <svg class="christmas-overlay" viewBox="0 0 800 244" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                         <g>
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <g transform="translate(800 0) scale(-1 1)">
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <path d="M232 17 C330 45 470 45 568 17" fill="none" stroke="#d6b36c" stroke-width="2" opacity=".9"/>
+                         <g stroke="#e8c57a" stroke-width="2" fill="none"><path d="M274 31v9 M318 38v9 M362 42v9 M406 42v9 M450 39v9 M494 33v9 M538 24v9"/></g>
+                         <g stroke="#f4d995" stroke-width="1"><path d="M270 40v4 M314 47v4 M358 51v4 M402 51v4 M446 48v4 M490 42v4 M534 33v4"/></g>
+                         <g>
+                           <circle cx="274" cy="48" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="318" cy="55" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="362" cy="59" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="406" cy="59" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="450" cy="56" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="494" cy="50" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="538" cy="41" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                         </g>
+                         <g stroke="#e2c37d" stroke-width="2"><path d="M128 54v10 M672 54v10 M177 80v9 M623 80v9"/></g>
+                         <g>
+                           <circle cx="128" cy="76" r="13" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M122 65h12v4h-12z" fill="#dcb76b"/>
+                           <circle cx="672" cy="76" r="13" fill="#c49a44" stroke="#f4dfa5" stroke-width="2"/>
+                           <path d="M666 65h12v4h-12z" fill="#edcf8b"/>
+                           <circle cx="177" cy="102" r="10" fill="#d6a64f" stroke="#f7e2ad" stroke-width="2"/>
+                           <path d="M172 92h10v4h-10z" fill="#f0d58f"/>
+                           <circle cx="623" cy="102" r="10" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M618 92h10v4h-10z" fill="#dcb76b"/>
+                         </g>
+                         <g fill="none" stroke="#8c623d" stroke-width="2" opacity=".95"><path d="M155 90c-10 10-10 22 0 31 10-9 10-21 0-31z M645 90c-10 10-10 22 0 31 10-9 10-21 0-31z"/><path d="M148 98l14 15 M151 93l10 24 M638 98l14 15 M641 93l10 24"/></g>
+                       </svg><img class="prize-image" src="https://www.apple.com/v/airpods/ag/images/overview/hero_endframe__calpooy4ucr6_large.jpg" alt="Apple AirPods product image" loading="lazy" decoding="async" draggable="false"><span class="prize-name">AirPods</span></div>
+                    <div class="prize-item">
+                       <svg class="christmas-overlay" viewBox="0 0 800 244" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                         <g>
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <g transform="translate(800 0) scale(-1 1)">
+                           <path class="pine-stem" d="M-12 8 C44 19 93 52 185 94 C220 110 239 120 266 132"/>
+                           <path class="pine-needle-dark" d="M14 13L2 -1 M29 20L18 1 M45 28L36 5 M62 37L54 13 M79 45L73 19 M96 54L92 28 M114 63L112 37 M132 72L134 45 M150 81L157 55 M169 88L180 64 M188 97L205 74 M31 20L25 41 M50 30L45 54 M70 40L66 66 M91 51L91 77 M112 62L116 88 M134 73L142 98 M156 83L170 107 M179 93L198 114 M202 103L224 122"/>
+                           <path class="pine-needle-mid" d="M9 11L-4 12 M24 18L11 31 M41 26L29 43 M59 35L48 53 M77 44L68 63 M96 53L91 73 M116 64L115 83 M137 74L143 92 M158 84L169 101 M180 94L197 109 M44 27L38 12 M64 38L61 21 M85 48L84 30 M106 59L110 40 M128 70L136 51 M151 81L165 61 M174 92L193 73"/>
+                           <path class="pine-needle-light" d="M21 17L10 3 M55 34L47 16 M88 49L83 29 M122 67L123 46 M154 82L164 61 M185 96L204 77 M40 25L29 42 M76 44L68 63 M111 62L111 82 M148 78L158 99 M181 94L198 113"/>
+                         </g>
+                         <path d="M232 17 C330 45 470 45 568 17" fill="none" stroke="#d6b36c" stroke-width="2" opacity=".9"/>
+                         <g stroke="#e8c57a" stroke-width="2" fill="none"><path d="M274 31v9 M318 38v9 M362 42v9 M406 42v9 M450 39v9 M494 33v9 M538 24v9"/></g>
+                         <g stroke="#f4d995" stroke-width="1"><path d="M270 40v4 M314 47v4 M358 51v4 M402 51v4 M446 48v4 M490 42v4 M534 33v4"/></g>
+                         <g>
+                           <circle cx="274" cy="48" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="318" cy="55" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="362" cy="59" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="406" cy="59" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="450" cy="56" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                           <circle cx="494" cy="50" r="5.5" fill="#f5d878" stroke="#fff1bf" stroke-width="1.5"/>
+                           <circle cx="538" cy="41" r="5.5" fill="#fff0af" stroke="#fff8dc" stroke-width="1.5"/>
+                         </g>
+                         <g stroke="#e2c37d" stroke-width="2"><path d="M128 54v10 M672 54v10 M177 80v9 M623 80v9"/></g>
+                         <g>
+                           <circle cx="128" cy="76" r="13" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M122 65h12v4h-12z" fill="#dcb76b"/>
+                           <circle cx="672" cy="76" r="13" fill="#c49a44" stroke="#f4dfa5" stroke-width="2"/>
+                           <path d="M666 65h12v4h-12z" fill="#edcf8b"/>
+                           <circle cx="177" cy="102" r="10" fill="#d6a64f" stroke="#f7e2ad" stroke-width="2"/>
+                           <path d="M172 92h10v4h-10z" fill="#f0d58f"/>
+                           <circle cx="623" cy="102" r="10" fill="#a91f37" stroke="#edcf8b" stroke-width="2"/>
+                           <path d="M618 92h10v4h-10z" fill="#dcb76b"/>
+                         </g>
+                         <g fill="none" stroke="#8c623d" stroke-width="2" opacity=".95"><path d="M155 90c-10 10-10 22 0 31 10-9 10-21 0-31z M645 90c-10 10-10 22 0 31 10-9 10-21 0-31z"/><path d="M148 98l14 15 M151 93l10 24 M638 98l14 15 M641 93l10 24"/></g>
+                       </svg>
                       <svg class="cash-prize-art" viewBox="0 0 320 170" role="img" aria-label="Professional cash reward voucher illustration" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                           <linearGradient id="cash-card-bg" x1="0" y1="0" x2="1" y2="1">
