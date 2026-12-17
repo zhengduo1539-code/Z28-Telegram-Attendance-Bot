@@ -294,11 +294,14 @@
      .prize-carousel:focus-visible{outline:2px solid #007fff;outline-offset:3px}
      .prize-carousel.is-dragging{cursor:grabbing}
      .prize-track{display:flex;width:100%;will-change:transform;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
-     .prize-item{box-sizing:border-box;flex:0 0 100%;width:100%;min-width:100%;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px;border:1px solid #e1edf8;border-radius:11px;background:linear-gradient(145deg,#fff,#f7fbff)}
-     .prize-image{display:block;width:100%;max-width:390px;height:170px;object-fit:contain;object-position:center;border-radius:7px;background:#fff;pointer-events:none}
-     .cash-prize-art{display:block;width:100%;max-width:310px;height:170px;pointer-events:none}
+     .prize-item{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;flex:0 0 100%;width:100%;min-width:100%;min-height:232px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:31px 12px 12px;border:1px solid #c9a45e;border-radius:11px;background:radial-gradient(circle at 9% 18%,rgba(226,190,105,.9) 0 3px,transparent 4px),radial-gradient(circle at 91% 18%,rgba(185,71,71,.95) 0 4px,transparent 5px),radial-gradient(circle at 17% 88%,rgba(226,190,105,.55) 0 2px,transparent 3px),radial-gradient(circle at 84% 86%,rgba(185,71,71,.65) 0 3px,transparent 4px),linear-gradient(135deg,#194a3a 0%,#10382d 53%,#7b2d3a 100%);box-shadow:inset 0 0 0 3px rgba(232,202,139,.2),0 5px 16px rgba(21,59,46,.12)}
+     .prize-item:before,.prize-item:after{position:absolute;top:5px;z-index:0;font-size:23px;line-height:1;opacity:.94;filter:drop-shadow(0 2px 2px rgba(0,0,0,.22));pointer-events:none}
+     .prize-item:before{content:"🎄";left:13px}
+     .prize-item:after{content:"🎄";right:13px}
+     .prize-image{position:relative;z-index:1;display:block;width:100%;max-width:390px;height:160px;object-fit:contain;object-position:center;padding:4px;border:1px solid rgba(218,190,128,.72);border-radius:7px;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.15);pointer-events:none}
+     .cash-prize-art{position:relative;z-index:1;display:block;width:100%;max-width:310px;height:160px;pointer-events:none}
      .cash-prize-art text{font-family:Arial,sans-serif}
-     .prize-name{color:#294d6a;font-size:10px;font-weight:800;line-height:1.35;text-align:center}
+     .prize-name{position:relative;z-index:1;color:#fff7e5;font-size:10px;font-weight:800;line-height:1.35;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.35)}
      .prize-carousel-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
      .prize-nav{width:27px;height:27px;flex:0 0 27px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid #d7e8f8;border-radius:50%;background:#fff;color:#0068cc;font-size:15px;line-height:1;cursor:pointer}
      .prize-nav:hover{background:#eaf4ff;border-color:#9fcdf8}
@@ -315,8 +318,12 @@
        .work-updates-subtitle{font-size:8px}
        .work-update-heading{font-size:11px}
        .work-update-description{font-size:8px}
-       .prize-item{min-height:190px;padding:10px}
-       .prize-image{height:142px}
+       .prize-item{min-height:202px;padding:27px 10px 9px}
+       .prize-item:before,.prize-item:after{top:4px;font-size:20px}
+       .prize-item:before{left:10px}
+       .prize-item:after{right:10px}
+       .prize-image{height:132px}
+       .cash-prize-art{height:132px}
        .prize-name{font-size:9px}
        .prize-carousel-controls{gap:8px;margin-top:8px}
      }
