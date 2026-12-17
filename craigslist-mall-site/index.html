@@ -342,6 +342,47 @@
      }
 
 
+    
+    /* Corporate navigation and mobile menu */
+    .nav{position:relative}
+    .navlinks{align-items:center;gap:clamp(16px,2vw,27px)}
+    .nav-group{display:contents}
+    .nav-group-label{display:none}
+    .nav-menu-link{display:inline-flex;align-items:center;gap:7px;color:#526b82;font-size:11px;font-weight:700;white-space:nowrap;transition:color .18s ease}
+    .nav-menu-link:hover{color:#0068cc}
+    .nav-menu-icon{display:none}
+    .nav-menu-arrow{font-size:10px;color:#8ba0b4;opacity:0;transform:translateY(2px);transition:opacity .18s ease,transform .18s ease}
+    .nav-menu-link:hover .nav-menu-arrow{opacity:1;transform:translateY(0)}
+    .nav-menu-link--home,.nav-menu-link--support{display:none}
+    .nav-menu-featured{display:none}
+    .mobile-toggle{align-items:center;justify-content:center;border:1px solid #d6e5f4;background:#fff;color:#23435f;border-radius:11px;width:44px;height:44px;box-shadow:0 4px 14px rgba(31,76,116,.06);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+    .mobile-toggle:hover{border-color:#9bc9f4;background:#f4f9ff;box-shadow:0 6px 18px rgba(0,104,204,.1)}
+    .menu-icon{width:19px;height:16px;display:flex;flex-direction:column;justify-content:space-between}
+    .menu-icon i{display:block;width:19px;height:2px;border-radius:2px;background:#1769a9;transition:transform .22s ease,opacity .18s ease,width .18s ease}
+    .menu-icon i:nth-child(2){width:14px;align-self:flex-end}
+    .mobile-toggle.is-open .menu-icon i:first-child{transform:translateY(7px) rotate(45deg)}
+    .mobile-toggle.is-open .menu-icon i:nth-child(2){opacity:0;width:0}
+    .mobile-toggle.is-open .menu-icon i:last-child{transform:translateY(-7px) rotate(-45deg)}
+    @media(max-width:720px){
+      .nav{height:70px}
+      .navlinks{display:none;position:absolute;top:calc(100% + 10px);right:0;left:auto;width:min(390px,calc(100vw - 32px));max-height:min(76vh,620px);overflow:auto;flex-direction:column;align-items:stretch;gap:0;padding:10px;background:rgba(255,255,255,.98);border:1px solid #dce9f8;border-radius:17px;box-shadow:0 24px 64px rgba(25,64,101,.18);backdrop-filter:blur(18px);z-index:30}
+      .navlinks.open{display:flex;animation:navMenuIn .2s ease-out both}
+      .nav-group{display:flex;flex-direction:column;gap:3px;padding:8px 5px}
+      .nav-group+.nav-group{margin-top:5px;padding-top:14px;border-top:1px solid #e7eff7}
+      .nav-group-label{display:block;padding:3px 10px 7px;color:#7a91a6;font-size:9px;font-weight:850;letter-spacing:1.35px}
+      .nav-menu-link,.nav-menu-link--home,.nav-menu-link--support{display:flex;align-items:center;gap:11px;padding:10px;border-radius:10px;color:#294a66;font-size:12px;font-weight:700;white-space:normal}
+      .nav-menu-link:hover{background:#f0f7ff;color:#0068cc}
+      .nav-menu-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:#edf6ff;color:#0068cc}
+      .nav-menu-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+      .nav-menu-arrow{margin-left:auto;opacity:.65;transform:none}
+      .nav-menu-featured{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 5px 4px;padding:13px 14px;border:1px solid #0068cc;border-radius:11px;background:linear-gradient(110deg,#007fff,#0068cc);color:#fff;box-shadow:0 8px 18px rgba(0,104,204,.17)}
+      .nav-menu-featured strong{display:block;font-size:12px;font-weight:800}
+      .nav-menu-featured small{display:block;margin-top:3px;color:rgba(255,255,255,.8);font-size:9px}
+      .nav-menu-featured-arrow{font-size:18px}
+      .mobile-toggle{display:flex;flex:0 0 44px}
+    }
+    @keyframes navMenuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+    @media(prefers-reduced-motion:reduce){.navlinks.open{animation:none}.menu-icon i{transition:none}}
   </style>
 </head>
 <body>
@@ -353,10 +394,49 @@
         <span class="brandtext"><strong>Craigslist Mall</strong><small>Information Centre</small></span>
       </a>
       <nav class="navlinks" id="navlinks" aria-label="Main navigation">
-        <a href="#overview">Overview</a><a href="#guides">Information</a><a href="contact.html">Contact and Support</a>
+        <div class="nav-group nav-group-primary">
+          <span class="nav-group-label">MAIN NAVIGATION</span>
+          <a class="nav-menu-link nav-menu-link--home" href="#home">
+            <span class="nav-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>
+            <span>Home</span><span class="nav-menu-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="nav-menu-link" href="#overview">
+            <span class="nav-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span>
+            <span>Overview</span><span class="nav-menu-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="nav-menu-link" href="#guides">
+            <span class="nav-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>
+            <span>Platform Information</span><span class="nav-menu-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="nav-menu-link" href="#marketplace-references">
+            <span class="nav-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h18l-1.5 12h-15zM8 8a4 4 0 0 1 8 0"/></svg></span>
+            <span>Explore Marketplaces</span><span class="nav-menu-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div class="nav-group nav-group-support">
+          <span class="nav-group-label">POLICIES &amp; SUPPORT</span>
+          <a class="nav-menu-link nav-menu-link--support" href="contact.html">
+            <span class="nav-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3v4h4v-6H4zm16 0h1v4h-4v-6h3zM17 19a5 5 0 0 1-5 2h-2"/></svg></span>
+            <span>Contact &amp; Support</span><span class="nav-menu-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="nav-menu-link nav-menu-link--support" href="terms.html">
+            <span class="nav-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg></span>
+            <span>Terms &amp; Conditions</span><span class="nav-menu-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="nav-menu-link nav-menu-link--support" href="privacy.html">
+            <span class="nav-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6zM9 12l2 2 4-4"/></svg></span>
+            <span>Privacy Policy</span><span class="nav-menu-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <a class="nav-menu-featured" href="#marketplace-references">
+          <span><strong>Explore Marketplaces</strong><small>Browse available shopping destinations</small></span>
+          <span class="nav-menu-featured-arrow" aria-hidden="true">↗</span>
+        </a>
       </nav>
-      <a class="nav-cta" href="contact.html">Contact Information <span aria-hidden="true">↗</span></a>
-      <button class="mobile-toggle" id="mobileToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <a class="nav-cta" href="contact.html">Contact &amp; Support <span aria-hidden="true">↗</span></a>
+      <button class="mobile-toggle" id="mobileToggle" type="button" aria-label="Open navigation" aria-controls="navlinks" aria-expanded="false">
+        <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
     </div>
   </header>
 
@@ -722,7 +802,36 @@
     </div>
   </footer>
   <script>
-    (function(){var b=document.getElementById("mobileToggle"),n=document.getElementById("navlinks");if(b&&n){b.addEventListener("click",function(){var open=n.classList.toggle("open");b.setAttribute("aria-expanded",String(open));b.setAttribute("aria-label",open?"Close navigation":"Open navigation");b.textContent=open?"×":"☰";});n.addEventListener("click",function(e){if(e.target.closest("a")){n.classList.remove("open");b.setAttribute("aria-expanded","false");b.setAttribute("aria-label","Open navigation");b.textContent="☰";}});}var y=document.getElementById("year");if(y)y.textContent=String(new Date().getFullYear());})();
+    (function(){
+      var button=document.getElementById("mobileToggle");
+      var menu=document.getElementById("navlinks");
+      function closeMenu(){
+        if(!button||!menu)return;
+        menu.classList.remove("open");
+        button.classList.remove("is-open");
+        button.setAttribute("aria-expanded","false");
+        button.setAttribute("aria-label","Open navigation");
+      }
+      if(button&&menu){
+        button.addEventListener("click",function(){
+          var open=menu.classList.toggle("open");
+          button.classList.toggle("is-open",open);
+          button.setAttribute("aria-expanded",String(open));
+          button.setAttribute("aria-label",open?"Close navigation":"Open navigation");
+        });
+        menu.addEventListener("click",function(event){
+          if(event.target.closest("a"))closeMenu();
+        });
+        document.addEventListener("click",function(event){
+          if(!menu.contains(event.target)&&!button.contains(event.target))closeMenu();
+        });
+        document.addEventListener("keydown",function(event){
+          if(event.key==="Escape")closeMenu();
+        });
+      }
+      var year=document.getElementById("year");
+      if(year)year.textContent=String(new Date().getFullYear());
+    })();
     (function(){
       var carousel=document.querySelector("[data-prize-carousel]");
       if(!carousel)return;
