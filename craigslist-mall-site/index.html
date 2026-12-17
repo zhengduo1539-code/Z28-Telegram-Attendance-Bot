@@ -631,6 +631,12 @@
         box-shadow:0 9px 20px rgba(0,104,204,.2);
       }
     }
+
+
+    /* Avoid duplicate marketplace entries in the mobile menu */
+    @media(max-width:720px){
+      .nav-group-primary .nav-menu-link[href="#marketplace-references"]{display:none!important}
+    }
 </style>
 </head>
 <body>
