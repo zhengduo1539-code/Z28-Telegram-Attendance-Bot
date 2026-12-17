@@ -662,6 +662,72 @@
         max-height:40px;
       }
     }
+
+
+    /* Craigslist official contact details card */
+    .official-contact-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin:14px 0;
+    }
+    .official-contact-field{
+      min-width:0;
+      padding:13px 14px;
+      border:1px solid #dce9f5;
+      border-radius:10px;
+      background:#fff;
+    }
+    .official-contact-field span{
+      display:block;
+      margin-bottom:6px;
+      color:#607f98;
+      font-size:9px;
+      font-weight:800;
+      letter-spacing:1px;
+      text-transform:uppercase;
+    }
+    .official-contact-field strong,.official-contact-field a{
+      display:block;
+      color:#214966;
+      font-size:12px;
+      font-weight:750;
+      line-height:1.65;
+      overflow-wrap:anywhere;
+    }
+    .official-contact-field a,.official-contact-link{
+      color:#0068cc;
+      text-decoration:underline;
+      text-decoration-color:#b6d7f3;
+      text-underline-offset:3px;
+    }
+    .official-contact-field small{
+      display:block;
+      margin-top:5px;
+      color:#8094a6;
+      font-size:10px;
+      line-height:1.6;
+    }
+    .official-contact-form{margin:14px 0 8px!important}
+    .official-contact-disclaimer{
+      padding:12px 14px;
+      border-left:3px solid #007fff;
+      border-radius:0 8px 8px 0;
+      background:#eef6ff;
+      color:#4e6b84!important;
+    }
+    .official-contact-sources{
+      margin-top:10px!important;
+      color:#8094a6!important;
+      font-size:10px!important;
+      line-height:1.8!important;
+    }
+    @media(max-width:720px){
+      .official-contact-grid{grid-template-columns:1fr;gap:8px}
+      .official-contact-field{padding:12px}
+      .official-contact-field strong,.official-contact-field a{font-size:12px}
+      .official-contact-disclaimer{padding:11px 12px}
+    }
 </style>
 </head>
 <body>
@@ -1091,6 +1157,46 @@
               <p>Members should review the company's written terms regarding the protection of members' funds and compensation for verified financial losses.</p>
               <p><strong>5. Compliance with Work Instructions</strong></p>
               <p>Members must perform part-time tasks strictly according to the instructions provided by their assigned instructors. Violations of the workgroup rules may result in removal from the workgroup. Serious violations may result in immediate termination of membership.</p>
+            </div>
+          </details>
+          <details class="info-item" id="craigslist-official-contact">
+            <summary><span class="info-index">08</span><span class="info-title">Craigslist, Inc. — Official Contact Information</span><span class="info-chevron" aria-hidden="true">›</span></summary>
+            <div class="info-item-content official-contact-content">
+              <p>The following contact details are published for <strong>Craigslist, Inc.</strong> in its mobile app developer listing and official website policies. They are provided as a reference for visitors who wish to contact Craigslist directly.</p>
+              <div class="official-contact-grid">
+                <div class="official-contact-field">
+                  <span>Company</span>
+                  <strong>Craigslist, Inc.</strong>
+                </div>
+                <div class="official-contact-field">
+                  <span>Developer Contact Address</span>
+                  <strong>222 Sutter St, Floor 9, San Francisco, CA 94108, United States</strong>
+                  <small>Address displayed in the official Google Play developer listing.</small>
+                </div>
+                <div class="official-contact-field">
+                  <span>App Support Email</span>
+                  <a href="mailto:help@craigslist.org">help@craigslist.org</a>
+                  <small>Support email shown in the Craigslist mobile app listing.</small>
+                </div>
+                <div class="official-contact-field">
+                  <span>Phone</span>
+                  <a href="tel:+14153995274">+1 415-399-5274</a>
+                  <small>Telephone number shown in the official Google Play developer listing.</small>
+                </div>
+                <div class="official-contact-field">
+                  <span>Privacy Inquiries</span>
+                  <a href="mailto:privacy@craigslist.org">privacy@craigslist.org</a>
+                  <small>For questions about Craigslist's privacy policy and practices.</small>
+                </div>
+                <div class="official-contact-field">
+                  <span>California Privacy Requests</span>
+                  <a href="mailto:ccpa@craigslist.org">ccpa@craigslist.org</a>
+                  <small>For applicable California privacy requests, as described in Craigslist's Privacy Policy.</small>
+                </div>
+              </div>
+              <p class="official-contact-form">For other support topics, use the <a class="official-contact-link" href="https://www.craigslist.org/contact" target="_blank" rel="noopener noreferrer">Craigslist Official Contact Form</a>.</p>
+              <p class="official-contact-disclaimer"><strong>Important:</strong> These contact details belong to Craigslist, Inc. They are not the address, email, or telephone number of Craigslist Mall. Craigslist Mall is a separate website and does not claim to represent or be affiliated with Craigslist, Inc.</p>
+              <p class="official-contact-sources">Official references: <a class="official-contact-link" href="https://play.google.com/store/apps/details?id=org.craigslist.CraigslistMobile" target="_blank" rel="noopener noreferrer">Craigslist mobile app developer listing</a> · <a class="official-contact-link" href="https://www.craigslist.org/about/privacy.policy" target="_blank" rel="noopener noreferrer">Craigslist Privacy Policy</a> · <a class="official-contact-link" href="https://www.craigslist.org/contact" target="_blank" rel="noopener noreferrer">Craigslist Contact Form</a>.</p>
             </div>
           </details>
           
