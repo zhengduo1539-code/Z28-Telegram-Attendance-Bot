@@ -821,6 +821,81 @@
       .marketplace-brand-card,.marketplace-brand-card .marketplace-visit{transition:none!important}
     }
 
+
+    /* Christmas Lucky Draw event summary and details link */
+    .prize-event-summary{
+      margin-top:13px;
+      padding:13px 14px 14px;
+      border:1px solid #d7e8f8;
+      border-radius:11px;
+      background:linear-gradient(145deg,#fff 0%,#f2f8ff 100%);
+    }
+    .prize-event-stats{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:9px;
+      padding-bottom:11px;
+      border-bottom:1px solid #e2edf7;
+    }
+    .prize-event-stats div{min-width:0}
+    .prize-event-stats span{
+      display:block;
+      color:#7b91a5;
+      font-size:7px;
+      font-weight:850;
+      letter-spacing:.85px;
+      line-height:1.5;
+    }
+    .prize-event-stats strong{
+      display:block;
+      margin-top:4px;
+      color:#28516f;
+      font-size:9px;
+      font-weight:850;
+      line-height:1.45;
+    }
+    .prize-event-summary p{
+      margin:10px 0 11px;
+      color:#617b92;
+      font-size:9px;
+      line-height:1.7;
+    }
+    .prize-details-link{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      min-height:34px;
+      padding:9px 13px;
+      border:1px solid #0068cc;
+      border-radius:7px;
+      background:#007fff;
+      color:#fff;
+      font-size:9px;
+      font-weight:850;
+      letter-spacing:.65px;
+      transition:background .2s,border-color .2s,transform .2s,box-shadow .2s;
+      box-shadow:0 7px 16px rgba(0,127,255,.14);
+    }
+    .prize-details-link:hover{
+      transform:translateY(-2px);
+      border-color:#005bb6;
+      background:#0068cc;
+      box-shadow:0 10px 20px rgba(0,104,204,.18);
+    }
+    .prize-details-link svg{
+      width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+    }
+    @media(max-width:720px){
+      .prize-event-summary{margin-top:10px;padding:11px 10px 12px}
+      .prize-event-stats{gap:6px}
+      .prize-event-stats span{font-size:6px;letter-spacing:.45px}
+      .prize-event-stats strong{font-size:8px;overflow-wrap:anywhere}
+      .prize-event-summary p{font-size:8px}
+      .prize-details-link{min-height:33px;font-size:8px}
+    }
+    @media(prefers-reduced-motion:reduce){.prize-details-link{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -1099,6 +1174,15 @@
                 </div>
                 <p class="prize-image-note">Product images are shown for visual reference. Actual prize models and details are subject to the event rules.</p>
                 <div class="prize-qualification">Open to eligible regular members who meet the event participation guidelines. Full event dates, rules, and prize details apply.</div>
+                <div class="prize-event-summary" aria-label="Christmas Lucky Draw key information">
+                  <div class="prize-event-stats">
+                    <div><span>PROGRAM PERIOD</span><strong>01–31 DEC 2026</strong></div>
+                    <div><span>TOTAL WINNERS</span><strong>100</strong></div>
+                    <div><span>RESULTS ANNOUNCED</span><strong>01 JAN 2027 · 6:00 PM</strong></div>
+                  </div>
+                  <p>Review the eligibility requirements, participation steps, prize details, selection process and claiming procedures before taking part.</p>
+                  <a class="prize-details-link" href="christmas-lucky-draw.html">VIEW PROGRAM DETAILS <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9M8 3l5 5-5 5"/></svg></a>
+                </div>
               </div>
             </div>
           </div>
