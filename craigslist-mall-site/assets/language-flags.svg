@@ -25,5 +25,11 @@
       <circle cx="30" cy="15" r="7.2" fill="#0F47AF"/>
       <path d="M30 8.9l1.7 4.2 4.5.2-3.5 2.8 1.2 4.3-3.9-2.4-3.9 2.4 1.2-4.3-3.5-2.8 4.5-.2z" fill="#FCDD09"/>
     </symbol>
+    <symbol id="flag-sa" viewBox="0 0 60 30">
+      <rect width="60" height="30" fill="#006C35"/>
+      <text x="30" y="11.5" fill="#fff" font-family="Arial, sans-serif" font-size="4.1" font-weight="700" text-anchor="middle" direction="rtl">لا إله إلا الله محمد رسول الله</text>
+      <path d="M12 22.5H46" fill="none" stroke="#fff" stroke-width="1.15" stroke-linecap="round"/>
+      <path d="M45.2 22.5l2.2-1.5-.6 1.5.6 1.5z" fill="#fff"/>
+    </symbol>
   </defs>
 </svg>
