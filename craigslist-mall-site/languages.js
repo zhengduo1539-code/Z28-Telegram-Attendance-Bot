@@ -2,11 +2,11 @@
   "use strict";
 
   var LANGUAGES = [
-    ["en", "English"],
-    ["es", "Español"],
-    ["fr", "Français"],
-    ["am", "አማርኛ"],
-    ["om", "Afaan Oromoo"]
+    ["en", "English", "🇬🇧 English"],
+    ["es", "Español", "🇪🇸 Español (Spanish)"],
+    ["fr", "Français", "🇫🇷 Français (French)"],
+    ["am", "አማርኛ", "🇪🇹 አማርኛ (Amharic)"],
+    ["om", "Afaan Oromoo", "🇪🇹 Afaan Oromoo (Oromo)"]
   ];
 
   // Each row: original English, Spanish, French, Amharic, Afaan Oromo.
@@ -478,9 +478,9 @@
     LANGUAGES.forEach(function (item) {
       var option = document.createElement("option");
       option.value = item[0];
-      option.textContent = item[0].toUpperCase();
+      option.textContent = item[2];
       option.setAttribute("lang", item[0]);
-      option.setAttribute("aria-label", item[1]);
+      option.setAttribute("aria-label", item[2].replace(/^\\p{Extended_Pictographic}\\s*/u, ""));
       select.appendChild(option);
     });
 
@@ -496,10 +496,13 @@
     var style = document.createElement("style");
     style.textContent = [
       ".language-control{display:inline-flex;align-items:center;flex:0 0 auto;margin-left:8px;position:relative;z-index:25}",
-      ".language-control select{height:38px;min-width:64px;padding:0 25px 0 10px;border:1px solid var(--line,#dce8f4);border-radius:7px;background:#fff;color:var(--ink,#20394f);font:750 11px/1 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;letter-spacing:.35px;cursor:pointer}",
+      ".language-control select{height:40px;width:178px;max-width:100%;padding:0 26px 0 10px;border:1px solid var(--line,#dce8f4);border-radius:8px;background:#fff;color:var(--ink,#20394f);font:700 11px/1.2 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;letter-spacing:0;cursor:pointer;white-space:nowrap}",
       ".language-control select:hover{border-color:var(--brand-primary,#007fff)}",
       ".language-control select:focus-visible{outline:2px solid var(--brand-primary,#007fff);outline-offset:3px}",
-      "@media(max-width:720px){.language-control{margin-left:7px}.language-control select{height:36px;min-width:60px;padding-left:8px}}"
+      ".language-control select option{font:600 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:7px}",
+      "@media(max-width:900px){.language-control select{width:164px}}",
+      "@media(max-width:720px){header .nav{gap:8px}.language-control{margin-left:0}.language-control select{height:36px;width:140px;padding:0 20px 0 7px;font-size:10px}.brand{gap:8px}.brandmark{width:34px;height:34px}.brandtext strong{font-size:12px}.brandtext small{font-size:8px;letter-spacing:1px}}",
+      "@media(max-width:380px){header .shell{width:calc(100% - 20px)}header .nav{gap:6px}.brandtext small{display:none}.language-control select{width:132px;font-size:9px;padding-left:6px}.mobile-toggle{width:36px;height:36px;flex:0 0 36px}}"
     ].join("");
     document.head.appendChild(style);
   }
