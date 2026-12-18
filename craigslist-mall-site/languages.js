@@ -2,11 +2,11 @@
   "use strict";
 
   var LANGUAGES = [
-    ["en", "English", "🇬🇧 English"],
-    ["es", "Español", "🇪🇸 Español (Spanish)"],
-    ["fr", "Français", "🇫🇷 Français (French)"],
-    ["am", "አማርኛ", "🇪🇹 አማርኛ (Amharic)"],
-    ["om", "Afaan Oromoo", "🇪🇹 Afaan Oromoo (Oromo)"]
+    ["en", "English", "English", "gb"],
+    ["es", "Español", "Español (Spanish)", "es"],
+    ["fr", "Français", "Français (French)", "fr"],
+    ["am", "አማርኛ", "አማርኛ (Amharic)", "et"],
+    ["om", "Afaan Oromoo", "Afaan Oromoo (Oromo)", "et"]
   ];
 
   // Each row: original English, Spanish, French, Amharic, Afaan Oromo.
@@ -439,8 +439,6 @@
     document.documentElement.lang = language;
     walkText(language);
     translateAttributes(language);
-    var picker = document.getElementById("siteLanguageSelect");
-    if (picker && picker.value !== language) picker.value = language;
     document.documentElement.setAttribute("data-site-language", language);
   }
 
@@ -461,49 +459,185 @@
     }
   }
 
+  function createFlag(countryCode) {
+    var namespace = "http://www.w3.org/2000/svg";
+    var flag = document.createElementNS(namespace, "svg");
+    var viewBox = (countryCode === "gb" || countryCode === "et") ? "0 0 60 30" : "0 0 60 40";
+    flag.setAttribute("viewBox", viewBox);
+    flag.setAttribute("class", "language-flag-svg");
+    flag.setAttribute("aria-hidden", "true");
+
+    var use = document.createElementNS(namespace, "use");
+    var source = "/assets/language-flags.svg#flag-" + countryCode;
+    use.setAttribute("href", source);
+    use.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", source);
+    flag.appendChild(use);
+    return flag;
+  }
+
   function addLanguagePicker() {
-    if (document.getElementById("siteLanguageSelect")) return;
+    if (document.getElementById("siteLanguagePicker")) return;
     var nav = document.querySelector("header .nav");
     if (!nav) return;
 
-    var wrapper = document.createElement("label");
+    var wrapper = document.createElement("div");
+    wrapper.id = "siteLanguagePicker";
     wrapper.className = "language-control";
+    wrapper.setAttribute("data-no-translate", "");
     wrapper.setAttribute("aria-label", "Select website language");
 
-    var select = document.createElement("select");
-    select.id = "siteLanguageSelect";
-    select.setAttribute("aria-label", "Select website language");
-    select.setAttribute("title", "Select website language");
+    var trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "language-trigger";
+    trigger.setAttribute("aria-haspopup", "menu");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-controls", "siteLanguageMenu");
+
+    var selectedFlag = document.createElement("span");
+    selectedFlag.className = "language-current-flag";
+    var selectedName = document.createElement("span");
+    selectedName.className = "language-current-name";
+    var chevron = document.createElement("span");
+    chevron.className = "language-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    trigger.appendChild(selectedFlag);
+    trigger.appendChild(selectedName);
+    trigger.appendChild(chevron);
+
+    var menu = document.createElement("div");
+    menu.id = "siteLanguageMenu";
+    menu.className = "language-menu";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", "Choose a language");
+    menu.hidden = true;
+
+    var optionButtons = [];
+    var selectedLanguage = readSavedLanguage();
+
+    function getLanguage(code) {
+      for (var i = 0; i < LANGUAGES.length; i += 1) {
+        if (LANGUAGES[i][0] === code) return LANGUAGES[i];
+      }
+      return LANGUAGES[0];
+    }
+
+    function updateSelected(code) {
+      var item = getLanguage(code);
+      selectedFlag.textContent = "";
+      selectedFlag.appendChild(createFlag(item[3]));
+      selectedName.textContent = item[2];
+      trigger.setAttribute("aria-label", "Select website language. Current language: " + item[1]);
+      trigger.setAttribute("title", "Current language: " + item[1]);
+      optionButtons.forEach(function (option) {
+        var isSelected = option.getAttribute("data-language") === item[0];
+        option.setAttribute("aria-checked", isSelected ? "true" : "false");
+      });
+    }
+
+    function closeMenu(restoreFocus) {
+      menu.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      if (restoreFocus) trigger.focus();
+    }
+
+    function openMenu() {
+      menu.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+      var active = optionButtons.find(function (option) {
+        return option.getAttribute("data-language") === selectedLanguage;
+      });
+      (active || optionButtons[0]).focus();
+    }
 
     LANGUAGES.forEach(function (item) {
-      var option = document.createElement("option");
-      option.value = item[0];
-      option.textContent = item[2];
-      option.setAttribute("lang", item[0]);
-      option.setAttribute("aria-label", item[1]);
-      select.appendChild(option);
+      var option = document.createElement("button");
+      option.type = "button";
+      option.className = "language-option";
+      option.setAttribute("role", "menuitemradio");
+      option.setAttribute("data-language", item[0]);
+      option.setAttribute("aria-label", item[2]);
+      option.setAttribute("aria-checked", item[0] === selectedLanguage ? "true" : "false");
+      option.tabIndex = -1;
+      option.appendChild(createFlag(item[3]));
+
+      var name = document.createElement("span");
+      name.textContent = item[2];
+      option.appendChild(name);
+
+      option.addEventListener("click", function () {
+        selectedLanguage = item[0];
+        saveLanguage(selectedLanguage);
+        translatePage(selectedLanguage);
+        updateSelected(selectedLanguage);
+        closeMenu(true);
+      });
+      optionButtons.push(option);
+      menu.appendChild(option);
     });
 
-    select.addEventListener("change", function () {
-      var language = select.value;
-      saveLanguage(language);
-      translatePage(language);
+    trigger.addEventListener("click", function () {
+      if (menu.hidden) openMenu();
+      else closeMenu(false);
     });
 
-    wrapper.appendChild(select);
+    trigger.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        openMenu();
+      }
+    });
+
+    menu.addEventListener("keydown", function (event) {
+      var index = optionButtons.indexOf(document.activeElement);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu(true);
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        optionButtons[(index + 1 + optionButtons.length) % optionButtons.length].focus();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        optionButtons[(index - 1 + optionButtons.length) % optionButtons.length].focus();
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        optionButtons[0].focus();
+      } else if (event.key === "End") {
+        event.preventDefault();
+        optionButtons[optionButtons.length - 1].focus();
+      }
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!wrapper.contains(event.target) && !menu.hidden) closeMenu(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !menu.hidden) closeMenu(true);
+    });
+
+    wrapper.appendChild(trigger);
+    wrapper.appendChild(menu);
     nav.appendChild(wrapper);
+    updateSelected(selectedLanguage);
 
     var style = document.createElement("style");
     style.textContent = [
-      ".language-control{display:inline-flex;align-items:center;flex:0 0 auto;margin-left:8px;position:relative;z-index:25}",
-      ".language-control select{height:40px;width:178px;max-width:100%;padding:0 26px 0 10px;border:1px solid var(--line,#dce8f4);border-radius:8px;background:#fff;color:var(--ink,#20394f);font:700 11px/1.2 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;letter-spacing:0;cursor:pointer;white-space:nowrap}",
-      ".language-control select:hover{border-color:var(--brand-primary,#007fff)}",
-      ".language-control select:focus-visible{outline:2px solid var(--brand-primary,#007fff);outline-offset:3px}",
-      ".language-control select option{font:600 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:7px}",
-      "@media(max-width:900px){.nav{gap:12px}.navlinks{gap:10px}.navlinks a{font-size:10px}.language-control select{width:145px}.nav-cta{padding:11px 12px}}",
-      "@media(max-width:720px){header .nav{gap:8px}.language-control{margin-left:0}.language-control select{height:36px;width:140px;padding:0 20px 0 7px;font-size:10px}.brand{gap:8px}.brandmark{width:34px;height:34px}.brandtext strong{font-size:12px}.brandtext small{font-size:8px;letter-spacing:1px}}",
+      ".language-control{display:inline-block;flex:0 0 auto;margin-left:8px;position:relative;z-index:120;width:178px}",
+      ".language-trigger{appearance:none;-webkit-appearance:none;display:flex;align-items:center;gap:9px;width:100%;height:40px;padding:0 10px;border:1px solid var(--line,#dce8f4);border-radius:8px;background:#fff;color:var(--ink,#20394f);font:700 11px/1.2 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;letter-spacing:0;cursor:pointer;text-align:left}",
+      ".language-trigger:hover{border-color:var(--brand-primary,#007fff)}",
+      ".language-trigger:focus-visible,.language-option:focus-visible{outline:2px solid var(--brand-primary,#007fff);outline-offset:2px}",
+      ".language-current-flag{display:flex;align-items:center;justify-content:center;width:24px;height:16px;flex:0 0 24px;overflow:hidden;border-radius:2px;box-shadow:0 0 0 1px rgba(18,39,65,.12)}",
+      ".language-flag-svg{display:block;width:24px;height:16px;flex:0 0 24px;overflow:hidden}",
+      ".language-current-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".language-chevron{width:7px;height:7px;flex:0 0 7px;margin:-4px 2px 0 0;border-right:1.5px solid #536b80;border-bottom:1.5px solid #536b80;transform:rotate(45deg)}",
+      ".language-menu{position:absolute;top:calc(100% + 7px);right:0;display:flex;flex-direction:column;gap:2px;width:100%;min-width:160px;padding:5px;border:1px solid var(--line,#dce8f4);border-radius:10px;background:#fff;box-shadow:0 12px 28px rgba(20,42,66,.16);z-index:1000}",
+      ".language-menu[hidden]{display:none}",
+      ".language-option{appearance:none;-webkit-appearance:none;display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:7px 8px;border:0;border-radius:6px;background:transparent;color:var(--ink,#20394f);font:600 11px/1.3 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:left;white-space:nowrap;cursor:pointer}",
+      ".language-option:hover,.language-option:focus-visible{background:#eff6ff}",
+      ".language-option[aria-checked='true']{background:#eaf3ff;color:#005bb5}",
+      "@media(max-width:900px){.nav{gap:12px}.navlinks{gap:10px}.navlinks a{font-size:10px}.language-control{width:145px}.nav-cta{padding:11px 12px}}",
+      "@media(max-width:720px){header .nav{gap:8px}.language-control{width:140px;margin-left:0}.language-trigger{height:36px;padding:0 7px;font-size:10px;gap:7px}.brand{gap:8px}.brandmark{width:34px;height:34px}.brandtext strong{font-size:12px}.brandtext small{font-size:8px;letter-spacing:1px}}",
       "@media(max-width:480px){header .back-link{display:none}}",
-      "@media(max-width:380px){header .shell{width:calc(100% - 20px)}header .nav{gap:4px}.brandtext small{display:none}.language-control select{width:124px;font-size:9px;padding-left:6px}.mobile-toggle{width:34px;height:34px;flex:0 0 34px}}"
+      "@media(max-width:380px){header .shell{width:calc(100% - 20px)}header .nav{gap:4px}.brandtext small{display:none}.language-control{width:124px}.language-trigger{font-size:9px;padding-left:6px;gap:6px}.mobile-toggle{width:34px;height:34px;flex:0 0 34px}}"
     ].join("");
     document.head.appendChild(style);
   }
