@@ -480,7 +480,7 @@
       option.value = item[0];
       option.textContent = item[2];
       option.setAttribute("lang", item[0]);
-      option.setAttribute("aria-label", item[2].replace(/^\\p{Extended_Pictographic}\\s*/u, ""));
+      option.setAttribute("aria-label", item[1]);
       select.appendChild(option);
     });
 
@@ -500,9 +500,10 @@
       ".language-control select:hover{border-color:var(--brand-primary,#007fff)}",
       ".language-control select:focus-visible{outline:2px solid var(--brand-primary,#007fff);outline-offset:3px}",
       ".language-control select option{font:600 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:7px}",
-      "@media(max-width:900px){.language-control select{width:164px}}",
+      "@media(max-width:900px){.nav{gap:12px}.navlinks{gap:10px}.navlinks a{font-size:10px}.language-control select{width:145px}.nav-cta{padding:11px 12px}}",
       "@media(max-width:720px){header .nav{gap:8px}.language-control{margin-left:0}.language-control select{height:36px;width:140px;padding:0 20px 0 7px;font-size:10px}.brand{gap:8px}.brandmark{width:34px;height:34px}.brandtext strong{font-size:12px}.brandtext small{font-size:8px;letter-spacing:1px}}",
-      "@media(max-width:380px){header .shell{width:calc(100% - 20px)}header .nav{gap:6px}.brandtext small{display:none}.language-control select{width:132px;font-size:9px;padding-left:6px}.mobile-toggle{width:36px;height:36px;flex:0 0 36px}}"
+      "@media(max-width:480px){header .back-link{display:none}}",
+      "@media(max-width:380px){header .shell{width:calc(100% - 20px)}header .nav{gap:4px}.brandtext small{display:none}.language-control select{width:124px;font-size:9px;padding-left:6px}.mobile-toggle{width:34px;height:34px;flex:0 0 34px}}"
     ].join("");
     document.head.appendChild(style);
   }
