@@ -731,6 +731,96 @@
 
     
 
+
+    /* Marketplace cards: clear, accessible visit actions */
+    .marketplace-heading{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      justify-content:flex-start;
+      gap:5px;
+      margin:0 3px 17px;
+    }
+    .marketplace-title{
+      color:#203f5a;
+      font-size:15px;
+      font-weight:750;
+      line-height:1.45;
+      letter-spacing:-.15px;
+    }
+    .marketplace-instruction{
+      color:#6b8297;
+      font-size:11px;
+      line-height:1.6;
+    }
+    .marketplace-brand-card{
+      min-height:116px;
+      gap:9px;
+      padding:14px 12px 13px;
+      cursor:pointer;
+      text-align:center;
+      background:linear-gradient(180deg,#fff 0%,#f8fbff 100%);
+      border-color:#e0eaf4;
+    }
+    .marketplace-brand-card:hover,
+    .marketplace-brand-card:focus-visible{
+      transform:translateY(-3px);
+      border-color:#83bfff;
+      box-shadow:0 13px 27px rgba(0,127,255,.12);
+    }
+    .marketplace-brand-card:active{transform:translateY(-1px)}
+    .marketplace-brand-card .marketplace-name{
+      color:#294862;
+      font-size:12px;
+      font-weight:800;
+      line-height:1.35;
+      letter-spacing:.05px;
+    }
+    .marketplace-brand-card .marketplace-visit{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      margin-top:1px;
+      padding:6px 9px;
+      border:1px solid #d7eaff;
+      border-radius:999px;
+      background:#edf6ff;
+      color:#0068cc;
+      font-size:8px;
+      font-weight:850;
+      line-height:1;
+      letter-spacing:.65px;
+      transition:background .2s,color .2s,border-color .2s;
+    }
+    .marketplace-brand-card .marketplace-visit svg{
+      display:block;
+      width:12px;
+      height:12px;
+      fill:none;
+      stroke:currentColor;
+      stroke-width:1.55;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .marketplace-brand-card:hover .marketplace-visit,
+    .marketplace-brand-card:focus-visible .marketplace-visit{
+      border-color:#007fff;
+      background:#007fff;
+      color:#fff;
+    }
+    @media(max-width:720px){
+      .marketplace-heading{gap:5px;margin-bottom:13px}
+      .marketplace-title{font-size:14px}
+      .marketplace-instruction{font-size:10px}
+      .marketplace-brand-card{min-height:108px;padding:12px 8px 11px;gap:8px}
+      .marketplace-brand-card .marketplace-name{font-size:11px}
+      .marketplace-brand-card .marketplace-visit{font-size:7px;padding:6px 8px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .marketplace-brand-card,.marketplace-brand-card .marketplace-visit{transition:none!important}
+    }
+
 </style>
 </head>
 <body>
@@ -1017,32 +1107,37 @@
       <div class="marketplace-section" id="marketplace-references" aria-label="Marketplace names and logos">
         <div class="marketplace-heading">
           <span class="marketplace-kicker">EXPLORE MARKETPLACES</span>
-          <span class="marketplace-title">Discover shopping destinations across different marketplaces.</span>
+          <span class="marketplace-title">Discover popular shopping destinations.</span>
+          <span class="marketplace-instruction">Select a marketplace below to visit its website.</span>
         </div>
         <div class="marketplace-strip">
-          <a class="marketplace-brand-card" href="https://www.amazon.eg" target="_blank" rel="noopener noreferrer" aria-label="Visit Amazon">
+          <a class="marketplace-brand-card" href="https://www.amazon.eg" target="_blank" rel="noopener noreferrer" aria-label="Visit Amazon website">
             <div class="marketplace-logo-frame amazon-logo">
               <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Amazon_2024.svg" alt="Amazon logo" loading="lazy" decoding="async">
             </div>
-            <span>Amazon</span>
+            <span class="marketplace-name">Amazon</span>
+            <span class="marketplace-visit" aria-hidden="true"><span>VISIT WEBSITE</span><svg viewBox="0 0 16 16" focusable="false"><path d="M9.5 2.5H13.5V6.5M13.2 2.8 7 9M12.5 9v3.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1H7"/></svg></span>
           </a>
           <a class="marketplace-brand-card" href="https://es.wikipedia.org/wiki/MercadoLibre" target="_blank" rel="noopener noreferrer" aria-label="View MercadoLibre information">
             <div class="marketplace-logo-frame mercado-logo">
               <img class="mercado-official-logo" src="https://http2.mlstatic.com/storage/pog-cm-admin/calm-assets/mercado-libre-thumbnail--1538x1510--87a4b37a.webp" alt="Mercado Libre official logo" loading="lazy" decoding="async" width="1538" height="1510">
             </div>
-            <span>MercadoLibre</span>
+            <span class="marketplace-name">MercadoLibre</span>
+            <span class="marketplace-visit" aria-hidden="true"><span>VIEW INFORMATION</span><svg viewBox="0 0 16 16" focusable="false"><path d="M9.5 2.5H13.5V6.5M13.2 2.8 7 9M12.5 9v3.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1H7"/></svg></span>
           </a>
-          <a class="marketplace-brand-card" href="https://www.aliexpress.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit AliExpress">
+          <a class="marketplace-brand-card" href="https://www.aliexpress.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit AliExpress website">
             <div class="marketplace-logo-frame aliexpress-logo">
               <img src="https://commons.wikimedia.org/wiki/Special:FilePath/AliExpress_2024.svg" alt="AliExpress logo" loading="lazy" decoding="async">
             </div>
-            <span>AliExpress</span>
+            <span class="marketplace-name">AliExpress</span>
+            <span class="marketplace-visit" aria-hidden="true"><span>VISIT WEBSITE</span><svg viewBox="0 0 16 16" focusable="false"><path d="M9.5 2.5H13.5V6.5M13.2 2.8 7 9M12.5 9v3.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1H7"/></svg></span>
           </a>
-          <a class="marketplace-brand-card" href="https://shein.com/onelink/3/3th57okqanwt?em_dc=cen&amp;ecrm_s=VjhYZTFZMENxUVU0UVhYabh6buMvx5FFu7dDn2Oax%2BIuuH91ji8WWFt891Vk94fnNBi9wXx9IUFKjllWGnLlTMM3fGpaKvBry%2B5xOW6hcdDiERn49PsgAMng%2BBKmIfQvx9VSALG2Gt5EgVV1Y949ZKY5BqmvOVO97dbaejLacM4%3D&amp;em_ti=M7485394033121190" target="_blank" rel="noopener noreferrer" aria-label="Visit SHEIN">
+          <a class="marketplace-brand-card" href="https://shein.com/onelink/3/3th57okqanwt?em_dc=cen&amp;ecrm_s=VjhYZTFZMENxUVU0UVhYabh6buMvx5FFu7dDn2Oax%2BIuuH91ji8WWFt891Vk94fnNBi9wXx9IUFKjllWGnLlTMM3fGpaKvBry%2B5xOW6hcdDiERn49PsgAMng%2BBKmIfQvx9VSALG2Gt5EgVV1Y949ZKY5BqmvOVO97dbaejLacM4%3D&amp;em_ti=M7485394033121190" target="_blank" rel="noopener noreferrer" aria-label="Visit SHEIN website">
             <div class="marketplace-logo-frame shein-logo">
               <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Shein-logo.png" alt="SHEIN logo" loading="lazy" decoding="async">
             </div>
-            <span>SHEIN</span>
+            <span class="marketplace-name">SHEIN</span>
+            <span class="marketplace-visit" aria-hidden="true"><span>VISIT WEBSITE</span><svg viewBox="0 0 16 16" focusable="false"><path d="M9.5 2.5H13.5V6.5M13.2 2.8 7 9M12.5 9v3.5a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1H7"/></svg></span>
           </a>
         </div>
         <p class="marketplace-disclaimer">Marketplace names and logos are the property of their respective owners and are displayed for identification only.</p>
