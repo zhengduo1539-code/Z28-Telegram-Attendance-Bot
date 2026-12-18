@@ -537,6 +537,9 @@
       selectedFlag.textContent = "";
       selectedFlag.appendChild(createFlag(item[3]));
       selectedName.textContent = item[2];
+      selectedName.setAttribute("dir", "auto");
+      trigger.setAttribute("lang", item[0]);
+      trigger.setAttribute("dir", item[0] === "ar" ? "rtl" : "ltr");
       trigger.setAttribute("aria-label", "Select website language. Current language: " + item[1]);
       trigger.setAttribute("title", "Current language: " + item[1]);
       optionButtons.forEach(function (option) {
@@ -566,6 +569,8 @@
       option.className = "language-option";
       option.setAttribute("role", "menuitemradio");
       option.setAttribute("data-language", item[0]);
+      option.setAttribute("lang", item[0]);
+      option.setAttribute("dir", item[0] === "ar" ? "rtl" : "ltr");
       option.setAttribute("aria-label", item[2]);
       option.setAttribute("aria-checked", item[0] === selectedLanguage ? "true" : "false");
       option.tabIndex = -1;
