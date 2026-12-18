@@ -40,8 +40,8 @@
     ["LATEST PRIZE ANNOUNCEMENTS","ÚLTIMOS ANUNCIOS DE PREMIOS","DERNIÈRES ANNONCES DE PRIX","የቅርብ ጊዜ የሽልማት ማስታወቂያዎች","BEKSISA BADHAASA HAARAA"],
     ["Prizes & Special Events","Premios y eventos especiales","Prix et événements spéciaux","ሽልማቶች እና ልዩ ዝግጅቶች","Badhaasa fi Sagantaalee Addaa"],
     ["Discover exciting rewards, special events and prize announcements.","Descubre recompensas atractivas, eventos especiales y anuncios de premios.","Découvrez des récompenses attrayantes, des événements spéciaux et les annonces de prix.","አስደሳች ሽልማቶችን፣ ልዩ ዝግጅቶችን እና የሽልማት ማስታወቂያዎችን ያግኙ።","Badhaasa hawwataa, sagantaalee addaa fi beeksisa badhaasaa baruuf daawwadhaa."],
-    ["Christmas Lucky Draw","Sorteo Navideño","Tirage au sort de Noël","የገና ዕጣ ሽልማት","Badhaasa Carraa Ayyaana Cuuphaa"],
-    ["Celebrate the Christmas holiday with our community and discover the prizes featured in this special event.","Celebra la Navidad con nuestra comunidad y descubre los premios de este evento especial.","Célébrez Noël avec notre communauté et découvrez les prix proposés lors de cet événement spécial.","የገናን በዓል ከማህበረሰባችን ጋር ያክብሩ እና በዚህ ልዩ ዝግጅት የቀረቡትን ሽልማቶች ይመልከቱ።","Ayyaana Cuuphaa hawaasa keenya waliin kabajaa; badhaasa sagantaa addaa kana keessatti dhiyaate daawwadhaa."],
+    ["Christmas Lucky Draw","Sorteo Navideño","Tirage au sort de Noël","የገና ዕጣ ሽልማት","Badhaasa Carraa Ayyaana Qillee"],
+    ["Celebrate the Christmas holiday with our community and discover the prizes featured in this special event.","Celebra la Navidad con nuestra comunidad y descubre los premios de este evento especial.","Célébrez Noël avec notre communauté et découvrez les prix proposés lors de cet événement spécial.","የገናን በዓል ከማህበረሰባችን ጋር ያክብሩ እና በዚህ ልዩ ዝግጅት የቀረቡትን ሽልማቶች ይመልከቱ።","Ayyaana Qillee hawaasa keenya waliin kabajaa; badhaasa sagantaa addaa kana keessatti dhiyaate daawwadhaa."],
     ["SPECIAL REWARD","RECOMPENSA ESPECIAL","RÉCOMPENSE SPÉCIALE","ልዩ ሽልማት","BADHAASA ADDAA"],
     ["CASH PRIZE","PREMIO EN EFECTIVO","PRIX EN ESPÈCES","የገንዘብ ሽልማት","BADHAASA MAALLAQAA"],
     ["Cash Prizes","Premios en efectivo","Prix en espèces","የገንዘብ ሽልማቶች","Badhaasa Maallaqaa"],
@@ -160,7 +160,7 @@
     ["Data Protection","Protección de datos","Protection des données","የመረጃ ጥበቃ","Eegumsa Odeeffannoo"],
     ["Reasonable measures should be taken to protect personal information against unauthorized access, use, or disclosure.","Deben adoptarse medidas razonables para proteger la información personal frente al acceso, uso o divulgación no autorizados.","Des mesures raisonnables doivent être prises pour protéger les renseignements personnels contre tout accès, utilisation ou divulgation non autorisés.","የግል መረጃን ካልተፈቀደ መዳረሻ፣ አጠቃቀም ወይም መግለጫ ለመጠበቅ ተገቢ እርምጃዎች መወሰድ አለባቸው።","Odeeffannoo dhuunfaa seensa, fayyadama ykn ibsa hayyama hin qabne irraa eeguuf tarkaanfiin madaalawaan fudhatamuu qaba."],
 
-    ["Community Event / Christmas 2026","Evento comunitario / Navidad 2026","Événement communautaire / Noël 2026","የማህበረሰብ ዝግጅት / ገና 2026","Sagantaa Hawaasaa / Ayyaana Cuuphaa 2026"],
+    ["Community Event / Christmas 2026","Evento comunitario / Navidad 2026","Événement communautaire / Noël 2026","የማህበረሰብ ዝግጅት / ገና 2026","Sagantaa Hawaasaa / Ayyaana Qillee 2026"],
     ["Program Details — Terms, Conditions, and How to Participate. Please carefully review the program details, participation requirements, the selection process, and the procedures for claiming prizes.","Detalles del programa: términos, condiciones y cómo participar. Revisa atentamente los detalles del programa, los requisitos de participación, el proceso de selección y los procedimientos para reclamar los premios.","Détails du programme — Conditions et modalités de participation. Veuillez examiner attentivement les détails du programme, les conditions de participation, le processus de sélection et les modalités de réclamation des prix.","የፕሮግራሙ ዝርዝሮች — ውሎች፣ ሁኔታዎች እና እንዴት መሳተፍ እንደሚቻል። የፕሮግራሙን ዝርዝሮች፣ የተሳትፎ መስፈርቶችን፣ የምርጫ ሂደቱን እና ሽልማት የመቀበያ ሂደቶችን በጥንቃቄ ይመልከቱ።","Ibsa Sagantaa — Shuruutaa, Haala fi Akkaataa Hirmaannaa. Ibsa sagantaa, ulaagaalee hirmaannaa, adeemsa filannoo fi adeemsa badhaasa fudhachuu of eeggannoodhaan dubbisaa."],
     ["Program Period","Período del programa","Période du programme","የፕሮግራሙ ጊዜ","Yeroo Sagantaa"],
     ["Event participation window","Período de participación en el evento","Période de participation à l’événement","የዝግጅቱ የተሳትፎ ጊዜ","Yeroo Hirmaannaa Sagantichaa"],
@@ -179,7 +179,7 @@
     ["Prize Claiming and Delivery","Reclamación y entrega de premios","Réclamation et livraison des prix","ሽልማት መጠየቅ እና ማድረስ","Gaaffii fi Geessuu Badhaasaa"],
     ["Important Terms & Conditions","Términos y condiciones importantes","Conditions générales importantes","አስፈላጊ ውሎች እና ሁኔታዎች","Shuruutaa fi Haal-duree Barbaachisoo"],
     ["Official Program Details","Detalles oficiales del programa","Détails officiels du programme","የፕሮግራሙ ይፋዊ ዝርዝሮች","Ibsa Sagantaa Ofiisaa"],
-    ["The Christmas Lucky Draw is a seasonal community event hosted by","El Sorteo Navideño es un evento comunitario de temporada organizado por","Le tirage au sort de Noël est un événement communautaire saisonnier organisé par","የገና ዕጣ ሽልማት በወቅቱ የሚካሄድ በማህበረሰብ የተዘጋጀ ዝግጅት ነው፤ አዘጋጁ","Badhaasni carraa Ayyaana Cuuphaa sagantaa hawaasaa yeroo murtaa’e keessatti gaggeeffamu yoo ta’u, kan qopheesse"],
+    ["The Christmas Lucky Draw is a seasonal community event hosted by","El Sorteo Navideño es un evento comunitario de temporada organizado por","Le tirage au sort de Noël est un événement communautaire saisonnier organisé par","የገና ዕጣ ሽልማት በወቅቱ የሚካሄድ በማህበረሰብ የተዘጋጀ ዝግጅት ነው፤ አዘጋጁ","Badhaasni carraa Ayyaana Qillee sagantaa hawaasaa yeroo murtaa’e keessatti gaggeeffamu yoo ta’u, kan qopheesse"],
     ["Program Period:","Período del programa:","Période du programme :","የፕሮግራሙ ጊዜ፦","Yeroo Sagantaa:"],
     ["December 1, 2026 to December 31, 2026.","Del 1 de diciembre de 2026 al 31 de diciembre de 2026.","Du 1er décembre 2026 au 31 décembre 2026.","ከዲሴምበር 1፣ 2026 እስከ ዲሴምበር 31፣ 2026።","Muddee 1, 2026 irraa hanga Muddee 31, 2026."],
     ["Selection Date:","Fecha de selección:","Date de sélection :","የምርጫ ቀን፦","Guyyaa Filannoo:"],
@@ -247,7 +247,7 @@
     ["Open navigation","Abrir navegación","Ouvrir la navigation","ዳሰሳን ክፈት","Navigeeshii Bani"],
     ["Close navigation","Cerrar navegación","Fermer la navigation","ዳሰሳን ዝጋ","Navigeeshii Cufi"],
     ["Work opportunity and platform announcements","Anuncios de oportunidades laborales y de la plataforma","Annonces relatives aux opportunités de travail et à la plateforme","የሥራ እድሎች እና የመድረክ ማስታወቂያዎች","Beeksisa Carraa Hojii fi Waltajjii"],
-    ["Christmas Lucky Draw prize slideshow. Swipe or drag horizontally to browse prizes.","Presentación de diapositivas de los premios del Sorteo Navideño. Desliza o arrastra horizontalmente para ver los premios.","Diaporama des prix du tirage au sort de Noël. Faites glisser horizontalement pour parcourir les prix.","የገና ዕጣ ሽልማት ማሳያ። ሽልማቶቹን ለማየት በአግድም ያንሸራትቱ ወይም ይጎትቱ።","Agarsiisa suuraa badhaasa Ayyaana Cuuphaa. Badhaasota ilaaluuf gara bitaa ykn mirgaatti harkisaa."],
+    ["Christmas Lucky Draw prize slideshow. Swipe or drag horizontally to browse prizes.","Presentación de diapositivas de los premios del Sorteo Navideño. Desliza o arrastra horizontalmente para ver los premios.","Diaporama des prix du tirage au sort de Noël. Faites glisser horizontalement pour parcourir les prix.","የገና ዕጣ ሽልማት ማሳያ። ሽልማቶቹን ለማየት በአግድም ያንሸራትቱ ወይም ይጎትቱ።","Agarsiisa suuraa badhaasa Ayyaana Qillee. Badhaasota ilaaluuf gara bitaa ykn mirgaatti harkisaa."],
     ["iPhone 18 Pro Max product image","Imagen del producto iPhone 18 Pro Max","Image du produit iPhone 18 Pro Max","የiPhone 18 Pro Max ምርት ምስል","Suuraa Oomisha iPhone 18 Pro Max"],
     ["Samsung Smart TV product image","Imagen del televisor inteligente Samsung","Image du téléviseur intelligent Samsung","የSamsung Smart TV ምርት ምስል","Suuraa TV Smart Samsung"],
     ["Refrigerator product image","Imagen del refrigerador","Image du réfrigérateur","የማቀዝቀዣ ምርት ምስል","Suuraa Firijii"],
@@ -264,7 +264,7 @@
     ["Show prize 5","Mostrar premio 5","Afficher le prix 5","ሽልማት 5 አሳይ","Badhaasa 5 Agarsiisi"],
     ["Show prize 6","Mostrar premio 6","Afficher le prix 6","ሽልማት 6 አሳይ","Badhaasa 6 Agarsiisi"],
     ["Next prize","Premio siguiente","Prix suivant","ቀጣይ ሽልማት","Badhaasa Itti Aanu"],
-    ["Christmas Lucky Draw key information","Información clave del Sorteo Navideño","Informations clés sur le tirage au sort de Noël","የገና ዕጣ ሽልማት ቁልፍ መረጃ","Odeeffannoo Ijoo Badhaasa Carraa Ayyaana Cuuphaa"],
+    ["Christmas Lucky Draw key information","Información clave del Sorteo Navideño","Informations clés sur le tirage au sort de Noël","የገና ዕጣ ሽልማት ቁልፍ መረጃ","Odeeffannoo Ijoo Badhaasa Carraa Ayyaana Qillee"],
     ["Marketplace names and logos","Nombres y logotipos de los mercados","Noms et logos des plateformes de vente","የገበያ መድረኮች ስሞች እና አርማዎች","Maqaa fi Asxaa Gabaa"],
     ["Visit Amazon website","Visitar el sitio web de Amazon","Visiter le site Web d’Amazon","የAmazon ድረ ገጽን ይጎብኙ","Website Amazon Daawwadhaa"],
     ["Amazon logo","Logotipo de Amazon","Logo Amazon","የAmazon አርማ","Asxaa Amazon"],
@@ -283,9 +283,9 @@
     ["Contact and Support | Craigslist Mall","Contacto y asistencia | Craigslist Mall","Contact et assistance | Craigslist Mall","ያግኙን እና ድጋፍ | Craigslist Mall","Quunnamtii fi Deeggarsa | Craigslist Mall"],
     ["Privacy Policy | Craigslist Mall","Política de privacidad | Craigslist Mall","Politique de confidentialité | Craigslist Mall","የግላዊነት ፖሊሲ | Craigslist Mall","Imaammata Iccitii | Craigslist Mall"],
     ["Terms & Conditions | Craigslist Mall","Términos y condiciones | Craigslist Mall","Conditions générales | Craigslist Mall","ውሎች እና ሁኔታዎች | Craigslist Mall","Shuruutaa fi Haal-duree | Craigslist Mall"],
-    ["Christmas Lucky Draw | Craigslist Mall","Sorteo Navideño | Craigslist Mall","Tirage au sort de Noël | Craigslist Mall","የገና ዕጣ ሽልማት | Craigslist Mall","Badhaasa Carraa Ayyaana Cuuphaa | Craigslist Mall"],
+    ["Christmas Lucky Draw | Craigslist Mall","Sorteo Navideño | Craigslist Mall","Tirage au sort de Noël | Craigslist Mall","የገና ዕጣ ሽልማት | Craigslist Mall","Badhaasa Carraa Ayyaana Qillee | Craigslist Mall"],
     ["Craigslist Mall information centre: platform overview, marketplace references, participation guidance and website policies.","Centro de información de Craigslist Mall: descripción de la plataforma, referencias de mercados, orientación para participar y políticas del sitio web.","Centre d’information de Craigslist Mall : présentation de la plateforme, références de plateformes de vente, conseils de participation et politiques du site Web.","የCraigslist Mall የመረጃ ማዕከል፦ የመድረክ አጠቃላይ እይታ፣ የገበያ ማጣቀሻዎች፣ የተሳትፎ መመሪያ እና የድረ ገጽ ፖሊሲዎች።","Giddugala odeeffannoo Craigslist Mall: waliigala waltajjii, wabii gabaa, qajeelfama hirmaannaa fi imaammata website."],
-    ["Christmas Lucky Draw 2026 program details, eligibility requirements, prize information, winner selection and prize-claiming terms from Craigslist Mall.","Detalles del programa Sorteo Navideño 2026 de Craigslist Mall: requisitos de elegibilidad, información sobre premios, selección de ganadores y condiciones para reclamarlos.","Détails du programme Tirage au sort de Noël 2026 de Craigslist Mall : conditions d’admissibilité, informations sur les prix, sélection des gagnants et modalités de réclamation.","የCraigslist Mall የገና ዕጣ ሽልማት 2026 የፕሮግራም ዝርዝሮች፣ የብቁነት መስፈርቶች፣ የሽልማት መረጃ፣ የአሸናፊ ምርጫ እና የሽልማት መቀበያ ውሎች።","Ibsa sagantaa Badhaasa Carraa Ayyaana Cuuphaa 2026 Craigslist Mall, ulaagaalee, odeeffannoo badhaasaa, filannoo mo’attootaa fi haala badhaasa fudhachuu."],
+    ["Christmas Lucky Draw 2026 program details, eligibility requirements, prize information, winner selection and prize-claiming terms from Craigslist Mall.","Detalles del programa Sorteo Navideño 2026 de Craigslist Mall: requisitos de elegibilidad, información sobre premios, selección de ganadores y condiciones para reclamarlos.","Détails du programme Tirage au sort de Noël 2026 de Craigslist Mall : conditions d’admissibilité, informations sur les prix, sélection des gagnants et modalités de réclamation.","የCraigslist Mall የገና ዕጣ ሽልማት 2026 የፕሮግራም ዝርዝሮች፣ የብቁነት መስፈርቶች፣ የሽልማት መረጃ፣ የአሸናፊ ምርጫ እና የሽልማት መቀበያ ውሎች።","Ibsa sagantaa Badhaasa Carraa Ayyaana Qillee 2026 Craigslist Mall, ulaagaalee, odeeffannoo badhaasaa, filannoo mo’attootaa fi haala badhaasa fudhachuu."],
     ["Effective Date: March 2022","Fecha de entrada en vigor: marzo de 2022","Date d’entrée en vigueur : mars 2022","ተፈጻሚ የሆነበት ቀን፦ ማርች 2022","Guyyaa Hojiirra Oole: Bitootessa 2022"],
     ["Craigslist Mall. All rights reserved.","Craigslist Mall. Todos los derechos reservados.","Craigslist Mall. Tous droits réservés.","Craigslist Mall። መብቶቹ በሙሉ የተጠበቁ ናቸው።","Craigslist Mall. Mirgi hundi eegameera."],
     ["© 2026 Craigslist Mall. All rights reserved.","© 2026 Craigslist Mall. Todos los derechos reservados.","© 2026 Craigslist Mall. Tous droits réservés.","© 2026 Craigslist Mall። መብቶቹ በሙሉ የተጠበቁ ናቸው።","© 2026 Craigslist Mall. Mirgi hundi eegameera."],
@@ -302,6 +302,22 @@
     ["100","100","100","100","100"],
     ["Total","Total","Total","ጠቅላላ","Walumaagalatti"]
   ];
+
+
+  ROWS.push(
+    ["PLATFORM INFORMATION","INFORMACIÓN DE LA PLATAFORMA","INFORMATIONS SUR LA PLATEFORME","የመድረክ መረጃ","ODEEFFANNOO WALTTAJJII"],
+    ["ONBOARDING GUIDE","GUÍA DE INCORPORACIÓN","GUIDE DE PRISE EN MAIN","የመጀመሪያ አጠቃቀም መመሪያ","QAJEEFAMA JALQABAA"],
+    ["POLICIES & AGREEMENTS","POLÍTICAS Y ACUERDOS","POLITIQUES ET ACCORDS","ፖሊሲዎች እና ስምምነቶች","IMAAMMATA FI WALIIGALTEE"],
+    ["01 JAN 2027 · 6:00 PM","01 ENE 2027 · 6:00 p. m.","01 JANV. 2027 · 18 h 00","01 ጃንዋሪ 2027 · ከቀኑ 6:00","01 AMA 2027 · 6:00 galgala"],
+    ["Colourful shopping mall illustration featuring shopping bags, home appliances and everyday products","Ilustración colorida de un centro comercial con bolsas de compra, electrodomésticos y productos cotidianos","Illustration colorée d’un centre commercial avec des sacs de courses, des appareils ménagers et des produits du quotidien","የግዢ ቦርሳዎችን፣ የቤት መሣሪያዎችን እና ዕለታዊ ምርቶችን የያዘ ባለቀለም የገበያ ማዕከል ምስል","Fakkii mallii bittaa halluu qabu kan boorsaa bittaa, meeshaalee mana keessaa fi oomishaalee guyyaa guyyaa qabu"],
+    ["CRAIGSLIST MALL / CHRISTMAS LUCKY DRAW 2026","CRAIGSLIST MALL / SORTEO NAVIDEÑO 2026","CRAIGSLIST MALL / TIRAGE AU SORT DE NOËL 2026","CRAIGSLIST MALL / የገና ዕጣ ሽልማት 2026","CRAIGSLIST MALL / BADHAASA CARRAA AYYAANA QILLEE 2026"],
+    ["January 1, 2027.","1 de enero de 2027.","1er janvier 2027.","ጃንዋሪ 1፣ 2027።","Amajjii 1, 2027."],
+    ["72 hours (3 days)","72 horas (3 días)","72 heures (3 jours)","72 ሰዓታት (3 ቀናት)","Sa’aatii 72 (guyyaa 3)"],
+    ["72-hour","72 horas","72 heures","72 ሰዓት","Sa’aatii 72"],
+    ["Key event information","Información clave del evento","Informations clés sur l’événement","ቁልፍ የዝግጅት መረጃ","Odeeffannoo Ijoo Sagantichaa"],
+    ["Program contents","Contenido del programa","Contenu du programme","የፕሮግራሙ ይዘት","Qabiyyee Sagantaa"],
+    ["March 2022","marzo de 2022","mars 2022","ማርች 2022","Bitootessa 2022"]
+  );
 
   function normalize(value) {
     return String(value || "").replace(/\s+/g, " ").trim();
