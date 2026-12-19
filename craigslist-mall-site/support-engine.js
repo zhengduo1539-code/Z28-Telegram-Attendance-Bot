@@ -134,7 +134,7 @@
       "gaaffii", "guyyaa", "dhugaa", "amanachuu", "kuusaa", "hin",
       "danda", "jirtu", "keessan", "keenya", "eessa", "yoom", "maalif",
       "maaliif", "hojjeta", "barbaada", "barbaachisa", "badhaasni",
-      "badhaasa", "injifattoonni", "moou", "fa"
+      "badhaasa", "injifattoonni", "moou", "fa", "ajaja", "ramadama", "ramada", "daldaltoota", "maal"
     ];
     var spanishTerms = [
       "hola", "gracias", "por que", "porque", "como", "cuando", "donde",
