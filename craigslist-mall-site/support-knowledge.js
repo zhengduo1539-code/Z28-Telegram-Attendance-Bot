@@ -227,7 +227,7 @@
         id: "withdrawal_timing",
         priority: 99,
         patterns: {
-          en: ["how long does withdrawal take", "when will my withdrawal arrive", "how do i withdraw available funds", "what is the withdrawal processing time", "how long does a claim transfer take", "when can i withdraw my available balance"],
+          en: ["how long does withdrawal take", "when will my withdrawal arrive", "how do i withdraw available funds", "i cannot withdraw", "my withdrawal has not arrived", "what is the withdrawal processing time", "how long does a claim transfer take", "when can i withdraw my available balance"],
           es: ["cuanto tarda un retiro", "cuánto tarda un retiro", "cuando llega mi retiro", "cuándo llega mi retiro", "cuanto tarda la transferencia", "cuánto tarda la transferencia"],
           fr: ["combien de temps prend un retrait", "quand arrivera mon retrait", "quel est le delai de traitement du retrait", "quel est le délai de traitement du retrait", "quand puis je retirer mes fonds"],
           am: ["ገንዘብ ማውጣት ስንት ጊዜ ይወስዳል", "ገንዘቤ መቼ ይደርሳል", "የገንዘብ ማውጣት ሂደት ስንት ጊዜ ነው"],
@@ -314,7 +314,7 @@
         id: "refund_and_cancellation",
         priority: 97,
         patterns: {
-          en: ["what is the refund policy", "can i cancel an order", "how do i cancel a task", "can i get my money back", "what happens if i cancel a task", "are commissions refundable"],
+          en: ["what is the refund policy", "can i cancel an order", "how do i cancel a task", "can i get my money back", "can i get a refund", "what happens if i cancel a task", "are commissions refundable"],
           es: ["cual es la politica de reembolso", "cuál es la política de reembolso", "puedo cancelar un pedido", "como cancelo una tarea", "cómo cancelo una tarea", "puedo recuperar mi dinero"],
           fr: ["quelle est la politique de remboursement", "puis je annuler une commande", "comment annuler une tâche", "puis je récupérer mon argent"],
           am: ["የገንዘብ መመለስ ፖሊሲ ምንድን ነው", "ትዕዛዝ መሰረዝ እችላለሁ", "ተግባር እንዴት እሰርዛለሁ", "ገንዘቤን መመለስ እችላለሁ"],
@@ -413,7 +413,7 @@
           es: ["mall wealth", "tareas asignadas", "proceso de tareas", "modelo de emparejamiento", "comisiones"],
           fr: ["mall wealth", "tâches attribuées", "processus des tâches", "mise en correspondance des commandes", "commissions"],
           am: ["mall wealth", "የተመደቡ ተግባሮች", "የትዕዛዝ ማዛመድ", "ኮሚሽን"],
-          om: ["mall wealth", "hojii kenname", "ajaja walitti fiduu", "komishinii"],
+          om: ["mall wealth", "hojii kenname", "ajaja walitti fiduu"],
           ar: ["mall wealth", "المهام المعينة", "مطابقة الطلبات", "نسبة العمولة"]
         },
         answers: {
