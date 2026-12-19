@@ -438,13 +438,13 @@
       ]
     },
     "answers": {
-      "en": "The job information says that store owners pay a commission for completed tasks. It does not specify a fixed commission rate or amount.",
-      "es": "La información del trabajo indica que los propietarios de las tiendas pagan una comisión por las tareas completadas. No especifica una tasa ni un importe fijo de comisión.",
-      "fr": "Les informations sur le travail indiquent que les propriétaires de magasins versent une commission pour les tâches terminées. Aucun taux ni montant fixe de commission n’est précisé.",
-      "am": "በሥራው መረጃ መሠረት የመደብር ባለቤቶች ለተጠናቀቁ ተግባራት ኮሚሽን እንደሚከፍሉ ተገልጿል። የተወሰነ የኮሚሽን መጠን ወይም መጠነ-ገንዘብ አልተገለጸም።",
-      "om": "Odeeffannoon hojii abbootiin manneen daldalaa hojii xumurameef komishinii akka kaffalan ibsa. Reetiin ykn hammi komishinii murtaa’aan hin ibsamne.",
-      "ar": "تذكر معلومات العمل أن أصحاب المتاجر يدفعون عمولة مقابل المهام المكتملة. ولم يتم تحديد نسبة أو مبلغ ثابت للعمولة.",
-      "my": "အလုပ်အချက်အလက်အရ ပြီးမြောက်သော Task များအတွက် စတိုးဆိုင်ပိုင်ရှင်များက Commission ပေးကြောင်း ဖော်ပြထားပါသည်။ သတ်မှတ်ထားသော Commission Rate သို့မဟုတ် ပမာဏအတိအကျကို မဖော်ပြထားပါ။"
+      "en": "The job information says that store owners pay a daily commission for completed tasks. It does not specify a fixed commission rate or amount.",
+      "es": "La información del trabajo indica que los propietarios de las tiendas pagan una comisión diaria por las tareas completadas. No especifica una tasa ni un importe fijo de comisión.",
+      "fr": "Les informations sur le travail indiquent que les propriétaires de magasins versent une commission quotidienne pour les tâches terminées. Aucun taux ni montant fixe de commission n’est précisé.",
+      "am": "የሥራው መረጃ የመደብር ባለቤቶች ለተጠናቀቁ ተግባራት ዕለታዊ ኮሚሽን እንደሚከፍሉ ይገልጻል። የተወሰነ የኮሚሽን መጠን ወይም መጠነ-ገንዘብ አልተገለጸም።",
+      "om": "Odeeffannoon hojii abbootiin manneen daldalaa hojii xumurameef komishinii guyyaa guyyaa akka kaffalan ibsa. Reetiin ykn hammi komishinii murtaa’aan hin ibsamne.",
+      "ar": "تذكر معلومات العمل أن أصحاب المتاجر يدفعون عمولة يومية مقابل المهام المكتملة. ولم يتم تحديد نسبة أو مبلغ ثابت للعمولة.",
+      "my": "အလုပ်အချက်အလက်အရ ပြီးမြောက်သော Task များအတွက် စတိုးဆိုင်ပိုင်ရှင်များက နေ့စဉ် Commission ပေးကြောင်း ဖော်ပြထားပါသည်။ သတ်မှတ်ထားသော Commission Rate သို့မဟုတ် ပမာဏအတိအကျကို မဖော်ပြထားပါ။"
     }
   },
   {
@@ -3385,13 +3385,13 @@
       ]
     },
     "answers": {
-      "en": "The job information states that a regular daily salary is provided once you become an official employee. It does not specify the salary amount or the conditions for becoming an official employee.",
-      "es": "La información del trabajo indica que se proporciona un salario diario regular cuando pasas a ser empleado oficial. No especifica el importe del salario ni las condiciones para obtener esa condición.",
-      "fr": "Les informations sur le travail indiquent qu’un salaire journalier régulier est versé lorsque vous devenez employé officiel. Le montant du salaire et les conditions pour obtenir ce statut ne sont pas précisés.",
-      "am": "የሥራው መረጃ በይፋዊ ሠራተኛነት ሁኔታ ላይ ከደረሱ በኋላ መደበኛ የዕለት ደመወዝ እንደሚከፈል ይገልጻል። የደመወዙ መጠን እና ይህንን ሁኔታ ለማግኘት የሚያስፈልጉ መስፈርቶች አልተገለጹም።",
-      "om": "Odeeffannoon hojii akka jedhu, erga hojjetaa seera qabeessa taatanii booda mindaan guyyaa guyyaa idilee ni kennama. Hamma mindaa fi ulaagaaleen hojjetaa seera qabeessa ittiin taatan hin ibsamne.",
-      "ar": "تذكر معلومات العمل أنه يتم توفير راتب يومي منتظم بعد أن تصبح موظفًا رسميًا. ولم يتم تحديد مبلغ الراتب أو شروط الحصول على صفة الموظف الرسمي.",
-      "my": "အလုပ်အချက်အလက်အရ တရားဝင်ဝန်ထမ်းအဖြစ် ရောက်ရှိပြီးနောက် နေ့စဉ်ပုံမှန်လစာ ရရှိမည်ဟု ဖော်ပြထားပါသည်။ လစာပမာဏနှင့် တရားဝင်ဝန်ထမ်းဖြစ်ရန် လိုအပ်ချက်များကို မဖော်ပြထားပါ။"
+      "en": "The job information states that daily commissions are paid for completed tasks and that a regular daily salary is provided once you become an official employee. It does not specify the salary amount or the conditions for becoming an official employee.",
+      "es": "La información del trabajo indica que se pagan comisiones diarias por las tareas completadas y que se proporciona un salario diario regular cuando pasas a ser empleado oficial. No especifica el importe del salario ni las condiciones para obtener esa condición.",
+      "fr": "Les informations sur le travail indiquent que des commissions quotidiennes sont versées pour les tâches terminées et qu’un salaire journalier régulier est fourni lorsque vous devenez employé officiel. Le montant du salaire et les conditions pour obtenir ce statut ne sont pas précisés.",
+      "am": "የሥራው መረጃ ለተጠናቀቁ ተግባራት ዕለታዊ ኮሚሽን እንደሚከፈል እና ይፋዊ ሠራተኛ ከሆኑ በኋላ መደበኛ የዕለት ደመወዝ እንደሚሰጥ ይገልጻል። የደመወዙ መጠን እና ይፋዊ ሠራተኛ ለመሆን የሚያስፈልጉ መስፈርቶች አልተገለጹም።",
+      "om": "Odeeffannoon hojii akka jedhu, hojii xumurameef komishiniin guyyaa guyyaa kaffalama; erga hojjetaa seera qabeessa taatanii booda mindaan guyyaa guyyaa idilee ni kennama. Hamma mindaa fi ulaagaaleen hojjetaa seera qabeessa ittiin taatan hin ibsamne.",
+      "ar": "تذكر معلومات العمل أنه يتم دفع عمولات يومية مقابل المهام المكتملة، وأن راتبًا يوميًا منتظمًا يُ提供 بعد أن تصبح موظفًا رسميًا. ولم يتم تحديد مبلغ الراتب أو شروط الحصول على صفة الموظف الرسمي.",
+      "my": "အလုပ်အချက်အလက်အရ ပြီးမြောက်သော Task များအတွက် နေ့စဉ် Commission ရရှိပြီး တရားဝင်ဝန်ထမ်းအဖြစ် ရောက်ရှိပြီးနောက် နေ့စဉ်ပုံမှန်လစာကိုလည်း ရရှိမည်ဟု ဖော်ပြထားပါသည်။ လစာပမာဏနှင့် တရားဝင်ဝန်ထမ်းဖြစ်ရန် လိုအပ်ချက်များကို မဖော်ပြထားပါ။"
     }
   },
   {
@@ -3455,7 +3455,7 @@
     "repeated_deposit_questions": "You don't need to add funds for every task. An additional amount may be needed when an assigned order is higher than your available balance. Please review the amount and terms shown for that order before deciding.",
     "lucky_order_random_assignment": "A Lucky Order is an order our system assigns randomly during the task process. No one can predict in advance when one will appear. Check the order amount, requirements and commission displayed before deciding whether to proceed.",
     "task_assignment_source": "Merchants determine the tasks. You complete the assigned tasks through your work account by clicking the orders shown on the platform. The tasks are intended to help improve product visibility, sales conversion and quality.",
-    "commission_expectations": "The job information says that store owners pay a commission for completed tasks. It does not specify a fixed commission rate or amount.",
+    "commission_expectations": "The job information says that store owners pay a daily commission for completed tasks. It does not specify a fixed commission rate or amount.",
     "lucky_order_frequency": "Lucky Orders are assigned randomly. We can't say in advance how often one will appear for an individual member.",
     "deposit_and_initial_capital": "To get started, our Onboarding Guide says you need a mobile phone, internet access and a little initial capital. It does not specify a fixed amount. Check the order amount and any additional amount displayed before accepting a task.",
     "withdrawal_timing": "For available funds, we advise submitting a withdrawal on the same day. After claim confirmation, our stated processing time is around 5–10 minutes, or up to 30 minutes during busy periods. Your bank may take additional time to show the funds.",
@@ -3491,7 +3491,7 @@
     "lucky_order_random_assignment": "Un Pedido Lucky es un pedido que nuestro sistema asigna al azar durante el proceso de tareas. No se puede prever cuándo aparecerá. Revisa el importe, los requisitos y la comisión mostrada antes de continuar.",
     "task_assignment_source": "Los comerciantes determinan las tareas. Completas las tareas asignadas desde tu cuenta de trabajo haciendo clic en los pedidos que aparecen en la plataforma. Las tareas tienen como objetivo mejorar la visibilidad de los productos, la conversión de ventas y la calidad.",
     "commission_and_task_levels": "La información del trabajo no especifica niveles de tareas ni tasas fijas de comisión. Indica que completas pedidos de la plataforma desde tu cuenta de trabajo para ayudar a los comerciantes a mejorar la visibilidad de sus productos y sus ventas, y que los propietarios de las tiendas pagan una comisión por las tareas completadas.",
-    "commission_expectations": "La información del trabajo indica que los propietarios de las tiendas pagan una comisión por las tareas completadas. No especifica una tasa ni un importe fijo de comisión.",
+    "commission_expectations": "La información del trabajo indica que los propietarios de las tiendas pagan una comisión diaria por las tareas completadas. No especifica una tasa ni un importe fijo de comisión.",
     "operations_verification": "Ayudamos principalmente a los comerciantes a aumentar la visibilidad de sus productos y mejorar el rendimiento de sus ventas. Utilizas tu cuenta de trabajo para completar las tareas que aparecen en la plataforma y ayudar a mejorar la visibilidad de los productos, la conversión de ventas y la calidad. La descripción del trabajo indica que no necesitas comprar ni vender productos; completas las tareas haciendo clic en los pedidos que aparecen en la plataforma. Se indica que los propietarios de las tiendas pagan una comisión por las tareas completadas. El trabajo puede realizarse en línea desde un teléfono o una computadora y se describe como de tiempo parcial, con una dedicación relativamente reducida.",
     "lucky_order_frequency": "Los Pedidos Lucky se asignan al azar. No podemos anticipar con qué frecuencia aparecerán para cada miembro.",
     "withdrawal_problem": "Lamento que tengas problemas para retirar. Puede haber un pedido pendiente, saldo aún no disponible o una solicitud en proceso. Según nuestras reglas, un pedido no enviado en 24 horas puede congelarse y requerir revisión. No puedo ver tus transacciones personales desde este chat."
@@ -3502,7 +3502,7 @@
     "lucky_order_random_assignment": "Une commande Lucky est une commande attribuée au hasard par notre système pendant le processus de tâches. Personne ne peut prévoir quand elle apparaîtra. Vérifie le montant, les exigences et la commission avant de continuer.",
     "task_assignment_source": "Les commerçants déterminent les tâches. Vous effectuez les tâches attribuées depuis votre compte de travail en cliquant sur les commandes affichées sur la plateforme. Ces tâches visent à améliorer la visibilité des produits, la conversion des ventes et leur qualité.",
     "commission_and_task_levels": "Les informations sur le travail ne précisent ni niveaux de tâches ni taux de commission fixes. Elles indiquent que vous effectuez les commandes de la plateforme depuis votre compte de travail pour aider les commerçants à améliorer la visibilité de leurs produits et leurs ventes, et que les propriétaires de magasins versent une commission pour les tâches terminées.",
-    "commission_expectations": "Les informations sur le travail indiquent que les propriétaires de magasins versent une commission pour les tâches terminées. Aucun taux ni montant fixe de commission n’est précisé.",
+    "commission_expectations": "Les informations sur le travail indiquent que les propriétaires de magasins versent une commission quotidienne pour les tâches terminées. Aucun taux ni montant fixe de commission n’est précisé.",
     "operations_verification": "Nous aidons principalement les commerçants à accroître la visibilité de leurs produits et à améliorer leurs ventes. Vous utilisez votre compte de travail pour effectuer les tâches affichées sur la plateforme, afin d’améliorer la visibilité des produits, la conversion des ventes et leur qualité. La description du travail précise qu’il n’est pas nécessaire d’acheter ou de vendre des produits ; les tâches sont effectuées en cliquant sur les commandes affichées sur la plateforme. Il est indiqué que les propriétaires de magasins versent une commission pour les tâches terminées. Ce travail peut être effectué en ligne avec un téléphone ou un ordinateur et est présenté comme un emploi à temps partiel demandant relativement peu de temps.",
     "lucky_order_frequency": "Les commandes Lucky sont attribuées au hasard. Nous ne pouvons pas prévoir leur fréquence pour chaque membre.",
     "withdrawal_problem": "Je suis désolé que tu rencontres des difficultés de retrait. Une commande en attente, des fonds non disponibles ou une demande en cours peuvent en être la cause. Selon nos règles, une commande non soumise dans les 24 heures peut être gelée et nécessiter un examen. Je ne peux pas consulter tes transactions ici."
@@ -3513,7 +3513,7 @@
     "lucky_order_random_assignment": "Lucky Order በተግባር ሂደት ውስጥ በስርዓታችን በዘፈቀደ የሚመደብ ትዕዛዝ ነው። መቼ እንደሚመጣ አስቀድሞ ማወቅ አይቻልም። ከመቀጠልዎ በፊት የትዕዛዙን መጠን፣ መስፈርቶችና ኮሚሽን ይመልከቱ።",
     "task_assignment_source": "ተግባራቱን ነጋዴዎች ይወስናሉ። በመድረኩ ላይ የሚታዩትን ትዕዛዞች በመጫን ከሥራ መለያዎ የተመደቡትን ተግባራት ያጠናቅቃሉ። ተግባራቱ የምርት ታይነትን፣ የሽያጭ ልወጣን እና ጥራትን ለማሻሻል የታሰቡ ናቸው።",
     "commission_and_task_levels": "የሥራው መረጃ የተግባር ደረጃዎችን ወይም ቋሚ የኮሚሽን መጠኖችን አይገልጽም። በሥራ መለያዎ በኩል በመድረኩ ላይ ያሉ ትዕዛዞችን በማጠናቀቅ ነጋዴዎች የምርት ታይነትንና ሽያጭን እንዲያሻሽሉ እንደሚረዱ እና የመደብር ባለቤቶች ለተጠናቀቁ ተግባራት ኮሚሽን እንደሚከፍሉ ይገልጻል።",
-    "commission_expectations": "በሥራው መረጃ መሠረት የመደብር ባለቤቶች ለተጠናቀቁ ተግባራት ኮሚሽን እንደሚከፍሉ ተገልጿል። የተወሰነ የኮሚሽን መጠን ወይም መጠነ-ገንዘብ አልተገለጸም።",
+    "commission_expectations": "የሥራው መረጃ የመደብር ባለቤቶች ለተጠናቀቁ ተግባራት ዕለታዊ ኮሚሽን እንደሚከፍሉ ይገልጻል። የተወሰነ የኮሚሽን መጠን ወይም መጠነ-ገንዘብ አልተገለጸም።",
     "operations_verification": "በዋናነት ነጋዴዎች የምርቶቻቸውን ታይነት እንዲጨምሩ እና የሽያጭ አፈጻጸማቸውን እንዲያሻሽሉ እንረዳለን። በመድረኩ ላይ የሚታዩትን ተግባራት ለማጠናቀቅ የሥራ መለያዎን ይጠቀማሉ፤ ዓላማውም የምርት ታይነትን፣ የሽያጭ ልወጣን እና ጥራትን ማሻሻል ነው። በተሰጠው የሥራ መግለጫ መሠረት ምርቶችን መግዛት ወይም መሸጥ አያስፈልግም፤ በመድረኩ ላይ የሚታዩትን ትዕዛዞች በመጫን ተግባሮቹን ያከናውናሉ። ተግባሮች ሲጠናቀቁ የመደብር ባለቤቶች ኮሚሽን እንደሚከፍሉ ተገልጿል። ሥራውን በስልክ ወይም በኮምፒውተር በኦንላይን ማከናወን ይቻላል፤ የትርፍ ጊዜ ሥራ ሲሆን አነስተኛ ጊዜ እንደሚፈልግ ተገልጿል።",
     "lucky_order_frequency": "Lucky Orders በዘፈቀደ ይመደባሉ። ለእያንዳንዱ አባል ምን ያህል ጊዜ እንደሚመጡ አስቀድሞ ማረጋገጥ አንችልም።",
     "withdrawal_problem": "ገንዘብ ማውጣት ላይ ችግር ስላጋጠመዎት አዝናለሁ። ያልተጠናቀቀ ትዕዛዝ፣ ያልተዘጋጀ ቀሪ ሂሳብ ወይም በሂደት ላይ ያለ ጥያቄ ምክንያት ሊሆን ይችላል። በደንቦቻችን መሠረት በ24 ሰዓት ያልተላከ ትዕዛዝ ሊታገድ ይችላል። የግል ግብይትዎን ከዚህ ማየት አልችልም።"
@@ -3524,7 +3524,7 @@
     "lucky_order_random_assignment": "Lucky Order ajaja sirni keenya adeemsa hojii keessatti tasaan ramadu dha. Yoom akka dhufu dursee tilmaamuun hin danda’amu. Itti fufuuf murteessuu dura maallaqa, ulaagaalee fi komishinii agarsiifame ilaalaa.",
     "task_assignment_source": "Daldaltoonni hojiiwwan murteessu. Ajajoota platformii irratti mul’atan cuqaasuun account hojii keessanii irraa hojiiwwan ramadaman xumurtu. Hojiiwwan kun mul’achuu oomishaa, jijjiirama gurgurtaa fi qulqullina fooyyessuuf yaadaman.",
     "commission_and_task_levels": "Odeeffannoon hojii sadarkaa hojii ykn reetii komishinii murtaa’e hin ibsu. Account hojii keessan irraa ajajoota platformii xumuruun daldaltoonni mul’achuu oomishaa fi gurgurtaa akka fooyyessan gargaaruu, akkasumas abbootiin manneen daldalaa hojii xumurameef komishinii kaffaluu akka qaban ibsa.",
-    "commission_expectations": "Odeeffannoon hojii abbootiin manneen daldalaa hojii xumurameef komishinii akka kaffalan ibsa. Reetiin ykn hammi komishinii murtaa’aan hin ibsamne.",
+    "commission_expectations": "Odeeffannoon hojii abbootiin manneen daldalaa hojii xumurameef komishinii guyyaa guyyaa akka kaffalan ibsa. Reetiin ykn hammi komishinii murtaa’aan hin ibsamne.",
     "operations_verification": "Daldaltoonni oomisha isaanii caalaatti akka mul’atan fi gurgurtaan isaanii akka fooyya’u gargaaruun hojii keenya isa guddaa dha. Hojiiwwan platformii irratti mul’atan xumuruuf account hojii keessanii fayyadamtuu; kunis mul’achuu oomishaa, jijjiirama gurgurtaa fi qulqullina fooyyessuuf yaadame. Ibsi hojii kenname akka jedhu, oomisha bituun ykn gurguruun hin barbaachisu; ajajoota platformii irratti mul’atan cuqaasuun hojiiwwan xumurtu. Abbootiin manneen daldalaa hojii xumurameef komishinii akka kaffalan ibsameera. Hojii kana bilbila ykn kompiitara irratti online hojjechuun ni danda’ama; hojii yeroo muraasaa fi yeroo xiqqoo gaafatu jedhamee ibsameera.",
     "lucky_order_frequency": "Lucky Orders tasaan ramadamu. Miseensa tokkoof yeroo meeqa akka dhufu dursee ibsuu hin dandeenyu.",
     "withdrawal_problem": "Maallaqa baasuu irratti rakkoon isin mudachuu isaaf nan gadda. Ajajni hin xumuramne, maallaqni ammaaf baasuun hin danda’amne ykn gaaffiin adeemsa irra jiru sababii ta’uu danda’a. Seera keenya jalatti ajajni sa’aatii 24 keessatti hin ergamne ni cufamuu danda’a. Galmee dhuunfaa keessan as irraa ilaaluu hin danda’u."
@@ -3535,7 +3535,7 @@
     "lucky_order_random_assignment": "طلب Lucky هو طلب يعيّنه نظامنا عشوائيًا أثناء تنفيذ المهام. لا يمكن التنبؤ مسبقًا بموعد ظهوره. راجع مبلغ الطلب ومتطلباته والعمولة المعروضة قبل المتابعة.",
     "task_assignment_source": "يحدد التجار المهام. وتكمل المهام المخصصة من خلال حساب العمل الخاص بك بالنقر على الطلبات المعروضة على المنصة. وتهدف هذه المهام إلى تحسين ظهور المنتجات وتحويل المبيعات وجودتها.",
     "commission_and_task_levels": "لا تحدد معلومات العمل مستويات للمهام أو نسب عمولة ثابتة. وتذكر أنك تنجز طلبات المنصة من خلال حساب العمل لمساعدة التجار على تحسين ظهور منتجاتهم وأداء مبيعاتهم، وأن أصحاب المتاجر يدفعون عمولة مقابل المهام المكتملة.",
-    "commission_expectations": "تذكر معلومات العمل أن أصحاب المتاجر يدفعون عمولة مقابل المهام المكتملة. ولم يتم تحديد نسبة أو مبلغ ثابت للعمولة.",
+    "commission_expectations": "تذكر معلومات العمل أن أصحاب المتاجر يدفعون عمولة يومية مقابل المهام المكتملة. ولم يتم تحديد نسبة أو مبلغ ثابت للعمولة.",
     "operations_verification": "نساعد التجار بشكل أساسي على زيادة ظهور منتجاتهم وتحسين أداء مبيعاتهم. تستخدم حساب العمل الخاص بك لإكمال المهام المعروضة على المنصة، بهدف تحسين ظهور المنتجات وتحويل المبيعات وجودتها. يوضح وصف العمل أنك لست بحاجة إلى شراء المنتجات أو بيعها؛ بل تنجز المهام بالنقر على الطلبات المعروضة على المنصة. ويذكر الوصف أن أصحاب المتاجر يدفعون عمولة مقابل المهام المكتملة. يمكن أداء العمل عبر الإنترنت باستخدام هاتف أو كمبيوتر، وقد وُصف بأنه عمل بدوام جزئي لا يتطلب وقتًا كبيرًا.",
     "lucky_order_frequency": "يتم تعيين طلبات Lucky عشوائيًا. لا يمكننا تحديد عدد مرات ظهورها مسبقًا لكل عضو.",
     "withdrawal_problem": "نأسف لأنك تواجه صعوبة في السحب. قد يكون السبب طلبًا معلقًا أو رصيدًا غير متاح بعد أو طلبًا قيد المعالجة. وفقًا لقواعدنا، قد يتم تجميد الطلب الذي لم يُرسل خلال 24 ساعة ويحتاج إلى مراجعة. لا أستطيع الاطلاع على معاملاتك الشخصية هنا."
@@ -3544,7 +3544,7 @@
     "repeated_deposit_questions": "လုပ်ငန်းတိုင်းအတွက် ငွေထပ်သွင်းရန် မလိုအပ်ပါဘူး။ သတ်မှတ်ပေးထားတဲ့ Order ပမာဏက သင့်လက်ကျန်ငွေထက် ပိုများနေတဲ့အခါ ငွေထပ်လိုနိုင်ပါတယ်။ ဆုံးဖြတ်ချက်မချမီ အဲဒီ Order မှာ ပြထားတဲ့ ပမာဏနဲ့ စည်းကမ်းချက်တွေကို စစ်ဆေးပါ။",
     "lucky_order_random_assignment": "Lucky Order ဆိုတာ Task လုပ်ငန်းစဉ်အတွင်း ကျွန်ုပ်တို့ရဲ့ System က ကျပန်းသတ်မှတ်ပေးတဲ့ Order ဖြစ်ပါတယ်။ ဘယ်အချိန်မှာ ပေါ်လာမယ်ဆိုတာ ကြိုတင်ခန့်မှန်းလို့ မရပါဘူး။ ဆက်လက်လုပ်ဆောင်ဖို့ မဆုံးဖြတ်မီ Order ပမာဏ၊ လိုအပ်ချက်နဲ့ ပြထားတဲ့ Commission ကို စစ်ဆေးပါ။",
     "task_assignment_source": "Task များကို ကုန်သည်များက သတ်မှတ်ပေးပါသည်။ Platform ပေါ်တွင် ပြသထားသော Order များကို သင့် Work Account မှတစ်ဆင့် နှိပ်၍ သတ်မှတ်ထားသော Task များကို ပြီးမြောက်အောင် လုပ်ဆောင်ရပါသည်။ ထို Task များသည် ထုတ်ကုန်မြင်နိုင်စွမ်း၊ အရောင်းပြောင်းလဲနှုန်းနှင့် အရည်အသွေး တိုးတက်စေရန် ရည်ရွယ်ပါသည်။",
-    "commission_expectations": "အလုပ်အချက်အလက်အရ ပြီးမြောက်သော Task များအတွက် စတိုးဆိုင်ပိုင်ရှင်များက Commission ပေးကြောင်း ဖော်ပြထားပါသည်။ သတ်မှတ်ထားသော Commission Rate သို့မဟုတ် ပမာဏအတိအကျကို မဖော်ပြထားပါ။",
+    "commission_expectations": "အလုပ်အချက်အလက်အရ ပြီးမြောက်သော Task များအတွက် စတိုးဆိုင်ပိုင်ရှင်များက နေ့စဉ် Commission ပေးကြောင်း ဖော်ပြထားပါသည်။ သတ်မှတ်ထားသော Commission Rate သို့မဟုတ် ပမာဏအတိအကျကို မဖော်ပြထားပါ။",
     "lucky_order_frequency": "Lucky Order တွေကို ကျပန်းသတ်မှတ်တာဖြစ်ပါတယ်။ Member တစ်ဦးချင်းစီအတွက် ဘယ်နှစ်ကြိမ်ပေါ်လာမယ်ဆိုတာ ကြိုတင်မပြောနိုင်ပါဘူး။",
     "deposit_and_initial_capital": "စတင်အသုံးပြုဖို့ မိုဘိုင်းဖုန်း၊ အင်တာနက်နဲ့ အနည်းငယ်သော စတင်ရင်းနှီးငွေ လိုအပ်ကြောင်း ကျွန်ုပ်တို့ရဲ့ Onboarding Guide မှာ ဖော်ပြထားပါတယ်။ သတ်မှတ်ထားတဲ့ ပမာဏကိုတော့ မဖော်ပြထားပါဘူး။ Task ကို လက်မခံမီ Order ပမာဏနဲ့ ထပ်မံလိုအပ်နိုင်တဲ့ ပမာဏကို စစ်ဆေးပါ။",
     "withdrawal_timing": "ထုတ်ယူနိုင်တဲ့ လက်ကျန်ငွေကို ထိုနေ့အတွင်း Withdrawal တင်ရန် ကျွန်ုပ်တို့က အကြံပြုထားပါတယ်။ Claim အတည်ပြုပြီးနောက် ကျွန်ုပ်တို့ဖော်ပြထားတဲ့ Processing Time က ၅–၁၀ မိနစ်ခန့်ဖြစ်ပြီး အလုပ်များတဲ့အချိန်မှာ ၃၀ မိနစ်အထိ ကြာနိုင်ပါတယ်။ ဘဏ်ပေါ်မူတည်ပြီး ငွေဝင်ချိန် ထပ်ကြာနိုင်ပါတယ်။",
