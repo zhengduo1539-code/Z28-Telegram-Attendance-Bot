@@ -194,7 +194,6 @@
     },
 
     entries: [
-[
             {
                   "id": "repeated_deposit_questions",
                   "priority": 110,
@@ -458,7 +457,6 @@
                         "en": "The task information describes Lucky Orders as random but does not establish a guaranteed frequency. It cannot confirm how often a particular member will receive one."
                   }
             }
-      ],
       {
         id: "deposit_and_initial_capital",
         priority: 99,
