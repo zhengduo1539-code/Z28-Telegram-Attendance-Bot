@@ -198,7 +198,7 @@
         id: "financial_safety",
         priority: 100,
         patterns: {
-          en: ["is this a scam", "is it a scam", "is this legitimate", "is this real", "can i trust this", "should i deposit", "do i need to deposit", "how do i withdraw", "i cannot withdraw", "my money is frozen", "pay to release funds", "commission payment", "guaranteed earnings", "order requires more money", "why do i need initial capital"],
+          en: ["is this a scam", "is it a scam", "is this legitimate", "is this real", "can i trust this", "should i deposit", "do i need to deposit", "how do i withdraw", "i cannot withdraw", "my money is frozen", "my account is frozen", "my account is locked", "account problem", "payment issue", "transaction problem", "i need a refund", "pay to release funds", "commission payment", "guaranteed earnings", "order requires more money", "why do i need initial capital"],
           es: ["es una estafa", "esto es una estafa", "es legitimo", "es legítimo", "puedo confiar", "debo depositar", "como retiro", "no puedo retirar", "mi dinero esta bloqueado", "mi dinero está bloqueado", "pagar para liberar fondos", "ganancias garantizadas"],
           fr: ["est ce une arnaque", "est-ce une arnaque", "est ce legitime", "est-ce légitime", "puis je faire confiance", "dois je deposer", "dois-je déposer", "comment retirer", "je ne peux pas retirer", "mon argent est bloque", "mon argent est bloqué", "payer pour debloquer", "payer pour débloquer"],
           am: ["ማጭበርበሪያ ነው", "እውነተኛ ነው", "መተማመን እችላለሁ", "ገንዘብ ማስገባት", "ገንዘብ ማውጣት", "ገንዘቤ ታግዷል", "ኮሚሽን", "ተቀማጭ"],
@@ -206,7 +206,7 @@
           ar: ["هل هذا احتيال", "هل هذا نصب", "هل المنصة موثوقة", "هل يمكنني الوثوق", "هل يجب أن أودع", "كيف أسحب", "لا أستطيع السحب", "أموالي مجمدة", "ادفع لتحرير الأموال", "عمولة مضمونة", "إيداع مالي"]
         },
         keywords: {
-          en: ["deposit", "withdraw", "withdrawal", "frozen funds", "scam", "fraud", "fake", "stolen", "commission", "earnings", "investment", "initial capital", "release funds", "unlock order", "payment"],
+          en: ["deposit", "withdraw", "withdrawal", "frozen funds", "account is frozen", "account is locked", "account problem", "refund", "transaction", "payment issue", "scam", "fraud", "fake", "stolen", "commission", "earnings", "investment", "initial capital", "release funds", "unlock order", "payment"],
           es: ["deposito", "depósito", "retirar", "retiro", "fondos bloqueados", "estafa", "fraude", "comision", "comisión", "inversion", "inversión", "pago"],
           fr: ["depot", "dépôt", "retirer", "retrait", "fonds bloques", "fonds bloqués", "arnaque", "fraude", "commission", "investissement", "paiement"],
           am: ["ተቀማጭ", "ማውጣት", "ማጭበርበር", "ኮሚሽን", "ክፍያ", "ገንዘብ", "ባንክ"],
@@ -575,17 +575,17 @@
         id: "contact",
         priority: 87,
         patterns: {
-          en: ["how do i contact support", "how can i speak to a person", "can i talk to a support agent", "where can i file a complaint", "how do i contact customer service"],
-          es: ["como contacto con soporte", "cómo contacto con soporte", "como hablo con una persona", "donde puedo presentar una queja", "dónde puedo presentar una queja"],
-          fr: ["comment contacter le support", "comment parler a une personne", "comment parler à une personne", "ou deposer une reclamation", "où déposer une réclamation"],
+          en: ["how do i contact support", "how can i speak to a person", "can i talk to a support agent", "where can i file a complaint", "how do i contact customer service", "i want to complain", "i need to complain", "i have a complaint", "i am not satisfied", "i am unhappy with the service"],
+          es: ["como contacto con soporte", "cómo contacto con soporte", "como hablo con una persona", "donde puedo presentar una queja", "dónde puedo presentar una queja", "quiero quejarme", "no estoy satisfecho", "no estoy satisfecha"],
+          fr: ["comment contacter le support", "comment parler a une personne", "comment parler à une personne", "ou deposer une reclamation", "où déposer une réclamation", "je veux me plaindre", "je ne suis pas satisfait"],
           am: ["ድጋፍን እንዴት ልገናኝ", "ከሰው ጋር መነጋገር እችላለሁ", "ቅሬታ የት ላቀርብ"],
           om: ["deeggarsa akkamitti qunnama", "nama waliin dubbachuu nan danda'a", "komii eessa dhiyeessa"],
           ar: ["كيف أتواصل مع الدعم", "كيف أتحدث مع شخص", "هل يمكنني التحدث مع موظف دعم", "أين أقدم شكوى"]
         },
         keywords: {
-          en: ["customer support", "contact support", "complaint", "business inquiry", "support agent"],
-          es: ["atencion al cliente", "atención al cliente", "soporte", "queja", "reclamacion", "reclamación"],
-          fr: ["service client", "assistance", "reclamation", "réclamation", "agent"],
+          en: ["customer support", "contact support", "complaint", "complain", "complaining", "dissatisfied", "not satisfied", "unhappy with the service", "business inquiry", "support agent"],
+          es: ["atencion al cliente", "atención al cliente", "soporte", "queja", "quejarme", "insatisfecho", "insatisfecha", "reclamacion", "reclamación"],
+          fr: ["service client", "assistance", "reclamation", "réclamation", "plainte", "me plaindre", "insatisfait", "agent"],
           am: ["የደንበኛ ድጋፍ", "ቅሬታ", "እርዳታ"],
           om: ["deeggarsa maamilaa", "komii", "gargaarsa"],
           ar: ["خدمة العملاء", "الدعم", "شكوى", "موظف"]
