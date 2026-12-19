@@ -195,33 +195,207 @@
 
     entries: [
       {
-        id: "financial_safety",
-        priority: 100,
+        id: "deposit_and_initial_capital",
+        priority: 99,
         patterns: {
-          en: ["is this a scam", "is it a scam", "is this legitimate", "is this real", "can i trust this", "should i deposit", "do i need to deposit", "how do i withdraw", "i cannot withdraw", "my money is frozen", "my account is frozen", "my account is locked", "account problem", "payment issue", "transaction problem", "i need a refund", "pay to release funds", "commission payment", "guaranteed earnings", "order requires more money", "why do i need initial capital"],
-          es: ["es una estafa", "esto es una estafa", "es legitimo", "es legítimo", "puedo confiar", "debo depositar", "como retiro", "no puedo retirar", "mi dinero esta bloqueado", "mi dinero está bloqueado", "pagar para liberar fondos", "ganancias garantizadas"],
-          fr: ["est ce une arnaque", "est-ce une arnaque", "est ce legitime", "est-ce légitime", "puis je faire confiance", "dois je deposer", "dois-je déposer", "comment retirer", "je ne peux pas retirer", "mon argent est bloque", "mon argent est bloqué", "payer pour debloquer", "payer pour débloquer"],
-          am: ["ማጭበርበሪያ ነው", "እውነተኛ ነው", "መተማመን እችላለሁ", "ገንዘብ ማስገባት", "ገንዘብ ማውጣት", "ገንዘቤ ታግዷል", "ኮሚሽን", "ተቀማጭ"],
-          om: ["gowwoomsaa dha", "dhugaa dha", "amanan danda", "maallaqa galchuu", "maallaqa baasuu", "maallaqni koo uggurame", "komishinii", "kuusaa maallaqaa"],
-          ar: ["هل هذا احتيال", "هل هذا نصب", "هل المنصة موثوقة", "هل يمكنني الوثوق", "هل يجب أن أودع", "كيف أسحب", "لا أستطيع السحب", "أموالي مجمدة", "ادفع لتحرير الأموال", "عمولة مضمونة", "إيداع مالي"]
+          en: ["do i need initial capital", "how much initial capital is needed", "how much do i need to deposit", "is an initial deposit required", "what amount is needed to start", "does the platform require a deposit", "how much money is required to begin"],
+          es: ["necesito capital inicial", "cuanto capital inicial se necesita", "cuánto capital inicial se necesita", "cuanto debo depositar", "cuánto debo depositar", "se requiere un deposito inicial", "se requiere un depósito inicial"],
+          fr: ["faut il un capital initial", "faut-il un capital initial", "quel capital initial est necessaire", "quel capital initial est nécessaire", "combien dois je deposer", "combien dois-je déposer", "un depot initial est il requis"],
+          am: ["የመጀመሪያ ካፒታል ያስፈልጋል", "ለመጀመር ስንት ገንዘብ ያስፈልጋል", "ስንት ተቀማጭ ማድረግ አለብኝ", "ተቀማጭ ያስፈልጋል"],
+          om: ["kaappitaalli jalqabaa barbaachisaa", "jalqabuuf maallaqa meeqa barbaachisa", "maallaqa meeqa kuusuu qaba", "kuusaan jalqabaa barbaachisaa"],
+          ar: ["هل أحتاج إلى رأس مال أولي", "كم رأس المال المطلوب للبدء", "كم يجب أن أودع", "هل يلزم إيداع أولي", "ما المبلغ المطلوب للبدء"]
         },
         keywords: {
-          en: ["deposit", "withdraw", "withdrawal", "frozen funds", "account is frozen", "account is locked", "account problem", "refund", "transaction", "payment issue", "scam", "fraud", "fake", "stolen", "commission", "earnings", "investment", "initial capital", "release funds", "unlock order", "payment"],
-          es: ["deposito", "depósito", "retirar", "retiro", "fondos bloqueados", "estafa", "fraude", "comision", "comisión", "inversion", "inversión", "pago"],
-          fr: ["depot", "dépôt", "retirer", "retrait", "fonds bloques", "fonds bloqués", "arnaque", "fraude", "commission", "investissement", "paiement"],
-          am: ["ተቀማጭ", "ማውጣት", "ማጭበርበር", "ኮሚሽን", "ክፍያ", "ገንዘብ", "ባንክ"],
-          om: ["kuusaa", "baasuu", "gowwoomsaa", "komishinii", "kaffaltii", "maallaqa", "baankii"],
-          ar: ["إيداع", "سحب", "احتيال", "نصب", "عمولة", "أموال", "رصيد", "استثمار", "دفع", "تحرير الأموال"]
+          en: ["initial capital", "deposit", "upfront capital", "starting capital", "required amount to start"],
+          es: ["capital inicial", "deposito", "depósito", "dinero para empezar"],
+          fr: ["capital initial", "depot", "dépôt", "somme pour commencer"],
+          am: ["የመጀመሪያ ካፒታል", "ተቀማጭ", "ለመጀመር ገንዘብ"],
+          om: ["kaappitaala jalqabaa", "kuusaa", "maallaqa jalqabaa"],
+          ar: ["رأس مال أولي", "إيداع", "مبلغ البدء"]
         },
         answers: {
-          en: "Thank you for raising your concern. This assistant cannot verify whether a company, task, marketplace relationship, deposit, withdrawal or promised commission is legitimate. Do not send money or pay a fee to unlock an order or release funds based only on messages or claims on this website. Verify the operator independently. If you have already paid and are concerned, contact your bank or payment provider promptly and keep your transaction records.",
-          es: "Gracias por expresar su preocupación. Este asistente no puede verificar si una empresa, tarea, relación con un mercado, depósito, retiro o comisión prometida es legítima. No envíe dinero ni pague una tarifa para desbloquear un pedido o liberar fondos basándose únicamente en mensajes o afirmaciones de este sitio. Verifique al operador de forma independiente. Si ya realizó un pago y tiene dudas, contacte cuanto antes con su banco o proveedor de pagos y conserve los comprobantes.",
-          fr: "Merci d’avoir fait part de votre inquiétude. Cet assistant ne peut pas vérifier la légitimité d’une entreprise, d’une tâche, d’un partenariat avec une marketplace, d’un dépôt, d’un retrait ou d’une commission promise. N’envoyez pas d’argent et ne payez pas de frais pour débloquer une commande ou libérer des fonds sur la seule base de messages ou d’affirmations publiés sur ce site. Vérifiez l’opérateur de manière indépendante. Si vous avez déjà payé et êtes préoccupé, contactez rapidement votre banque ou votre prestataire de paiement et conservez les justificatifs.",
-          am: "ስጋትዎን ስላካፈሉ እናመሰግናለን። ይህ ረዳት ኩባንያ፣ ተግባር፣ ከገበያ መድረክ ጋር ያለ ግንኙነት፣ ተቀማጭ፣ ገንዘብ ማውጣት ወይም ቃል የተገባ ኮሚሽን ሕጋዊ መሆኑን ማረጋገጥ አይችልም። በዚህ ድር ጣቢያ ላይ ባሉ መልዕክቶች ወይም አቤቱታዎች ብቻ ተመስርተው ትዕዛዝ ለመክፈት ወይም ገንዘብ ለመልቀቅ ገንዘብ አይላኩ። አገልግሎት ሰጪውን በግል ያረጋግጡ።",
-          om: "Yaada keessan nuuf ibsuu keessaniif galatoomaa. Gargaaraan kun dhaabbanni, hojii, walitti dhufeenyi gabaa, kuusaan, baasii maallaqaa ykn komishiniin waadaa gale seera qabeessa ta’uu isaa mirkaneessuu hin danda’u. Ergaa ykn himannaa marsariitii kana irratti argamu qofa irratti hundaa’uun ajaja banuuf ykn maallaqa gadhiisuuf maallaqa hin ergin. Tajaajila kennu of danda’anii mirkaneeffadhaa. Yoo duraan kaffaltanii yaaddoo qabaattan, baankii ykn dhiyeessaa kaffaltii keessan dafanii qunnamaa; ragaa kaffaltii keessanis tursiisaa.",
-          ar: "شكرًا لإثارة مخاوفك. لا يستطيع هذا المساعد التحقق من شرعية أي شركة أو مهمة أو علاقة مع سوق إلكتروني أو إيداع أو سحب أو عمولة موعودة. لا ترسل أموالًا ولا تدفع رسومًا لفتح طلب أو تحرير أموال اعتمادًا فقط على الرسائل أو الادعاءات المنشورة على هذا الموقع. تحقق من الجهة بشكل مستقل. إذا كنت قد دفعت بالفعل وتشعر بالقلق، فاتصل بالبنك أو مزود الدفع سريعًا واحتفظ بسجلات المعاملة."
+          en: "The Onboarding Guide says that getting started requires a mobile phone, an internet connection and “a little initial capital.” However, the public page does not specify an exact amount or a universal deposit requirement. The Participation Agreements page says that, before a task is accepted, the system should display the order details, required amount and any difference. Those are the details currently published on this website.",
+          es: "La Guía de incorporación indica que para empezar se necesita un teléfono móvil, conexión a Internet y «un pequeño capital inicial». Sin embargo, la página pública no especifica una cantidad exacta ni un requisito de depósito universal. La página de Acuerdos de participación indica que, antes de aceptar una tarea, el sistema debe mostrar los detalles del pedido, el importe requerido y cualquier diferencia. Esa es la información publicada actualmente en este sitio.",
+          fr: "Le guide de démarrage indique qu’il faut un téléphone mobile, une connexion Internet et « un petit capital initial » pour commencer. Cependant, la page publique ne précise aucun montant exact ni obligation générale de dépôt. La page des accords de participation indique qu’avant l’acceptation d’une tâche, le système doit afficher les détails de la commande, le montant requis et toute différence. Ce sont les informations actuellement publiées sur ce site.",
+          am: "የመጀመሪያ መመሪያው ለመጀመር ሞባይል ስልክ፣ የኢንተርኔት ግንኙነት እና “ትንሽ የመጀመሪያ ካፒታል” እንደሚያስፈልግ ይገልጻል። ነገር ግን ይፋዊው ገጽ ትክክለኛ መጠን ወይም ለሁሉም የሚሠራ የተቀማጭ መስፈርት አይገልጽም። የተሳትፎ ስምምነቶች ገጽ ተግባር ከመቀበል በፊት የትዕዛዝ ዝርዝር፣ የሚያስፈልገው መጠን እና ልዩነቱ በስርዓቱ ላይ መታየት እንዳለበት ይገልጻል።",
+          om: "Qajeelfamni Onboarding jalqabuuf bilbila harkaa, interneetii fi “kaappitaala jalqabaa xiqqoo” akka barbaachisu ibsa. Garuu fuulli uummataaf banaa ta’e maallaqa murtaa’e ykn kuusaa dirqamaa waliigalaa hin ibsu. Fuulli Waliigaltee Hirmaannaa hojii fudhachuu dura ibsa ajajaa, maallaqa barbaachisu fi garaagarummaa jiru sirnichi agarsiisuu qaba jedha. Kun odeeffannoo yeroo ammaa marsariitii kana irratti maxxanfame dha.",
+          ar: "يذكر دليل البدء أن البدء يتطلب هاتفًا محمولًا واتصالًا بالإنترنت و«رأس مال أوليًا بسيطًا». لكن الصفحة العامة لا تحدد مبلغًا دقيقًا أو شرط إيداع موحدًا. وتذكر صفحة اتفاقيات المشاركة أنه قبل قبول المهمة ينبغي أن يعرض النظام تفاصيل الطلب والمبلغ المطلوب وأي فرق. هذه هي المعلومات المنشورة حاليًا على الموقع."
         },
-        link: null
+        link: { href: "index.html#guides", label: "Onboarding & Participation Guidelines" }
+      },
+      {
+        id: "withdrawal_timing",
+        priority: 99,
+        patterns: {
+          en: ["how long does withdrawal take", "when will my withdrawal arrive", "how do i withdraw available funds", "what is the withdrawal processing time", "how long does a claim transfer take", "when can i withdraw my available balance"],
+          es: ["cuanto tarda un retiro", "cuánto tarda un retiro", "cuando llega mi retiro", "cuándo llega mi retiro", "cuanto tarda la transferencia", "cuánto tarda la transferencia"],
+          fr: ["combien de temps prend un retrait", "quand arrivera mon retrait", "quel est le delai de traitement du retrait", "quel est le délai de traitement du retrait", "quand puis je retirer mes fonds"],
+          am: ["ገንዘብ ማውጣት ስንት ጊዜ ይወስዳል", "ገንዘቤ መቼ ይደርሳል", "የገንዘብ ማውጣት ሂደት ስንት ጊዜ ነው"],
+          om: ["maallaqa baasuun yeroo meeqa fudhata", "maallaqni koo yoom na ga'a", "dabarsi maallaqaa yeroo meeqa fudhata"],
+          ar: ["كم يستغرق السحب", "متى يصل مبلغ السحب", "ما مدة معالجة السحب", "متى يمكنني سحب الرصيد المتاح"]
+        },
+        keywords: {
+          en: ["withdrawal time", "withdrawal processing", "same day withdrawal", "transfer processing time", "available funds"],
+          es: ["tiempo de retiro", "procesamiento del retiro", "retiro el mismo dia", "retiro el mismo día"],
+          fr: ["delai de retrait", "délai de retrait", "traitement du retrait", "retrait le meme jour", "retrait le même jour"],
+          am: ["የማውጣት ጊዜ", "የዝውውር ጊዜ", "በዚያው ቀን ማውጣት"],
+          om: ["yeroo baasii", "dabarsa maallaqaa", "guyyaa sana baasuu"],
+          ar: ["مدة السحب", "معالجة السحب", "السحب في نفس اليوم", "مدة التحويل"]
+        },
+        answers: {
+          en: "The Platform Information page advises members to withdraw available funds on the same day. It states that, after successful claim confirmation, the stated transfer processing time is approximately 5–10 minutes; during peak periods it may take up to 30 minutes. It also notes that actual arrival time may vary depending on the user's bank. These are the processing details published on the website, not a live check of an individual transfer.",
+          es: "La página de Información de la plataforma aconseja a los miembros retirar los fondos disponibles el mismo día. Indica que, después de confirmar correctamente una solicitud, el tiempo de procesamiento de la transferencia indicado es de aproximadamente 5 a 10 minutos; en períodos de mayor actividad puede tardar hasta 30 minutos. También señala que la llegada real puede variar según el banco del usuario. Estos son los plazos publicados, no una comprobación en directo de una transferencia individual.",
+          fr: "La page d’information sur la plateforme conseille aux membres de retirer les fonds disponibles le jour même. Elle indique qu’après confirmation réussie d’une demande, le délai de traitement annoncé est d’environ 5 à 10 minutes ; en période de forte activité, il peut atteindre 30 minutes. Elle précise également que l’arrivée réelle peut varier selon la banque de l’utilisateur. Il s’agit des délais publiés sur le site, et non d’une vérification en direct d’un transfert individuel.",
+          am: "የመድረክ መረጃ ገጽ አባላት ያሉ ገንዘቦችን በዚያው ቀን እንዲያወጡ ይመክራል። የጥያቄ ማረጋገጫ በተሳካ ሁኔታ ከተጠናቀቀ በኋላ የዝውውር ሂደት በግምት 5–10 ደቂቃ እንደሚወስድ ይገልጻል፤ በከፍተኛ ጊዜ እስከ 30 ደቂቃ ሊወስድ ይችላል። ትክክለኛው የመድረሻ ጊዜ በተጠቃሚው ባንክ ሊለያይ እንደሚችልም ይጠቅሳል።",
+          om: "Fuulli Odeeffannoo Waltajjii miseensonni maallaqa argamu guyyaa sana akka baasan gorsa. Gaaffiin erga milkaa’inaan mirkanaa’ee booda yeroo adeemsa dabarsaa tilmaamaan daqiiqaa 5–10 akka ta’e ibsa; yeroo hojii baay’atutti hanga daqiiqaa 30 fudhachuu danda’a. Yeroon maallaqni itti ga’u baankii fayyadamaa irratti hundaa’ee garaagarummaa qabaachuu danda’a jedhas. Kun yeroo marsariitii irratti maxxanfame dha; dabarsa dhuunfaa yeroo ammaa mirkaneessuu miti.",
+          ar: "تنصح صفحة معلومات المنصة الأعضاء بسحب الأموال المتاحة في اليوم نفسه. وتذكر أن وقت معالجة التحويل بعد تأكيد المطالبة بنجاح يبلغ نحو 5–10 دقائق، وقد يصل إلى 30 دقيقة في أوقات الذروة. كما تشير إلى أن وقت الوصول الفعلي قد يختلف حسب بنك المستخدم. هذه هي المدد المنشورة على الموقع، وليست فحصًا مباشرًا لتحويل فردي."
+        },
+        link: { href: "index.html#guides", label: "Platform Operations & Rules" }
+      },
+      {
+        id: "frozen_orders",
+        priority: 100,
+        patterns: {
+          en: ["why is my order frozen", "why are my funds frozen", "what happens if an order is not submitted in 24 hours", "how can a frozen order be resolved", "when will frozen funds be released", "my order was frozen"],
+          es: ["por que se congela mi pedido", "por qué se congela mi pedido", "por que se bloquean mis fondos", "por qué se bloquean mis fondos", "que pasa si no envio el pedido en 24 horas"],
+          fr: ["pourquoi ma commande est elle bloquee", "pourquoi ma commande est-elle bloquée", "pourquoi mes fonds sont bloques", "pourquoi mes fonds sont bloqués", "que se passe t il apres 24 heures"],
+          am: ["ትዕዛዜ ለምን ታገደ", "ገንዘቤ ለምን ታገደ", "በ24 ሰዓት ውስጥ ትዕዛዝ ካልተላከ ምን ይሆናል", "የታገደ ትዕዛዝ እንዴት ይፈታል"],
+          om: ["ajajaan koo maaliif uggurame", "maallaqni koo maaliif uggurame", "sa'aatii 24 keessatti ajaja yoo hin ergine maal ta'a", "ajaja uggurame akkamitti hiikama"],
+          ar: ["لماذا تم تجميد طلبي", "لماذا تم تجميد أموالي", "ماذا يحدث إذا لم يتم إرسال الطلب خلال 24 ساعة", "كيف تتم معالجة الطلب المجمد", "متى يتم تحرير الأموال المجمدة"]
+        },
+        keywords: {
+          en: ["frozen order", "order frozen", "funds frozen", "temporarily restricted", "24 hours", "order review", "settlement procedure"],
+          es: ["pedido congelado", "fondos bloqueados", "restringidos temporalmente", "24 horas", "revision del pedido"],
+          fr: ["commande bloquee", "commande bloquée", "fonds bloques", "fonds bloqués", "24 heures", "examen de commande"],
+          am: ["የታገደ ትዕዛዝ", "ገንዘብ ታግዷል", "24 ሰዓት", "የትዕዛዝ ግምገማ"],
+          om: ["ajaja uggurame", "maallaqa uggurame", "sa'aatii 24", "ilaalcha ajajaa"],
+          ar: ["طلب مجمد", "أموال مجمدة", "مقيدة مؤقتًا", "24 ساعة", "مراجعة الطلب"]
+        },
+        answers: {
+          en: "The Rule Description page states that an order not submitted within 24 hours may be frozen under the platform's order-management procedure, and funds associated with that order may be temporarily restricted. It says the order must be completed or formally resolved through the platform's review, cancellation or settlement procedure before associated funds can be released. The public page does not show the status or resolution of an individual order.",
+          es: "La página de Descripción de reglas indica que un pedido que no se envíe en un plazo de 24 horas puede quedar congelado según el procedimiento de gestión de pedidos de la plataforma, y que los fondos asociados pueden restringirse temporalmente. Señala que el pedido debe completarse o resolverse formalmente mediante el procedimiento de revisión, cancelación o liquidación antes de liberar los fondos asociados. La página pública no muestra el estado de un pedido individual.",
+          fr: "La page Description des règles indique qu’une commande qui n’est pas soumise dans les 24 heures peut être gelée selon la procédure de gestion des commandes de la plateforme, et que les fonds associés peuvent être temporairement restreints. Elle précise que la commande doit être terminée ou résolue officiellement par la procédure d’examen, d’annulation ou de règlement avant la libération des fonds associés. La page publique n’indique pas l’état d’une commande individuelle.",
+          am: "የደንብ መግለጫ ገጽ ትዕዛዝ በ24 ሰዓት ውስጥ ካልቀረበ በመድረኩ የትዕዛዝ አስተዳደር ሂደት መሠረት ሊታገድ እንደሚችል እና ከዚያ ትዕዛዝ ጋር የተያያዘ ገንዘብ ለጊዜው ሊገደብ እንደሚችል ይገልጻል። ገንዘቡ ከመለቀቁ በፊት ትዕዛዙ መጠናቀቅ ወይም በግምገማ፣ በስረዛ ወይም በሰፈራ ሂደት በይፋ መፍታት እንዳለበት ይጠቅሳል።",
+          om: "Fuulli Rule Description ajajni sa’aatii 24 keessatti yoo hin dhiyaanne akkaataa sirna bulchiinsa ajajaa waltajjichaatiin ugguramuu akka danda’u ibsa; maallaqni ajaja sanaan walqabatus yeroo muraasaaf daangeffamuu danda’a. Maallaqni gadhiifamuu dura ajajni xumuramuu ykn adeemsa qorannoo, haqaa ykn settlement tiin karaa idileetiin furamuu qaba jedha. Fuulli uummataaf banaa ta’e haala ajaja dhuunfaa hin agarsiisu.",
+          ar: "تذكر صفحة وصف القواعد أن الطلب الذي لا يُرسل خلال 24 ساعة قد يُجمّد وفق إجراء إدارة الطلبات في المنصة، وقد تُقيّد الأموال المرتبطة به مؤقتًا. وتقول إن الطلب يجب أن يكتمل أو يُحل رسميًا عبر إجراء المراجعة أو الإلغاء أو التسوية قبل تحرير الأموال المرتبطة به. لا تعرض الصفحة العامة حالة أي طلب فردي."
+        },
+        link: { href: "index.html#guides", label: "Rule Description" }
+      },
+      {
+        id: "commission_and_task_levels",
+        priority: 98,
+        patterns: {
+          en: ["how are commissions calculated", "what commission rate can i receive", "what are high commission orders", "what is a vip task", "why is an order amount higher than my balance", "how are task levels assigned"],
+          es: ["como se calculan las comisiones", "cómo se calculan las comisiones", "que porcentaje de comision puedo recibir", "qué porcentaje de comisión puedo recibir", "que son los pedidos de alta comision"],
+          fr: ["comment les commissions sont elles calculees", "comment les commissions sont-elles calculées", "quel taux de commission", "que sont les commandes a commission elevee"],
+          am: ["ኮሚሽን እንዴት ይሰላል", "ከፍተኛ ኮሚሽን ትዕዛዝ ምንድን ነው", "የVIP ተግባር ምንድን ነው", "የተግባር ደረጃ እንዴት ይመደባል"],
+          om: ["komishiniin akkamitti shallagama", "ajaja komishinii ol'aanaa maal", "hojii VIP maal", "sadarkaan hojii akkamitti kennama"],
+          ar: ["كيف يتم حساب العمولات", "ما نسبة العمولة", "ما هي الطلبات ذات العمولة المرتفعة", "ما هي مهمة VIP", "كيف يتم تحديد مستويات المهام"]
+        },
+        keywords: {
+          en: ["commission rate", "high commission", "vip tasks", "task level", "30% 50%", "current account balance"],
+          es: ["tasa de comision", "tasa de comisión", "alta comision", "alta comisión", "tareas vip"],
+          fr: ["taux de commission", "commission elevee", "commission élevée", "tâches vip"],
+          am: ["የኮሚሽን መጠን", "ከፍተኛ ኮሚሽን", "የVIP ተግባር"],
+          om: ["hamma komishinii", "komishinii ol'aanaa", "hojii VIP"],
+          ar: ["نسبة العمولة", "عمولة مرتفعة", "مهام VIP", "مستوى المهمة"]
+        },
+        answers: {
+          en: "The Participation Agreements page says task assignments depend on the member's current mission level. It describes a limited number of high-commission orders during a task cycle and says their amounts may be greater than the member's current account balance. It states that commission rates may reach 30%–50%, depending on the task, and that the order details, required amount and difference should be displayed before acceptance. The separate Platform Operations page says compensation depends on country-specific arrangements and local payment terms, which should be communicated before participation. These are published descriptions, not a guarantee of earnings or a calculation for an individual account.",
+          es: "La página de Acuerdos de participación indica que las tareas dependen del nivel actual del miembro. Describe un número limitado de pedidos de alta comisión por ciclo y señala que sus importes pueden superar el saldo actual de la cuenta. Indica que las tasas pueden alcanzar el 30 %–50 %, según la tarea, y que los detalles del pedido, el importe requerido y la diferencia deben mostrarse antes de aceptarlo. La página de operaciones indica que la compensación depende de acuerdos específicos de cada país y de las condiciones de pago locales, que deben comunicarse antes de participar. Esta información describe lo publicado y no garantiza ingresos ni calcula una cuenta individual.",
+          fr: "La page des Accords de participation indique que les tâches dépendent du niveau de mission actuel du membre. Elle décrit un nombre limité de commandes à commission élevée par cycle et précise que leur montant peut dépasser le solde actuel du compte. Elle indique que les taux peuvent atteindre 30 % à 50 % selon la tâche et que les détails de la commande, le montant requis et la différence doivent être affichés avant l’acceptation. La page des opérations précise que la rémunération dépend d’accords propres à chaque pays et des conditions de paiement locales, qui doivent être communiqués avant la participation. Il s’agit des descriptions publiées, et non d’une garantie de revenus ni d’un calcul pour un compte individuel.",
+          am: "የተሳትፎ ስምምነቶች ገጽ የተግባር ምደባ በአባሉ የአሁኑ የተግባር ደረጃ ላይ እንደሚመሠረት ይገልጻል። በእያንዳንዱ ዙር ውስጥ ውስን ቁጥር ያላቸው ከፍተኛ ኮሚሽን ትዕዛዞች ሊመደቡ እንደሚችሉ እና መጠናቸው ከአባሉ የአሁኑ ቀሪ ሂሳብ ሊበልጥ እንደሚችል ይጠቅሳል። እንደ ተግባሩ ኮሚሽኑ 30%–50% ሊደርስ እንደሚችል እና ትዕዛዙን ከመቀበል በፊት ዝርዝሩ፣ የሚያስፈልገው መጠን እና ልዩነቱ መታየት እንዳለበት ይገልጻል። ክፍያ በአገር ልዩ ዝግጅቶች እና በአካባቢያዊ የክፍያ ውሎች እንደሚወሰንም ይጠቅሳል።",
+          om: "Fuulli Waliigaltee Hirmaannaa ramaddiin hojii sadarkaa miseensaa irratti hundaa’a jedha. Marsaa hojii tokko keessatti ajajoonni komishinii ol’aanaa muraasni kennamuu danda’u; maallaqni isaanii hafeera account miseensaa yeroo ammaa caaluu danda’a. Hamma komishinii hojii irratti hundaa’uun 30%–50% ga’uu danda’a jedha; akkasumas ajaja fudhachuu dura ibsi ajajaa, maallaqa barbaachisu fi garaagarummaan agarsiifamuu qaba. Fuulli hojii kaffaltiin akkaataa biyyattiifi haal-duree kaffaltii naannoo irratti hundaa’a jedha. Kun ibsa marsariitii irratti maxxanfame dha; galii mirkanaa’e ykn account dhuunfaa irratti shallaggii miti.",
+          ar: "تذكر صفحة اتفاقيات المشاركة أن تعيين المهام يعتمد على مستوى المهمة الحالي للعضو. وتصف عددًا محدودًا من الطلبات ذات العمولة المرتفعة في كل دورة، وقد تتجاوز مبالغها رصيد الحساب الحالي للعضو. وتشير إلى أن نسب العمولة قد تصل إلى 30%–50% حسب المهمة، وأنه ينبغي عرض تفاصيل الطلب والمبلغ المطلوب والفرق قبل القبول. وتذكر صفحة عمليات المنصة أن التعويض يعتمد على ترتيبات خاصة بكل بلد وشروط الدفع المحلية، وينبغي إبلاغ الأعضاء بها قبل المشاركة. هذه أوصاف منشورة وليست ضمانًا للأرباح أو حسابًا لحساب فردي."
+        },
+        link: { href: "index.html#guides", label: "Participation Agreements and Rules" }
+      },
+      {
+        id: "refund_and_cancellation",
+        priority: 97,
+        patterns: {
+          en: ["what is the refund policy", "can i cancel an order", "how do i cancel a task", "can i get my money back", "what happens if i cancel a task", "are commissions refundable"],
+          es: ["cual es la politica de reembolso", "cuál es la política de reembolso", "puedo cancelar un pedido", "como cancelo una tarea", "cómo cancelo una tarea", "puedo recuperar mi dinero"],
+          fr: ["quelle est la politique de remboursement", "puis je annuler une commande", "comment annuler une tâche", "puis je récupérer mon argent"],
+          am: ["የገንዘብ መመለስ ፖሊሲ ምንድን ነው", "ትዕዛዝ መሰረዝ እችላለሁ", "ተግባር እንዴት እሰርዛለሁ", "ገንዘቤን መመለስ እችላለሁ"],
+          om: ["imaammanni deebisanii kaffaluu maal", "ajaja haquu nan danda'a", "hojii akkamitti haqa", "maallaqa koo deebifachuu nan danda'a"],
+          ar: ["ما سياسة استرداد الأموال", "هل يمكنني إلغاء الطلب", "كيف ألغي المهمة", "هل يمكنني استعادة أموالي", "هل يمكن استرداد العمولة"]
+        },
+        keywords: {
+          en: ["refund policy", "cancel order", "cancel task", "money back", "forfeit", "cancellation conditions"],
+          es: ["politica de reembolso", "política de reembolso", "cancelar pedido", "devolver dinero"],
+          fr: ["politique de remboursement", "annuler la commande", "remboursement", "annulation"],
+          am: ["ገንዘብ መመለስ", "ትዕዛዝ መሰረዝ", "ተግባር መሰረዝ"],
+          om: ["deebisanii kaffaluu", "ajaja haquu", "hojii haquu"],
+          ar: ["استرداد الأموال", "إلغاء الطلب", "إلغاء المهمة", "شروط الإلغاء"]
+        },
+        answers: {
+          en: "The published Participation Agreements say cancellation or early withdrawal must follow the applicable procedures and that high-commission orders are subject to the cancellation and modification conditions displayed by the platform. The Rule Description page says frozen orders are handled through review, cancellation or settlement procedures. The current public pages do not set out a separate general refund guarantee, fixed refund amount or universal refund timeframe. Please refer to the written conditions shown for the specific task or order.",
+          es: "Los Acuerdos de participación publicados indican que la cancelación o retirada anticipada debe seguir los procedimientos aplicables y que los pedidos de alta comisión están sujetos a las condiciones de cancelación y modificación que muestra la plataforma. La Descripción de reglas indica que los pedidos congelados se gestionan mediante procedimientos de revisión, cancelación o liquidación. Las páginas públicas actuales no establecen una garantía general de reembolso, una cantidad fija ni un plazo universal. Consulta las condiciones escritas de la tarea o pedido específico.",
+          fr: "Les Accords de participation publiés indiquent que toute annulation ou tout retrait anticipé doit suivre les procédures applicables et que les commandes à commission élevée sont soumises aux conditions d’annulation et de modification affichées par la plateforme. La Description des règles indique que les commandes gelées sont traitées par des procédures d’examen, d’annulation ou de règlement. Les pages publiques actuelles ne définissent pas de garantie générale de remboursement, de montant fixe ni de délai universel. Consultez les conditions écrites de la tâche ou de la commande concernée.",
+          am: "የታተሙት የተሳትፎ ስምምነቶች ስረዛ ወይም ቀድሞ መውጣት ተፈጻሚ የሆኑ ሂደቶችን መከተል እንዳለበት እና ከፍተኛ ኮሚሽን ትዕዛዞች በመድረኩ የሚታዩ የስረዛ እና የማሻሻያ ሁኔታዎች እንደሚመሩ ይገልጻሉ። የደንብ መግለጫው የታገዱ ትዕዛዞች በግምገማ፣ በስረዛ ወይም በሰፈራ ሂደት እንደሚፈቱ ይጠቅሳል። የአሁኑ ይፋዊ ገጾች የተለየ አጠቃላይ የገንዘብ መመለስ ዋስትና፣ ቋሚ መጠን ወይም ለሁሉም የሚሠራ ጊዜ አያስቀምጡም።",
+          om: "Waliigalleen Hirmaannaa maxxanfame haquun ykn hojii irraa yeroo dura bahuun adeemsa hojii irra jiru hordofuu qaba jedha; ajajoonni komishinii ol’aanaas haal-duree haqaa fi jijjiirama waltajjiin agarsiisu jalatti argamu. Fuulli Rule Description ajajoonni ugguraman adeemsa qorannoo, haqaa ykn settlement tiin akka furaman ibsa. Fuulonni uummataaf banaa ta’an yeroo ammaa wabii deebisanii kaffaluu waliigalaa, hamma murtaa’e ykn yeroo deebisanii kaffaluu waliigalaa hin kaa’an. Haal-duree barreeffamaa hojii ykn ajaja sanaa ilaalaa.",
+          ar: "تذكر اتفاقيات المشاركة المنشورة أن الإلغاء أو الانسحاب المبكر يجب أن يتبع الإجراءات المعمول بها، وأن الطلبات ذات العمولة المرتفعة تخضع لشروط الإلغاء والتعديل التي تعرضها المنصة. وتذكر صفحة وصف القواعد أن الطلبات المجمدة تُعالج من خلال إجراءات المراجعة أو الإلغاء أو التسوية. لا تحدد الصفحات العامة الحالية ضمانًا عامًا مستقلًا لاسترداد الأموال أو مبلغًا ثابتًا أو مدة موحدة للاسترداد. يرجى الرجوع إلى الشروط المكتوبة للمهمة أو الطلب المعني."
+        },
+        link: { href: "index.html#guides", label: "Participation Agreements and Rules" }
+      },
+      {
+        id: "personal_account_status",
+        priority: 96,
+        patterns: {
+          en: ["what is my account balance", "why is my account restricted", "what is my order status", "has my payment been received", "where is my commission", "can you check my account"],
+          es: ["cual es el saldo de mi cuenta", "cuál es el saldo de mi cuenta", "por que mi cuenta esta restringida", "por qué mi cuenta está restringida", "cual es el estado de mi pedido", "puedes revisar mi cuenta"],
+          fr: ["quel est le solde de mon compte", "pourquoi mon compte est restreint", "quel est le statut de ma commande", "pouvez vous vérifier mon compte"],
+          am: ["የመለያዬ ቀሪ ሂሳብ ስንት ነው", "መለያዬ ለምን ተገደበ", "የትዕዛዜ ሁኔታ ምንድን ነው", "መለያዬን ማየት ትችላላችሁ"],
+          om: ["hafeerri account koo meeqa", "account koo maaliif daangeffame", "haalli ajaja koo maal", "account koo ilaaluu dandeessaa"],
+          ar: ["ما رصيد حسابي", "لماذا تم تقييد حسابي", "ما حالة طلبي", "هل وصل الدفع", "أين عمولتي", "هل يمكنك فحص حسابي"]
+        },
+        keywords: {
+          en: ["my account balance", "my order status", "my payment status", "my commission", "check my account", "account restricted"],
+          es: ["saldo de mi cuenta", "estado de mi pedido", "estado de pago", "mi comision", "mi comisión"],
+          fr: ["solde de mon compte", "statut de ma commande", "statut du paiement", "ma commission"],
+          am: ["የመለያዬ ቀሪ ሂሳብ", "የትዕዛዜ ሁኔታ", "የክፍያ ሁኔታ"],
+          om: ["hafeera account koo", "haala ajaja koo", "haala kaffaltii koo"],
+          ar: ["رصيد حسابي", "حالة طلبي", "حالة الدفع", "عمولتي", "حسابي"]
+        },
+        answers: {
+          en: "I can explain the procedures published on the website, but this information assistant is not connected to personal member accounts or transaction records. It cannot look up an individual balance, order status, payment receipt or commission amount. For the applicable process, review the task or order details shown in your account and the written Platform & Participation Guidelines.",
+          es: "Puedo explicar los procedimientos publicados en el sitio, pero este asistente de información no está conectado a las cuentas personales ni a los registros de transacciones. No puede consultar el saldo individual, el estado de un pedido, la recepción de un pago ni el importe de una comisión. Para conocer el procedimiento aplicable, revisa los detalles de la tarea o pedido en tu cuenta y las pautas escritas de la plataforma y participación.",
+          fr: "Je peux expliquer les procédures publiées sur le site, mais cet assistant d’information n’est pas connecté aux comptes personnels des membres ni aux registres de transactions. Il ne peut pas consulter un solde individuel, l’état d’une commande, la réception d’un paiement ou le montant d’une commission. Pour connaître la procédure applicable, consultez les détails de la tâche ou de la commande dans votre compte et les directives écrites de la plateforme et de participation.",
+          am: "በድር ጣቢያው የታተሙ ሂደቶችን ማብራራት እችላለሁ፤ ነገር ግን ይህ የመረጃ ረዳት ከግል የአባላት መለያዎች ወይም የግብይት መዝገቦች ጋር አልተገናኘም። የግለሰብ ቀሪ ሂሳብ፣ የትዕዛዝ ሁኔታ፣ የክፍያ መድረስ ወይም የኮሚሽን መጠን ማየት አይችልም።",
+          om: "Adeemsa marsariitii irratti maxxanfame ibsuu nan danda’a; garuu gargaaraan odeeffannoo kun account dhuunfaa miseensotaa ykn galmee daldalaa waliin hin walqabne. Hafeera dhuunfaa, haala ajajaa, kaffaltiin ga’uu isaa ykn hamma komishinii ilaaluu hin danda’u. Adeemsa hojii irra jiruuf ibsa hojii ykn ajajaa account keessan keessa jiru fi qajeelfama barreeffamaa ilaalaa.",
+          ar: "يمكنني شرح الإجراءات المنشورة على الموقع، لكن مساعد المعلومات هذا غير متصل بحسابات الأعضاء الشخصية أو سجلات المعاملات. لا يستطيع الاطلاع على رصيد فردي أو حالة طلب أو استلام دفعة أو مبلغ عمولة. لمعرفة الإجراء المعمول به، راجع تفاصيل المهمة أو الطلب المعروضة في حسابك والإرشادات المكتوبة للمنصة والمشاركة."
+        },
+        link: { href: "index.html#guides", label: "Platform & Participation Guidelines" }
+      },
+      {
+        id: "platform_legitimacy_questions",
+        priority: 97,
+        patterns: {
+          en: ["is this a scam", "is it a scam", "is this legitimate", "is this real", "can i trust this platform", "are you affiliated with amazon", "are you partnered with amazon"],
+          es: ["es una estafa", "esto es una estafa", "es legitimo", "es legítimo", "puedo confiar en esta plataforma", "estan asociados con amazon"],
+          fr: ["est ce une arnaque", "est-ce une arnaque", "est ce legitime", "est-ce légitime", "puis je faire confiance a cette plateforme"],
+          am: ["ማጭበርበሪያ ነው", "እውነተኛ ነው", "በዚህ መድረክ መተማመን እችላለሁ", "ከአማዞን ጋር አጋር ናችሁ"],
+          om: ["gowwoomsaa dha", "dhugaa dha", "waltajjii kana amanachuu danda", "amazon waliin hidhata qabduu"],
+          ar: ["هل هذا احتيال", "هل هذا نصب", "هل المنصة شرعية", "هل يمكنني الوثوق بهذه المنصة", "هل أنتم شركاء أمازون"]
+        },
+        keywords: {
+          en: ["scam", "fraud", "fake", "legitimate", "affiliated", "partnership"],
+          es: ["estafa", "fraude", "legitimo", "legítimo", "afiliado", "asociados"],
+          fr: ["arnaque", "fraude", "legitime", "légitime", "partenaire"],
+          am: ["ማጭበርበር", "እውነተኛ", "አጋር"],
+          om: ["gowwoomsaa", "dhugaa", "hidhata"],
+          ar: ["احتيال", "نصب", "شرعية", "شراكة", "تابع"]
+        },
+        answers: {
+          en: "Craigslist Mall describes itself as an independent Information and Marketplace Reference Website. Its marketplace disclaimer says names and logos belong to their respective owners and are displayed for identification only; no affiliation or endorsement is implied. The site's Platform Information pages also describe a third-party order-matching and task model. Those descriptions explain what the website publishes, but they do not independently verify any external business relationship or the performance of a separate service.",
+          es: "Craigslist Mall se describe como un sitio independiente de información y referencia de mercados. Su aviso indica que los nombres y logotipos pertenecen a sus respectivos propietarios y se muestran solo para identificación; no implica afiliación ni respaldo. Las páginas de información también describen un modelo de tareas y correspondencia de pedidos de terceros. Estas descripciones explican lo publicado por el sitio, pero no verifican de forma independiente relaciones comerciales externas ni el funcionamiento de otro servicio.",
+          fr: "Craigslist Mall se présente comme un site indépendant d’information et de référence sur les marketplaces. Son avis précise que les noms et logos appartiennent à leurs propriétaires respectifs et sont affichés uniquement à des fins d’identification ; aucune affiliation ni approbation n’est impliquée. Les pages d’information décrivent également un modèle de tâches et de mise en relation de commandes par un tiers. Ces descriptions présentent le contenu publié par le site, mais ne vérifient pas indépendamment une relation commerciale externe ni le fonctionnement d’un autre service.",
+          am: "Craigslist Mall ራሱን እንደ ገለልተኛ የመረጃ እና የገበያ ማጣቀሻ ድር ጣቢያ ይገልጻል። የገበያ ማስታወሻው ስሞችና አርማዎች የየባለቤቶቻቸው እንደሆኑ እና ለመለየት ብቻ እንደሚታዩ ይገልጻል፤ ትብብር ወይም ድጋፍ እንዳለ አያመለክትም። የመድረክ መረጃ ገጾች የሶስተኛ ወገን የትዕዛዝ ማዛመድ እና የተግባር ሞዴልንም ይገልጻሉ።",
+          om: "Craigslist Mall ofii isaa marsariitii odeeffannoo fi wabii gabaa walaba ta’e jedhee ibsa. Yaadni isaa maqaanii fi loogoon gabaa abbootii qabeenyaa isaanii ta’uu fi adda baasuuf qofa akka agarsiifaman ibsa; walitti dhufeenya ykn deeggarsa hin mirkaneessu. Fuulonni Odeeffannoo Waltajjii moodeela ajaja qaama sadaffaa walitti fiduu fi hojii ibsu. Ibsi kun waan marsariitiin maxxanse ibsa; garuu walitti dhufeenya daldalaa alaa ykn tajaajila biraa of danda’ee hin mirkaneessu.",
+          ar: "يصف Craigslist Mall نفسه بأنه موقع مستقل للمعلومات ومراجع الأسواق. ويذكر إخلاء المسؤولية الخاص بالأسواق أن الأسماء والشعارات ملك لأصحابها وتُعرض لأغراض التعريف فقط، ولا يعني ذلك وجود ارتباط أو تأييد. كما تصف صفحات معلومات المنصة نموذجًا لمطابقة الطلبات والمهام عبر طرف ثالث. توضح هذه العبارات ما ينشره الموقع، لكنها لا تتحقق بشكل مستقل من أي علاقة تجارية خارجية أو أداء خدمة منفصلة."
+        },
+        link: { href: "index.html#overview", label: "Platform Information" }
       },
       {
         id: "operations_verification",
