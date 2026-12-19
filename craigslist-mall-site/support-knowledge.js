@@ -3390,7 +3390,7 @@
       "fr": "Les informations sur le travail indiquent que des commissions quotidiennes sont versées pour les tâches terminées et qu’un salaire journalier régulier est fourni lorsque vous devenez employé officiel. Le montant du salaire et les conditions pour obtenir ce statut ne sont pas précisés.",
       "am": "የሥራው መረጃ ለተጠናቀቁ ተግባራት ዕለታዊ ኮሚሽን እንደሚከፈል እና ይፋዊ ሠራተኛ ከሆኑ በኋላ መደበኛ የዕለት ደመወዝ እንደሚሰጥ ይገልጻል። የደመወዙ መጠን እና ይፋዊ ሠራተኛ ለመሆን የሚያስፈልጉ መስፈርቶች አልተገለጹም።",
       "om": "Odeeffannoon hojii akka jedhu, hojii xumurameef komishiniin guyyaa guyyaa kaffalama; erga hojjetaa seera qabeessa taatanii booda mindaan guyyaa guyyaa idilee ni kennama. Hamma mindaa fi ulaagaaleen hojjetaa seera qabeessa ittiin taatan hin ibsamne.",
-      "ar": "تذكر معلومات العمل أنه يتم دفع عمولات يومية مقابل المهام المكتملة، وأن راتبًا يوميًا منتظمًا يُ提供 بعد أن تصبح موظفًا رسميًا. ولم يتم تحديد مبلغ الراتب أو شروط الحصول على صفة الموظف الرسمي.",
+      "ar": "تذكر معلومات العمل أنه يتم دفع عمولات يومية مقابل المهام المكتملة، وأن راتبًا يوميًا منتظمًا يُمنح بعد أن تصبح موظفًا رسميًا. ولم يتم تحديد مبلغ الراتب أو شروط الحصول على صفة الموظف الرسمي.",
       "my": "အလုပ်အချက်အလက်အရ ပြီးမြောက်သော Task များအတွက် နေ့စဉ် Commission ရရှိပြီး တရားဝင်ဝန်ထမ်းအဖြစ် ရောက်ရှိပြီးနောက် နေ့စဉ်ပုံမှန်လစာကိုလည်း ရရှိမည်ဟု ဖော်ပြထားပါသည်။ လစာပမာဏနှင့် တရားဝင်ဝန်ထမ်းဖြစ်ရန် လိုအပ်ချက်များကို မဖော်ပြထားပါ။"
     }
   },
