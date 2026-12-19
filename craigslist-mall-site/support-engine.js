@@ -83,6 +83,7 @@
 
   function scoreEntry(question, entry) {
     var best = 0;
+    if (entry.id === "greeting" && normalize(question).split(" ").length > 3) return 0.12;
     var languages = KB.supportedLanguages || ["en"];
     languages.forEach(function (language) {
       var patterns = (entry.patterns && entry.patterns[language]) || [];
