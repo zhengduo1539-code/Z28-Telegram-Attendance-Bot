@@ -87,7 +87,10 @@
       var normalizedGreeting = normalize(question);
       var exactGreeting = false;
       (KB.supportedLanguages || ["en"]).forEach(function (code) {
-        ((entry.patterns && entry.patterns[code]) || []).forEach(function (pattern) {
+        var patterns = (entry.patterns && entry.patterns[code]) || [];
+        var additional = (KB.additionalPatterns && KB.additionalPatterns[code] &&
+          KB.additionalPatterns[code][entry.id]) || [];
+        patterns.concat(additional).forEach(function (pattern) {
           if (normalizedGreeting === normalize(pattern)) exactGreeting = true;
         });
       });
@@ -96,7 +99,9 @@
     var languages = KB.supportedLanguages || ["en"];
     languages.forEach(function (language) {
       var patterns = (entry.patterns && entry.patterns[language]) || [];
-      patterns.forEach(function (pattern) {
+      var additional = (KB.additionalPatterns && KB.additionalPatterns[language] &&
+        KB.additionalPatterns[language][entry.id]) || [];
+      patterns.concat(additional).forEach(function (pattern) {
         best = Math.max(best, phraseScore(question, pattern, language));
       });
 
@@ -109,7 +114,74 @@
   function getLanguage() {
     var code = document.documentElement.getAttribute("data-site-language") ||
       document.documentElement.lang || KB.defaultLanguage || "en";
-    return KB.supportedLanguages.indexOf(code) === -1 ? KB.defaultLanguage : code;
+    return KB.supportedLanguages.indexOf(code) === -1 || code === "my" ?
+      (KB.defaultLanguage || "en") : code;
+  }
+
+  function detectQuestionLanguage(question) {
+    var raw = String(question || "");
+    if (!raw.trim()) return null;
+
+    if (/[\\u1000-\\u109F\\uA9E0-\\uA9FF\\uAA60-\\uAA7F]/u.test(raw)) return "my";
+    if (/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/u.test(raw)) return "ar";
+    if (/[\\u1200-\\u137F\\u1380-\\u139F\\u2D80-\\u2DDF]/u.test(raw)) return "am";
+
+    var text = normalize(raw);
+    var words = text.split(" ").filter(Boolean);
+
+    var oromoTerms = [
+      "akkam", "maallaqa", "baasuu", "isin", "maaloo", "qajeelfama",
+      "gaaffii", "guyyaa", "dhugaa", "amanachuu", "kuusaa", "hin",
+      "danda", "jirtu", "keessan", "keenya", "eessa", "yoom"
+    ];
+    var spanishTerms = [
+      "hola", "gracias", "por que", "porque", "como", "cuando", "donde",
+      "dinero", "retirar", "retiro", "cuenta", "pedido", "plataforma",
+      "estafa", "puedo", "quiero", "necesito", "usted", "ustedes",
+      "estoy", "tengo", "ayuda", "verdad", "seguro", "segura"
+    ];
+    var frenchTerms = [
+      "bonjour", "merci", "pourquoi", "comment", "quand", "argent",
+      "retirer", "retrait", "compte", "commande", "plateforme",
+      "arnaque", "vous", "nous", "je", "suis", "est ce",
+      "pas", "avec", "besoin", "aide", "vrai", "vraiment"
+    ];
+    var englishTerms = [
+      "hello", "hi", "hey", "please", "thanks", "thank", "what", "why",
+      "how", "when", "where", "who", "can", "could", "would", "should",
+      "is", "are", "do", "does", "did", "you", "your", "my", "money",
+      "withdraw", "withdrawal", "order", "account", "help", "tell",
+      "explain", "believe", "truth", "scam", "liar", "liars", "fuck"
+    ];
+
+    function countTerms(terms) {
+      var count = 0;
+      terms.forEach(function (term) {
+        if (term.indexOf(" ") !== -1) {
+          if (text.indexOf(term) !== -1) count += 2;
+        } else if (words.indexOf(term) !== -1) {
+          count += 1;
+        }
+      });
+      return count;
+    }
+
+    var oromoScore = countTerms(oromoTerms);
+    if (oromoScore >= 1) return "om";
+
+    var spanishScore = countTerms(spanishTerms);
+    var frenchScore = countTerms(frenchTerms);
+
+    if (/[¿¡ñ]/iu.test(raw)) spanishScore += 3;
+    if (/[œæ]/iu.test(raw)) frenchScore += 2;
+    if (/[àâçèêëîïôùû]/iu.test(raw)) frenchScore += 1;
+    if (/[áíóú]/iu.test(raw)) spanishScore += 1;
+
+    if (spanishScore >= 1 && spanishScore > frenchScore) return "es";
+    if (frenchScore >= 1 && frenchScore > spanishScore) return "fr";
+
+    if (countTerms(englishTerms) >= 1) return "en";
+    return null;
   }
 
   function findFollowUp(question) {
@@ -119,7 +191,8 @@
       "and then", "what happens next", "can you explain", "please explain",
       "say more", "why is that", "how about it", "more information",
       "mas detalles", "más detalles", "plus de details", "plus de détails",
-      "المزيد من التفاصيل", "مزيد من المعلومات"
+      "المزيد من التفاصيل", "مزيد من المعلومات",
+      "ပိုရှင်းပြပါ", "အသေးစိတ်ပြောပြပါ", "ထပ်ရှင်းပြပါ", "နောက်ထပ်ရှင်းပြပါ"
     ].map(normalize);
     return patterns.some(function (pattern) {
       return q === pattern || q.indexOf(pattern) !== -1;
@@ -132,10 +205,22 @@
     }) || null;
   }
 
+  function localizedAnswer(entry, language) {
+    var translated = KB.localizedAnswers && KB.localizedAnswers[language] &&
+      KB.localizedAnswers[language][entry.id];
+    if (translated) return translated;
+    return (entry.answers && (entry.answers[language] || entry.answers.en)) ||
+      (KB.fallback && (KB.fallback[language] || KB.fallback.en));
+  }
+
+  function textForLanguage(section, language) {
+    return (section && (section[language] || section.en)) || "";
+  }
+
   function buildResult(entry, language, score, matchedByContext) {
     return {
       id: entry.id,
-      answer: (entry.answers && (entry.answers[language] || entry.answers.en)) || KB.fallback[language] || KB.fallback.en,
+      answer: localizedAnswer(entry, language),
       link: entry.link || null,
       score: score || 0,
       language: language,
@@ -144,14 +229,15 @@
   }
 
   function resolve(question, context) {
-    var language = getLanguage();
+    var detectedLanguage = detectQuestionLanguage(question);
+    var language = detectedLanguage || (context && context.lastLanguage) || getLanguage();
     var q = normalize(question);
     if (!q) {
       return {
         type: "fallback",
         language: language,
         answers: [{
-          answer: KB.clarification[language] || KB.clarification.en,
+          answer: textForLanguage(KB.clarification, language) || KB.clarification.en,
           link: null
         }]
       };
@@ -184,7 +270,7 @@
         type: "fallback",
         language: language,
         answers: [{
-          answer: KB.fallback[language] || KB.fallback.en,
+          answer: textForLanguage(KB.fallback, language) || KB.fallback.en,
           link: null
         }]
       };
@@ -224,6 +310,7 @@
   window.CM_SUPPORT_ENGINE = {
     resolve: resolve,
     getLanguage: getLanguage,
+    detectQuestionLanguage: detectQuestionLanguage,
     normalize: normalize
   };
 })(window);
