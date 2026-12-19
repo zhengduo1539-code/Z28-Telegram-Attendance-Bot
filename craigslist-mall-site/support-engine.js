@@ -28,7 +28,7 @@
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
       .replace(/[’']/g, " ")
-      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/[^\p{L}\p{N}\p{M}\s]/gu, " ")
       .replace(/\s+/g, " ")
       .trim();
   }
