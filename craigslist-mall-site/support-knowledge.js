@@ -1297,7 +1297,10 @@
                       "ဒီ platform ဘယ်လိုအလုပ်လုပ်တာလဲ",
                       "အလုပ်လုပ်ပုံကို ရှင်းပြပါ",
                       "task တွေ ဘယ်လိုလုပ်ရတာလဲ",
-                      "တစ်နေ့ ဘယ်လောက်အချိန်လိုလဲ"
+                      "တစ်နေ့ ဘယ်လောက်အချိန်လိုလဲ",
+                      "akkamitti platform kun hojjeta",
+                      "platform kun akkamitti hojjeta",
+                      "waltajjii kun akkamitti hojjeta"
               ],
               "platform_overview": [
                       "ဒီ website က ဘာလဲ",
