@@ -990,14 +990,14 @@
           ar: ["الجوائز", "الفائزين", "آيفون", "ايفون", "سامسونج", "ثلاجة", "ساعة ذكية", "سماعات", "جائزة نقدية"]
         },
         answers: {
-          en: "The event webpage lists the prizes for 100 winners across various categories as follows: 4 iPhone 18 Pro Max units, 4 Samsung 55-inch 4K Smart TVs, 4 refrigerators, 12 smartwatches, 16 pairs of AirPods, and 60 cash prizes of 50 USD each. For further details, you may visit the "VIEW PROGRAM DETAILS" section.",
-          es: "La página del evento enumera los premios para 100 ganadores en distintas categorías: 4 unidades de iPhone 18 Pro Max, 4 televisores inteligentes Samsung 4K de 55 pulgadas, 4 refrigeradores, 12 relojes inteligentes, 16 pares de AirPods y 60 premios en efectivo de 50 USD cada uno. Para más detalles, puedes visitar la sección "VIEW PROGRAM DETAILS".",
-          fr: "La page de l’événement présente les prix destinés à 100 gagnants dans différentes catégories : 4 iPhone 18 Pro Max, 4 téléviseurs intelligents Samsung 4K de 55 pouces, 4 réfrigérateurs, 12 montres connectées, 16 paires d’AirPods et 60 prix en espèces de 50 USD chacun. Pour plus de détails, vous pouvez consulter la section "VIEW PROGRAM DETAILS".",
-          am: "የዝግጅቱ ድረ ገጽ ለ100 አሸናፊዎች የሚሰጡ ሽልማቶችን በተለያዩ ምድቦች ይዘረዝራል፦ 4 iPhone 18 Pro Max፣ 4 Samsung 55-inch 4K Smart TV፣ 4 ማቀዝቀዣዎች፣ 12 ስማርት ሰዓቶች፣ 16 ጥንድ AirPods እና 60 የገንዘብ ሽልማቶች እያንዳንዳቸው 50 USD። ለበለጠ ዝርዝር "VIEW PROGRAM DETAILS" የሚለသည့် ክፍልን ይመልከቱ።",
-          om: "Fuulli sagantaa badhaasa namoota 100f ramadame gosoota garaagaraatiin tarreessa: iPhone 18 Pro Max 4, Samsung Smart TV 55-inch 4K 4, firijii 4, smartwatch 12, AirPods 16 fi badhaasa maallaqaa 60, tokkoon tokkoon isaanii 50 USD. Odeeffannoo dabalataaf kutaa "VIEW PROGRAM DETAILS" jedhu daawwadhaa.",
-          ar: "تعرض صفحة الفعالية جوائز 100 فائز ضمن فئات مختلفة كما يلي: 4 أجهزة iPhone 18 Pro Max، و4 تلفزيونات Samsung ذكية 4K مقاس 55 بوصة، و4 ثلاجات، و12 ساعة ذكية، و16 زوجًا من سماعات AirPods، و60 جائزة نقدية بقيمة 50 دولارًا لكل منها. لمزيد من التفاصيل، يمكنك زيارة قسم "VIEW PROGRAM DETAILS"."
+          en: "The event webpage lists the prizes for 100 winners across various categories as follows: 4 iPhone 18 Pro Max units, 4 Samsung 55-inch 4K Smart TVs, 4 refrigerators, 12 smartwatches, 16 pairs of AirPods, and 60 cash prizes of 50 USD each. For further details, you may visit the “VIEW PROGRAM DETAILS” section.",
+          es: "La página del evento enumera los premios para 100 ganadores en distintas categorías: 4 unidades de iPhone 18 Pro Max, 4 televisores inteligentes Samsung 4K de 55 pulgadas, 4 refrigeradores, 12 relojes inteligentes, 16 pares de AirPods y 60 premios en efectivo de 50 USD cada uno. Para más detalles, puedes visitar la sección “VIEW PROGRAM DETAILS”.",
+          fr: "La page de l’événement présente les prix destinés à 100 gagnants dans différentes catégories : 4 iPhone 18 Pro Max, 4 téléviseurs intelligents Samsung 4K de 55 pouces, 4 réfrigérateurs, 12 montres connectées, 16 paires d’AirPods et 60 prix en espèces de 50 USD chacun. Pour plus de détails, vous pouvez consulter la section “VIEW PROGRAM DETAILS”.",
+          am: "የዝግጅቱ ድረ ገጽ ለ100 አሸናፊዎች የሚሰጡ ሽልማቶችን በተለያዩ ምድቦች ይዘረዝራል፦ 4 iPhone 18 Pro Max፣ 4 Samsung 55-inch 4K Smart TV፣ 4 ማቀዝቀዣዎች፣ 12 ስማርት ሰዓቶች፣ 16 ጥንድ AirPods እና 60 የገንዘብ ሽልማቶች እያንዳንዳቸው 50 USD። ለበለጠ ዝርዝር “VIEW PROGRAM DETAILS” የሚለသည့် ክፍልን ይመልከቱ።",
+          om: "Fuulli sagantaa badhaasa namoota 100f ramadame gosoota garaagaraatiin tarreessa: iPhone 18 Pro Max 4, Samsung Smart TV 55-inch 4K 4, firijii 4, smartwatch 12, AirPods 16 fi badhaasa maallaqaa 60, tokkoon tokkoon isaanii 50 USD. Odeeffannoo dabalataaf kutaa “VIEW PROGRAM DETAILS” jedhu daawwadhaa.",
+          ar: "تعرض صفحة الفعالية جوائز 100 فائز ضمن فئات مختلفة كما يلي: 4 أجهزة iPhone 18 Pro Max، و4 تلفزيونات Samsung ذكية 4K مقاس 55 بوصة، و4 ثلاجات، و12 ساعة ذكية، و16 زوجًا من سماعات AirPods، و60 جائزة نقدية بقيمة 50 دولارًا لكل منها. لمزيد من التفاصيل، يمكنك زيارة قسم “VIEW PROGRAM DETAILS”."
         },
-        link: { href: "https://craigslist-mall.onrender.com/christmas-lucky-draw.html", label: "VIEW PROGRAM DETAILS" }
+        link: { href: "https://craigslist-mall.onrender.com/christmas-lucky-draw.html", label: “VIEW PROGRAM DETAILS” }
       },
       {
         id: "claim_deadline",
