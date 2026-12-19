@@ -997,7 +997,7 @@
           om: "Fuulli sagantaa badhaasa namoota 100f ramadame gosoota garaagaraatiin tarreessa: iPhone 18 Pro Max 4, Samsung Smart TV 55-inch 4K 4, firijii 4, smartwatch 12, AirPods 16 fi badhaasa maallaqaa 60, tokkoon tokkoon isaanii 50 USD. Odeeffannoo dabalataaf kutaa “VIEW PROGRAM DETAILS” jedhu daawwadhaa.",
           ar: "تعرض صفحة الفعالية جوائز 100 فائز ضمن فئات مختلفة كما يلي: 4 أجهزة iPhone 18 Pro Max، و4 تلفزيونات Samsung ذكية 4K مقاس 55 بوصة، و4 ثلاجات، و12 ساعة ذكية، و16 زوجًا من سماعات AirPods، و60 جائزة نقدية بقيمة 50 دولارًا لكل منها. لمزيد من التفاصيل، يمكنك زيارة قسم “VIEW PROGRAM DETAILS”."
         },
-        link: { href: "https://craigslist-mall.onrender.com/christmas-lucky-draw.html", label: “VIEW PROGRAM DETAILS” }
+        link: { href: "https://craigslist-mall.onrender.com/christmas-lucky-draw.html", label: "VIEW PROGRAM DETAILS" }
       },
       {
         id: "claim_deadline",
