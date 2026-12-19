@@ -130,9 +130,10 @@
     var words = text.split(" ").filter(Boolean);
 
     var oromoTerms = [
-      "akkam", "maallaqa", "baasuu", "isin", "maaloo", "qajeelfama",
+      "akkam", "akkamitti", "maallaqa", "baasuu", "isin", "maaloo", "qajeelfama",
       "gaaffii", "guyyaa", "dhugaa", "amanachuu", "kuusaa", "hin",
-      "danda", "jirtu", "keessan", "keenya", "eessa", "yoom"
+      "danda", "jirtu", "keessan", "keenya", "eessa", "yoom", "maalif",
+      "maaliif", "hojjeta", "barbaada", "barbaachisa"
     ];
     var spanishTerms = [
       "hola", "gracias", "por que", "porque", "como", "cuando", "donde",
@@ -151,7 +152,9 @@
       "how", "when", "where", "who", "can", "could", "would", "should",
       "is", "are", "do", "does", "did", "you", "your", "my", "money",
       "withdraw", "withdrawal", "order", "account", "help", "tell",
-      "explain", "believe", "truth", "scam", "liar", "liars", "fuck"
+      "explain", "believe", "truth", "scam", "liar", "liars", "fuck",
+      "not", "this", "that", "it", "we", "they", "want", "need", "because",
+      "working", "problem", "issue", "stolen", "missing", "safe"
     ];
 
     function countTerms(terms) {
