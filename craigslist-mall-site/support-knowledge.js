@@ -3609,10 +3609,13 @@
                       "order ကို freeze လုပ်ထားတယ်",
                       "ငွေတွေ freeze ဖြစ်နေတယ်"
               ],
-              "commission_and_task_levels": [
-                      "commission ဘယ်လိုတွက်တာလဲ",
+              "commission_expectations": [
                       "ကော်မရှင် ဘယ်လောက်ရလဲ",
                       "commission ဘယ်လောက်ရနိုင်လဲ",
+                      "ကော်မရှင် ဘယ်လောက်ရနိုင်လဲ"
+              ],
+              "commission_and_task_levels": [
+                      "commission ဘယ်လိုတွက်တာလဲ",
                       "task level ဆိုတာဘာလဲ",
                       "အော်ဒါပမာဏက ဘာလို့များနေတာလဲ"
               ],
