@@ -83,7 +83,16 @@
 
   function scoreEntry(question, entry) {
     var best = 0;
-    if (entry.id === "greeting" && normalize(question).split(" ").length > 3) return 0.12;
+    if (entry.id === "greeting") {
+      var normalizedGreeting = normalize(question);
+      var exactGreeting = false;
+      (KB.supportedLanguages || ["en"]).forEach(function (code) {
+        ((entry.patterns && entry.patterns[code]) || []).forEach(function (pattern) {
+          if (normalizedGreeting === normalize(pattern)) exactGreeting = true;
+        });
+      });
+      return exactGreeting ? 0.98 : 0;
+    }
     var languages = KB.supportedLanguages || ["en"];
     languages.forEach(function (language) {
       var patterns = (entry.patterns && entry.patterns[language]) || [];
