@@ -496,7 +496,9 @@
             "you are lying", "you're lying", "you are not telling the truth",
             "you're not telling the truth", "you are deceiving me",
             "are you deceiving me", "is this a lie", "are these lies",
-            "you lied to me", "you are dishonest"
+            "you lied to me", "you are dishonest",
+            "ဒါက လိမ်တာလား", "မင်းတို့ လိမ်နေတာလား", "ငါ့ကို လိမ်နေတာလား",
+            "အမှန်မပြောဘူး", "မင်းတို့ အမှန်ပြောနေတာလား"
           ],
           es: [
             "son mentirosos", "eres un mentiroso", "me estas mintiendo",
