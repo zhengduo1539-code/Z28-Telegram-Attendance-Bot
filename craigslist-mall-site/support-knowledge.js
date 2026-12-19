@@ -376,7 +376,6 @@
             "is this a scam", "is it a scam", "is this fraud", "is this a fraud",
             "is this fraudulent", "is this a legitimate platform", "is this legitimate",
             "is craigslist mall legitimate", "is craigslist mall legit", "is craigslist mall a scam",
-            "can i trust this platform", "can i trust craigslist mall", "is this trustworthy",
             "is this real", "are you a scam", "is this a fake platform", "is this a scam or fraud",
             "are you affiliated with amazon", "are you partnered with amazon",
             "လိမ်လည်မှုလား", "လိမ်လည်တာလား", "ဒါ လိမ်လည်မှုလား", "လိမ်လည်နေတာလား",
@@ -385,31 +384,28 @@
           es: [
             "es una estafa", "esto es una estafa", "es fraude", "es un fraude",
             "es fraudulento", "es legitimo", "es legítimo", "es craigslist mall legítimo",
-            "puedo confiar en esta plataforma", "puedo confiar en craigslist mall",
-            "es esta plataforma confiable", "es esto real", "estan asociados con amazon"
+            "es esto real", "estan asociados con amazon"
           ],
           fr: [
             "est ce une arnaque", "est-ce une arnaque", "est ce une fraude", "est-ce une fraude",
             "est ce legitime", "est-ce légitime", "craigslist mall est il legitime",
-            "craigslist mall est-il légitime", "puis je faire confiance a cette plateforme",
-            "puis-je faire confiance à cette plateforme", "est ce fiable", "est-ce fiable"
+            "craigslist mall est-il légitime", 
           ],
           am: [
             "ማጭበርበሪያ ነው", "ማጭበርበር ነው", "እውነተኛ ነው",
-            "በዚህ መድረክ መተማመን እችላለሁ", "ከአማዞን ጋር አጋር ናችሁ"
+            "ከአማዞን ጋር አጋር ናችሁ"
           ],
           om: [
             "gowwoomsaa dha", "gowwoomsaa", "dhugaa dha",
-            "waltajjii kana amanachuu danda", "amazon waliin hidhata qabduu"
+            "amazon waliin hidhata qabduu"
           ],
           ar: [
             "هل هذا احتيال", "هل هذا نصب", "هل هذا احتيالي", "هل المنصة شرعية",
-            "هل يمكنني الوثوق بهذه المنصة", "هل يمكن الوثوق بكريغزلست مول",
             "هل هذا حقيقي", "هل أنتم شركاء أمازون"
           ]
         },
         keywords: {
-          en: ["scam", "fraud", "fake", "legitimate", "trustworthy", "deceptive", "dishonest", "affiliated", "partnership",
+          en: ["scam", "fraud", "fake", "legitimate", "deceptive", "dishonest", "affiliated", "partnership",
             "လိမ်လည်မှု", "လိမ်လည်တာ", "ယုံကြည်စိတ်ချရ", "လှည့်စားမှု"],
           es: ["estafa", "fraude", "fraudulento", "legitimo", "legítimo", "confiable", "afiliado", "asociados"],
           fr: ["arnaque", "fraude", "frauduleux", "legitime", "légitime", "fiable", "partenaire"],
@@ -424,6 +420,68 @@
           am: "ይህን መጠየቅዎ ተገቢ ነው፤ ሁሉም ሰው መረጃውን በጥንቃቄ እንዲያረጋግጥ እናበረታታለን። Craigslist Mall ስለ መድረኩ የታተመ መረጃ፣ ደንቦቹን፣ የተሳትፎ መመሪያዎቹን እና የተመዘገቡ ሂደቶቹን ያቀርባል፤ እነዚህንም በቀጥታ በዚህ ድረ ገጽ ላይ ማየት ይችላሉ። ስለ የግል ሁኔታዎ የተለየ ጥያቄ ወይም ማብራሪያ ካስፈለገዎት၊ ከተመደበልዎት መመሪያ ሰጪ ወይም አማካሪ ጋር ይገናኙ።",
           om: "Gaaffiin kun gaaffii sirrii dha; namni hundi odeeffannoo of eeggannoodhaan akka mirkaneeffatu ni jajjabeessina. Craigslist Mall waa’ee waltajjichaa odeeffannoo maxxanfame, seerota, qajeelfama hirmaannaa fi adeemsa galmaa’e ni dhiheessa; odeeffannoo kana kallattiidhaan marsariitii kana irratti ilaaluu dandeessu. Gaaffii addaa yoo qabaattan ykn haala keessan irratti ibsa yoo barbaaddan, qajeelchaa ykn mentor isinitti ramadame qunnamaa.",
           ar: "هذا سؤال مشروع، ونشجع الجميع على التحقق من المعلومات بعناية. تنشر Craigslist Mall معلومات عن المنصة، بما في ذلك القواعد وإرشادات المشاركة والإجراءات الموثقة، ويمكنك مراجعتها مباشرة على هذا الموقع. إذا كانت لديك أي استفسارات محددة أو كنت بحاجة إلى توضيح بشأن حالتك، فيرجى التواصل مع المرشد أو الموجّه المخصص لك."
+        },
+        link: { href: "index.html#overview", label: "Platform Information" }
+      },
+
+      {
+        id: "trust_and_confidence_followup",
+        priority: 100,
+        patterns: {
+          en: [
+            "is it safe", "is this safe", "is this really safe", "is it really safe",
+            "is this website safe", "is it safe to use", "how can i trust you",
+            "how can i trust this", "how can i trust this platform",
+            "how can i trust craigslist mall", "how do i know i can trust you",
+            "how do i know i can trust this", "how do i know this is safe",
+            "can i trust this", "can i trust you", "can i really trust you",
+            "should i trust this", "why should i trust you", "how can i be sure",
+            "how can i believe you", "is this trustworthy", "what makes this trustworthy",
+            "ဒါက စိတ်ချရလား", "ဒါ စိတ်ချရလား", "ဒီဟာ စိတ်ချရလား",
+            "ငါဘယ်လို ယုံကြည်ရမလဲ", "မင်းကို ဘယ်လို ယုံကြည်ရမလဲ",
+            "ဘယ်လို ယုံကြည်ရမလဲ", "ငါဘယ်လို ယုံကြည်နိုင်မလဲ",
+            "တကယ် စိတ်ချရတာလား", "ဘယ်လို ယုံရမလဲ"
+          ],
+          es: [
+            "es seguro", "esto es seguro", "es realmente seguro", "es segura esta plataforma",
+            "es esta plataforma confiable", "como puedo confiar en ti",
+            "como puedo confiar en esta plataforma", "puedo confiar en esto",
+            "puedo confiar en craigslist mall", "como se que puedo confiar",
+            "por que deberia confiar", "como puedo estar seguro"
+          ],
+          fr: [
+            "est ce sûr", "est-ce sûr", "est ce securise", "est-ce sécurisé",
+            "est ce vraiment sur", "est-ce vraiment sûr", "ce site est il sur",
+            "ce site est-il sûr", "comment puis je vous faire confiance",
+            "comment puis-je vous faire confiance", "comment faire confiance a cette plateforme",
+            "comment faire confiance à cette plateforme", "puis je faire confiance a cette plateforme",
+            "puis-je faire confiance à cette plateforme", "est ce fiable", "est-ce fiable"
+          ],
+          am: [
+            "ይህ ደህንነቱ የተጠበቀ ነው", "ይህን ማመን እችላለሁ",
+            "እንዴት ልታመናችሁ እችላለሁ", "በዚህ መድረክ እንዴት ልተማመን",
+            "ይህ በእርግጥ ደህና ነው"
+          ],
+          om: [
+            "kun nageenya qaba", "kana amanachuu nan danda'a",
+            "akkamittan isin amanuu danda'a", "waltajjii kana akkamittan amana",
+            "kun dhugumaan nageenya qaba"
+          ],
+          ar: [
+            "هل هذا آمن", "هل هذا الموقع آمن", "هل الاستخدام آمن",
+            "كيف يمكنني الوثوق بك", "كيف يمكنني الوثوق بهذه المنصة",
+            "كيف أعرف أنني أستطيع الوثوق بك", "هل يمكنني الوثوق بهذا",
+            "لماذا يجب أن أثق بك", "كيف أتأكد أن هذا آمن"
+          ]
+        },
+        keywords: {},
+        answers: {
+          en: "Trust is earned through transparency. You are welcome to independently review our published policies, procedures, and official information right here on this website. For any further questions, your assigned guide/mentor is available to assist you",
+          es: "La confianza se gana con transparencia. Puedes revisar de forma independiente nuestras políticas publicadas, procedimientos e información oficial aquí mismo, en este sitio web. Si tienes más preguntas, tu guía/mentor asignado está disponible para ayudarte.",
+          fr: "La confiance se gagne par la transparence. Vous pouvez consulter de manière indépendante nos politiques publiées, nos procédures et les informations officielles directement sur ce site web. Pour toute autre question, votre guide/mentor attitré est disponible pour vous aider.",
+          am: "እምነት በግልጽነት ይገኛል። የታተሙ ፖሊሲዎቻችንን፣ ሂደቶቻችንን እና ይፋዊ መረጃዎቻችንን እዚሁ በዚህ ድረ ገጽ ላይ በራስዎ መመርመር ይችላሉ። ተጨማሪ ጥያቄ ካለዎት፣ የተመደበልዎት መመሪያ ሰጪ/አማካሪ ሊረዳዎት ዝግጁ ነው።",
+          om: "Amantiin iftoomina irraa argama. Imaammata maxxanfame, adeemsa hojii fi odeeffannoo idilee keenya marsariitii kana irratti ofuma keessaniin sakatta'uu dandeessu. Gaaffii dabalataa yoo qabaattan, qajeelchaan/mentor isinitti ramadame isin gargaaruuf qophiidha.",
+          ar: "تُكتسب الثقة من خلال الشفافية. يمكنكم مراجعة سياساتنا المنشورة وإجراءاتنا ومعلوماتنا الرسمية بشكل مستقل هنا على هذا الموقع. ولأي أسئلة أخرى، فإن المرشد/الموجّه المخصص لكم متاح للمساعدة."
         },
         link: { href: "index.html#overview", label: "Platform Information" }
       },
