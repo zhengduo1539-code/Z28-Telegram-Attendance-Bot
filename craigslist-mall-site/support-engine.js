@@ -133,7 +133,8 @@
       "akkam", "akkamitti", "maallaqa", "baasuu", "isin", "maaloo", "qajeelfama",
       "gaaffii", "guyyaa", "dhugaa", "amanachuu", "kuusaa", "hin",
       "danda", "jirtu", "keessan", "keenya", "eessa", "yoom", "maalif",
-      "maaliif", "hojjeta", "barbaada", "barbaachisa"
+      "maaliif", "hojjeta", "barbaada", "barbaachisa", "badhaasni",
+      "badhaasa", "injifattoonni", "moou", "fa"
     ];
     var spanishTerms = [
       "hola", "gracias", "por que", "porque", "como", "cuando", "donde",
@@ -145,7 +146,9 @@
       "bonjour", "merci", "pourquoi", "comment", "quand", "argent",
       "retirer", "retrait", "compte", "commande", "plateforme",
       "arnaque", "vous", "nous", "je", "suis", "est ce",
-      "pas", "avec", "besoin", "aide", "vrai", "vraiment"
+      "pas", "avec", "besoin", "aide", "vrai", "vraiment",
+      "quels", "quelles", "sont", "les", "prix", "gagnants",
+      "combien", "peux", "puis", "mon", "ma", "mes"
     ];
     var englishTerms = [
       "hello", "hi", "hey", "please", "thanks", "thank", "what", "why",
