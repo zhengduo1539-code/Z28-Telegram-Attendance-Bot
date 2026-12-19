@@ -1434,7 +1434,6 @@
     ],
 
     localizedAnswers: {
-{
             "en": {
                   "deposit_and_initial_capital": "The Onboarding Guide mentions “a little initial capital” but does not specify a fixed amount. Check the assigned order amount and any required difference shown before accepting a task.",
                   "repeated_deposit_questions": "Not every task requires an additional deposit. Extra funds may be needed when an assigned order exceeds the available balance. The information does not guarantee that every added amount is immediately refundable; review the written amount and terms before deciding.",
@@ -1494,8 +1493,7 @@
                   "commission_expectations": "تعتمد العمولة على المهمة المعيّنة. وتذكر الإرشادات نسبًا من 30% إلى 50% لبعض الطلبات ذات العمولة المرتفعة؛ وهذا لا يضمن الربح. راجع العمولة المعروضة للمهمة المحددة.",
                   "operations_verification": "يصف الموقع نموذجًا لمطابقة طلبات أطراف ثالثة. يحدد التجار المهام، وقد يعيّن النظام بعض الطلبات عشوائيًا باعتبارها طلبات Lucky. راجع تفاصيل كل مهمة معروضة.",
                   "lucky_order_frequency": "تصف المعلومات طلبات Lucky بأنها عشوائية، لكنها لا تحدد معدل تكرار مضمونًا. ولا يمكنها تأكيد عدد المرات التي سيحصل عليها عضو معين."
-            }
-      },
+            },
       my: {
               "deposit_and_initial_capital": "Onboarding Guide မှာ စတင်ရန် “အနည်းငယ်သော စတင်ရင်းနှီးငွေ” လိုအပ်ကြောင်း ဖော်ပြထားပေမဲ့ သတ်မှတ်ပမာဏ မပေးထားပါဘူး။ Task ကို လက်မခံမီ သတ်မှတ်ပေးထားတဲ့ Order ပမာဏနဲ့ လိုအပ်နိုင်တဲ့ ကွာဟချက်ကို စစ်ဆေးပါ။",
               "withdrawal_timing": "Platform Information စာမျက်နှာမှာ ထုတ်ယူနိုင်တဲ့ လက်ကျန်ငွေကို ထိုနေ့အတွင်း ထုတ်ယူရန် အကြံပြုထားပါတယ်။ Claim အတည်ပြုမှု အောင်မြင်ပြီးနောက် ငွေလွှဲဆောင်ရွက်ချိန်မှာ ခန့်မှန်းခြေ ၅ မိနစ်မှ ၁၀ မိနစ်ဖြစ်ပြီး၊ အလုပ်များတဲ့အချိန်မှာ ၃၀ မိနစ်အထိ ကြာနိုင်ကြောင်း ဖော်ပြထားပါတယ်။ အမှန်တကယ် ငွေရောက်ရှိချိန်ကတော့ အသုံးပြုသူရဲ့ ဘဏ်ပေါ်မူတည်ပြီး ကွာခြားနိုင်ပါတယ်။ ဒီအချိန်တွေဟာ Website မှာ ဖော်ပြထားတဲ့ လုပ်ငန်းစဉ်အချိန်တွေဖြစ်ပြီး သီးခြားငွေလွှဲမှုတစ်ခုရဲ့ လက်ရှိအခြေအနေကို စစ်ဆေးထားတာ မဟုတ်ပါဘူး။",
