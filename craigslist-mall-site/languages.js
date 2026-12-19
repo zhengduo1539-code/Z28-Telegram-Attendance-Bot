@@ -346,6 +346,9 @@
     ["The stated processing estimate is approximately 5–10 minutes after successful claim confirmation. During peak periods, processing may take up to 30 minutes. Actual fund arrival times may vary depending on the receiving bank.","El plazo estimado de procesamiento indicado es de aproximadamente 5 a 10 minutos después de la confirmación exitosa de la solicitud. En períodos de mayor actividad, el procesamiento puede tardar hasta 30 minutos. El tiempo real de recepción de los fondos puede variar según el banco receptor.","Le délai de traitement indiqué est d’environ 5 à 10 minutes après la confirmation réussie de la demande. En période de forte activité, le traitement peut prendre jusqu’à 30 minutes. Le délai réel de réception des fonds peut varier selon la banque destinataire.","የተገለጸው የማስኬጃ ጊዜ ጥያቄው በተሳካ ሁኔታ ከተረጋገጠ በኋላ በግምት 5–10 ደቂቃ ነው። በከፍተኛ የሥራ ጊዜያት ማስኬጁ እስከ 30 ደቂቃ ሊወስድ ይችላል። ገንዘቡ በእውነት የሚደርስበት ጊዜ እንደ ተቀባዩ ባንክ ሊለያይ ይችላል።","Yeroon adeemsa jedhame mirkaneessi gaaffii milkaa'inaan erga xumuramee booda tilmaamaan daqiiqaa 5–10 dha. Yeroo hojiin baay'atutti adeemsi hanga daqiiqaa 30 fudhachuu danda'a. Yeroon maallaqni dhugumaan itti gahu akka baankii fudhataa irratti hundaa'ee garaagarummaa qabaachuu danda'a."]
   );
 
+  ROWS.push(["Becoming an Official Employee","Cómo convertirse en empleado oficial","Devenir employé officiel","ኦፊሴላዊ ሠራተኛ መሆን","Hojjetaa Seera-qabeessa Ta'uu"]);
+  ROWS = ROWS.filter(function (row) { return Array.isArray(row) && row.length > 0; });
+
   function normalize(value) {
     return String(value || "").replace(/\s+/g, " ").trim();
   }
