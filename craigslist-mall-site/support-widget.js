@@ -24,6 +24,8 @@
   var form = null;
   var quickArea = null;
   var welcome = null;
+  var safetyBar = null;
+  var sendButton = null;
   var activeTimers = [];
   var generation = 0;
   var busy = false;
@@ -81,7 +83,6 @@
     welcome.textContent = "";
     welcome.appendChild(create("strong", "cm-support-welcome-title", c.greeting));
     welcome.appendChild(create("p", "cm-support-welcome-copy", c.intro));
-    welcome.appendChild(create("p", "cm-support-safety", c.safety));
   }
 
   function renderQuickReplies() {
@@ -308,11 +309,12 @@
     panel.setAttribute("aria-label", c.title);
     title.textContent = c.title;
     subtitle.textContent = c.subtitle;
-    close.setAttribute("aria-label", c.close);
+    closeButton.setAttribute("aria-label", c.close);
     input.placeholder = c.placeholder;
     input.setAttribute("aria-label", c.placeholder);
     sendButton.setAttribute("aria-label", c.send);
     footer.textContent = c.footer;
+    safetyBar.textContent = c.safety;
     clearButton.setAttribute("aria-label", c.clear);
     clearButton.title = c.clear;
     appendWelcome();
@@ -369,13 +371,13 @@
     clearButton = create("button", "cm-support-clear", "↻");
     clearButton.type = "button";
     clearButton.textContent = "↻";
-    var close = create("button", "cm-support-close", "×");
-    close.type = "button";
-    close.setAttribute("aria-label", "Close chat");
+    closeButton = create("button", "cm-support-close", "×");
+    closeButton.type = "button";
+    closeButton.setAttribute("aria-label", "Close chat");
     header.appendChild(avatar);
     header.appendChild(heading);
     header.appendChild(clearButton);
-    header.appendChild(close);
+    header.appendChild(closeButton);
 
     body = create("div", "cm-support-body");
     body.setAttribute("aria-live", "polite");
@@ -386,7 +388,7 @@
     body.appendChild(quickArea);
     body.appendChild(messages);
 
-    var safetyBar = create("div", "cm-support-safety-bar", "");
+    safetyBar = create("div", "cm-support-safety-bar", "");
     var formWrap = create("div", "cm-support-form-wrap");
     form = create("form", "cm-support-form");
     input = create("input", "cm-support-input");
@@ -394,7 +396,7 @@
     input.maxLength = 600;
     input.autocomplete = "off";
     input.spellcheck = true;
-    var sendButton = create("button", "cm-support-send");
+    sendButton = create("button", "cm-support-send");
     sendButton.type = "submit";
     sendButton.appendChild(makeSvg(
       '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 11 16-7-5.5 16-2.8-6.2L4 11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m11.7 13.8 4.5-4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
@@ -425,7 +427,7 @@
       }
     });
 
-    close.addEventListener("click", closePanel);
+    closeButton.addEventListener("click", closePanel);
     clearButton.addEventListener("click", function () {
       clearConversation(true);
     });
