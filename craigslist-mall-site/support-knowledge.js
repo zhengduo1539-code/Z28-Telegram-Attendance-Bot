@@ -486,6 +486,166 @@
       },
 
       {
+        id: "accusations_of_scamming_or_cheating",
+        priority: 104,
+        patterns: {
+          en: [
+            "you are a robber", "you are robber", "you are a thief", "you are thieves",
+            "you are a scammer", "you are scammers", "you are a cheater",
+            "you are cheating me", "you cheated me", "you are dishonest",
+            "you stole from me", "you are stealing from me", "you are a fraud",
+            "you people are scammers", "this platform is full of scammers"
+          ],
+          es: [
+            "son unos ladrones", "eres un ladrón", "ustedes son ladrones",
+            "son estafadores", "eres un estafador", "me estás estafando",
+            "me has engañado", "me están engañando", "son unos tramposos"
+          ],
+          fr: [
+            "vous êtes des voleurs", "tu es un voleur", "vous êtes des escrocs",
+            "vous êtes un escroc", "vous m escroquez", "vous me trompez",
+            "vous êtes des fraudeurs", "vous trichez"
+          ],
+          am: [
+            "እናንተ ሌቦች ናችሁ", "ሌባ ነህ", "አጭበርባሪዎች ናችሁ",
+            "እያጭበረበራችሁኝ ነው", "እያታለላችሁኝ ነው"
+          ],
+          om: [
+            "isin hattuu dha", "hattuu dha", "gowwoomsitoota dha",
+            "na gowwoomsaa jirtu", "na sobaa jirtu", "na saamtan"
+          ],
+          ar: [
+            "أنتم لصوص", "أنت لص", "أنتم محتالون", "أنت محتال",
+            "أنتم نصابون", "أنتم تغشونني", "لقد خدعتموني",
+            "أنتم تسرقونني"
+          ]
+        },
+        keywords: {
+          en: ["robber", "robbers", "thief", "thieves", "scammer", "scammers", "cheater", "cheaters", "fraudster"],
+          es: ["ladron", "ladrones", "estafador", "estafadores", "tramposo", "tramposos"],
+          fr: ["voleur", "voleurs", "escroc", "escrocs", "fraudeur", "fraudeurs"],
+          am: ["ሌባ", "ሌቦች", "አጭበርባሪ", "አጭበርባሪዎች"],
+          om: ["hattuu", "gowwoomsitoota", "saamtu"],
+          ar: ["لص", "لصوص", "محتال", "محتالون", "نصاب", "نصابون"]
+        },
+        answers: {
+          en: "I understand that you're upset, and I want to understand the specific issue you're raising. If this concerns an order, payment, or withdrawal, please describe what happened and refer to the relevant details or published procedure. Your assigned guide/mentor can explain the applicable process. Please review the information carefully before deciding on any further action.",
+          es: "Entiendo que estés molesto y quiero comprender el problema específico que estás planteando. Si se trata de un pedido, un pago o un retiro, explica qué ocurrió y consulta los detalles o el procedimiento publicado correspondiente. Tu guía/mentor asignado puede explicarte el proceso aplicable. Revisa la información cuidadosamente antes de decidir cualquier otra acción.",
+          fr: "Je comprends que vous soyez contrarié et je souhaite comprendre précisément le problème que vous soulevez. S’il concerne une commande, un paiement ou un retrait, veuillez expliquer ce qui s’est passé et consulter les détails ou la procédure publiée correspondante. Votre guide/mentor attitré peut vous expliquer la procédure applicable. Veuillez examiner attentivement les informations avant toute autre décision.",
+          am: "ቅር እንደተሰኙ ይገባኛል፣ ያነሱትን ችግርም በትክክል መረዳት እፈልጋለሁ። ጉዳዩ ከትዕዛዝ፣ ክፍያ ወይም ገንዘብ ማውጣት ጋር የተያያዘ ከሆነ፣ ምን እንደተፈጠረ ይግለጹ እና ተዛማጅ ዝርዝሮችን ወይም የታተመውን ሂደት ይመልከቱ። የተመደበልዎት መመሪያ ሰጪ/አማካሪ ተገቢውን ሂደት ሊያብራራልዎት ይችላል። ሌላ እርምጃ ከመውሰድዎ በፊት መረጃውን በጥንቃቄ ይመልከቱ።",
+          om: "Aarrii’uu keessan nan hubadha; rakkoo addatti kaasaa jirtan sirriitti hubachuu barbaada. Dhimmi kun ajaja, kaffaltii ykn maallaqa baasuu wajjin kan walqabatu yoo ta’e, maal akka ta’e ibsaa; ibsa barbaachisaa ykn adeemsa maxxanfame ilaalaa. Qajeelchaan/mentor isinitti ramadame adeemsa barbaachisaa ta’e isinitti ibsuu danda’a. Tarkaanfii biraa fudhachuu dura odeeffannoo sana of eeggannoodhaan ilaalaa.",
+          ar: "أتفهم أنك منزعج، وأريد فهم المشكلة المحددة التي تشير إليها. إذا كانت تتعلق بطلب أو دفعة أو سحب، فيرجى توضيح ما حدث والرجوع إلى التفاصيل أو الإجراء المنشور ذي الصلة. يمكن للمرشد/الموجّه المخصص لك شرح الإجراء المعمول به. يرجى مراجعة المعلومات بعناية قبل اتخاذ أي خطوة أخرى."
+        },
+        link: { href: "index.html#guides", label: "Platform Guidelines" }
+      },
+
+      {
+        id: "abusive_or_insulting_language",
+        priority: 105,
+        patterns: {
+          en: [
+            "fuck you", "fuck off", "you bitch", "you are a bitch", "bitch",
+            "you asshole", "asshole", "you idiot", "you are an idiot",
+            "you are stupid", "shut up", "go to hell", "you are useless",
+            "piece of shit", "what the fuck", "you son of a bitch"
+          ],
+          es: [
+            "vete al diablo", "vete a la mierda", "cállate", "eres un idiota",
+            "eres estúpido", "eres una puta", "eres un imbécil"
+          ],
+          fr: [
+            "va te faire voir", "ta gueule", "ferme ta gueule", "tu es idiot",
+            "tu es stupide", "espèce d imbécile", "vous êtes stupide"
+          ],
+          am: [
+            "ዝም በል", "ዝም በይ", "ሞኝ", "ደደብ", "ከዚህ ጥፋ"
+          ],
+          om: [
+            "callisi", "callisaa", "gowwaa", "doofaa"
+          ],
+          ar: [
+            "تبًا لك", "اخرس", "اخرسي", "أنت غبي", "أنت غبية",
+            "اذهب إلى الجحيم", "يا حقير", "يا كلب"
+          ]
+        },
+        keywords: {
+          en: ["bitch", "asshole", "idiot", "stupid", "useless", "fuck", "shit", "bastard"],
+          es: ["puta", "idiota", "estupido", "estúpido", "imbecil", "imbécil"],
+          fr: ["idiot", "stupide", "imbecile", "imbécile", "connard", "merde"],
+          am: ["ሞኝ", "ደደብ", "ዝም"],
+          om: ["gowwaa", "doofaa"],
+          ar: ["غبي", "غبية", "حقير", "كلب", "تبًا"]
+        },
+        answers: {
+          en: "I'm here to help with your concerns. I understand you may be frustrated, but please keep the conversation respectful so we can focus on the issue. Please let me know whether your concern is about an order, payment, or withdrawal, and I'll direct you to the relevant information.",
+          es: "Estoy aquí para ayudarte con tus inquietudes. Entiendo que puedas sentir frustración, pero te pido que mantengamos un trato respetuoso para poder centrarnos en el problema. Indícame si tu consulta se refiere a un pedido, un pago o un retiro, y te dirigiré a la información correspondiente.",
+          fr: "Je suis ici pour vous aider. Je comprends que vous puissiez être frustré, mais je vous prie de garder un ton respectueux afin que nous puissions nous concentrer sur le problème. Indiquez-moi si votre préoccupation concerne une commande, un paiement ou un retrait, et je vous orienterai vers les informations pertinentes.",
+          am: "ጉዳይዎን ለመርዳት እዚህ ነኝ። ቅር ሊሰኙ እንደሚችሉ ይገባኛል፣ ግን ችግሩ ላይ እንድናተኩር እባክዎ ውይይቱን በአክብሮት እንድናደርግ ይጠይቃል። ጉዳይዎ ከትዕዛዝ፣ ክፍያ ወይም ገንዘብ ማውጣት ጋር የተያያዘ መሆኑን ይንገሩኝ፤ ተዛማጅ መረጃውን እመራዎታለሁ።",
+          om: "Dhimma keessan irratti isin gargaaruuf as jira. Aaruu dandeessan nan hubadha; garuu rakkoo irratti xiyyeeffachuuf mariin keenya kabajaan akka ta’u nan gaafadha. Gaaffiin keessan ajaja, kaffaltii ykn maallaqa baasuu wajjin walqabataa ta’uu isaa natti himaa; gara odeeffannoo barbaachisaatti isin nan qajeelcha.",
+          ar: "أنا هنا لمساعدتك بشأن مخاوفك. أتفهم أنك قد تشعر بالإحباط، لكن يرجى الحفاظ على الاحترام في المحادثة حتى نتمكن من التركيز على المشكلة. أخبرني ما إذا كان استفسارك يتعلق بطلب أو دفعة أو سحب، وسأوجهك إلى المعلومات ذات الصلة."
+        },
+        link: { href: "contact.html", label: "Contact & Support" }
+      },
+
+      {
+        id: "missing_or_stolen_funds_complaint",
+        priority: 106,
+        patterns: {
+          en: [
+            "you stole my money", "you stole my funds", "my money was stolen",
+            "my funds were stolen", "you took my money", "you took my funds",
+            "my money is missing", "my funds are missing", "my money has disappeared",
+            "i have not received my money", "i haven't received my money",
+            "my funds have not been returned", "my money has not been returned",
+            "where is my money", "where are my funds", "my payment is missing",
+            "my withdrawal money is missing"
+          ],
+          es: [
+            "me robaron el dinero", "me robaron mis fondos", "se llevaron mi dinero",
+            "mi dinero ha desaparecido", "no he recibido mi dinero",
+            "no me han devuelto el dinero", "donde esta mi dinero", "dónde está mi dinero"
+          ],
+          fr: [
+            "vous avez volé mon argent", "mon argent a été volé", "mon argent a disparu",
+            "je n ai pas reçu mon argent", "je n'ai pas reçu mon argent",
+            "mon argent ne m a pas été rendu", "où est mon argent", "ou est mon argent"
+          ],
+          am: [
+            "ገንዘቤን ሰረቃችሁ", "ገንዘቤ ጠፍቷል", "ገንዘቤን አልተቀበልኩም",
+            "ገንዘቤ አልተመለሰልኝም", "ገንዘቤ የት ነው"
+          ],
+          om: [
+            "maallaqa koo na irraa hatte", "maallaqni koo badeera",
+            "maallaqa koo hin arganne", "maallaqni koo naaf hin deebine",
+            "maallaqni koo eessa jira"
+          ],
+          ar: [
+            "سرقتم أموالي", "سرقتم مالي", "أين أموالي", "أين مالي",
+            "لم أستلم أموالي", "لم يصلني مالي", "لم يتم إرجاع أموالي",
+            "أموالي مفقودة", "اختفى مالي"
+          ]
+        },
+        keywords: {
+          en: ["stole my money", "stole my funds", "money is missing", "funds are missing",
+            "not received my money", "not returned my money", "missing payment"],
+          es: ["robaron mi dinero", "dinero desaparecido", "no recibí mi dinero"],
+          fr: ["volé mon argent", "argent disparu", "pas reçu mon argent"],
+          am: ["ገንዘቤን ሰረቃችሁ", "ገንዘቤ ጠፍቷል", "ገንዘቤ አልተመለሰልኝም"],
+          om: ["maallaqa koo hatte", "maallaqni koo badeera", "maallaqa koo hin arganne"],
+          ar: ["سرقتم أموالي", "مالي مفقود", "أموالي مفقودة", "لم أستلم أموالي"]
+        },
+        answers: {
+          en: "I'm sorry you're experiencing a problem with your funds. Please check your account's transaction history and withdrawal status, and keep any relevant transaction records. Your assigned guide/mentor can help explain the applicable review or resolution procedure. I can't verify individual account transactions through this chat. Please review any stated requirements carefully before taking further action.",
+          es: "Lamento que estés teniendo un problema con tus fondos. Revisa el historial de transacciones y el estado del retiro en tu cuenta, y conserva los comprobantes pertinentes. Tu guía/mentor asignado puede explicarte el procedimiento de revisión o resolución aplicable. No puedo verificar transacciones de cuentas individuales a través de este chat. Revisa cuidadosamente cualquier requisito indicado antes de tomar otras medidas.",
+          fr: "Je suis désolé que vous rencontriez un problème avec vos fonds. Veuillez vérifier l’historique des transactions et le statut du retrait dans votre compte, et conserver les justificatifs pertinents. Votre guide/mentor attitré peut vous expliquer la procédure d’examen ou de résolution applicable. Je ne peux pas vérifier les transactions d’un compte individuel dans cette conversation. Veuillez examiner attentivement toute exigence indiquée avant d’entreprendre d’autres démarches.",
+          am: "በገንዘብዎ ላይ ችግር ማጋጠሙ አሳዝኖኛል። እባክዎ በመለያዎ ውስጥ ያለውን የግብይት ታሪክ እና የማውጣት ሁኔታ ይመልከቱ፤ ተዛማጅ የግብይት ማስረጃዎችንም ያስቀምጡ። የተመደበልዎት መመሪያ ሰጪ/አማካሪ ተገቢውን የግምገማ ወይም የመፍትሄ ሂደት ሊያብራራልዎት ይችላል። በዚህ ውይይት የግል መለያ ግብይቶችን ማረጋገጥ አልችልም። ተጨማሪ እርምጃ ከመውሰድዎ በፊት የተገለጹትን መስፈርቶች በጥንቃቄ ይመልከቱ።",
+          om: "Rakkoon maallaqa keessanii irratti isin mudachuun na gaddisiisa. Maaloo seenaa daldalaa account keessanii fi haala baasii ilaalaa; ragaa daldalaa barbaachisaa ta’es tursiisaa. Qajeelchaan/mentor isinitti ramadame adeemsa qorannoo ykn furmaataa barbaachisaa ta’e isinitti ibsuu danda’a. Chat kana keessatti daldala account dhuunfaa mirkaneessuu hin danda’u. Tarkaanfii dabalataa fudhachuu dura ulaagaalee ibsaman of eeggannoodhaan ilaalaa.",
+          ar: "يؤسفني أنك تواجه مشكلة تتعلق بأموالك. يرجى مراجعة سجل المعاملات وحالة السحب في حسابك، والاحتفاظ بأي سجلات ذات صلة. يمكن للمرشد/الموجّه المخصص لك شرح إجراء المراجعة أو الحل المعمول به. لا يمكنني التحقق من معاملات الحسابات الفردية عبر هذه المحادثة. يرجى مراجعة أي متطلبات مذكورة بعناية قبل اتخاذ أي إجراء آخر."
+        },
+        link: { href: "index.html#guides", label: "Platform Operations & Rules" }
+      },
+
+      {
         id: "honesty_and_misrepresentation_concerns",
         priority: 101,
         patterns: {
