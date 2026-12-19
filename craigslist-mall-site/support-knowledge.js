@@ -224,6 +224,35 @@
         link: null
       },
       {
+        id: "operations_verification",
+        priority: 98,
+        patterns: {
+          en: ["how does mall wealth work", "how does the platform operate", "how do the assigned tasks work", "how are orders matched", "how are commissions calculated", "what is the task process", "what are the work procedures"],
+          es: ["como funciona mall wealth", "cómo funciona mall wealth", "como opera la plataforma", "cómo opera la plataforma", "como funcionan las tareas", "cómo funcionan las tareas", "como se calculan las comisiones"],
+          fr: ["comment fonctionne mall wealth", "comment fonctionne la plateforme", "comment fonctionnent les tâches", "comment les commandes sont elles associees", "comment les commissions sont calculées"],
+          am: ["mall wealth እንዴት ይሰራል", "መድረኩ እንዴት ይሰራል", "ተግባሮች እንዴት ይመደባሉ", "ኮሚሽን እንዴት ይሰላል"],
+          om: ["mall wealth akkamitti hojjetaa", "waltajjiin akkamitti hojjetaa", "hojiileen akkamitti kennamu", "komishiniin akkamitti shallagama"],
+          ar: ["كيف يعمل mall wealth", "كيف تعمل المنصة", "كيف يتم تعيين المهام", "كيف تتم مطابقة الطلبات", "كيف تحسب العمولات"]
+        },
+        keywords: {
+          en: ["mall wealth", "assigned tasks", "task process", "order matching model", "merchant orders", "commission rates"],
+          es: ["mall wealth", "tareas asignadas", "proceso de tareas", "modelo de emparejamiento", "comisiones"],
+          fr: ["mall wealth", "tâches attribuées", "processus des tâches", "mise en correspondance des commandes", "commissions"],
+          am: ["mall wealth", "የተመደቡ ተግባሮች", "የትዕዛዝ ማዛመድ", "ኮሚሽን"],
+          om: ["mall wealth", "hojii kenname", "ajaja walitti fiduu", "komishinii"],
+          ar: ["mall wealth", "المهام المعينة", "مطابقة الطلبات", "نسبة العمولة"]
+        },
+        answers: {
+          en: "The Platform Information page contains descriptions of a third-party order-matching model, assigned tasks and compensation or commission arrangements. These are statements published by the website and are not independently verified by this assistant. The public pages do not establish that named marketplaces or investors endorse or operate this system. Do not provide upfront capital, deposit money or pay fees to accept tasks or release funds without independently verifying the operator, written terms and payment arrangements.",
+          es: "La página de Información de la plataforma describe un modelo de correspondencia de pedidos de terceros, tareas asignadas y acuerdos de compensación o comisiones. Son afirmaciones publicadas por el sitio y este asistente no las ha verificado de forma independiente. Las páginas públicas no demuestran que los mercados o inversores mencionados respalden u operen este sistema. No aporte capital por adelantado, no deposite dinero ni pague tarifas para aceptar tareas o liberar fondos sin verificar independientemente al operador, las condiciones escritas y los acuerdos de pago.",
+          fr: "La page d’information sur la plateforme décrit un modèle de mise en relation de commandes par un tiers, des tâches attribuées et des modalités de rémunération ou de commission. Il s’agit d’affirmations publiées par le site que cet assistant n’a pas vérifiées de manière indépendante. Les pages publiques ne prouvent pas que les marketplaces ou investisseurs nommés approuvent ou exploitent ce système. Ne versez pas de capital initial, ne faites pas de dépôt et ne payez pas de frais pour accepter des tâches ou libérer des fonds sans vérifier indépendamment l’opérateur, les conditions écrites et les modalités de paiement.",
+          am: "የመድረክ መረጃ ገጽ የሶስተኛ ወገን የትዕዛዝ ማዛመድ ሞዴል፣ የተመደቡ ተግባሮች እና የክፍያ ወይም የኮሚሽን ዝግጅቶችን ይገልጻል። እነዚህ በድር ጣቢያው የታተሙ አቤቱታዎች ናቸው፤ ይህ ረዳት በተናጠል አላረጋገጣቸውም። የተጠቀሱ የገበያ መድረኮች ወይም ባለሀብቶች ይህን ስርዓት እንደሚደግፉ ወይም እንደሚያስተዳድሩ የሚያረጋግጥ ይፋዊ ማስረጃ እዚህ አይታይም። ኦፕሬተሩን፣ የጽሑፍ ውሎችን እና የክፍያ ዝግጅቶችን በተናጠል ሳያረጋግጡ ቅድመ ካፒታል፣ ተቀማጭ ወይም ክፍያ አይስጡ።",
+          om: "Fuulli Odeeffannoo Waltajjii moodeela ajaja qaama sadaffaa walitti fiduu, hojiiwwan ramadaman, akkasumas kaffaltii ykn komishinii ibsa. Kun himannaa marsariitii irratti maxxanfame dha; gargaaraan kun of danda’ee hin mirkaneessine. Fuulli uummataaf banaa ta’e gabaan ykn invastaroonni maqaan isaanii ibsame sirna kana akka deeggaran ykn bulchan hin mirkaneessu. Ogeessa hojii, haal-duree barreeffamaa fi karoora kaffaltii of danda’anii mirkaneessuu malee kaappitaala duraa, kuusaa maallaqaa ykn kaffaltii hojii fudhachuuf ykn maallaqa gadhiisuuf hin kaffalinaa.",
+          ar: "تصف صفحة معلومات المنصة نموذجًا لمطابقة الطلبات عبر طرف ثالث ومهامًا معينة وترتيبات للتعويض أو العمولات. هذه بيانات منشورة على الموقع ولم يتحقق منها هذا المساعد بشكل مستقل. لا تثبت الصفحات العامة أن الأسواق أو المستثمرين المذكورين يؤيدون هذا النظام أو يديرونه. لا تقدم رأس مال مقدمًا ولا تودع أموالًا ولا تدفع رسومًا لقبول المهام أو تحرير الأموال قبل التحقق بشكل مستقل من الجهة والشروط المكتوبة وترتيبات الدفع."
+        },
+        link: { href: "index.html#guides", label: "Platform information" }
+      },
+      {
         id: "platform_overview",
         priority: 85,
         patterns: {
