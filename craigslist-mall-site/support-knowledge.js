@@ -194,6 +194,271 @@
     },
 
     entries: [
+[
+            {
+                  "id": "repeated_deposit_questions",
+                  "priority": 110,
+                  "patterns": {
+                        "en": [
+                              "why do i have to deposit again",
+                              "why do you keep asking me to deposit",
+                              "why do i need to deposit repeatedly",
+                              "why do i need to top up again",
+                              "do i need to deposit for every task",
+                              "does every order require a deposit",
+                              "why is another deposit required",
+                              "why do i have to add more money",
+                              "why do i need to recharge my account",
+                              "why am i asked to add funds",
+                              "is the deposit only temporary",
+                              "will i definitely get my deposit back",
+                              "why do i need to deposit during the trial period"
+                        ],
+                        "es": [
+                              "por que tengo que depositar otra vez",
+                              "por qué tengo que depositar otra vez",
+                              "por que me piden depositar repetidamente",
+                              "tengo que depositar para cada tarea",
+                              "cada pedido requiere un depósito",
+                              "el depósito es temporal"
+                        ],
+                        "fr": [
+                              "pourquoi dois-je déposer à nouveau",
+                              "pourquoi me demande-t-on encore un dépôt",
+                              "dois-je déposer pour chaque tâche",
+                              "chaque commande nécessite-t-elle un dépôt",
+                              "le dépôt est-il temporaire"
+                        ],
+                        "am": [
+                              "ለምን እንደገና ገንዘብ ማስገባት አለብኝ",
+                              "ለምን ብዙ ጊዜ ተቀማጭ እንዳደርግ ይጠይቃሉ",
+                              "ለእያንዳንዱ ሥራ ተቀማጭ ያስፈልጋል"
+                        ],
+                        "om": [
+                              "maaliif irra deebi'ee maallaqa kuusuu qaba",
+                              "maaliif yeroo baay'ee kuusaa na gaafatu",
+                              "hojii hundaaf kuusaan barbaachisaa"
+                        ],
+                        "ar": [
+                              "لماذا يجب أن أودع المال مرة أخرى",
+                              "لماذا تطلبون مني الإيداع باستمرار",
+                              "هل أحتاج إلى إيداع لكل مهمة",
+                              "هل الإيداع مؤقت"
+                        ],
+                        "my": [
+                              "ဘာလို့ ပိုက်ဆံခဏခဏသွင်းခိုင်းတာလဲ",
+                              "ဘာလို့ ငွေထပ်သွင်းရတာလဲ",
+                              "ဘာလို့ ထပ်ပြီး deposit လုပ်ရတာလဲ",
+                              "လုပ်ငန်းတိုင်း ငွေသွင်းရမှာလား",
+                              "အော်ဒါတိုင်း ငွေထည့်ရမလား",
+                              "ပိုက်ဆံထပ်ဖြည့်ဖို့ ဘာကြောင့်လိုတာလဲ",
+                              "ဘာလို့ account ထဲ ငွေထပ်ထည့်ခိုင်းတာလဲ",
+                              "deposit က ယာယီပဲလား",
+                              "သွင်းထားတဲ့ငွေ ပြန်ရမှာ သေချာလား",
+                              "အစမ်းကာလမှာ ဘာလို့ ငွေသွင်းရတာလဲ"
+                        ]
+                  },
+                  "answers": {
+                        "en": "Not every task requires an additional deposit. Extra funds may be needed when an assigned order exceeds the available balance. The information does not guarantee that every added amount is immediately refundable; review the written amount and terms before deciding."
+                  }
+            },
+            {
+                  "id": "lucky_order_random_assignment",
+                  "priority": 109,
+                  "patterns": {
+                        "en": [
+                              "what is a lucky order",
+                              "why did i get a lucky order",
+                              "how are lucky orders assigned",
+                              "can i predict a lucky order",
+                              "are lucky orders random",
+                              "who decides lucky orders",
+                              "how does the lucky order work"
+                        ],
+                        "es": [
+                              "que es un pedido lucky",
+                              "qué es un pedido lucky",
+                              "como se asignan los pedidos lucky",
+                              "cómo se asignan los pedidos lucky",
+                              "puedo predecir un pedido lucky",
+                              "los pedidos lucky son aleatorios"
+                        ],
+                        "fr": [
+                              "qu'est-ce qu'une commande lucky",
+                              "comment les commandes lucky sont-elles attribuées",
+                              "puis-je prévoir une commande lucky",
+                              "les commandes lucky sont-elles aléatoires"
+                        ],
+                        "am": [
+                              "ሉኪ ትዕዛዝ ምንድን ነው",
+                              "ሉኪ ትዕዛዝ እንዴት ይመደባል"
+                        ],
+                        "om": [
+                              "ajaja lucky order maal dha",
+                              "lucky order akkamitti ramadama",
+                              "lucky order dursee tilmaamuu nan danda'aa"
+                        ],
+                        "ar": [
+                              "ما هو طلب لاكي",
+                              "كيف يتم تعيين طلب لاكي",
+                              "هل يمكنني توقع طلب لاكي",
+                              "هل يتم اختيار طلب لاكي عشوائيا"
+                        ],
+                        "my": [
+                              "lucky order ဆိုတာဘာလဲ",
+                              "lucky order ဘာကြောင့်ရတာလဲ",
+                              "lucky order ကို ခန့်မှန်းလို့ရလား",
+                              "lucky order က ကျပန်းလား",
+                              "lucky order ကို ဘယ်သူရွေးတာလဲ",
+                              "lucky order ဘယ်လိုသတ်မှတ်တာလဲ"
+                        ]
+                  },
+                  "answers": {
+                        "en": "A Lucky Order is described as an order assigned randomly by the system, so it cannot be predicted in advance. Review the order amount and requirements shown for that task."
+                  }
+            },
+            {
+                  "id": "task_assignment_source",
+                  "priority": 108,
+                  "patterns": {
+                        "en": [
+                              "who determines the tasks",
+                              "who assigns my tasks",
+                              "who decides which orders i receive",
+                              "are tasks assigned by merchants",
+                              "does the system assign tasks"
+                        ],
+                        "es": [
+                              "quien determina las tareas",
+                              "quién determina las tareas",
+                              "quien asigna mis tareas",
+                              "los comerciantes asignan las tareas"
+                        ],
+                        "fr": [
+                              "qui détermine les tâches",
+                              "qui attribue mes tâches",
+                              "les tâches sont-elles définies par les marchands"
+                        ],
+                        "am": [
+                              "ሥራዎቹን ማን ይወስናል",
+                              "ተግባሮቼን ማን ይመድባል"
+                        ],
+                        "om": [
+                              "hojii eenyutu murteessa",
+                              "hojii koo eenyutu ramada"
+                        ],
+                        "ar": [
+                              "من يحدد المهام",
+                              "من يعين مهامي",
+                              "هل يحدد التجار المهام"
+                        ],
+                        "my": [
+                              "လုပ်ငန်းတာဝန်တွေကို ဘယ်သူသတ်မှတ်တာလဲ",
+                              "task ကို ဘယ်သူပေးတာလဲ",
+                              "အော်ဒါကို ဘယ်သူသတ်မှတ်တာလဲ",
+                              "merchant က task သတ်မှတ်တာလား",
+                              "စနစ်က task ပေးတာလား"
+                        ]
+                  },
+                  "answers": {
+                        "en": "The task information says merchants determine the tasks. A Lucky Order, when assigned, is described as being selected randomly by the system."
+                  }
+            },
+            {
+                  "id": "commission_expectations",
+                  "priority": 107,
+                  "patterns": {
+                        "en": [
+                              "how much commission can i earn",
+                              "can i earn a lot of commission",
+                              "is a high commission guaranteed",
+                              "will i make a large profit",
+                              "how much profit will i make",
+                              "is the commission guaranteed",
+                              "what commission does a lucky order pay",
+                              "can you guarantee my earnings"
+                        ],
+                        "es": [
+                              "cuanta comisión puedo ganar",
+                              "cuánta comisión puedo ganar",
+                              "puedo ganar mucha comisión",
+                              "la comisión está garantizada"
+                        ],
+                        "fr": [
+                              "combien de commission puis-je gagner",
+                              "puis-je gagner une commission élevée",
+                              "la commission est-elle garantie"
+                        ],
+                        "am": [
+                              "ምን ያህል ኮሚሽን ማግኘት እችላለሁ",
+                              "ኮሚሽኑ የተረጋገጠ ነው"
+                        ],
+                        "om": [
+                              "komishinii meeqa argachuu nan danda'a",
+                              "komishiniin guddaan mirkanaa'aa dha"
+                        ],
+                        "ar": [
+                              "كم عمولة يمكنني أن أكسب",
+                              "هل العمولة المرتفعة مضمونة",
+                              "هل يمكنكم ضمان أرباحي"
+                        ],
+                        "my": [
+                              "commission ဘယ်လောက်ရနိုင်လဲ",
+                              "ကော်မရှင်အများကြီး ရနိုင်လား",
+                              "အမြတ်သေချာရလား",
+                              "lucky order မှာ commission ဘယ်လောက်ရလဲ",
+                              "အမြတ်အာမခံထားလား",
+                              "ဝင်ငွေကို အာမခံပေးနိုင်လား"
+                        ]
+                  },
+                  "answers": {
+                        "en": "Commission depends on the assigned task. The published guidelines describe rates of 30%–50% for certain high-commission orders; this is not a guaranteed earning. Check the commission shown for the specific task."
+                  }
+            },
+            {
+                  "id": "lucky_order_frequency",
+                  "priority": 106,
+                  "patterns": {
+                        "en": [
+                              "how often do lucky orders happen",
+                              "how many times a month do lucky orders happen",
+                              "are lucky orders rare",
+                              "how frequently will i get a lucky order",
+                              "how often will i receive a lucky order"
+                        ],
+                        "es": [
+                              "con que frecuencia aparecen los pedidos lucky",
+                              "con qué frecuencia aparecen los pedidos lucky",
+                              "son raros los pedidos lucky"
+                        ],
+                        "fr": [
+                              "à quelle fréquence les commandes lucky apparaissent-elles",
+                              "les commandes lucky sont-elles rares"
+                        ],
+                        "am": [
+                              "ሉኪ ትዕዛዞች ምን ያህል ጊዜ ይመጣሉ"
+                        ],
+                        "om": [
+                              "lucky order yeroo meeqa dhufa",
+                              "lucky order yeroo baay'ee ni dhufaa"
+                        ],
+                        "ar": [
+                              "كم مرة تظهر طلبات لاكي",
+                              "هل طلبات لاكي نادرة",
+                              "كم مرة سأحصل على طلب لاكي"
+                        ],
+                        "my": [
+                              "lucky order တစ်လ ဘယ်နှစ်ခါရလဲ",
+                              "lucky order မကြာခဏရလား",
+                              "lucky order ရှားပါးလား",
+                              "lucky order ဘယ်လောက်ကြာတစ်ခါရလဲ"
+                        ]
+                  },
+                  "answers": {
+                        "en": "The task information describes Lucky Orders as random but does not establish a guaranteed frequency. It cannot confirm how often a particular member will receive one."
+                  }
+            }
+      ],
       {
         id: "deposit_and_initial_capital",
         priority: 99,
@@ -1169,12 +1434,74 @@
     ],
 
     localizedAnswers: {
+{
+            "en": {
+                  "deposit_and_initial_capital": "The Onboarding Guide mentions “a little initial capital” but does not specify a fixed amount. Check the assigned order amount and any required difference shown before accepting a task.",
+                  "repeated_deposit_questions": "Not every task requires an additional deposit. Extra funds may be needed when an assigned order exceeds the available balance. The information does not guarantee that every added amount is immediately refundable; review the written amount and terms before deciding.",
+                  "lucky_order_random_assignment": "A Lucky Order is described as an order assigned randomly by the system, so it cannot be predicted in advance. Review the order amount and requirements shown for that task.",
+                  "task_assignment_source": "The task information says merchants determine the tasks. A Lucky Order, when assigned, is described as being selected randomly by the system.",
+                  "commission_and_task_levels": "Task assignments depend on the member's mission level. The published guidelines say certain high-commission orders may exceed the available balance and describe rates of 30%–50% for some tasks. The rate and order amount should be shown before acceptance; earnings are not guaranteed.",
+                  "commission_expectations": "Commission depends on the assigned task. The published guidelines describe rates of 30%–50% for certain high-commission orders; this is not a guaranteed earning. Check the commission shown for the specific task.",
+                  "operations_verification": "The website describes a third-party order-matching model. Merchants determine tasks, and some orders may be assigned randomly by the system as Lucky Orders. Review each task's displayed details.",
+                  "lucky_order_frequency": "The task information describes Lucky Orders as random but does not establish a guaranteed frequency. It cannot confirm how often a particular member will receive one."
+            },
+            "es": {
+                  "deposit_and_initial_capital": "La Guía de incorporación menciona «un pequeño capital inicial», pero no fija una cantidad. Revisa el importe del pedido asignado y cualquier diferencia indicada antes de aceptar una tarea.",
+                  "repeated_deposit_questions": "No todas las tareas requieren un depósito adicional. Puede necesitarse saldo extra cuando el pedido asignado supera el saldo disponible. La información no garantiza que todo importe añadido sea reembolsable de inmediato; revisa por escrito el importe y las condiciones antes de decidir.",
+                  "lucky_order_random_assignment": "Un Pedido Lucky se describe como un pedido asignado aleatoriamente por el sistema, por lo que no se puede predecir de antemano. Revisa el importe y los requisitos mostrados para esa tarea.",
+                  "task_assignment_source": "La información indica que los comerciantes determinan las tareas. Cuando se asigna un Pedido Lucky, el sistema lo selecciona aleatoriamente.",
+                  "commission_and_task_levels": "Las tareas dependen del nivel de misión del miembro. Las directrices indican que ciertos pedidos de alta comisión pueden superar el saldo disponible y mencionan tasas del 30 % al 50 % para algunas tareas. El importe y la tasa deben mostrarse antes de aceptar; las ganancias no están garantizadas.",
+                  "commission_expectations": "La comisión depende de la tarea asignada. Las directrices describen tasas del 30 % al 50 % para ciertos pedidos de alta comisión; no es una ganancia garantizada. Revisa la comisión indicada para la tarea concreta.",
+                  "operations_verification": "El sitio describe un modelo de correspondencia de pedidos de terceros. Los comerciantes determinan las tareas y algunos pedidos pueden asignarse aleatoriamente como Pedidos Lucky. Revisa los detalles mostrados para cada tarea.",
+                  "lucky_order_frequency": "La información describe los Pedidos Lucky como aleatorios, pero no establece una frecuencia garantizada. No permite confirmar cuántas veces lo recibirá un miembro concreto."
+            },
+            "fr": {
+                  "deposit_and_initial_capital": "Le guide de démarrage mentionne « un petit capital initial », sans préciser de montant fixe. Vérifiez le montant de la commande attribuée et tout écart indiqué avant d’accepter une tâche.",
+                  "repeated_deposit_questions": "Toutes les tâches ne nécessitent pas un dépôt supplémentaire. Un solde additionnel peut être indiqué lorsque le montant d’une commande dépasse le solde disponible. Les informations ne garantissent pas le remboursement immédiat de chaque somme ajoutée ; vérifiez les montants et conditions écrits avant de décider.",
+                  "lucky_order_random_assignment": "Une commande Lucky est décrite comme une commande attribuée au hasard par le système ; elle ne peut donc pas être prévue à l’avance. Vérifiez le montant et les exigences affichés pour cette tâche.",
+                  "task_assignment_source": "Les informations indiquent que les marchands déterminent les tâches. Lorsqu’une commande Lucky est attribuée, elle est sélectionnée aléatoirement par le système.",
+                  "commission_and_task_levels": "Les tâches dépendent du niveau de mission du membre. Les règles publiées indiquent que certaines commandes à commission élevée peuvent dépasser le solde disponible et mentionnent des taux de 30 % à 50 % pour certaines tâches. Le montant et le taux doivent être affichés avant acceptation ; les gains ne sont pas garantis.",
+                  "commission_expectations": "La commission dépend de la tâche attribuée. Les règles publiées indiquent des taux de 30 % à 50 % pour certaines commandes à commission élevée ; il ne s’agit pas d’un revenu garanti. Vérifiez la commission affichée pour la tâche concernée.",
+                  "operations_verification": "Le site décrit un modèle de mise en relation de commandes de tiers. Les marchands déterminent les tâches et certaines commandes peuvent être attribuées aléatoirement comme commandes Lucky. Vérifiez les détails affichés pour chaque tâche.",
+                  "lucky_order_frequency": "Les informations décrivent les commandes Lucky comme aléatoires, sans fixer de fréquence garantie. Elles ne permettent pas de confirmer combien de fois un membre donné en recevra."
+            },
+            "am": {
+                  "deposit_and_initial_capital": "የመጀመሪያ መመሪያው «ትንሽ የመጀመሪያ ካፒታል» እንደሚያስፈልግ ይጠቅሳል፣ ግን ቋሚ መጠን አይገልጽም። ተግባር ከመቀበልዎ በፊት የተመደበውን ትዕዛዝ መጠንና የሚታየውን ልዩነት ይመልከቱ።",
+                  "repeated_deposit_questions": "እያንዳንዱ ተግባር ተጨማሪ ተቀማጭ አይፈልግም። የተመደበው ትዕዛዝ መጠን ካለው ቀሪ ሂሳብ ሲበልጥ ተጨማሪ ገንዘብ ሊያስፈልግ እንደሚችል የተግባር መረጃው ይገልጻል። የተጨመረው ገንዘብ ወዲያውኑ እንደሚመለስ አያረጋግጥም፤ ከመወሰንዎ በፊት የተጻፉትን መጠኖችና ውሎች ይመልከቱ።",
+                  "lucky_order_random_assignment": "Lucky Order በስርዓቱ በዘፈቀደ የሚመደብ ትዕዛዝ ተብሎ ተገልጿል፤ ስለዚህ አስቀድሞ መተንበይ አይቻልም። ለዚያ ተግባር የሚታየውን መጠንና መስፈርቶች ይመልከቱ።",
+                  "task_assignment_source": "የተግባር መረጃው ነጋዴዎች ተግባሮቹን እንደሚወስኑ ይገልጻል። Lucky Order ሲመደብ በስርዓቱ በዘፈቀደ እንደሚመረጥ ተገልጿል።",
+                  "commission_and_task_levels": "የተግባር ምደባ በአባሉ የMission Level ላይ ይመሰረታል። የታተሙት መመሪያዎች አንዳንድ ከፍተኛ ኮሚሽን ትዕዛዞች ካለው ቀሪ ሂሳብ ሊበልጡ እንደሚችሉና ለአንዳንድ ተግባሮች 30%–50% መጠን እንዳለ ይጠቅሳሉ። ከመቀበልዎ በፊት መጠኑና ኮሚሽኑ መታየት አለባቸው፤ ገቢ ዋስትና የለውም።",
+                  "commission_expectations": "ኮሚሽኑ በተመደበው ተግባር ላይ ይመሰረታል። የታተሙት መመሪያዎች ለአንዳንድ ከፍተኛ ኮሚሽን ትዕዛዞች 30%–50% መጠን ይጠቅሳሉ፤ ይህ የተረጋገጠ ገቢ አይደለም። ለተወሰነው ተግባር የታየውን ኮሚሽን ይመልከቱ።",
+                  "operations_verification": "ድረ-ገጹ የሶስተኛ ወገን ትዕዛዝ ማዛመድ ሞዴልን ይገልጻል። ነጋዴዎች ተግባሮቹን ይወስናሉ፣ አንዳንድ ትዕዛዞችም Lucky Order በሚል ስም በስርዓቱ በዘፈቀደ ሊመደቡ ይችላሉ። የእያንዳንዱን ተግባር ዝርዝር ይመልከቱ።",
+                  "lucky_order_frequency": "መረጃው Lucky Orders በዘፈቀደ እንደሚመደቡ ይገልጻል፣ ግን የተረጋገጠ ድግግሞሽ አይገልጽም። አንድ አባል ስንት ጊዜ እንደሚያገኝ ማረጋገጥ አይቻልም።"
+            },
+            "om": {
+                  "deposit_and_initial_capital": "Qajeelfamni jalqabaa “kaappitaala jalqabaa xiqqoo” akka barbaachisu ibsa, garuu maallaqa murtaa’e hin kennu. Hojii fudhachuu dura maallaqa ajaja ramadameefi garaagarummaa barbaachisu agarsiifame ilaalaa.",
+                  "repeated_deposit_questions": "Hojii hundaaf kuusaan dabalataa hin barbaachisu. Ajajni ramadame maallaqa jiru yoo caale maallaqa dabalataa barbaachisuu akka danda’u odeeffannoon hojii ibsa. Maallaqni dabalame hundi battalumatti akka deebi’u hin mirkaneessu; murteessuu dura maallaqa fi haalawwan barreeffaman ilaalaa.",
+                  "lucky_order_random_assignment": "Lucky Order ajaja sirnichi tasaan ramadu jedhamee ibsameera; kanaaf dursee tilmaamuun hin danda’amu. Maallaqa fi ulaagaalee hojii sanaaf agarsiifaman ilaalaa.",
+                  "task_assignment_source": "Odeeffannoon hojii daldaltoonni hojiiwwan murteessu jedha. Lucky Order yoo ramadame, sirnichi tasaan akka filatu ibsameera.",
+                  "commission_and_task_levels": "Ramaddiin hojii sadarkaa miseensaa irratti hundaa’a. Qajeelfamni maxxanfame ajajni komishinii olaanaa tokko tokko maallaqa jiru caaluu akka danda’u fi hojiiwwan tokko tokkoof 30%–50% akka ta’u ibsa. Maallaqaa fi komishiniin fudhachuu dura agarsiifamuu qabu; galiin hin mirkanaa’u.",
+                  "commission_expectations": "Komishiniin hojii ramadame irratti hundaa’a. Qajeelfamni maxxanfame ajaja komishinii olaanaa tokko tokkoof 30%–50% ibsa; kun galii mirkanaa’e miti. Komishinii hojii sanaaf agarsiifame ilaalaa.",
+                  "operations_verification": "Marsariitichi sirna ajaja qaama sadaffaa walitti firoomsuu ibsa. Daldaltoonni hojii murteessu; ajajni tokko tokko Lucky Order jedhamee sirnaan tasaan ramadamuu danda’a. Bal’ina hojii hunda ilaalaa.",
+                  "lucky_order_frequency": "Odeeffannoon Lucky Orders tasaan akka ramadaman ibsa, garuu yeroo murtaa’e hin kennu. Miseensi tokko yeroo meeqa akka argatu mirkaneessuun hin danda’amu."
+            },
+            "ar": {
+                  "deposit_and_initial_capital": "يذكر دليل البدء الحاجة إلى «رأس مال أولي بسيط»، لكنه لا يحدد مبلغًا ثابتًا. راجع مبلغ الطلب المعيّن وأي فرق مطلوب ظاهر قبل قبول المهمة.",
+                  "repeated_deposit_questions": "لا تتطلب كل مهمة إيداعًا إضافيًا. قد تكون هناك حاجة إلى رصيد إضافي عندما يتجاوز مبلغ الطلب المعيّن رصيدك المتاح. لا توجد ضمانة بأن كل مبلغ إضافي سيُرد فورًا؛ راجع المبلغ والشروط المكتوبة قبل اتخاذ القرار.",
+                  "lucky_order_random_assignment": "يوصف طلب Lucky بأنه طلب يعيّنه النظام عشوائيًا، لذلك لا يمكن التنبؤ به مسبقًا. راجع المبلغ والمتطلبات الظاهرة لهذه المهمة.",
+                  "task_assignment_source": "تذكر معلومات المهام أن التجار يحددون المهام. وعندما يُعيّن طلب Lucky، يوضّح الوصف أن النظام يختاره عشوائيًا.",
+                  "commission_and_task_levels": "تعتمد المهام على مستوى العضو. وتذكر الإرشادات المنشورة أن بعض الطلبات ذات العمولة المرتفعة قد تتجاوز الرصيد المتاح، وتشير إلى نسب 30%–50% لبعض المهام. يجب عرض المبلغ والعمولة قبل القبول؛ ولا توجد أرباح مضمونة.",
+                  "commission_expectations": "تعتمد العمولة على المهمة المعيّنة. وتذكر الإرشادات نسبًا من 30% إلى 50% لبعض الطلبات ذات العمولة المرتفعة؛ وهذا لا يضمن الربح. راجع العمولة المعروضة للمهمة المحددة.",
+                  "operations_verification": "يصف الموقع نموذجًا لمطابقة طلبات أطراف ثالثة. يحدد التجار المهام، وقد يعيّن النظام بعض الطلبات عشوائيًا باعتبارها طلبات Lucky. راجع تفاصيل كل مهمة معروضة.",
+                  "lucky_order_frequency": "تصف المعلومات طلبات Lucky بأنها عشوائية، لكنها لا تحدد معدل تكرار مضمونًا. ولا يمكنها تأكيد عدد المرات التي سيحصل عليها عضو معين."
+            }
+      },
       my: {
-              "deposit_and_initial_capital": "Onboarding Guide တွင် စတင်အသုံးပြုရန် မိုဘိုင်းဖုန်း၊ အင်တာနက်ချိတ်ဆက်မှုနှင့် “အနည်းငယ်သော စတင်ရင်းနှီးငွေ” လိုအပ်ကြောင်း ဖော်ပြထားပါတယ်။ သို့သော် အများပြည်သူကြည့်ရှုနိုင်တဲ့ စာမျက်နှာမှာ တိကျတဲ့ ငွေပမာဏ သို့မဟုတ် လူတိုင်းအတွက် မဖြစ်မနေ Deposit သွင်းရမယ့် သတ်မှတ်ချက်ကို မဖော်ပြထားပါဘူး။ Participation Agreements စာမျက်နှာအရ Task တစ်ခုကို လက်မခံမီ Order အသေးစိတ်၊ လိုအပ်တဲ့ ပမာဏနဲ့ ကွာဟချက်ရှိပါက အဲဒီအချက်ကို System မှာ ပြသသင့်ပါတယ်။ ဒါတွေဟာ Website မှာ လက်ရှိဖော်ပြထားတဲ့ အချက်အလက်တွေ ဖြစ်ပါတယ်။",
+              "deposit_and_initial_capital": "Onboarding Guide မှာ စတင်ရန် “အနည်းငယ်သော စတင်ရင်းနှီးငွေ” လိုအပ်ကြောင်း ဖော်ပြထားပေမဲ့ သတ်မှတ်ပမာဏ မပေးထားပါဘူး။ Task ကို လက်မခံမီ သတ်မှတ်ပေးထားတဲ့ Order ပမာဏနဲ့ လိုအပ်နိုင်တဲ့ ကွာဟချက်ကို စစ်ဆေးပါ။",
               "withdrawal_timing": "Platform Information စာမျက်နှာမှာ ထုတ်ယူနိုင်တဲ့ လက်ကျန်ငွေကို ထိုနေ့အတွင်း ထုတ်ယူရန် အကြံပြုထားပါတယ်။ Claim အတည်ပြုမှု အောင်မြင်ပြီးနောက် ငွေလွှဲဆောင်ရွက်ချိန်မှာ ခန့်မှန်းခြေ ၅ မိနစ်မှ ၁၀ မိနစ်ဖြစ်ပြီး၊ အလုပ်များတဲ့အချိန်မှာ ၃၀ မိနစ်အထိ ကြာနိုင်ကြောင်း ဖော်ပြထားပါတယ်။ အမှန်တကယ် ငွေရောက်ရှိချိန်ကတော့ အသုံးပြုသူရဲ့ ဘဏ်ပေါ်မူတည်ပြီး ကွာခြားနိုင်ပါတယ်။ ဒီအချိန်တွေဟာ Website မှာ ဖော်ပြထားတဲ့ လုပ်ငန်းစဉ်အချိန်တွေဖြစ်ပြီး သီးခြားငွေလွှဲမှုတစ်ခုရဲ့ လက်ရှိအခြေအနေကို စစ်ဆေးထားတာ မဟုတ်ပါဘူး။",
               "withdrawal_problem": "ငွေထုတ်ယူရာမှာ အခက်အခဲကြုံနေရတာ စိတ်မကောင်းပါဘူး။ ဖြစ်နိုင်တဲ့ အကြောင်းရင်းတွေထဲမှာ မပြီးသေးတဲ့ Order ရှိနေခြင်း၊ Account လက်ကျန်ငွေက ထုတ်ယူနိုင်တဲ့ အခြေအနေ မရောက်သေးခြင်း၊ ဒါမှမဟုတ် Withdrawal Request ကို ဆောင်ရွက်နေဆဲဖြစ်ခြင်းတို့ ပါဝင်နိုင်ပါတယ်။\n\nPlatform ရဲ့ ထုတ်ပြန်ထားတဲ့ စည်းမျဉ်းအရ ၂၄ နာရီအတွင်း မတင်သွင်းရသေးတဲ့ Order တွေကို Freeze လုပ်ထားနိုင်ပြီး၊ သက်ဆိုင်ရာ ပြန်လည်စစ်ဆေးခြင်း သို့မဟုတ် ဖြေရှင်းခြင်းလုပ်ငန်းစဉ် ပြီးမြောက်မှသာ အဲဒီငွေတွေကို ပြန်လည်လွှတ်ပေးနိုင်တယ်လို့ ဖော်ပြထားပါတယ်။\n\nကျေးဇူးပြုပြီး သင့် Account ထဲက Withdrawal Status နဲ့ မပြီးသေးတဲ့ Order အသေးစိတ်တွေကို စစ်ဆေးပါ။ သင့်အတွက် တာဝန်ပေးထားတဲ့ Guide/Mentor က သီးခြားအခြေအနေနဲ့ သက်ဆိုင်ရာ လုပ်ငန်းစဉ်ကို ရှင်းပြပေးနိုင်ပါတယ်။\n\nနောက်ထပ် လုပ်ဆောင်မှုမပြုမီ ဖော်ပြထားတဲ့ သတ်မှတ်ချက်တွေကို သေချာနားလည်ထားပါ။",
               "frozen_orders": "Rule Description စာမျက်နှာအရ ၂၄ နာရီအတွင်း မတင်သွင်းရသေးတဲ့ Order ကို Platform ရဲ့ Order စီမံခန့်ခွဲမှုလုပ်ငန်းစဉ်အရ Freeze လုပ်ထားနိုင်ပြီး၊ အဲဒီ Order နဲ့ သက်ဆိုင်တဲ့ ငွေတွေကိုလည်း ယာယီကန့်သတ်ထားနိုင်ပါတယ်။ သက်ဆိုင်ရာငွေတွေ ပြန်လည်ထုတ်ပေးနိုင်ဖို့ Order ကို ပြီးမြောက်စေရန် သို့မဟုတ် Platform ရဲ့ ပြန်လည်စစ်ဆေးခြင်း၊ ပယ်ဖျက်ခြင်း၊ ညှိနှိုင်းဖြေရှင်းခြင်း လုပ်ငန်းစဉ်အတိုင်း တရားဝင်ဖြေရှင်းရန် လိုအပ်ကြောင်း ဖော်ပြထားပါတယ်။ အများပြည်သူကြည့်ရှုနိုင်တဲ့ စာမျက်နှာကတော့ သီးခြား Order တစ်ခုရဲ့ လက်ရှိအခြေအနေ သို့မဟုတ် ဖြေရှင်းပြီးစီးမှုကို မပြသထားပါဘူး။",
-              "commission_and_task_levels": "Participation Agreements စာမျက်နှာအရ Task ခွဲဝေပေးမှုဟာ Member ရဲ့ လက်ရှိ Mission Level ပေါ်မူတည်ပါတယ်။ Task Cycle တစ်ခုအတွင်း Commission မြင့်တဲ့ Order အရေအတွက်ကို ကန့်သတ်ထားပြီး၊ အဲဒီ Order ပမာဏဟာ Member ရဲ့ လက်ရှိ Account လက်ကျန်ငွေထက် ပိုများနိုင်ကြောင်း ဖော်ပြထားပါတယ်။ Task အမျိုးအစားပေါ်မူတည်ပြီး Commission Rate ဟာ ၃၀% မှ ၅၀% အထိ ရှိနိုင်တယ်လို့လည်း ဆိုထားပါတယ်။ Order အသေးစိတ်၊ လိုအပ်တဲ့ ပမာဏနဲ့ ကွာဟချက်ကို လက်မခံမီ ပြသသင့်ပါတယ်။ ထို့အပြင် Platform Operations စာမျက်နှာအရ လုပ်ခ/အကျိုးခံစားခွင့်ဟာ နိုင်ငံအလိုက် သတ်မှတ်ချက်နဲ့ ဒေသတွင်းငွေပေးချေမှု စည်းမျဉ်းများအပေါ် မူတည်ပြီး၊ ပါဝင်မလုပ်ဆောင်မီ အသိပေးသင့်ပါတယ်။ ဤအချက်များသည် Website ပေါ်တွင် ဖော်ပြထားသော ရှင်းလင်းချက်များသာဖြစ်ပြီး ဝင်ငွေအာမခံချက် သို့မဟုတ် ကိုယ်ပိုင် Account အတွက် Commission တွက်ချက်ချက် မဟုတ်ပါ။",
+              "commission_and_task_levels": "Task ခွဲဝေပေးမှုဟာ Member ရဲ့ Mission Level ပေါ်မူတည်ပါတယ်။ အချို့ High-Commission Order တွေက လက်ကျန်ငွေထက် ပိုများနိုင်ပြီး အချို့ Task များအတွက် Commission Rate ၃၀%–၅၀% ရှိနိုင်ကြောင်း Website မှာ ဖော်ပြထားပါတယ်။ လက်မခံမီ Order ပမာဏနဲ့ Commission ကို စစ်ဆေးပါ။ ဝင်ငွေကို အာမခံထားခြင်း မဟုတ်ပါဘူး။",
               "refund_and_cancellation": "ထုတ်ပြန်ထားတဲ့ Participation Agreements အရ Order ပယ်ဖျက်ခြင်း သို့မဟုတ် အချိန်မတိုင်မီ ရပ်ဆိုင်းခြင်းကို သက်ဆိုင်ရာ လုပ်ထုံးလုပ်နည်းအတိုင်း ဆောင်ရွက်ရပါတယ်။ Commission မြင့်တဲ့ Order တွေမှာလည်း Platform က ပြသထားတဲ့ ပယ်ဖျက်ခြင်းနဲ့ ပြင်ဆင်ခြင်းဆိုင်ရာ သတ်မှတ်ချက်တွေကို လိုက်နာရပါတယ်။ Rule Description စာမျက်နှာမှာ Freeze ဖြစ်နေတဲ့ Order တွေကို ပြန်လည်စစ်ဆေးခြင်း၊ ပယ်ဖျက်ခြင်း သို့မဟုတ် ညှိနှိုင်းဖြေရှင်းခြင်း လုပ်ငန်းစဉ်များအတိုင်း ကိုင်တွယ်ကြောင်း ဖော်ပြထားပါတယ်။ လက်ရှိ အများပြည်သူကြည့်ရှုနိုင်တဲ့ စာမျက်နှာတွေမှာ ယေဘုယျ Refund အာမခံချက်၊ သတ်မှတ်ထားတဲ့ ပြန်အမ်းငွေပမာဏ သို့မဟုတ် လူတိုင်းအတွက် တူညီတဲ့ Refund အချိန်ကာလကို မဖော်ပြထားပါဘူး။ သက်ဆိုင်ရာ Task သို့မဟုတ် Order အတွက် ဖော်ပြထားတဲ့ စာဖြင့်ရေးသားထားသော စည်းကမ်းချက်တွေကို ကိုးကားစစ်ဆေးပါ။",
               "personal_account_status": "Website မှာ ထုတ်ပြန်ထားတဲ့ လုပ်ထုံးလုပ်နည်းတွေကို ရှင်းပြပေးနိုင်ပေမဲ့ ဒီ Information Assistant ဟာ Member တစ်ဦးချင်းစီရဲ့ Account သို့မဟုတ် Transaction မှတ်တမ်းတွေနဲ့ ချိတ်ဆက်ထားတာ မဟုတ်ပါဘူး။ ဒါကြောင့် ကိုယ်ပိုင်လက်ကျန်ငွေ၊ Order Status၊ ငွေပေးချေမှုအထောက်အထား သို့မဟုတ် Commission ပမာဏတွေကို ဒီနေရာကနေ တိုက်ရိုက်စစ်ဆေးမပေးနိုင်ပါဘူး။ သက်ဆိုင်ရာလုပ်ငန်းစဉ်အတွက် သင့် Account ထဲမှာ ပြသထားတဲ့ Task/Order အသေးစိတ်နဲ့ Platform & Participation Guidelines ကို ပြန်လည်စစ်ဆေးပါ။",
               "platform_legitimacy_questions": "စတင်ပါဝင်မလုပ်ဆောင်မီ သေချာသိရှိလိုတာကို နားလည်ပါတယ်။ ကျွန်ုပ်တို့ရဲ့ Website မှာ Platform အကြောင်းအရာ၊ ပါဝင်ဆောင်ရွက်မှု လမ်းညွှန်ချက်များနဲ့ Task လုပ်ငန်းစဉ် ဘယ်လိုအလုပ်လုပ်တယ်ဆိုတဲ့ အချက်အလက်တွေကို ဖော်ပြထားပါတယ်။ ဒီအသေးစိတ်တွေကို ဒီနေရာမှာ ပြန်လည်ကြည့်ရှုနိုင်ပြီး ပိုမိုနားလည်လိုတဲ့ အပိုင်းတွေကို သင့် Guide/Mentor က ရှင်းပြပေးနိုင်ပါတယ်။",
@@ -1183,7 +1510,7 @@
               "missing_or_stolen_funds_complaint": "သင့်ငွေကြေးနဲ့ ပတ်သက်ပြီး ပြဿနာကြုံနေရတာ စိတ်မကောင်းပါဘူး။ ကျေးဇူးပြုပြီး သင့် Account ရဲ့ Transaction History နဲ့ Withdrawal Status ကို စစ်ဆေးပြီး သက်ဆိုင်တဲ့ ငွေလွှဲမှတ်တမ်းတွေကို သိမ်းဆည်းထားပါ။ သင့် Guide/Mentor က သက်ဆိုင်ရာ ပြန်လည်စစ်ဆေးခြင်း သို့မဟုတ် ဖြေရှင်းခြင်းလုပ်ငန်းစဉ်ကို ရှင်းပြပေးနိုင်ပါတယ်။ ဒီ Chat ကနေ ကိုယ်ပိုင် Account Transaction တွေကို တိုက်ရိုက်အတည်ပြုပေးလို့ မရပါဘူး။ နောက်ထပ် လုပ်ဆောင်မှုမပြုမီ ဖော်ပြထားတဲ့ သတ်မှတ်ချက်တွေကို သေချာစစ်ဆေးပါ။",
               "honesty_and_misrepresentation_concerns": "သင့်မှာ စိုးရိမ်ချက်တွေရှိနေတာကို နားလည်ပါတယ်။ သင်ရရှိတဲ့ အချက်အလက်တွေဟာ ဒီ Website မှာ ထုတ်ပြန်ထားတဲ့ အကြောင်းအရာတွေနဲ့ ရှင်းလင်းစွာ ကိုက်ညီနေစေဖို့ ကျွန်ုပ်တို့ လိုလားပါတယ်။ သက်ဆိုင်ရာ လမ်းညွှန်ချက်တွေကို ပြန်လည်ဖတ်ရှုပြီး သင့်ကို ပေးထားတဲ့ အချက်အလက်တွေနဲ့ နှိုင်းယှဉ်ကြည့်ပါ။ မရှင်းလင်းတာ သို့မဟုတ် မကိုက်ညီတာရှိပါက ဆုံးဖြတ်ချက်မချမီ သင့် Guide/Mentor က ရှင်းပြပေးနိုင်ပါတယ်။",
               "trust_and_confidence_followup": "အဲဒီလို စဉ်းစားမိတာကို နားလည်ပါတယ်။ ဆုံးဖြတ်ချက်မချမီ အချက်အလက်တွေကို သေချာနားလည်ပြီး စိတ်ကျေနပ်မှုရှိဖို့ အရေးကြီးပါတယ်။ Platform အသေးစိတ်တွေကို အချိန်ယူပြီး ပြန်လည်ကြည့်ရှုပါ။ မရှင်းလင်းတဲ့ အချက်တစ်ခုခုရှိရင် သင့် Guide/Mentor က ရှင်းပြပေးနိုင်ပါတယ်။",
-              "operations_verification": "Platform Information စာမျက်နှာမှာ တတိယအဖွဲ့အစည်းများထံမှ Order များကို ချိတ်ဆက်ပေးတဲ့ လုပ်ငန်းပုံစံနဲ့ Store ဆိုင်ရာ Task များ ခွဲဝေပေးခြင်းကို ဖော်ပြထားပါတယ်။ အရည်အချင်းပြည့်မီတဲ့ Regular Member တွေဟာ တစ်နေ့လျှင် ခန့်မှန်းခြေ ၁၀ မိနစ်မှ ၃၀ မိနစ်အထိ Task များ ပြီးမြောက်အောင် လုပ်ဆောင်နိုင်ကြောင်း ဆိုထားပါတယ်။ Participation Agreements မှာ Task Level များ၊ Task Cycle တစ်ခုအတွင်း Commission မြင့်တဲ့ Order အရေအတွက် ကန့်သတ်ချက်၊ VIP Level Task များနဲ့ ခွဲဝေပေးထားတဲ့ ညွှန်ကြားချက်များကို လိုက်နာရမယ့်အကြောင်း ဖော်ပြထားပါတယ်။ လုပ်ခ/အကျိုးခံစားခွင့်ဟာ နိုင်ငံအလိုက် သတ်မှတ်ချက်နဲ့ ဒေသတွင်း ငွေပေးချေမှု စည်းမျဉ်းများအပေါ် မူတည်ပြီး ပါဝင်မလုပ်ဆောင်မီ အသိပေးရမယ်လို့ Website က ဖော်ပြထားပါတယ်။ လိုအပ်တဲ့ ငွေပမာဏ၊ Commission နဲ့ Withdrawal အသေးစိတ်အတွက် သက်ဆိုင်ရာအပိုင်းတွေကို ကြည့်ရှုပါ။",
+              "operations_verification": "Website မှာ တတိယအဖွဲ့အစည်း Order များကို ချိတ်ဆက်ပေးတဲ့ လုပ်ငန်းပုံစံကို ဖော်ပြထားပါတယ်။ ကုန်သည်တွေက Task များကို သတ်မှတ်ပြီး အချို့ Order များကို စနစ်က Lucky Order အဖြစ် ကျပန်းသတ်မှတ်နိုင်ပါတယ်။ Task တစ်ခုချင်းစီရဲ့ အသေးစိတ်ကို စစ်ဆေးပါ။",
               "platform_overview": "Craigslist Mall က မိမိကိုယ်ကို လွတ်လပ်သော Information and Marketplace Reference Website အဖြစ် ဖော်ပြထားပါတယ်။ ဒီ Website မှာ Platform အထွေထွေအချက်အလက်၊ ထုတ်ပြန်ထားတဲ့ လမ်းညွှန်ချက်များ၊ စည်းမျဉ်းများနဲ့ ပြင်ပ Marketplace Website များသို့ ချိတ်ဆက်ထားတဲ့ Link များကို စုစည်းဖော်ပြထားပါတယ်။ ၎င်းဟာ ပြင်ပ Marketplace များရဲ့ Checkout သို့မဟုတ် ငွေပေးချေမှု ဝန်ဆောင်မှု မဟုတ်ပါဘူး။",
               "marketplaces": "Marketplace အပိုင်းမှာ လက်ရှိ Amazon၊ MercadoLibre၊ AliExpress နဲ့ SHEIN တို့ကို ဖော်ပြထားပါတယ်။ Marketplace အမည်နဲ့ Logo တွေဟာ သက်ဆိုင်ရာပိုင်ရှင်တွေရဲ့ ပိုင်ဆိုင်မှုဖြစ်ပြီး အမည်ခွဲခြားသိရှိနိုင်ရန်သာ ဖော်ပြထားကြောင်း၊ ပူးပေါင်းဆောင်ရွက်မှု သို့မဟုတ် ထောက်ခံမှုရှိတယ်လို့ မဆိုလိုကြောင်း Website မှာ ရှင်းပြထားပါတယ်။ သတိပြုရန်မှာ လက်ရှိ MercadoLibre Card ကိုနှိပ်ပါက တရားဝင် MercadoLibre Shopping Website မဟုတ်ဘဲ Wikipedia အချက်အလက်စာမျက်နှာကို ဖွင့်ပေးပါတယ်။ Link တစ်ခုချင်းစီကို အသုံးမပြုမီ သေချာစစ်ဆေးပါ။",
               "getting_started": "Homepage ပေါ်ရှိ Main Navigation သို့မဟုတ် Information Centre ခေါင်းစဉ်များမှ စတင်ကြည့်ရှုနိုင်ပါတယ်။ ခေါင်းစဉ်တစ်ခုစီကို ဖွင့်ပါက သီးခြားရှင်းလင်းချက်နဲ့ လမ်းညွှန်ချက်တွေကို တွေ့ရပါမယ်။ Website ရဲ့ ပြသဘာသာစကားကို ပြောင်းလိုပါက Header ပေါ်ရှိ ကမ္ဘာလုံးပုံ Language Selector ကို အသုံးပြုပါ။ ပြင်ပ Marketplace အချက်အလက်များအတွက် Marketplace အပိုင်းကို ဖွင့်ကြည့်ပါ။",
@@ -1196,7 +1523,12 @@
               "winner_selection": "Event စာမျက်နှာအရ Program ကာလပြီးဆုံးပြီးနောက် အရည်အချင်းပြည့်မီသူများထဲမှ ကျပန်းရွေးချယ်တဲ့ Draw စနစ်ဖြင့် အနိုင်ရသူများကို ရွေးချယ်မယ်လို့ ဖော်ပြထားပါတယ်။ အနိုင်ရသူများ သို့မဟုတ် အနိုင်ရတဲ့ Entry ID များကို Platform ရဲ့ တရားဝင်ကြေညာချက်မှတစ်ဆင့် ကြေညာပြီး၊ တရားဝင် Platform Message သို့မဟုတ် Account မှာ မှတ်ပုံတင်ထားတဲ့ ဆက်သွယ်ရန်အချက်အလက်မှတစ်ဆင့် ဆက်သွယ်မယ်လို့ ဆိုထားပါတယ်။ အချက်အလက်မမျှဝေမီ ရရှိလာတဲ့ အသိပေးချက်ကို သီးခြားစစ်ဆေးပါ။",
               "website_troubleshooting": "Page ကို Refresh လုပ်ကြည့်ပါ၊ Internet Connection ကို စစ်ဆေးပါ၊ ပြီးတော့ Browser Version အသစ်တစ်ခုနဲ့ ဖွင့်ကြည့်ပါ။ ပြင်ပ Marketplace Link တစ်ခုတည်း အလုပ်မလုပ်တာဖြစ်ပါက တရားဝင် Website လို့ သီးခြားသိရှိထားတဲ့ Address ကနေ အဲဒီ Marketplace ကို ဝင်ရောက်ပါ။ ဒီ Assistant က သင့် Device ကို စစ်ဆေးခြင်း သို့မဟုတ် Website လက်ရှိ ရပ်တန့်နေမှုကို အတည်ပြုခြင်း မလုပ်နိုင်ပါဘူး။",
               "contact": "Contact & Support စာမျက်နှာမှာ Customer Support၊ Business Inquiries နဲ့ Complaints & Assistance ဆိုတဲ့ ဆက်သွယ်ရေးအမျိုးအစားတွေကို ဖော်ပြထားပါတယ်။ ဒါပေမဲ့ လက်ရှိစာမျက်နှာမှာ တိုက်ရိုက် Email Address၊ ဖုန်းနံပါတ် သို့မဟုတ် Live Agent Chat ကို မဖော်ပြထားပါဘူး။ ဒီ Widget က သင့် Message ကို လူကိုယ်တိုင်ဖြေကြားမယ့် ကိုယ်စားလှယ်ထံ ပို့ပေးနိုင်တာ မဟုတ်ပါဘူး။ ကိုယ်ရေးကိုယ်တာ Account သို့မဟုတ် ငွေပေးချေမှုဆိုင်ရာ လျှို့ဝှက်အချက်အလက်တွေကို ဒီနေရာမှာ မပေးပို့ပါနဲ့။",
-              "greeting": "မင်္ဂလာပါ။ Craigslist Mall Website အချက်အလက်များ၊ Marketplace အညွှန်းများ၊ ထုတ်ပြန်ထားသော စည်းမျဉ်းများနဲ့ Christmas Lucky Draw အသေးစိတ်များကို ကူညီဖြေကြားပေးနိုင်ပါတယ်။ ဘာအကြောင်း သိလိုပါသလဲ။"
+              "greeting": "မင်္ဂလာပါ။ Craigslist Mall Website အချက်အလက်များ၊ Marketplace အညွှန်းများ၊ ထုတ်ပြန်ထားသော စည်းမျဉ်းများနဲ့ Christmas Lucky Draw အသေးစိတ်များကို ကူညီဖြေကြားပေးနိုင်ပါတယ်။ ဘာအကြောင်း သိလိုပါသလဲ။",
+              "repeated_deposit_questions": "လုပ်ငန်းတိုင်းအတွက် ငွေထပ်သွင်းရန် မလိုအပ်ပါ။ သတ်မှတ်ပေးထားတဲ့ Order ပမာဏက လက်ကျန်ငွေထက် ကျော်လွန်တဲ့အခါ ထပ်မံငွေလိုနိုင်ကြောင်း Task အချက်အလက်မှာ ဖော်ပြထားပါတယ်။ ထပ်ထည့်တဲ့ငွေတိုင်း ချက်ချင်းပြန်ရမယ်လို့ အာမခံမထားတဲ့အတွက် မဆုံးဖြတ်မီ ပမာဏနဲ့ စည်းကမ်းချက်တွေကို စာဖြင့်စစ်ဆေးပါ။",
+              "lucky_order_random_assignment": "Lucky Order ဆိုတာ စနစ်က ကျပန်းသတ်မှတ်ပေးတဲ့ Order ဖြစ်တယ်လို့ ဖော်ပြထားတာကြောင့် ကြိုတင်ခန့်မှန်းလို့ မရပါဘူး။ အဲဒီ Task အတွက် ပြသထားတဲ့ Order ပမာဏနဲ့ လိုအပ်ချက်တွေကို စစ်ဆေးပါ။",
+              "task_assignment_source": "Task အချက်အလက်အရ လုပ်ငန်းတာဝန်တွေကို ကုန်သည်တွေက သတ်မှတ်ပေးပါတယ်။ Lucky Order ပါဝင်လာပါက စနစ်က ကျပန်းရွေးချယ်သတ်မှတ်တယ်လို့ ဖော်ပြထားပါတယ်။",
+              "commission_expectations": "Commission ဟာ သတ်မှတ်ပေးထားတဲ့ Task ပေါ်မူတည်ပါတယ်။ အချို့ High-Commission Order များအတွက် ၃၀%–၅၀% အထိ ရှိနိုင်ကြောင်း Website မှာ ဖော်ပြထားပေမဲ့ အဲဒီနှုန်းထားက ဝင်ငွေအာမခံချက် မဟုတ်ပါဘူး။ သက်ဆိုင်ရာ Task မှာ ပြထားတဲ့ Commission ကို စစ်ဆေးပါ။",
+              "lucky_order_frequency": "Task အချက်အလက်မှာ Lucky Order တွေကို ကျပန်းသတ်မှတ်တယ်လို့ ဖော်ပြထားပေမဲ့ ဘယ်နှစ်ကြိမ်ရမယ်ဆိုတဲ့ အာမခံထားတဲ့ အကြိမ်ရေ မရှိပါဘူး။ Member တစ်ဦးချင်းစီ ဘယ်နှစ်ကြိမ်ရမယ်ဆိုတာ အတည်မပြုနိုင်ပါဘူး။"
       }
     },
 
