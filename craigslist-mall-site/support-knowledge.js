@@ -492,7 +492,7 @@
           en: [
             "are you liars", "are you a liar", "are you lying", "are you lying to me",
             "are you telling the truth", "are you telling me the truth",
-            "why should i believe you", "why should i believe this",
+            "why should i believe you", "why should i believe this", "how can i believe you",
             "you are lying", "you're lying", "you are not telling the truth",
             "you're not telling the truth", "you are deceiving me",
             "are you deceiving me", "is this a lie", "are these lies",
@@ -558,7 +558,7 @@
             "how do i know i can trust this", "how do i know this is safe",
             "can i trust this", "can i trust you", "can i really trust you",
             "should i trust this", "why should i trust you", "how can i be sure",
-            "how can i believe you", "is this trustworthy", "what makes this trustworthy",
+             "is this trustworthy", "what makes this trustworthy",
             "ဒါက စိတ်ချရလား", "ဒါ စိတ်ချရလား", "ဒီဟာ စိတ်ချရလား",
             "ငါဘယ်လို ယုံကြည်ရမလဲ", "မင်းကို ဘယ်လို ယုံကြည်ရမလဲ",
             "ဘယ်လို ယုံကြည်ရမလဲ", "ငါဘယ်လို ယုံကြည်နိုင်မလဲ",
