@@ -372,28 +372,58 @@
         id: "platform_legitimacy_questions",
         priority: 97,
         patterns: {
-          en: ["is this a scam", "is it a scam", "is this legitimate", "is this real", "can i trust this platform", "are you affiliated with amazon", "are you partnered with amazon"],
-          es: ["es una estafa", "esto es una estafa", "es legitimo", "es legítimo", "puedo confiar en esta plataforma", "estan asociados con amazon"],
-          fr: ["est ce une arnaque", "est-ce une arnaque", "est ce legitime", "est-ce légitime", "puis je faire confiance a cette plateforme"],
-          am: ["ማጭበርበሪያ ነው", "እውነተኛ ነው", "በዚህ መድረክ መተማመን እችላለሁ", "ከአማዞን ጋር አጋር ናችሁ"],
-          om: ["gowwoomsaa dha", "dhugaa dha", "waltajjii kana amanachuu danda", "amazon waliin hidhata qabduu"],
-          ar: ["هل هذا احتيال", "هل هذا نصب", "هل المنصة شرعية", "هل يمكنني الوثوق بهذه المنصة", "هل أنتم شركاء أمازون"]
+          en: [
+            "is this a scam", "is it a scam", "is this fraud", "is this a fraud",
+            "is this fraudulent", "is this a legitimate platform", "is this legitimate",
+            "is craigslist mall legitimate", "is craigslist mall legit", "is craigslist mall a scam",
+            "can i trust this platform", "can i trust craigslist mall", "is this trustworthy",
+            "is this real", "are you a scam", "is this a fake platform", "is this a scam or fraud",
+            "are you affiliated with amazon", "are you partnered with amazon",
+            "လိမ်လည်မှုလား", "လိမ်လည်တာလား", "ဒါ လိမ်လည်မှုလား", "လိမ်လည်နေတာလား",
+            "ယုံကြည်လို့ရလား", "ယုံကြည်စိတ်ချရလား", "တကယ်ဟုတ်ရဲ့လား"
+          ],
+          es: [
+            "es una estafa", "esto es una estafa", "es fraude", "es un fraude",
+            "es fraudulento", "es legitimo", "es legítimo", "es craigslist mall legítimo",
+            "puedo confiar en esta plataforma", "puedo confiar en craigslist mall",
+            "es esta plataforma confiable", "es esto real", "estan asociados con amazon"
+          ],
+          fr: [
+            "est ce une arnaque", "est-ce une arnaque", "est ce une fraude", "est-ce une fraude",
+            "est ce legitime", "est-ce légitime", "craigslist mall est il legitime",
+            "craigslist mall est-il légitime", "puis je faire confiance a cette plateforme",
+            "puis-je faire confiance à cette plateforme", "est ce fiable", "est-ce fiable"
+          ],
+          am: [
+            "ማጭበርበሪያ ነው", "ማጭበርበር ነው", "እውነተኛ ነው",
+            "በዚህ መድረክ መተማመን እችላለሁ", "ከአማዞን ጋር አጋር ናችሁ"
+          ],
+          om: [
+            "gowwoomsaa dha", "gowwoomsaa", "dhugaa dha",
+            "waltajjii kana amanachuu danda", "amazon waliin hidhata qabduu"
+          ],
+          ar: [
+            "هل هذا احتيال", "هل هذا نصب", "هل هذا احتيالي", "هل المنصة شرعية",
+            "هل يمكنني الوثوق بهذه المنصة", "هل يمكن الوثوق بكريغزلست مول",
+            "هل هذا حقيقي", "هل أنتم شركاء أمازون"
+          ]
         },
         keywords: {
-          en: ["scam", "fraud", "fake", "legitimate", "affiliated", "partnership"],
-          es: ["estafa", "fraude", "legitimo", "legítimo", "afiliado", "asociados"],
-          fr: ["arnaque", "fraude", "legitime", "légitime", "partenaire"],
-          am: ["ማጭበርበር", "እውነተኛ", "አጋር"],
-          om: ["gowwoomsaa", "dhugaa", "hidhata"],
-          ar: ["احتيال", "نصب", "شرعية", "شراكة", "تابع"]
+          en: ["scam", "fraud", "fake", "legitimate", "trustworthy", "deceptive", "dishonest", "affiliated", "partnership",
+            "လိမ်လည်မှု", "လိမ်လည်တာ", "ယုံကြည်စိတ်ချရ", "လှည့်စားမှု"],
+          es: ["estafa", "fraude", "fraudulento", "legitimo", "legítimo", "confiable", "afiliado", "asociados"],
+          fr: ["arnaque", "fraude", "frauduleux", "legitime", "légitime", "fiable", "partenaire"],
+          am: ["ማጭበርበር", "እውነተኛ", "አጋር", "መተማመን"],
+          om: ["gowwoomsaa", "dhugaa", "hidhata", "amanachuu"],
+          ar: ["احتيال", "نصب", "شرعية", "احتيالي", "موثوق", "شراكة", "تابع"]
         },
         answers: {
-          en: "Craigslist Mall describes itself as an independent Information and Marketplace Reference Website. Its marketplace disclaimer says names and logos belong to their respective owners and are displayed for identification only; no affiliation or endorsement is implied. The site's Platform Information pages also describe a third-party order-matching and task model. Those descriptions explain what the website publishes, but they do not independently verify any external business relationship or the performance of a separate service.",
-          es: "Craigslist Mall se describe como un sitio independiente de información y referencia de mercados. Su aviso indica que los nombres y logotipos pertenecen a sus respectivos propietarios y se muestran solo para identificación; no implica afiliación ni respaldo. Las páginas de información también describen un modelo de tareas y correspondencia de pedidos de terceros. Estas descripciones explican lo publicado por el sitio, pero no verifican de forma independiente relaciones comerciales externas ni el funcionamiento de otro servicio.",
-          fr: "Craigslist Mall se présente comme un site indépendant d’information et de référence sur les marketplaces. Son avis précise que les noms et logos appartiennent à leurs propriétaires respectifs et sont affichés uniquement à des fins d’identification ; aucune affiliation ni approbation n’est impliquée. Les pages d’information décrivent également un modèle de tâches et de mise en relation de commandes par un tiers. Ces descriptions présentent le contenu publié par le site, mais ne vérifient pas indépendamment une relation commerciale externe ni le fonctionnement d’un autre service.",
-          am: "Craigslist Mall ራሱን እንደ ገለልተኛ የመረጃ እና የገበያ ማጣቀሻ ድር ጣቢያ ይገልጻል። የገበያ ማስታወሻው ስሞችና አርማዎች የየባለቤቶቻቸው እንደሆኑ እና ለመለየት ብቻ እንደሚታዩ ይገልጻል፤ ትብብር ወይም ድጋፍ እንዳለ አያመለክትም። የመድረክ መረጃ ገጾች የሶስተኛ ወገን የትዕዛዝ ማዛመድ እና የተግባር ሞዴልንም ይገልጻሉ።",
-          om: "Craigslist Mall ofii isaa marsariitii odeeffannoo fi wabii gabaa walaba ta’e jedhee ibsa. Yaadni isaa maqaanii fi loogoon gabaa abbootii qabeenyaa isaanii ta’uu fi adda baasuuf qofa akka agarsiifaman ibsa; walitti dhufeenya ykn deeggarsa hin mirkaneessu. Fuulonni Odeeffannoo Waltajjii moodeela ajaja qaama sadaffaa walitti fiduu fi hojii ibsu. Ibsi kun waan marsariitiin maxxanse ibsa; garuu walitti dhufeenya daldalaa alaa ykn tajaajila biraa of danda’ee hin mirkaneessu.",
-          ar: "يصف Craigslist Mall نفسه بأنه موقع مستقل للمعلومات ومراجع الأسواق. ويذكر إخلاء المسؤولية الخاص بالأسواق أن الأسماء والشعارات ملك لأصحابها وتُعرض لأغراض التعريف فقط، ولا يعني ذلك وجود ارتباط أو تأييد. كما تصف صفحات معلومات المنصة نموذجًا لمطابقة الطلبات والمهام عبر طرف ثالث. توضح هذه العبارات ما ينشره الموقع، لكنها لا تتحقق بشكل مستقل من أي علاقة تجارية خارجية أو أداء خدمة منفصلة."
+          en: "That is a fair question, and we encourage everyone to verify information carefully. Craigslist Mall provides published information about the platform, including its rules, participation guidelines and documented procedures, which are available directly on this website for your review. If you have any specific doubts or need clarification about your situation, please contact your assigned guide or mentor.",
+          es: "Es una pregunta razonable y animamos a todos a verificar cuidadosamente la información. Craigslist Mall publica información sobre la plataforma, incluidas sus normas, directrices de participación y procedimientos documentados, que puedes consultar directamente en este sitio web. Si tienes dudas específicas o necesitas una aclaración sobre tu situación, ponte en contacto con tu guía o mentor asignado.",
+          fr: "C’est une question légitime, et nous encourageons chacun à vérifier soigneusement les informations. Craigslist Mall publie des informations sur la plateforme, notamment ses règles, ses directives de participation et ses procédures documentées, que vous pouvez consulter directement sur ce site. Si vous avez des questions précises ou besoin d’éclaircissements sur votre situation, veuillez contacter votre guide ou mentor attitré.",
+          am: "ይህን መጠየቅዎ ተገቢ ነው፤ ሁሉም ሰው መረጃውን በጥንቃቄ እንዲያረጋግጥ እናበረታታለን። Craigslist Mall ስለ መድረኩ የታተመ መረጃ፣ ደንቦቹን፣ የተሳትፎ መመሪያዎቹን እና የተመዘገቡ ሂደቶቹን ያቀርባል፤ እነዚህንም በቀጥታ በዚህ ድረ ገጽ ላይ ማየት ይችላሉ። ስለ የግል ሁኔታዎ የተለየ ጥያቄ ወይም ማብራሪያ ካስፈለገዎት၊ ከተመደበልዎት መመሪያပေးသူ ወይም አማካሪ ጋር ይገናኙ።",
+          om: "Gaaffiin kun gaaffii sirrii dha; namni hundi odeeffannoo of eeggannoodhaan akka mirkaneeffatu ni jajjabeessina. Craigslist Mall waa’ee waltajjichaa odeeffannoo maxxanfame, seerota, qajeelfama hirmaannaa fi adeemsa galmaa’e ni dhiheessa; odeeffannoo kana kallattiidhaan marsariitii kana irratti ilaaluu dandeessu. Gaaffii addaa yoo qabaattan ykn haala keessan irratti ibsa yoo barbaaddan, qajeelchaa ykn mentor isinitti ramadame qunnamaa.",
+          ar: "هذا سؤال مشروع، ونشجع الجميع على التحقق من المعلومات بعناية. تنشر Craigslist Mall معلومات عن المنصة، بما في ذلك القواعد وإرشادات المشاركة والإجراءات الموثقة، ويمكنك مراجعتها مباشرة على هذا الموقع. إذا كانت لديك أي استفسارات محددة أو كنت بحاجة إلى توضيح بشأن حالتك، فيرجى التواصل مع المرشد أو الموجّه المخصص لك."
         },
         link: { href: "index.html#overview", label: "Platform Information" }
       },
