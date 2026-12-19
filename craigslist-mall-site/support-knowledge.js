@@ -2166,10 +2166,6 @@
       "om": "Miseensota adeemsa hojii keenya keessatti hirmaataniif odeeffannoo platformii, wabii marketplace fi qajeelfama ni kennina. Moodeliin hojii keenyaa ajaja daldaltoota qaama sadaffaa irraa dhufu, miseensota ulaagaa guutanii hojiiwwan mana daldalaa wajjin walqabatan xumuran waliin wal qunnamsiisa. Daldaltoonni hojiiwwan murteessu; sirni keenya ajajoota tokko tokko kan Lucky Orders jedhaman tasaan ramaduu danda’a.\n\nHojii tokkoon tokkoon isaa ulaagaalee, hamma ajajaa fi reetii komishinii adda addaa qabaachuu danda’a.",
       "ar": "نقدم معلومات عن المنصة ومراجع للأسواق وإرشادات للأعضاء المشاركين في عملية المهام لدينا. يربط نموذج المهام لدينا طلبات التجار الخارجيين بالأعضاء المؤهلين الذين ينجزون مهامًا محددة مرتبطة بالمتاجر. يحدد التجار المهام، وقد يعيّن نظامنا عشوائيًا بعض الطلبات المعروفة باسم Lucky Orders.\n\nقد تختلف متطلبات كل مهمة ومبالغ الطلبات ومعدلات العمولة.",
       "my": "ကျွန်ုပ်တို့သည် Task လုပ်ငန်းစဉ်တွင် ပါဝင်သော Member များအတွက် Platform အချက်အလက်၊ Marketplace ဆိုင်ရာ ရည်ညွှန်းချက်များနှင့် လမ်းညွှန်ချက်များကို ပေးပါသည်။ ကျွန်ုပ်တို့၏ Task Model သည် ပြင်ပကုန်သည်များ၏ Order များကို သတ်မှတ်ပေးထားသော Store ဆိုင်ရာ Task များကို ပြီးမြောက်စေသော အရည်အချင်းပြည့်မီသည့် Member များနှင့် ချိတ်ဆက်ပေးပါသည်။ Task များကို ကုန်သည်များက သတ်မှတ်ပြီး Lucky Order ဟုခေါ်သော Order အချို့ကို ကျွန်ုပ်တို့၏ System က ကျပန်းသတ်မှတ်ပေးနိုင်ပါသည်။\n\nTask တစ်ခုချင်းစီတွင် လိုအပ်ချက်များ၊ Order ပမာဏများနှင့် Commission Rate များ ကွဲပြားနိုင်ပါသည်။"
-    },
-    "link": {
-      "href": "index.html#overview",
-      "label": "Platform overview"
     }
   },
   {
