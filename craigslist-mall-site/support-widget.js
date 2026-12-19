@@ -29,7 +29,7 @@
   var activeTimers = [];
   var generation = 0;
   var busy = false;
-  var context = { lastIntent: null };
+  var context = { lastIntent: null, lastLanguage: null };
 
   function currentLanguage() {
     return ENGINE.getLanguage();
@@ -248,6 +248,7 @@
     if (visibleLabel) addMessage("user", visibleLabel, null);
 
     context.lastIntent = id;
+    context.lastLanguage = language;
     setBusy(true);
     var token = generation;
     input.value = "";
@@ -267,6 +268,7 @@
     addMessage("user", text, null);
 
     var result = ENGINE.resolve(text, context);
+    context.lastLanguage = result.language || ENGINE.detectQuestionLanguage(text) || currentLanguage();
 
     if (result.type === "answer" && result.answers && result.answers.length) {
       var last = result.answers[result.answers.length - 1];
@@ -285,7 +287,7 @@
   function clearConversation(showNotice) {
     clearTimers();
     messages.textContent = "";
-    context = { lastIntent: null };
+    context = { lastIntent: null, lastLanguage: null };
     input.value = "";
     input.disabled = false;
     var send = form.querySelector(".cm-support-send");
