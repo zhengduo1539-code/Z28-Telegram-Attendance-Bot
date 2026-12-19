@@ -227,7 +227,7 @@
         id: "withdrawal_timing",
         priority: 99,
         patterns: {
-          en: ["how long does withdrawal take", "when will my withdrawal arrive", "how do i withdraw available funds", "i cannot withdraw", "my withdrawal has not arrived", "what is the withdrawal processing time", "how long does a claim transfer take", "when can i withdraw my available balance"],
+          en: ["how long does withdrawal take", "when will my withdrawal arrive", "how do i withdraw available funds", "my withdrawal has not arrived", "what is the withdrawal processing time", "how long does a claim transfer take", "when can i withdraw my available balance"],
           es: ["cuanto tarda un retiro", "cuánto tarda un retiro", "cuando llega mi retiro", "cuándo llega mi retiro", "cuanto tarda la transferencia", "cuánto tarda la transferencia"],
           fr: ["combien de temps prend un retrait", "quand arrivera mon retrait", "quel est le delai de traitement du retrait", "quel est le délai de traitement du retrait", "quand puis je retirer mes fonds"],
           am: ["ገንዘብ ማውጣት ስንት ጊዜ ይወስዳል", "ገንዘቤ መቼ ይደርሳል", "የገንዘብ ማውጣት ሂደት ስንት ጊዜ ነው"],
@@ -249,6 +249,67 @@
           am: "የመድረክ መረጃ ገጽ አባላት ያሉ ገንዘቦችን በዚያው ቀን እንዲያወጡ ይመክራል። የጥያቄ ማረጋገጫ በተሳካ ሁኔታ ከተጠናቀቀ በኋላ የዝውውር ሂደት በግምት 5–10 ደቂቃ እንደሚወስድ ይገልጻል፤ በከፍተኛ ጊዜ እስከ 30 ደቂቃ ሊወስድ ይችላል። ትክክለኛው የመድረሻ ጊዜ በተጠቃሚው ባንክ ሊለያይ እንደሚችልም ይጠቅሳል።",
           om: "Fuulli Odeeffannoo Waltajjii miseensonni maallaqa argamu guyyaa sana akka baasan gorsa. Gaaffiin erga milkaa’inaan mirkanaa’ee booda yeroo adeemsa dabarsaa tilmaamaan daqiiqaa 5–10 akka ta’e ibsa; yeroo hojii baay’atutti hanga daqiiqaa 30 fudhachuu danda’a. Yeroon maallaqni itti ga’u baankii fayyadamaa irratti hundaa’ee garaagarummaa qabaachuu danda’a jedhas. Kun yeroo marsariitii irratti maxxanfame dha; dabarsa dhuunfaa yeroo ammaa mirkaneessuu miti.",
           ar: "تنصح صفحة معلومات المنصة الأعضاء بسحب الأموال المتاحة في اليوم نفسه. وتذكر أن وقت معالجة التحويل بعد تأكيد المطالبة بنجاح يبلغ نحو 5–10 دقائق، وقد يصل إلى 30 دقيقة في أوقات الذروة. كما تشير إلى أن وقت الوصول الفعلي قد يختلف حسب بنك المستخدم. هذه هي المدد المنشورة على الموقع، وليست فحصًا مباشرًا لتحويل فردي."
+        },
+        link: { href: "index.html#guides", label: "Platform Operations & Rules" }
+      },
+      {
+        id: "withdrawal_problem",
+        priority: 100,
+        patterns: {
+          en: [
+            "why can't i withdraw money", "why cant i withdraw money", "why can't i withdraw",
+            "why cant i withdraw", "why am i unable to withdraw", "why can i not withdraw",
+            "i can't withdraw money", "i cant withdraw money", "i cannot withdraw my money",
+            "i cannot withdraw my funds", "i am unable to withdraw money",
+            "i am unable to withdraw my funds", "i can't withdraw my funds",
+            "my withdrawal is blocked", "my withdrawal is unavailable",
+            "why is my withdrawal blocked", "why is my money not withdrawable",
+            "withdrawal problem", "problem withdrawing money", "ငွေထုတ်မရဘူး",
+            "ဘာကြောင့် ငွေထုတ်လို့မရတာလဲ", "ဘာလို့ ငွေထုတ်မရတာလဲ",
+            "ငွေထုတ်လို့မရဘူး", "ကျွန်တော် ငွေထုတ်မရဘူး", "ကျွန်မ ငွေထုတ်မရဘူး"
+          ],
+          es: [
+            "por que no puedo retirar dinero", "por qué no puedo retirar dinero",
+            "no puedo retirar dinero", "no puedo retirar mis fondos",
+            "mi retiro esta bloqueado", "mi retiro está bloqueado",
+            "problema para retirar dinero"
+          ],
+          fr: [
+            "pourquoi je ne peux pas retirer d argent", "pourquoi ne puis je pas retirer",
+            "je ne peux pas retirer d argent", "je ne peux pas retirer mes fonds",
+            "mon retrait est bloque", "mon retrait est bloqué",
+            "problème de retrait"
+          ],
+          am: [
+            "ለምን ገንዘብ ማውጣት አልችልም", "ገንዘብ ማውጣት አልችልም",
+            "ገንዘቤን ማውጣት አልችልም", "የገንዘብ ማውጣት ችግር"
+          ],
+          om: [
+            "maaliif maallaqa baasuu hin danda'u", "maallaqa baasuu hin danda'u",
+            "maallaqa koo baasuu hin danda'u", "rakkoo maallaqa baasuu"
+          ],
+          ar: [
+            "لماذا لا أستطيع سحب المال", "لا أستطيع سحب المال",
+            "لا أستطيع سحب أموالي", "مشكلة في سحب الأموال",
+            "السحب متوقف", "لماذا تم إيقاف السحب"
+          ]
+        },
+        keywords: {
+          en: ["can't withdraw", "cant withdraw", "cannot withdraw", "unable to withdraw",
+            "withdrawal blocked", "withdrawal problem", "withdraw money", "withdraw funds"],
+          es: ["no puedo retirar", "problema de retiro", "retiro bloqueado"],
+          fr: ["ne peux pas retirer", "problème de retrait", "retrait bloqué"],
+          am: ["ማውጣት አልችልም", "የማውጣት ችግር"],
+          om: ["baasuu hin danda'u", "rakkoo maallaqa baasuu"],
+          ar: ["لا أستطيع سحب", "مشكلة في السحب", "السحب متوقف"]
+        },
+        answers: {
+          en: "I’m sorry you're experiencing difficulty withdrawing your funds. There could be several reasons, such as a pending order, an account balance that is not yet available for withdrawal, or a withdrawal request that is still being processed.\n\nAccording to the platform's published guidelines, orders that are not submitted within 24 hours may be frozen and require the applicable review or resolution procedure before the funds can be released.\n\nPlease check the withdrawal status and any pending order details in your account. Your assigned guide/mentor can help explain the specific status and the relevant procedure.\n\nPlease make sure you understand any stated requirements before taking further action.",
+          es: "Lamento que estés teniendo dificultades para retirar tus fondos. Puede haber varias razones, como una orden pendiente, un saldo de cuenta que aún no está disponible para retirar o una solicitud de retiro que todavía se está procesando.\n\nSegún las directrices publicadas de la plataforma, las órdenes que no se envían dentro de 24 horas pueden quedar congeladas y requieren el procedimiento de revisión o resolución aplicable antes de que se puedan liberar los fondos.\n\nRevisa el estado del retiro y los detalles de cualquier orden pendiente en tu cuenta. Tu guía/mentor asignado puede ayudarte a entender el estado específico y el procedimiento correspondiente.\n\nAsegúrate de comprender todos los requisitos indicados antes de tomar cualquier otra medida.",
+          fr: "Je suis désolé que vous rencontriez des difficultés pour retirer vos fonds. Plusieurs raisons sont possibles, notamment une commande en attente, un solde de compte qui n’est pas encore disponible au retrait ou une demande de retrait toujours en cours de traitement.\n\nSelon les directives publiées de la plateforme, les commandes qui ne sont pas soumises dans les 24 heures peuvent être gelées et nécessiter la procédure d’examen ou de résolution applicable avant que les fonds puissent être libérés.\n\nVeuillez vérifier le statut du retrait et les détails de toute commande en attente dans votre compte. Votre guide/mentor attitré peut vous aider à comprendre le statut précis et la procédure applicable.\n\nVeuillez vous assurer de comprendre toute exigence indiquée avant d’entreprendre d’autres démarches.",
+          am: "ገንዘብዎን ለማውጣት ችግር እያጋጠምዎት መሆኑ አሳዝኖኛል። ለዚህ ብዙ ምክንያቶች ሊኖሩ ይችላሉ፤ ለምሳሌ በመጠባበቅ ላይ ያለ ትዕዛዝ፣ ገና ለማውጣት የማይገኝ የመለያ ቀሪ ሂሳብ ወይም እየተሰራ ያለ የማውጣት ጥያቄ።\n\nበመድረኩ የታተሙ መመሪያዎች መሠረት፣ በ24 ሰዓታት ውስጥ ያልቀረቡ ትዕዛዞች ሊታገዱ ይችላሉ፤ ገንዘቡ ከመለቀቁ በፊትም ተገቢው የግምገማ ወይም የመፍትሄ ሂደት ሊያስፈልግ ይችላል።\n\nእባክዎ በመለያዎ ውስጥ የማውጣት ሁኔታን እና በመጠባበቅ ላይ ያሉ ትዕዛዞችን ዝርዝር ይመልከቱ። የተመደበልዎት መመሪያ ሰጪ/አማካሪ የተወሰነውን ሁኔታ እና ተገቢውን ሂደት ሊያብራራልዎት ይችላል።\n\nተጨማሪ እርምጃ ከመውሰድዎ በፊት የተገለጹትን መስፈርቶች በሙሉ መረዳትዎን ያረጋግጡ።",
+          om: "Maallaqa keessan baasuu irratti rakkoon isin mudachuun na gaddisiisa. Sababoonni garaagaraa jiraachuu danda’u; fakkeenyaaf ajaja eeggataa jiru, baalansiin account ammaaf baasuu hin dandeenye, ykn gaaffiin baasii ammallee adeemsa irra jiraachuu.\n\nQajeelfama waltajjichaa irratti maxxanfameen, ajajoonni sa’aatii 24 keessatti hin dhiyaanne ugguramuu danda’u; maallaqni akka gadhiifamuuf dura adeemsi qorannoo ykn furmaataa barbaachisaa ta’e raawwatamuu qaba.\n\nMaaloo account keessan keessatti haala baasii fi ibsa ajaja eeggataa jiru ilaalaa. Qajeelchaan/mentor isinitti ramadame haala addaa fi adeemsa barbaachisaa ta’e isinitti ibsuu danda’a.\n\nTarkaanfii dabalataa fudhachuu keessan dura ulaagaalee ibsaman hunda hubachuu keessan mirkaneeffadhaa.",
+          ar: "يؤسفني أنك تواجه صعوبة في سحب أموالك. قد تكون هناك عدة أسباب، مثل وجود طلب معلّق، أو أن رصيد الحساب غير متاح للسحب بعد، أو أن طلب السحب لا يزال قيد المعالجة.\n\nوفقًا للإرشادات المنشورة للمنصة، قد يتم تجميد الطلبات التي لا يتم تقديمها خلال 24 ساعة، وقد تتطلب إجراء المراجعة أو التسوية المعمول به قبل تحرير الأموال.\n\nيرجى التحقق من حالة السحب وتفاصيل أي طلب معلّق في حسابك. ويمكن للمرشد/الموجّه المخصص لك مساعدتك في فهم الحالة المحددة والإجراء المناسب.\n\nيرجى التأكد من فهم أي متطلبات مذكورة قبل اتخاذ أي إجراء آخر."
         },
         link: { href: "index.html#guides", label: "Platform Operations & Rules" }
       },
@@ -379,7 +440,7 @@
             "is this real", "are you a scam", "is this a fake platform", "is this a scam or fraud",
             "are you affiliated with amazon", "are you partnered with amazon",
             "လိမ်လည်မှုလား", "လိမ်လည်တာလား", "ဒါ လိမ်လည်မှုလား", "လိမ်လည်နေတာလား",
-            "ယုံကြည်လို့ရလား", "ယုံကြည်စိတ်ချရလား", "တကယ်ဟုတ်ရဲ့လား"
+            "တကယ်ဟုတ်ရဲ့လား"
           ],
           es: [
             "es una estafa", "esto es una estafa", "es fraude", "es un fraude",
@@ -389,7 +450,7 @@
           fr: [
             "est ce une arnaque", "est-ce une arnaque", "est ce une fraude", "est-ce une fraude",
             "est ce legitime", "est-ce légitime", "craigslist mall est il legitime",
-            "craigslist mall est-il légitime", 
+            "craigslist mall est-il légitime"
           ],
           am: [
             "ማጭበርበሪያ ነው", "ማጭበርበር ነው", "እውነተኛ ነው",
@@ -406,20 +467,20 @@
         },
         keywords: {
           en: ["scam", "fraud", "fake", "legitimate", "deceptive", "dishonest", "affiliated", "partnership",
-            "လိမ်လည်မှု", "လိမ်လည်တာ", "ယုံကြည်စိတ်ချရ", "လှည့်စားမှု"],
-          es: ["estafa", "fraude", "fraudulento", "legitimo", "legítimo", "confiable", "afiliado", "asociados"],
-          fr: ["arnaque", "fraude", "frauduleux", "legitime", "légitime", "fiable", "partenaire"],
-          am: ["ማጭበርበር", "እውነተኛ", "አጋር", "መተማመን"],
-          om: ["gowwoomsaa", "dhugaa", "hidhata", "amanachuu"],
-          ar: ["احتيال", "نصب", "شرعية", "احتيالي", "موثوق", "شراكة", "تابع"]
+            "လိမ်လည်မှု", "လိမ်လည်တာ", "လှည့်စားမှု"],
+          es: ["estafa", "fraude", "fraudulento", "legitimo", "legítimo", "afiliado", "asociados"],
+          fr: ["arnaque", "fraude", "frauduleux", "legitime", "légitime", "partenaire"],
+          am: ["ማጭበርበር", "እውነተኛ", "አጋር"],
+          om: ["gowwoomsaa", "dhugaa", "hidhata"],
+          ar: ["احتيال", "نصب", "شرعية", "احتيالي", "شراكة", "تابع"]
         },
         answers: {
-          en: "That is a fair question, and we encourage everyone to verify information carefully. Craigslist Mall provides published information about the platform, including its rules, participation guidelines and documented procedures, which are available directly on this website for your review. If you have any specific doubts or need clarification about your situation, please contact your assigned guide or mentor.",
-          es: "Es una pregunta razonable y animamos a todos a verificar cuidadosamente la información. Craigslist Mall publica información sobre la plataforma, incluidas sus normas, directrices de participación y procedimientos documentados, que puedes consultar directamente en este sitio web. Si tienes dudas específicas o necesitas una aclaración sobre tu situación, ponte en contacto con tu guía o mentor asignado.",
-          fr: "C’est une question légitime, et nous encourageons chacun à vérifier soigneusement les informations. Craigslist Mall publie des informations sur la plateforme, notamment ses règles, ses directives de participation et ses procédures documentées, que vous pouvez consulter directement sur ce site. Si vous avez des questions précises ou besoin d’éclaircissements sur votre situation, veuillez contacter votre guide ou mentor attitré.",
-          am: "ይህን መጠየቅዎ ተገቢ ነው፤ ሁሉም ሰው መረጃውን በጥንቃቄ እንዲያረጋግጥ እናበረታታለን። Craigslist Mall ስለ መድረኩ የታተመ መረጃ፣ ደንቦቹን፣ የተሳትፎ መመሪያዎቹን እና የተመዘገቡ ሂደቶቹን ያቀርባል፤ እነዚህንም በቀጥታ በዚህ ድረ ገጽ ላይ ማየት ይችላሉ። ስለ የግል ሁኔታዎ የተለየ ጥያቄ ወይም ማብራሪያ ካስፈለገዎት၊ ከተመደበልዎት መመሪያ ሰጪ ወይም አማካሪ ጋር ይገናኙ።",
-          om: "Gaaffiin kun gaaffii sirrii dha; namni hundi odeeffannoo of eeggannoodhaan akka mirkaneeffatu ni jajjabeessina. Craigslist Mall waa’ee waltajjichaa odeeffannoo maxxanfame, seerota, qajeelfama hirmaannaa fi adeemsa galmaa’e ni dhiheessa; odeeffannoo kana kallattiidhaan marsariitii kana irratti ilaaluu dandeessu. Gaaffii addaa yoo qabaattan ykn haala keessan irratti ibsa yoo barbaaddan, qajeelchaa ykn mentor isinitti ramadame qunnamaa.",
-          ar: "هذا سؤال مشروع، ونشجع الجميع على التحقق من المعلومات بعناية. تنشر Craigslist Mall معلومات عن المنصة، بما في ذلك القواعد وإرشادات المشاركة والإجراءات الموثقة، ويمكنك مراجعتها مباشرة على هذا الموقع. إذا كانت لديك أي استفسارات محددة أو كنت بحاجة إلى توضيح بشأن حالتك، فيرجى التواصل مع المرشد أو الموجّه المخصص لك."
+          en: "I understand why you would want to be sure before getting involved. Our website provides information about the platform, its participation guidelines, and how the task process works. You can review these details here, and your assigned guide/mentor can walk you through any part you would like to understand better.",
+          es: "Entiendo por qué querrías estar seguro antes de involucrarte. Nuestro sitio web ofrece información sobre la plataforma, sus directrices de participación y cómo funciona el proceso de tareas. Puedes revisar estos detalles aquí, y tu guía/mentor asignado puede explicarte cualquier parte que quieras comprender mejor.",
+          fr: "Je comprends que vous souhaitiez être sûr avant de vous engager. Notre site web présente des informations sur la plateforme, ses règles de participation et le fonctionnement des tâches. Vous pouvez consulter ces détails ici, et votre guide/mentor attitré peut vous expliquer toute partie que vous souhaitez mieux comprendre.",
+          am: "ከመሳተፍዎ በፊት እርግጠኛ መሆን ለምን እንደሚፈልጉ ይገባኛል። ድረ ገጻችን ስለ መድረኩ፣ የተሳትፎ መመሪያዎቹ እና የተግባር ሂደቱ አሠራር መረጃ ያቀርባል። እነዚህን ዝርዝሮች እዚህ ማየት ይችላሉ፤ በተሻለ ሁኔታ ለመረዳት የሚፈልጉትንም ክፍል የተመደበልዎት መመሪያ ሰጪ/አማካሪ ሊያብራራልዎት ይችላል።",
+          om: "Maaliif osoo hin hirmaatin dura mirkanaa'uu akka barbaaddan nan hubadha. Marsariitiin keenya waa’ee waltajjichaa, qajeelfama hirmaannaa fi akkaataa hojiiwwan itti hojjetaman odeeffannoo kenna. Odeeffannoo kana asitti ilaaluu dandeessu; qajeelchaan/mentor isinitti ramadames kutaa caalaatti hubachuu barbaaddan isinitti ibsuu danda’a.",
+          ar: "أتفهم رغبتك في التأكد قبل المشاركة. يقدم موقعنا معلومات عن المنصة وإرشادات المشاركة وكيفية سير المهام. يمكنك مراجعة هذه التفاصيل هنا، ويمكن للمرشد/الموجّه المخصص لك توضيح أي جزء ترغب في فهمه بشكل أفضل."
         },
         link: { href: "index.html#overview", label: "Platform Information" }
       },
@@ -476,12 +537,12 @@
         },
         keywords: {},
         answers: {
-          en: "Trust is earned through transparency. You are welcome to independently review our published policies, procedures, and official information right here on this website. For any further questions, your assigned guide/mentor is available to assist you",
-          es: "La confianza se gana con transparencia. Puedes revisar de forma independiente nuestras políticas publicadas, procedimientos e información oficial aquí mismo, en este sitio web. Si tienes más preguntas, tu guía/mentor asignado está disponible para ayudarte.",
-          fr: "La confiance se gagne par la transparence. Vous pouvez consulter de manière indépendante nos politiques publiées, nos procédures et les informations officielles directement sur ce site web. Pour toute autre question, votre guide/mentor attitré est disponible pour vous aider.",
-          am: "እምነት በግልጽነት ይገኛል። የታተሙ ፖሊሲዎቻችንን፣ ሂደቶቻችንን እና ይፋዊ መረጃዎቻችንን እዚሁ በዚህ ድረ ገጽ ላይ በራስዎ መመርመር ይችላሉ። ተጨማሪ ጥያቄ ካለዎት፣ የተመደበልዎት መመሪያ ሰጪ/አማካሪ ሊረዳዎት ዝግጁ ነው።",
-          om: "Amantiin iftoomina irraa argama. Imaammata maxxanfame, adeemsa hojii fi odeeffannoo idilee keenya marsariitii kana irratti ofuma keessaniin sakatta'uu dandeessu. Gaaffii dabalataa yoo qabaattan, qajeelchaan/mentor isinitti ramadame isin gargaaruuf qophiidha.",
-          ar: "تُكتسب الثقة من خلال الشفافية. يمكنكم مراجعة سياساتنا المنشورة وإجراءاتنا ومعلوماتنا الرسمية بشكل مستقل هنا على هذا الموقع. ولأي أسئلة أخرى، فإن المرشد/الموجّه المخصص لكم متاح للمساعدة."
+          en: "That's completely understandable. It's important to feel comfortable with the information before making a decision. Please take your time to review the platform details, and your assigned guide/mentor will be available to explain anything that is unclear.",
+          es: "Es completamente comprensible. Es importante sentirse cómodo con la información antes de tomar una decisión. Tómate tu tiempo para revisar los detalles de la plataforma; tu guía/mentor asignado estará disponible para explicar cualquier punto que no esté claro.",
+          fr: "C’est tout à fait compréhensible. Il est important d’être à l’aise avec les informations avant de prendre une décision. Prenez le temps de consulter les détails de la plateforme ; votre guide/mentor attitré pourra vous expliquer tout point qui n’est pas clair.",
+          am: "ይህ ሙሉ በሙሉ ሊገባ የሚችል ነው። ውሳኔ ከመወሰንዎ በፊት በመረጃው ላይ ምቾት እንዲሰማዎት አስፈላጊ ነው። የመድረኩን ዝርዝሮች ለመመርመር ጊዜዎን ይውሰዱ፤ ግልጽ ያልሆነውን ማንኛውንም ነጥብ የተመደበልዎት መመሪያ ሰጪ/አማካሪ ሊያብራራልዎት ዝግጁ ነው።",
+          om: "Kun guutummaatti hubatamuu danda’a. Murtoo gochuu dura odeeffannoo sana irratti mijataa ta’uun barbaachisaa dha. Odeeffannoo waltajjichaa sakatta’uuf yeroo fudhadhaa; qajeelchaan/mentor isinitti ramadame waan ifa hin taane isinitti ibsuuf ni jira.",
+          ar: "هذا أمر مفهوم تمامًا. من المهم أن تكون مرتاحًا للمعلومات قبل اتخاذ القرار. خذ وقتك لمراجعة تفاصيل المنصة، وسيكون المرشد/الموجّه المخصص لك متاحًا لشرح أي نقطة غير واضحة."
         },
         link: { href: "index.html#overview", label: "Platform Information" }
       },
