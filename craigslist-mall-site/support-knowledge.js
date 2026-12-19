@@ -486,6 +486,65 @@
       },
 
       {
+        id: "honesty_and_misrepresentation_concerns",
+        priority: 101,
+        patterns: {
+          en: [
+            "are you liars", "are you a liar", "are you lying", "are you lying to me",
+            "are you telling the truth", "are you telling me the truth",
+            "why should i believe you", "why should i believe this",
+            "you are lying", "you're lying", "you are not telling the truth",
+            "you're not telling the truth", "you are deceiving me",
+            "are you deceiving me", "is this a lie", "are these lies",
+            "you lied to me", "you are dishonest"
+          ],
+          es: [
+            "son mentirosos", "eres un mentiroso", "me estas mintiendo",
+            "me estás mintiendo", "están diciendo la verdad", "estas diciendo la verdad",
+            "por que deberia creerte", "por qué debería creerte",
+            "no estas diciendo la verdad", "no estás diciendo la verdad",
+            "me estas engañando", "me estás engañando"
+          ],
+          fr: [
+            "êtes vous des menteurs", "vous êtes des menteurs", "tu me mens",
+            "vous me mentez", "dites vous la vérité", "dites-vous la vérité",
+            "pourquoi devrais je vous croire", "pourquoi devrais-je vous croire",
+            "vous ne dites pas la vérité", "vous me trompez", "est ce un mensonge"
+          ],
+          am: [
+            "እናንተ ውሸታሞች ናችሁ", "እየዋሸኸኝ ነው", "እየዋሻችሁኝ ነው",
+            "እውነት እየተናገራችሁ ነው", "ለምን ላምናችሁ"
+          ],
+          om: [
+            "isin sobduu dha", "na sobaa jirtaa", "dhugaa dubbachaa jirtuu",
+            "maaliifan isin amana", "dhugaa hin dubbattan"
+          ],
+          ar: [
+            "هل أنتم كاذبون", "هل أنت تكذب علي", "هل تكذبون علي",
+            "هل تقولون الحقيقة", "لماذا أصدقكم", "أنتم لا تقولون الحقيقة",
+            "هل تخدعونني", "هل هذا كذب"
+          ]
+        },
+        keywords: {
+          en: ["liar", "liars", "lying", "lie", "lies", "dishonest", "deceiving", "deception", "truth"],
+          es: ["mentiroso", "mentirosos", "mintiendo", "mentira", "engañando", "verdad"],
+          fr: ["menteur", "menteurs", "mensonge", "mentez", "trompez", "vérité", "verite"],
+          am: ["ውሸታም", "ውሸት", "እየዋሸ", "እውነት"],
+          om: ["sobduu", "sobaa", "dhugaa", "gowwoomsaa"],
+          ar: ["كاذب", "كاذبون", "تكذب", "كذب", "الحقيقة", "تخدعون"]
+        },
+        answers: {
+          en: "I understand why you may have concerns. We want the information you receive to be clear and consistent with what is published on this website. Please review the relevant guidelines and compare them with any information you've been given. If anything seems unclear or inconsistent, your assigned guide/mentor can help explain it before you decide how to proceed.",
+          es: "Entiendo por qué puedes tener dudas. Queremos que la información que recibas sea clara y coherente con lo publicado en este sitio web. Revisa las directrices pertinentes y compáralas con la información que te hayan proporcionado. Si algo no está claro o parece contradictorio, tu guía/mentor asignado puede explicártelo antes de que decidas cómo proceder.",
+          fr: "Je comprends pourquoi vous pouvez avoir des inquiétudes. Nous souhaitons que les informations que vous recevez soient claires et cohérentes avec celles publiées sur ce site. Veuillez consulter les directives pertinentes et les comparer aux informations qui vous ont été communiquées. Si quelque chose vous semble peu clair ou contradictoire, votre guide/mentor attitré peut vous l’expliquer avant que vous décidiez de la suite.",
+          am: "ለምን ጥያቄዎች እንዳሉዎት ይገባኛል። የሚያገኙት መረጃ ግልጽ እና በዚህ ድረ ገጽ ላይ ከታተመው መረጃ ጋር የሚጣጣም እንዲሆን እንፈልጋለን። እባክዎ ተዛማጅ መመሪያዎችን ይመልከቱ እና ከተሰጠዎት መረጃ ጋር ያነጻጽሩ። ግልጽ ያልሆነ ወይም የማይጣጣም ነገር ካለ፣ እርምጃ ከመወሰንዎ በፊት የተመደበልዎት መመሪያ ሰጪ/አማካሪ ሊያብራራልዎት ይችላል።",
+          om: "Maaliif shakkii qabaachuu akka dandeessan nan hubadha. Odeeffannoon isin argattan ifa ta’ee fi odeeffannoo marsariitii kana irratti maxxanfame waliin akka walsimu barbaanna. Maaloo qajeelfama barbaachisaa ta’e ilaalaa; odeeffannoo isinitti kenname waliin wal bira qabaa. Wanti ifa hin taane ykn wal hin simne yoo jiraate, osoo murtoo hin godhin dura qajeelchaan/mentor isinitti ramadame isinitti ibsuu danda’a.",
+          ar: "أتفهم سبب وجود مخاوف لديك. نريد أن تكون المعلومات التي تصلك واضحة ومتسقة مع ما هو منشور على هذا الموقع. يرجى مراجعة الإرشادات ذات الصلة ومقارنتها بأي معلومات تم تقديمها لك. وإذا بدا أي شيء غير واضح أو غير متسق، فيمكن للمرشد/الموجّه المخصص لك توضيحه قبل أن تقرر كيفية المتابعة."
+        },
+        link: { href: "index.html#guides", label: "Platform Guidelines" }
+      },
+
+      {
         id: "trust_and_confidence_followup",
         priority: 100,
         patterns: {
