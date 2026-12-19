@@ -399,17 +399,17 @@
       },
       {
         id: "operations_verification",
-        priority: 98,
+        priority: 88,
         patterns: {
-          en: ["how does mall wealth work", "how does the platform operate", "how do the assigned tasks work", "how are orders matched", "how are commissions calculated", "what is the task process", "what are the work procedures"],
-          es: ["como funciona mall wealth", "cómo funciona mall wealth", "como opera la plataforma", "cómo opera la plataforma", "como funcionan las tareas", "cómo funcionan las tareas", "como se calculan las comisiones"],
-          fr: ["comment fonctionne mall wealth", "comment fonctionne la plateforme", "comment fonctionnent les tâches", "comment les commandes sont elles associees", "comment les commissions sont calculées"],
-          am: ["mall wealth እንዴት ይሰራል", "መድረኩ እንዴት ይሰራል", "ተግባሮች እንዴት ይመደባሉ", "ኮሚሽን እንዴት ይሰላል"],
-          om: ["mall wealth akkamitti hojjetaa", "waltajjiin akkamitti hojjetaa", "hojiileen akkamitti kennamu", "komishiniin akkamitti shallagama"],
-          ar: ["كيف يعمل mall wealth", "كيف تعمل المنصة", "كيف يتم تعيين المهام", "كيف تتم مطابقة الطلبات", "كيف تحسب العمولات"]
+          en: ["how does mall wealth work", "how does the platform operate", "how do the assigned tasks work", "how are orders matched", "what is the task process", "what are the work procedures"],
+          es: ["como funciona mall wealth", "cómo funciona mall wealth", "como opera la plataforma", "cómo opera la plataforma", "como funcionan las tareas", "cómo funcionan las tareas"],
+          fr: ["comment fonctionne mall wealth", "comment fonctionne la plateforme", "comment fonctionnent les tâches", "comment les commandes sont elles associees"],
+          am: ["mall wealth እንዴት ይሰራል", "መድረኩ እንዴት ይሰራል", "ተግባሮች እንዴት ይመደባሉ"],
+          om: ["mall wealth akkamitti hojjetaa", "waltajjiin akkamitti hojjetaa", "hojiileen akkamitti kennamu"],
+          ar: ["كيف يعمل mall wealth", "كيف تعمل المنصة", "كيف يتم تعيين المهام", "كيف تتم مطابقة الطلبات"]
         },
         keywords: {
-          en: ["mall wealth", "assigned tasks", "task process", "order matching model", "merchant orders", "commission rates"],
+          en: ["mall wealth", "assigned tasks", "task process", "order matching model", "merchant orders"],
           es: ["mall wealth", "tareas asignadas", "proceso de tareas", "modelo de emparejamiento", "comisiones"],
           fr: ["mall wealth", "tâches attribuées", "processus des tâches", "mise en correspondance des commandes", "commissions"],
           am: ["mall wealth", "የተመደቡ ተግባሮች", "የትዕዛዝ ማዛመድ", "ኮሚሽን"],
