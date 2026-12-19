@@ -122,9 +122,9 @@
     var raw = String(question || "");
     if (!raw.trim()) return null;
 
-    if (/[\\u1000-\\u109F\\uA9E0-\\uA9FF\\uAA60-\\uAA7F]/u.test(raw)) return "my";
-    if (/[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/u.test(raw)) return "ar";
-    if (/[\\u1200-\\u137F\\u1380-\\u139F\\u2D80-\\u2DDF]/u.test(raw)) return "am";
+    if (/[\u1000-\u109F\uA9E0-\uA9FF\uAA60-\uAA7F]/u.test(raw)) return "my";
+    if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(raw)) return "ar";
+    if (/[\u1200-\u137F\u1380-\u139F\u2D80-\u2DDF]/u.test(raw)) return "am";
 
     var text = normalize(raw);
     var words = text.split(" ").filter(Boolean);
