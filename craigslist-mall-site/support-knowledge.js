@@ -2004,12 +2004,21 @@
         "cómo opera la plataforma",
         "como funcionan las tareas",
         "cómo funcionan las tareas"
+      ,
+        "qué trabajo voy a hacer",
+        "que trabajo voy a hacer",
+        "en qué consiste el trabajo",
+        "en que consiste el trabajo"
       ],
       "fr": [
         "comment fonctionne mall wealth",
         "comment fonctionne la plateforme",
         "comment fonctionnent les tâches",
         "comment les commandes sont elles associees"
+      ,
+        "comment fonctionne le travail",
+        "quel travail vais-je faire",
+        "en quoi consiste le travail"
       ],
       "am": [
         "mall wealth እንዴት ይሰራል",
@@ -2026,6 +2035,10 @@
         "كيف تعمل المنصة",
         "كيف يتم تعيين المهام",
         "كيف تتم مطابقة الطلبات"
+      ,
+        "كيف يتم العمل",
+        "ما طبيعة العمل",
+        "ما المهام التي سأقوم بها"
       ],
       "my": [
         "ဒီအလုပ်က ဘာလုပ်ရတာလဲ",
