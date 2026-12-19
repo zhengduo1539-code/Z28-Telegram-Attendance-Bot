@@ -247,12 +247,12 @@
 
     if (visibleLabel) addMessage("user", visibleLabel, null);
 
+    var language = context.lastLanguage || currentLanguage();
     context.lastIntent = id;
     context.lastLanguage = language;
     setBusy(true);
     var token = generation;
     input.value = "";
-    var language = context.lastLanguage || currentLanguage();
     var translated = KB.localizedAnswers && KB.localizedAnswers[language] &&
       KB.localizedAnswers[language][id];
     var result = {
