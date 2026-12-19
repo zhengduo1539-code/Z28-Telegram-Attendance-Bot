@@ -217,7 +217,7 @@
           en: "Thank you for raising your concern. This assistant cannot verify whether a company, task, marketplace relationship, deposit, withdrawal or promised commission is legitimate. Do not send money or pay a fee to unlock an order or release funds based only on messages or claims on this website. Verify the operator independently. If you have already paid and are concerned, contact your bank or payment provider promptly and keep your transaction records.",
           es: "Gracias por expresar su preocupación. Este asistente no puede verificar si una empresa, tarea, relación con un mercado, depósito, retiro o comisión prometida es legítima. No envíe dinero ni pague una tarifa para desbloquear un pedido o liberar fondos basándose únicamente en mensajes o afirmaciones de este sitio. Verifique al operador de forma independiente. Si ya realizó un pago y tiene dudas, contacte cuanto antes con su banco o proveedor de pagos y conserve los comprobantes.",
           fr: "Merci d’avoir fait part de votre inquiétude. Cet assistant ne peut pas vérifier la légitimité d’une entreprise, d’une tâche, d’un partenariat avec une marketplace, d’un dépôt, d’un retrait ou d’une commission promise. N’envoyez pas d’argent et ne payez pas de frais pour débloquer une commande ou libérer des fonds sur la seule base de messages ou d’affirmations publiés sur ce site. Vérifiez l’opérateur de manière indépendante. Si vous avez déjà payé et êtes préoccupé, contactez rapidement votre banque ou votre prestataire de paiement et conservez les justificatifs.",
-          am: "ስጋትዎን ስላካፈሉ እናመሰግናለን። ይህ ረዳት ኩባንያ፣ ተግባር፣ ከገበያ መድረክ ጋር ያለ ግንኙነት፣ ተቀማጭ፣ ገንዘብ ማውጣት ወይም የተ وعد ኮሚሽን ሕጋዊ መሆኑን ማረጋገጥ አይችልም። በዚህ ድር ጣቢያ ላይ ባሉ መልዕክቶች ወይም አቤቱታዎች ብቻ ተመስርተው ትዕዛዝ ለመክፈት ወይም ገንዘብ ለመልቀቅ ገንዘብ አይላኩ። አገልግሎት ሰጪውን በግል ያረጋግጡ።",
+          am: "ስጋትዎን ስላካፈሉ እናመሰግናለን። ይህ ረዳት ኩባንያ፣ ተግባር፣ ከገበያ መድረክ ጋር ያለ ግንኙነት፣ ተቀማጭ፣ ገንዘብ ማውጣት ወይም ኮሚሽን ተ وعد ከተထား ሕጋዊ መሆኑን ማረጋገጥ አይችልም። በዚህ ድር ጣቢያ ላይ ባሉ መልዕክቶች ወይም አቤቱታዎች ብቻ ተመስርተው ትዕዛዝ ለመክፈት ወይም ገንዘብ ለመልቀቅ ገንዘብ አይላኩ። አገልግሎት ሰጪውን በግል ያረጋግጡ።",
           om: "Yaada keessan nuuf ibsuu keessaniif galatoomaa. Gargaaraan kun dhaabbanni, hojii, walitti dhufeenyi gabaa, kuusaan, baasii maallaqaa ykn komishiniin waadaa gale seera qabeessa ta’uu isaa mirkaneessuu hin danda’u. Ergaa ykn himannaa marsariitii kana irratti argamu qofa irratti hundaa’uun ajaja banuuf ykn maallaqa gadhiisuuf maallaqa hin ergin. Tajaajila kennu of danda’anii mirkaneeffadhaa. Yoo duraan kaffaltanii yaaddoo qabaattan, baankii ykn dhiyeessaa kaffaltii keessan dafanii qunnamaa; ragaa kaffaltii keessanis tursiisaa.",
           ar: "شكرًا لإثارة مخاوفك. لا يستطيع هذا المساعد التحقق من شرعية أي شركة أو مهمة أو علاقة مع سوق إلكتروني أو إيداع أو سحب أو عمولة موعودة. لا ترسل أموالًا ولا تدفع رسومًا لفتح طلب أو تحرير أموال اعتمادًا فقط على الرسائل أو الادعاءات المنشورة على هذا الموقع. تحقق من الجهة بشكل مستقل. إذا كنت قد دفعت بالفعل وتشعر بالقلق، فاتصل بالبنك أو مزود الدفع سريعًا واحتفظ بسجلات المعاملة."
         },
@@ -301,12 +301,12 @@
           ar: ["أمازون", "امازون", "علي إكسبريس", "شي إن", "السوق", "الأسواق"]
         },
         answers: {
-          en: "The Marketplace section currently lists Amazon, MercadoLibre, AliExpress and SHEIN. The website states that marketplace names and logos belong to their respective owners and are displayed for identification only; no affiliation or endorsement is implied. Use the marketplace section to open each listed destination and review its own website details.",
-          es: "La sección de mercados incluye actualmente Amazon, MercadoLibre, AliExpress y SHEIN. El sitio indica que los nombres y logotipos pertenecen a sus respectivos propietarios y se muestran solo con fines de identificación; no se implica afiliación ni respaldo. Consulta las condiciones del sitio de destino.",
-          fr: "La section Marketplaces répertorie actuellement Amazon, MercadoLibre, AliExpress et SHEIN. Le site précise que les noms et logos appartiennent à leurs propriétaires respectifs et sont affichés uniquement à des fins d’identification ; aucune affiliation ni approbation n’est impliquée. Consultez les conditions du site de destination.",
-          am: "የገበያ ክፍሉ በአሁኑ ጊዜ Amazon፣ MercadoLibre፣ AliExpress እና SHEIN ይዘረዝራል። ድር ጣቢያው ስሞችና አርማዎች የየባለቤቶቻቸው እንደሆኑና ለመለየት ብቻ እንደሚታዩ ይገልጻል፤ ትብብር ወይም ድጋፍ እንዳለ አያመለክትም።",
-          om: "Kutaan Marketplace yeroo ammaa Amazon, MercadoLibre, AliExpress fi SHEIN tarreessa. Marsariitiin maqaanii fi loogoon isaanii kan abbootii qabeenyaa isaanii ta’uu fi adda baasuuf qofa akka agarsiifamu ibsa; walitti dhufeenya ykn deeggarsa hin mirkaneessu. Haal-duree marsariitii kamiyyuu ofii isaa dubbisaa.",
-          ar: "يعرض قسم الأسواق حاليًا Amazon وMercadoLibre وAliExpress وSHEIN. يوضح الموقع أن أسماء الأسواق وشعاراتها ملك لأصحابها وتُعرض لأغراض التعريف فقط؛ ولا يعني ذلك وجود ارتباط أو تأييد. افتح القسم للاطلاع على المواقع المدرجة ومراجعة شروط كل موقع."
+          en: "The Marketplace section currently lists Amazon, MercadoLibre, AliExpress and SHEIN. The website states that marketplace names and logos belong to their respective owners and are displayed for identification only; no affiliation or endorsement is implied. Note that the current MercadoLibre card opens a Wikipedia information page rather than an official MercadoLibre shopping site. Review each destination carefully before using it.",
+          es: "La sección de mercados incluye actualmente Amazon, MercadoLibre, AliExpress y SHEIN. El sitio indica que los nombres y logotipos pertenecen a sus respectivos propietarios y se muestran solo con fines de identificación; no se implica afiliación ni respaldo. Ten en cuenta que el enlace actual de MercadoLibre abre una página informativa de Wikipedia, no una tienda oficial de MercadoLibre.",
+          fr: "La section Marketplaces répertorie actuellement Amazon, MercadoLibre, AliExpress et SHEIN. Le site précise que les noms et logos appartiennent à leurs propriétaires respectifs et sont affichés uniquement à des fins d’identification ; aucune affiliation ni approbation n’est impliquée. À noter : le lien MercadoLibre actuel ouvre une page d’information Wikipédia, et non une boutique officielle MercadoLibre.",
+          am: "የገበያ ክፍሉ በአሁኑ ጊዜ Amazon፣ MercadoLibre፣ AliExpress እና SHEIN ይዘረዝራል። ድር ጣቢያው ስሞችና አርማዎች የየባለቤቶቻቸው እንደሆኑና ለመለየት ብቻ እንደሚታዩ ይገልጻል፤ ትብብር ወይም ድጋፍ እንዳለ አያመለክትም። የአሁኑ MercadoLibre አገናኝ ግን ወደ Wikipedia መረጃ ገጽ ይከፍታል፤ ኦፊሴላዊ የግዢ ገጽ አይደለም።",
+          om: "Kutaan Marketplace yeroo ammaa Amazon, MercadoLibre, AliExpress fi SHEIN tarreessa. Marsariitiin maqaanii fi loogoon isaanii kan abbootii qabeenyaa isaanii ta’uu fi adda baasuuf qofa akka agarsiifamu ibsa; walitti dhufeenya ykn deeggarsa hin mirkaneessu. Hubadhaa: linkiin MercadoLibre yeroo ammaa gara fuula odeeffannoo Wikipedia bana; marsariitii bittaa MercadoLibre idilee miti.",
+          ar: "يعرض قسم الأسواق حاليًا Amazon وMercadoLibre وAliExpress وSHEIN. يوضح الموقع أن أسماء الأسواق وشعاراتها ملك لأصحابها وتُعرض لأغراض التعريف فقط؛ ولا يعني ذلك وجود ارتباط أو تأييد. ملاحظة: يفتح رابط MercadoLibre الحالي صفحة معلومات في ويكيبيديا، وليس متجر MercadoLibre الرسمي."
         },
         link: { href: "index.html#marketplace-references", label: "Marketplace references" }
       },
@@ -541,6 +541,35 @@
           ar: "تصف صفحة الفعالية الاختيار بأنه سحب عشوائي من بين المشاركين المؤهلين بعد انتهاء فترة البرنامج. وتذكر أن أسماء الفائزين أو معرّفات مشاركاتهم الفائزة ستُعلن عبر إشعار رسمي، وأنه سيتم التواصل معهم من خلال رسائل المنصة الرسمية أو بيانات الاتصال المسجلة. تحقق من أي إشعار بشكل مستقل قبل مشاركة المعلومات."
         },
         link: { href: "christmas-lucky-draw.html#selection-process", label: "Selection process" }
+      },
+      {
+        id: "website_troubleshooting",
+        priority: 84,
+        patterns: {
+          en: ["the website is not loading", "the page is not opening", "this link does not work", "i see an error on the website", "the website is not working", "i cannot open the page", "the page keeps loading"],
+          es: ["el sitio no carga", "la pagina no abre", "la página no abre", "este enlace no funciona", "veo un error en el sitio", "no puedo abrir la pagina"],
+          fr: ["le site ne charge pas", "la page ne s ouvre pas", "le lien ne fonctionne pas", "je vois une erreur sur le site", "je ne peux pas ouvrir la page"],
+          am: ["ድር ጣቢያው አይከፈትም", "ገጹ አይከፈትም", "አገናኙ አይሰራም", "ስህተት ይታያል"],
+          om: ["marsariitiin hin banamu", "fuulli hin banamu", "linkiin hin hojjetu", "dogoggorri mul'ata"],
+          ar: ["الموقع لا يفتح", "الصفحة لا تفتح", "الرابط لا يعمل", "تظهر رسالة خطأ", "لا أستطيع فتح الصفحة"]
+        },
+        keywords: {
+          en: ["website error", "page error", "link not working", "site not loading", "cannot open page"],
+          es: ["error del sitio", "enlace no funciona", "pagina no carga", "página no carga"],
+          fr: ["erreur du site", "lien ne fonctionne pas", "page ne charge pas"],
+          am: ["ድር ጣቢያ ስህተት", "ገጽ ስህተት", "አገናኝ"],
+          om: ["dogoggora marsariitii", "fuula hin banamu", "linkii"],
+          ar: ["خطأ الموقع", "خطأ الصفحة", "الرابط لا يعمل", "لا يفتح"]
+        },
+        answers: {
+          en: "Try refreshing the page, checking your internet connection, and opening the page in an up-to-date browser. If only an external marketplace link fails, visit that marketplace through an address you independently know to be official. This assistant cannot inspect your device or confirm a live website outage.",
+          es: "Prueba a actualizar la página, comprobar tu conexión a Internet y abrirla en un navegador actualizado. Si solo falla un enlace a un mercado externo, visita ese mercado mediante una dirección que sepas de forma independiente que es oficial. Este asistente no puede inspeccionar tu dispositivo ni confirmar una interrupción del sitio.",
+          fr: "Essayez d’actualiser la page, de vérifier votre connexion Internet et de l’ouvrir dans un navigateur à jour. Si seul un lien vers une marketplace externe échoue, accédez à cette marketplace via une adresse que vous savez être officielle. Cet assistant ne peut pas inspecter votre appareil ni confirmer une panne en direct.",
+          am: "ገጹን እንደገና ያድሱ፣ የኢንተርኔት ግንኙነትዎን ይፈትሹ እና በዘመናዊ Browser ይክፈቱት። ውጫዊ የገበያ አገናኝ ብቻ ካልሰራ፣ ኦፊሴላዊ መሆኑን በተናጠል የሚያውቁትን አድራሻ ይጠቀሙ።",
+          om: "Fuula haaromsaa, walitti dhufeenya interneetii keessan mirkaneessaa, browser yeroo ammaa fayyadamaa. Yoo linkiin gabaa alaa qofa hin hojjenne, teessoo idilee ta’uu isaa of danda’anii beektan fayyadamaa. Gargaaraan kun meeshaa keessan qorachuu ykn rakkoo tajaajila yeroo ammaa mirkaneessuu hin danda’u.",
+          ar: "جرّب تحديث الصفحة والتحقق من اتصال الإنترنت وفتحها في متصفح محدّث. إذا كان الرابط الخارجي إلى سوق إلكتروني فقط هو الذي لا يعمل، فانتقل إلى ذلك السوق عبر عنوان تعرف بشكل مستقل أنه رسمي. لا يستطيع هذا المساعد فحص جهازك أو تأكيد وجود انقطاع مباشر في الموقع."
+        },
+        link: { href: "contact.html", label: "Contact & Support" }
       },
       {
         id: "contact",
