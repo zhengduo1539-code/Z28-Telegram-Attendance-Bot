@@ -252,9 +252,12 @@
     setBusy(true);
     var token = generation;
     input.value = "";
-    var language = currentLanguage();
+    var language = context.lastLanguage || currentLanguage();
+    var translated = KB.localizedAnswers && KB.localizedAnswers[language] &&
+      KB.localizedAnswers[language][id];
     var result = {
-      answer: (entry.answers && (entry.answers[language] || entry.answers.en)) || KB.fallback[language] || KB.fallback.en,
+      answer: translated || (entry.answers && (entry.answers[language] || entry.answers.en)) ||
+        (KB.fallback[language] || KB.fallback.en),
       link: entry.link || null
     };
     showAnswers([result], token, 0);
@@ -398,6 +401,7 @@
     input.maxLength = 600;
     input.autocomplete = "off";
     input.spellcheck = true;
+    input.setAttribute("dir", "auto");
     sendButton = create("button", "cm-support-send");
     sendButton.type = "submit";
     sendButton.appendChild(makeSvg(
