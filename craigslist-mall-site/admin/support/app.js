@@ -8,7 +8,7 @@ var refreshButton=document.getElementById("refresh"),refreshLabel=document.getEl
 var notice=document.getElementById("app-notice"),list=document.getElementById("list"),messages=document.getElementById("messages");
 var customer=document.getElementById("customer"),customerMeta=document.getElementById("customer-meta"),reply=document.getElementById("reply"),replyForm=document.getElementById("reply-form"),send=document.getElementById("send"),deleteButton=document.getElementById("delete-conversation"),mobileBack=document.getElementById("mobile-back");
 var deleteModal=document.getElementById("delete-confirm-modal"),deleteCustomerName=document.getElementById("delete-customer-name"),deleteCancel=document.getElementById("delete-cancel"),deleteConfirm=document.getElementById("delete-confirm");
-var token=sessionStorage.getItem(KEY)||"",activeId="",activeStatus="open",filter="open",conversations=[],messagePoll=null,listPoll=null,presencePoll=null;
+var token=sessionStorage.getItem(KEY)||"",activeId="",activeStatus="open",filter="open",conversations=[],messagePoll=null,listPoll=null;
 var deleteTargetId="",deletePending=false,deleteReturnFocus=null;
 var menu=document.getElementById("conversation-menu"),menuConversationId="",menuTrigger=null;
 var PIN_KEY="cm-support-pinned-conversations",pinnedIds=[];
@@ -16,7 +16,6 @@ try{
   var storedPins=JSON.parse(localStorage.getItem(PIN_KEY)||"[]");
   if(Array.isArray(storedPins))pinnedIds=storedPins.filter(function(id,i,a){return typeof id==="string"&&id&&a.indexOf(id)===i;}).slice(0,5);
 }catch(_){}
-var presencePill=document.getElementById("presence-pill"),presenceLabel=document.getElementById("presence-label");
 var themeToggleButtons=document.querySelectorAll(".theme-toggle");
 var themeColorMeta=document.querySelector('meta[name="theme-color"]');
 function applyTheme(theme,persist){
@@ -45,10 +44,8 @@ function hideNotice(node){node.classList.add("hidden");}
 function setToken(value){token=value;if(value)sessionStorage.setItem(KEY,value);else sessionStorage.removeItem(KEY);}
 function api(path,options){options=options||{};options.headers=Object.assign({"Content-Type":"application/json"},options.headers||{});if(token)options.headers["x-admin-session"]=token;return fetch(API+path,options).then(function(r){return r.json().then(function(d){if(!r.ok){var e=new Error(d.error||"Request failed.");e.status=r.status;throw e;}return d;});});}
 function formatTime(value){var d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleString();}
-function setPresence(online){presencePill.classList.toggle("online",!!online);presencePill.classList.toggle("offline",!online);presenceLabel.textContent=online?"Online":"Offline";presencePill.setAttribute("aria-label",online?"Support team online. Live status.":"Support team offline. Live status.");}
-function heartbeatPresence(){if(!token)return Promise.resolve();return api("/admin/presence/heartbeat",{method:"POST",body:"{}"}).then(function(){setPresence(true);}).catch(function(){setPresence(false);});}
-function enter(){loginView.classList.add("hidden");dashboard.classList.remove("hidden");loadList();if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);if(presencePoll)clearInterval(presencePoll);messagePoll=setInterval(function(){if(activeId&&!document.hidden)openConversation(activeId,true);},1000);listPoll=setInterval(function(){if(!document.hidden)loadList();},5000);heartbeatPresence();presencePoll=setInterval(heartbeatPresence,15000);}
-function leave(){if(token)api("/admin/presence/offline",{method:"POST",body:"{}"}).catch(function(){});if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);if(presencePoll)clearInterval(presencePoll);messagePoll=null;listPoll=null;presencePoll=null;setPresence(false);setToken("");activeId="";dashboard.classList.add("hidden");loginView.classList.remove("hidden");password.value="";}
+function enter(){loginView.classList.add("hidden");dashboard.classList.remove("hidden");loadList();if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePoll=setInterval(function(){if(activeId&&!document.hidden)openConversation(activeId,true);},1000);listPoll=setInterval(function(){if(!document.hidden)loadList();},5000);}
+function leave(){if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePoll=null;listPoll=null;setToken("");activeId="";dashboard.classList.add("hidden");loginView.classList.remove("hidden");password.value="";}
 loginForm.addEventListener("submit",function(e){e.preventDefault();loginButton.disabled=true;hideNotice(loginNotice);api("/admin/login",{method:"POST",headers:{},body:JSON.stringify({password:password.value})}).then(function(d){setToken(d.session);password.value="";enter();}).catch(function(err){showNotice(loginNotice,err.message,true);}).finally(function(){loginButton.disabled=false;});});
 document.getElementById("logout").addEventListener("click",leave);
 refreshButton.addEventListener("click",function(){
@@ -172,7 +169,17 @@ function renderList(){
     row.className="item-row";
     var name=document.createElement("span");
     name.className="item-name";
-    name.textContent=c.customerName;
+    if(c.customerOnline){
+      var onlineDot=document.createElement("span");
+      onlineDot.className="customer-online-dot";
+      onlineDot.title="Customer online";
+      onlineDot.setAttribute("aria-label","Customer online");
+      name.appendChild(onlineDot);
+    }
+    var customerName=document.createElement("span");
+    customerName.className="customer-name";
+    customerName.textContent=c.customerName;
+    name.appendChild(customerName);
     if(isPinned(c.id)){
       var pin=document.createElement("span");
       pin.className="pin-indicator";
