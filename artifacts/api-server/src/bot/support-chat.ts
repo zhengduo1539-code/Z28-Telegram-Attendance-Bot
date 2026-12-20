@@ -193,7 +193,7 @@ supportChatRouter.post("/admin/login", async (req, res) => {
     return;
   }
   const configuredPassword = process.env.CM_MALL_SUPPORT_ADMIN_PASSWORD || "";
-  if (configuredPassword.length < 16) {
+  if (configuredPassword.length < 8) {
     res.status(503).json({ error: "Website admin login is not configured. Set CM_MALL_SUPPORT_ADMIN_PASSWORD in the existing Render service." });
     return;
   }
