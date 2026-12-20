@@ -9,6 +9,29 @@ var customer=document.getElementById("customer"),customerMeta=document.getElemen
 var deleteModal=document.getElementById("delete-confirm-modal"),deleteCustomerName=document.getElementById("delete-customer-name"),deleteCancel=document.getElementById("delete-cancel"),deleteConfirm=document.getElementById("delete-confirm");
 var token=sessionStorage.getItem(KEY)||"",activeId="",activeStatus="open",filter="open",conversations=[],messagePoll=null,listPoll=null;
 var deleteTargetId="",deletePending=false;
+var themeToggleButtons=document.querySelectorAll(".theme-toggle");
+var themeColorMeta=document.querySelector('meta[name="theme-color"]');
+function applyTheme(theme,persist){
+  var selected=theme==="dark"?"dark":"light";
+  document.documentElement.setAttribute("data-theme",selected);
+  themeToggleButtons.forEach(function(button){
+    button.textContent=selected==="dark"?"Light mode":"Dark mode";
+    button.setAttribute("aria-label",selected==="dark"?"Switch to light theme":"Switch to dark theme");
+    button.setAttribute("aria-pressed",String(selected==="dark"));
+    button.setAttribute("title",selected==="dark"?"Switch to light theme":"Switch to dark theme");
+  });
+  if(themeColorMeta)themeColorMeta.setAttribute("content",selected==="dark"?"#0d1523":"#0b2340");
+  if(persist){try{localStorage.setItem("cm-support-theme",selected);}catch(_){}}
+}
+var savedTheme="light";
+try{savedTheme=localStorage.getItem("cm-support-theme")==="dark"?"dark":"light";}catch(_){}
+applyTheme(document.documentElement.getAttribute("data-theme")||savedTheme,false);
+themeToggleButtons.forEach(function(button){
+  button.addEventListener("click",function(){
+    var current=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";
+    applyTheme(current==="dark"?"light":"dark",true);
+  });
+});
 function showNotice(node,message,error){node.textContent=message;node.classList.remove("hidden","error");if(error)node.classList.add("error");}
 function hideNotice(node){node.classList.add("hidden");}
 function setToken(value){token=value;if(value)sessionStorage.setItem(KEY,value);else sessionStorage.removeItem(KEY);}
