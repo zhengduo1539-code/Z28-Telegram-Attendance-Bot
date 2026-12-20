@@ -1,0 +1,367 @@
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { MongoClient, ObjectId, type Collection, type Db } from "mongodb";
+import { Router, type Request, type Response } from "express";
+import { getAdminApiContext } from "./admin-runtime";
+import {
+  getAdminSession,
+  getTelegramInitData,
+  isConfiguredAdmin,
+  validateTelegramInitData,
+} from "./admin-auth";
+
+type SupportStatus = "open" | "closed";
+type SupportConversation = {
+  _id: ObjectId;
+  visitorTokenHash: string;
+  customerName: string;
+  customerEmail?: string;
+  status: SupportStatus;
+  lastMessagePreview: string;
+  lastMessageAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
+  unreadForAdmin: number;
+  unreadForCustomer: number;
+};
+type SupportMessage = {
+  _id: ObjectId;
+  conversationId: ObjectId;
+  senderType: "customer" | "admin";
+  senderName: string;
+  body: string;
+  createdAt: Date;
+};
+
+const CONVERSATIONS = "cm_support_conversations";
+const MESSAGES = "cm_support_messages";
+const visitorHeader = "x-support-visitor-token";
+let mongoClient: MongoClient | undefined;
+let mongoUri = "";
+let databasePromise: Promise<Db> | undefined;
+let indexesPromise: Promise<void> | undefined;
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function rateLimit(req: Request, res: Response, key: string, limit: number, windowMs: number): boolean {
+  const now = Date.now();
+  const bucketKey = key + ":" + (req.ip || req.socket.remoteAddress || "unknown");
+  const current = rateBuckets.get(bucketKey);
+  if (!current || current.resetAt <= now) {
+    rateBuckets.set(bucketKey, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (current.count >= limit) {
+    res.setHeader("Retry-After", String(Math.max(1, Math.ceil((current.resetAt - now) / 1000))));
+    res.status(429).json({ error: "Too many requests. Please try again shortly." });
+    return false;
+  }
+  current.count += 1;
+  if (rateBuckets.size > 5000) {
+    for (const [bucket, value] of rateBuckets) {
+      if (value.resetAt <= now) rateBuckets.delete(bucket);
+    }
+  }
+  return true;
+}
+
+async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; messages: Collection<SupportMessage> }> {
+  const context = getAdminApiContext();
+  const uri = context?.config.mongodbUri;
+  if (!uri) throw new Error("Customer Support is not configured because MONGODB_URI is unavailable.");
+  if (!mongoClient || mongoUri !== uri) {
+    if (mongoClient) await mongoClient.close().catch(() => undefined);
+    mongoClient = new MongoClient(uri, {
+      appName: "cm-mall-customer-support",
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
+    });
+    mongoUri = uri;
+    databasePromise = undefined;
+    indexesPromise = undefined;
+  }
+  if (!databasePromise) {
+    databasePromise = mongoClient.connect().then(() => mongoClient!.db()).catch((error: unknown) => {
+      databasePromise = undefined;
+      throw error;
+    });
+  }
+  const db = await databasePromise;
+  const conversations = db.collection<SupportConversation>(CONVERSATIONS);
+  const messages = db.collection<SupportMessage>(MESSAGES);
+  if (!indexesPromise) {
+    indexesPromise = Promise.all([
+      conversations.createIndex({ status: 1, updatedAt: -1 }, { name: "cm_support_status_updated" }),
+      messages.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_conversation_created" }),
+    ]).then(() => undefined).catch((error: unknown) => {
+      indexesPromise = undefined;
+      throw error;
+    });
+  }
+  await indexesPromise;
+  return { conversations, messages };
+}
+
+function hashToken(token: string): string {
+  return createHash("sha256").update(token, "utf8").digest("hex");
+}
+
+function safeHashMatches(expectedHex: string, suppliedToken: string): boolean {
+  const expected = Buffer.from(expectedHex, "hex");
+  const actual = Buffer.from(hashToken(suppliedToken), "hex");
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+function validId(value: string): ObjectId | undefined {
+  return ObjectId.isValid(value) ? new ObjectId(value) : undefined;
+}
+
+function cleanText(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function requireSupportAdmin(req: Request, res: Response) {
+  const context = getAdminApiContext();
+  if (!context?.config.token || !context.config.mongodbUri) {
+    res.status(503).json({ error: "Customer Support is temporarily unavailable." });
+    return undefined;
+  }
+  const sessionToken = req.header("x-admin-session")?.trim() || "";
+  const sessionUser = sessionToken ? getAdminSession(sessionToken, context.config.token) : undefined;
+  if (sessionUser && isConfiguredAdmin(sessionUser.id, context.config.botOwnerId, context.config.adminIds)) {
+    return { context, user: sessionUser };
+  }
+  const validated = validateTelegramInitData(getTelegramInitData(req), context.config.token);
+  if (!validated) {
+    res.status(401).json({ error: "Open Customer Support from the authorized Telegram Admin Panel." });
+    return undefined;
+  }
+  if (!isConfiguredAdmin(validated.user.id, context.config.botOwnerId, context.config.adminIds)) {
+    res.status(403).json({ error: "Administrator access required." });
+    return undefined;
+  }
+  return { context, user: validated.user };
+}
+
+function serializeMessage(message: SupportMessage) {
+  return {
+    id: message._id.toHexString(),
+    senderType: message.senderType,
+    senderName: message.senderName,
+    body: message.body,
+    createdAt: message.createdAt.toISOString(),
+  };
+}
+
+function serializeConversation(conversation: SupportConversation) {
+  return {
+    id: conversation._id.toHexString(),
+    customerName: conversation.customerName,
+    customerEmail: conversation.customerEmail || null,
+    status: conversation.status,
+    lastMessagePreview: conversation.lastMessagePreview,
+    lastMessageAt: conversation.lastMessageAt.toISOString(),
+    createdAt: conversation.createdAt.toISOString(),
+    updatedAt: conversation.updatedAt.toISOString(),
+    unreadForAdmin: conversation.unreadForAdmin,
+    unreadForCustomer: conversation.unreadForCustomer,
+  };
+}
+
+async function getVisitorConversation(req: Request, res: Response) {
+  const id = validId(req.params.id);
+  const token = req.header(visitorHeader)?.trim() || "";
+  if (!id || token.length < 32) {
+    res.status(401).json({ error: "This chat session is invalid. Please start a new chat." });
+    return undefined;
+  }
+  const { conversations } = await getCollections();
+  const conversation = await conversations.findOne({ _id: id });
+  if (!conversation || !safeHashMatches(conversation.visitorTokenHash, token)) {
+    res.status(403).json({ error: "You do not have access to this conversation." });
+    return undefined;
+  }
+  return { conversations, conversation };
+}
+
+export const supportChatRouter = Router();
+
+supportChatRouter.post("/conversations", async (req, res) => {
+  if (!rateLimit(req, res, "create", 8, 10 * 60 * 1000)) return;
+  const customerName = cleanText(req.body?.name, 80);
+  const customerEmail = cleanText(req.body?.email, 254);
+  const body = cleanText(req.body?.message, 2000);
+  if (!customerName || !body) {
+    res.status(400).json({ error: "Please enter your name and a message." });
+    return;
+  }
+  if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+    res.status(400).json({ error: "Please enter a valid email address." });
+    return;
+  }
+  const { conversations, messages } = await getCollections();
+  const now = new Date();
+  const visitorToken = randomBytes(32).toString("base64url");
+  const conversationId = new ObjectId();
+  const conversation: SupportConversation = {
+    _id: conversationId,
+    visitorTokenHash: hashToken(visitorToken),
+    customerName,
+    ...(customerEmail ? { customerEmail } : {}),
+    status: "open",
+    lastMessagePreview: body.slice(0, 160),
+    lastMessageAt: now,
+    createdAt: now,
+    updatedAt: now,
+    unreadForAdmin: 1,
+    unreadForCustomer: 0,
+  };
+  await conversations.insertOne(conversation);
+  const message: SupportMessage = {
+    _id: new ObjectId(),
+    conversationId,
+    senderType: "customer",
+    senderName: customerName,
+    body,
+    createdAt: now,
+  };
+  await messages.insertOne(message);
+  res.setHeader("Cache-Control", "no-store");
+  res.status(201).json({
+    conversationId: conversationId.toHexString(),
+    visitorToken,
+    conversation: serializeConversation(conversation),
+    messages: [serializeMessage(message)],
+  });
+});
+
+supportChatRouter.get("/conversations/:id/messages", async (req, res) => {
+  const visitor = await getVisitorConversation(req, res);
+  if (!visitor) return;
+  const { conversation, conversations } = visitor;
+  const { messages } = await getCollections();
+  const items = await messages.find({ conversationId: conversation._id }).sort({ createdAt: 1 }).limit(200).toArray();
+  await conversations.updateOne({ _id: conversation._id }, { $set: { unreadForCustomer: 0 } });
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ conversation: serializeConversation(conversation), messages: items.map(serializeMessage) });
+});
+
+supportChatRouter.post("/conversations/:id/messages", async (req, res) => {
+  if (!rateLimit(req, res, "customer-message", 30, 60 * 1000)) return;
+  const visitor = await getVisitorConversation(req, res);
+  if (!visitor) return;
+  const body = cleanText(req.body?.message, 2000);
+  if (!body) {
+    res.status(400).json({ error: "Please enter a message." });
+    return;
+  }
+  if (visitor.conversation.status !== "open") {
+    res.status(409).json({ error: "This conversation is closed. Start a new chat to continue." });
+    return;
+  }
+  const { messages } = await getCollections();
+  const now = new Date();
+  const message: SupportMessage = {
+    _id: new ObjectId(),
+    conversationId: visitor.conversation._id,
+    senderType: "customer",
+    senderName: visitor.conversation.customerName,
+    body,
+    createdAt: now,
+  };
+  await messages.insertOne(message);
+  await visitor.conversations.updateOne({ _id: visitor.conversation._id }, {
+    $set: { lastMessagePreview: body.slice(0, 160), lastMessageAt: now, updatedAt: now },
+    $inc: { unreadForAdmin: 1 },
+  });
+  res.setHeader("Cache-Control", "no-store");
+  res.status(201).json({ message: serializeMessage(message) });
+});
+
+supportChatRouter.get("/admin/conversations", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const statusValue = typeof req.query.status === "string" ? req.query.status : "open";
+  const status = statusValue === "open" || statusValue === "closed" ? statusValue : undefined;
+  const limitValue = Number(req.query.limit);
+  const limit = Number.isInteger(limitValue) && limitValue > 0 ? Math.min(limitValue, 100) : 50;
+  const { conversations } = await getCollections();
+  const filter = status ? { status } : {};
+  const items = await conversations.find(filter).sort({ updatedAt: -1 }).limit(limit).toArray();
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ conversations: items.map(serializeConversation) });
+});
+
+supportChatRouter.get("/admin/conversations/:id/messages", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const id = validId(req.params.id);
+  if (!id) {
+    res.status(400).json({ error: "Invalid conversation ID." });
+    return;
+  }
+  const { conversations, messages } = await getCollections();
+  const conversation = await conversations.findOne({ _id: id });
+  if (!conversation) {
+    res.status(404).json({ error: "Conversation not found." });
+    return;
+  }
+  const items = await messages.find({ conversationId: id }).sort({ createdAt: 1 }).limit(300).toArray();
+  await conversations.updateOne({ _id: id }, { $set: { unreadForAdmin: 0 } });
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ conversation: serializeConversation(conversation), messages: items.map(serializeMessage) });
+});
+
+supportChatRouter.post("/admin/conversations/:id/messages", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const id = validId(req.params.id);
+  const body = cleanText(req.body?.message, 3000);
+  if (!id || !body) {
+    res.status(400).json({ error: "Enter a valid reply message." });
+    return;
+  }
+  const { conversations, messages } = await getCollections();
+  const conversation = await conversations.findOne({ _id: id });
+  if (!conversation) {
+    res.status(404).json({ error: "Conversation not found." });
+    return;
+  }
+  if (conversation.status !== "open") {
+    res.status(409).json({ error: "Reopen this conversation before replying." });
+    return;
+  }
+  const now = new Date();
+  const message: SupportMessage = {
+    _id: new ObjectId(),
+    conversationId: id,
+    senderType: "admin",
+    senderName: "CM Mall Customer Support",
+    body,
+    createdAt: now,
+  };
+  await messages.insertOne(message);
+  await conversations.updateOne({ _id: id }, {
+    $set: { lastMessagePreview: body.slice(0, 160), lastMessageAt: now, updatedAt: now },
+    $inc: { unreadForCustomer: 1 },
+  });
+  res.setHeader("Cache-Control", "no-store");
+  res.status(201).json({ message: serializeMessage(message) });
+});
+
+supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const id = validId(req.params.id);
+  const status = req.body?.status;
+  if (!id || (status !== "open" && status !== "closed")) {
+    res.status(400).json({ error: "Invalid conversation status." });
+    return;
+  }
+  const { conversations } = await getCollections();
+  const result = await conversations.updateOne({ _id: id }, { $set: { status, updatedAt: new Date() } });
+  if (!result.matchedCount) {
+    res.status(404).json({ error: "Conversation not found." });
+    return;
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, status });
+});
