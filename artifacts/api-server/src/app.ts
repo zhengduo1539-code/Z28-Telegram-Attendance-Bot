@@ -9,7 +9,6 @@ import { logger } from "./lib/logger";
 import { getAdminApiContext } from "./bot/admin-runtime";
 import { adminWebsitePageHandler, adminWebsiteRouter } from "./bot/admin-website";
 import { supportChatRouter } from "./bot/support-chat";
-import { supportAdminPageHandler } from "./bot/support-admin";
 
 const app: Express = express();
 app.set("trust proxy", 1);
@@ -37,7 +36,6 @@ app.get("/", (_req, res) => {
 });
 
 app.get("/admin", adminPageHandler);
-app.get("/support-admin", supportAdminPageHandler);
 app.get("/admin-website", adminWebsitePageHandler);
 app.use("/api/admin/website-login", adminWebsiteRouter);
 app.get("/user", userPageHandler);
