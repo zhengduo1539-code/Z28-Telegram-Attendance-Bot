@@ -40,7 +40,7 @@
     </button>
     <section class="panel" aria-label="CM Mall Customer Support" aria-live="polite">
       <header class="head"><div><div class="brand">CM Mall Customer Support</div><div class="tagline">How can we help you today?</div></div><button class="close" type="button" aria-label="Close chat">×</button></header>
-      <div class="body"><div class="status">Send us a message and our support team will reply here.</div><div class="messages"><div class="empty">Start a conversation with our support team.</div></div><div class="form"></div></div>
+      <div class="body"><div class="status">Send us a message and our support team will reply here.</div><div class="messages"><div class="empty">Start a conversation with our support team.</div></div><form class="form"></form></div>
     </section>`;
   var launcher = shadow.querySelector(".launcher");
   var panel = shadow.querySelector(".panel");
