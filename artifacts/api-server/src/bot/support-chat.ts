@@ -3,6 +3,7 @@ import { MongoClient, ObjectId, type Collection, type Db } from "mongodb";
 import { Router, type Request, type Response } from "express";
 import { getAdminApiContext } from "./admin-runtime";
 import {
+  createAdminSession,
   getAdminSession,
   getTelegramInitData,
   isConfiguredAdmin,
@@ -183,6 +184,35 @@ async function getVisitorConversation(req: Request, res: Response) {
 }
 
 export const supportChatRouter = Router();
+
+supportChatRouter.post("/admin/login", async (req, res) => {
+  if (!rateLimit(req, res, "admin-login", 8, 15 * 60 * 1000)) return;
+  const context = getAdminApiContext();
+  if (!context?.config.token || !context.config.mongodbUri) {
+    res.status(503).json({ error: "Customer Support is temporarily unavailable." });
+    return;
+  }
+  const configuredPassword = process.env.CM_MALL_SUPPORT_ADMIN_PASSWORD || "";
+  if (configuredPassword.length < 16) {
+    res.status(503).json({ error: "Website admin login is not configured. Set CM_MALL_SUPPORT_ADMIN_PASSWORD in the existing Render service." });
+    return;
+  }
+  const suppliedPassword = typeof req.body?.password === "string" ? req.body.password : "";
+  const expected = createHash("sha256").update(configuredPassword, "utf8").digest();
+  const actual = createHash("sha256").update(suppliedPassword, "utf8").digest();
+  if (!suppliedPassword || !timingSafeEqual(expected, actual)) {
+    res.status(401).json({ error: "Incorrect administrator password." });
+    return;
+  }
+  const adminId = context.config.botOwnerId || context.config.adminIds[0];
+  if (!adminId || !isConfiguredAdmin(adminId, context.config.botOwnerId, context.config.adminIds)) {
+    res.status(503).json({ error: "No configured Telegram owner or administrator ID is available." });
+    return;
+  }
+  const session = createAdminSession({ id: adminId, first_name: "CM Mall Admin" }, context.config.token);
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ session, expiresInSeconds: 1800 });
+});
 
 supportChatRouter.post("/conversations", async (req, res) => {
   if (!rateLimit(req, res, "create", 8, 10 * 60 * 1000)) return;
