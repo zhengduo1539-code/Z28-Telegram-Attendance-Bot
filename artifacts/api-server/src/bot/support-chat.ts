@@ -29,6 +29,12 @@ type SupportConversation = {
   unreadForAdmin: number;
   unreadForCustomer: number;
 };
+type SupportPresence = {
+  sessionKey: string;
+  adminId: string;
+  lastSeenAt: Date;
+  expiresAt: Date;
+};
 type SupportMessage = {
   _id: ObjectId;
   conversationId: ObjectId;
@@ -41,6 +47,8 @@ type SupportMessage = {
 
 const CONVERSATIONS = "cm_support_conversations";
 const MESSAGES = "cm_support_messages";
+const PRESENCE = "cm_support_presence";
+const PRESENCE_TTL_MS = 45 * 1000;
 const SUPPORT_TTL_MS = 24 * 60 * 60 * 1000;
 const visitorHeader = "x-support-visitor-token";
 let mongoClient: MongoClient | undefined;
@@ -108,7 +116,7 @@ async function migrateLegacySupportExpiry(
   if (pending.length) await messages.bulkWrite(pending, { ordered: false });
 }
 
-async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; messages: Collection<SupportMessage> }> {
+async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence> }> {
   const context = getAdminApiContext();
   const uri = context?.config.mongodbUri;
   if (!uri) throw new Error("Customer Support is not configured because MONGODB_URI is unavailable.");
@@ -132,6 +140,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   const db = await databasePromise;
   const conversations = db.collection<SupportConversation>(CONVERSATIONS);
   const messages = db.collection<SupportMessage>(MESSAGES);
+  const presence = db.collection<SupportPresence>(PRESENCE);
   if (!indexesPromise) {
     indexesPromise = (async () => {
       await migrateLegacySupportExpiry(conversations, messages);
@@ -141,6 +150,8 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         conversations.createIndex({ draftExpiresAt: 1 }, { name: "cm_support_draft_expiry", expireAfterSeconds: 0 }),
         messages.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_conversation_created" }),
         messages.createIndex({ expiresAt: 1 }, { name: "cm_support_message_expiry", expireAfterSeconds: 0 }),
+        presence.createIndex({ sessionKey: 1 }, { name: "cm_support_presence_session", unique: true }),
+        presence.createIndex({ expiresAt: 1 }, { name: "cm_support_presence_expiry", expireAfterSeconds: 0 }),
       ]);
     })().catch((error: unknown) => {
       indexesPromise = undefined;
@@ -148,7 +159,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
     });
   }
   await indexesPromise;
-  return { conversations, messages };
+  return { conversations, messages, presence };
 }
 
 function hashToken(token: string): string {
@@ -277,6 +288,54 @@ supportChatRouter.post("/admin/login", async (req, res) => {
   const session = createAdminSession({ id: adminId, first_name: "CM Mall Admin" }, context.config.token);
   res.setHeader("Cache-Control", "no-store");
   res.json({ session, expiresInSeconds: 1800 });
+});
+
+supportChatRouter.get("/presence", async (req, res) => {
+  if (!rateLimit(req, res, "public-presence", 120, 60 * 1000)) return;
+  const { presence } = await getCollections();
+  const now = new Date();
+  const active = await presence.find(
+    { expiresAt: { $gt: now } },
+    { projection: { adminId: 1, lastSeenAt: 1 } },
+  ).toArray();
+  const activeAdminIds = Array.from(new Set(active.map((item) => item.adminId)));
+  const latestSeen = active.reduce<Date | undefined>((latest, item) =>
+    !latest || item.lastSeenAt > latest ? item.lastSeenAt : latest, undefined);
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    online: activeAdminIds.length > 0,
+    activeAdmins: activeAdminIds.length,
+    lastSeenAt: latestSeen ? latestSeen.toISOString() : null,
+    live: true,
+    checkedAt: now.toISOString(),
+  });
+});
+
+supportChatRouter.post("/admin/presence/heartbeat", async (req, res) => {
+  if (!rateLimit(req, res, "admin-presence-heartbeat", 20, 60 * 1000)) return;
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const { presence } = await getCollections();
+  const token = req.header("x-admin-session")?.trim() || "telegram-admin:" + auth.user.id;
+  const sessionKey = hashToken(token);
+  const now = new Date();
+  await presence.updateOne(
+    { sessionKey },
+    { $set: { sessionKey, adminId: auth.user.id, lastSeenAt: now, expiresAt: new Date(now.getTime() + PRESENCE_TTL_MS) } },
+    { upsert: true },
+  );
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, online: true, expiresInSeconds: PRESENCE_TTL_MS / 1000 });
+});
+
+supportChatRouter.post("/admin/presence/offline", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const { presence } = await getCollections();
+  const token = req.header("x-admin-session")?.trim() || "telegram-admin:" + auth.user.id;
+  await presence.deleteOne({ sessionKey: hashToken(token) });
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, online: false });
 });
 
 supportChatRouter.post("/conversations", async (req, res) => {
