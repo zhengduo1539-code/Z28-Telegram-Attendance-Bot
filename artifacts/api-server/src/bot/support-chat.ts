@@ -21,7 +21,9 @@ type SupportConversation = {
   lastMessageAt: Date;
   createdAt: Date;
   updatedAt: Date;
-  expiresAt: Date;
+  firstMessageAt?: Date | null;
+  expiresAt?: Date;
+  draftExpiresAt?: Date;
   unreadForAdmin: number;
   unreadForCustomer: number;
 };
@@ -71,9 +73,15 @@ async function migrateLegacySupportExpiry(
   conversations: Collection<SupportConversation>,
   messages: Collection<SupportMessage>,
 ): Promise<void> {
+  // Older conversations already contain a customer message, so keep their original
+  // retention window anchored to the original conversation creation time.
   await conversations.updateMany(
-    { expiresAt: { $exists: false }, createdAt: { $type: "date" } },
-    [{ $set: { expiresAt: { $add: ["$createdAt", SUPPORT_TTL_MS] } } }],
+    { expiresAt: { $exists: false }, draftExpiresAt: { $exists: false }, createdAt: { $type: "date" } },
+    [{ $set: { firstMessageAt: { $ifNull: ["$firstMessageAt", "$createdAt"] }, expiresAt: { $add: ["$createdAt", SUPPORT_TTL_MS] } } }],
+  );
+  await conversations.updateMany(
+    { firstMessageAt: { $exists: false }, expiresAt: { $type: "date" } },
+    [{ $set: { firstMessageAt: "$createdAt" } }],
   );
 
   const cursor = messages.aggregate<{ _id: ObjectId; expiresAt: Date }>([
@@ -128,6 +136,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
       await Promise.all([
         conversations.createIndex({ status: 1, updatedAt: -1 }, { name: "cm_support_status_updated" }),
         conversations.createIndex({ expiresAt: 1 }, { name: "cm_support_conversation_expiry", expireAfterSeconds: 0 }),
+        conversations.createIndex({ draftExpiresAt: 1 }, { name: "cm_support_draft_expiry", expireAfterSeconds: 0 }),
         messages.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_conversation_created" }),
         messages.createIndex({ expiresAt: 1 }, { name: "cm_support_message_expiry", expireAfterSeconds: 0 }),
       ]);
@@ -201,9 +210,16 @@ function serializeConversation(conversation: SupportConversation) {
     lastMessageAt: conversation.lastMessageAt.toISOString(),
     createdAt: conversation.createdAt.toISOString(),
     updatedAt: conversation.updatedAt.toISOString(),
+    firstMessageAt: conversation.firstMessageAt ? conversation.firstMessageAt.toISOString() : null,
     unreadForAdmin: conversation.unreadForAdmin,
     unreadForCustomer: conversation.unreadForCustomer,
   };
+}
+
+function isConversationExpired(conversation: SupportConversation): boolean {
+  const now = Date.now();
+  if (conversation.expiresAt) return conversation.expiresAt.getTime() <= now;
+  return !!conversation.draftExpiresAt && conversation.draftExpiresAt.getTime() <= now;
 }
 
 async function getVisitorConversation(req: Request, res: Response) {
@@ -219,7 +235,7 @@ async function getVisitorConversation(req: Request, res: Response) {
     res.status(403).json({ error: "You do not have access to this conversation." });
     return undefined;
   }
-  if (conversation.expiresAt.getTime() <= Date.now()) {
+  if (isConversationExpired(conversation)) {
     await messages.deleteMany({ conversationId: id });
     await conversations.deleteOne({ _id: id });
     res.status(410).json({ error: "This chat session has expired. Please start a new chat." });
@@ -262,10 +278,12 @@ supportChatRouter.post("/admin/login", async (req, res) => {
 supportChatRouter.post("/conversations", async (req, res) => {
   if (!rateLimit(req, res, "create", 8, 10 * 60 * 1000)) return;
   const customerName = cleanText(req.body?.name, 80);
+  // Email remains accepted only for older website versions; the current customer
+  // interface no longer asks for or sends an email address.
   const customerEmail = cleanText(req.body?.email, 254);
   const body = cleanText(req.body?.message, 2000);
-  if (!customerName || !body) {
-    res.status(400).json({ error: "Please enter your name and a message." });
+  if (!customerName) {
+    res.status(400).json({ error: "Please enter your name." });
     return;
   }
   if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
@@ -274,7 +292,8 @@ supportChatRouter.post("/conversations", async (req, res) => {
   }
   const { conversations, messages } = await getCollections();
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + SUPPORT_TTL_MS);
+  const expiresAt = body ? new Date(now.getTime() + SUPPORT_TTL_MS) : undefined;
+  const draftExpiresAt = body ? undefined : new Date(now.getTime() + SUPPORT_TTL_MS);
   const visitorToken = randomBytes(32).toString("base64url");
   const conversationId = new ObjectId();
   const conversation: SupportConversation = {
@@ -283,31 +302,36 @@ supportChatRouter.post("/conversations", async (req, res) => {
     customerName,
     ...(customerEmail ? { customerEmail } : {}),
     status: "open",
-    lastMessagePreview: body.slice(0, 160),
+    lastMessagePreview: body ? body.slice(0, 160) : "Waiting for the customer's first message",
     lastMessageAt: now,
     createdAt: now,
     updatedAt: now,
-    expiresAt,
-    unreadForAdmin: 1,
+    firstMessageAt: body ? now : null,
+    ...(expiresAt ? { expiresAt } : { draftExpiresAt }),
+    unreadForAdmin: body ? 1 : 0,
     unreadForCustomer: 0,
   };
   await conversations.insertOne(conversation);
-  const message: SupportMessage = {
-    _id: new ObjectId(),
-    conversationId,
-    senderType: "customer",
-    senderName: customerName,
-    body,
-    createdAt: now,
-    expiresAt,
-  };
-  await messages.insertOne(message);
+  const createdMessages: SupportMessage[] = [];
+  if (body && expiresAt) {
+    const message: SupportMessage = {
+      _id: new ObjectId(),
+      conversationId,
+      senderType: "customer",
+      senderName: customerName,
+      body,
+      createdAt: now,
+      expiresAt,
+    };
+    await messages.insertOne(message);
+    createdMessages.push(message);
+  }
   res.setHeader("Cache-Control", "no-store");
   res.status(201).json({
     conversationId: conversationId.toHexString(),
     visitorToken,
     conversation: serializeConversation(conversation),
-    messages: [serializeMessage(message)],
+    messages: createdMessages.map(serializeMessage),
   });
 });
 
@@ -337,6 +361,7 @@ supportChatRouter.post("/conversations/:id/messages", async (req, res) => {
   }
   const { messages } = await getCollections();
   const now = new Date();
+  const expiresAt = visitor.conversation.expiresAt || new Date(now.getTime() + SUPPORT_TTL_MS);
   const message: SupportMessage = {
     _id: new ObjectId(),
     conversationId: visitor.conversation._id,
@@ -344,11 +369,18 @@ supportChatRouter.post("/conversations/:id/messages", async (req, res) => {
     senderName: visitor.conversation.customerName,
     body,
     createdAt: now,
-    expiresAt: visitor.conversation.expiresAt,
+    expiresAt,
   };
   await messages.insertOne(message);
   await visitor.conversations.updateOne({ _id: visitor.conversation._id }, {
-    $set: { lastMessagePreview: body.slice(0, 160), lastMessageAt: now, updatedAt: now },
+    $set: {
+      lastMessagePreview: body.slice(0, 160),
+      lastMessageAt: now,
+      updatedAt: now,
+      firstMessageAt: visitor.conversation.firstMessageAt || now,
+      expiresAt,
+    },
+    $unset: { draftExpiresAt: "" },
     $inc: { unreadForAdmin: 1 },
   });
   res.setHeader("Cache-Control", "no-store");
@@ -363,7 +395,14 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
   const limitValue = Number(req.query.limit);
   const limit = Number.isInteger(limitValue) && limitValue > 0 ? Math.min(limitValue, 100) : 50;
   const { conversations } = await getCollections();
-  const filter = { ...(status ? { status } : {}), expiresAt: { $gt: new Date() } };
+  const now = new Date();
+  const filter = {
+    ...(status ? { status } : {}),
+    $or: [
+      { expiresAt: { $gt: now } },
+      { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
+    ],
+  };
   const items = await conversations.find(filter).sort({ updatedAt: -1 }).limit(limit).toArray();
   res.setHeader("Cache-Control", "no-store");
   res.json({ conversations: items.map(serializeConversation) });
@@ -379,7 +418,7 @@ supportChatRouter.get("/admin/conversations/:id/messages", async (req, res) => {
   }
   const { conversations, messages } = await getCollections();
   const conversation = await conversations.findOne({ _id: id });
-  if (!conversation || conversation.expiresAt.getTime() <= Date.now()) {
+  if (!conversation || isConversationExpired(conversation)) {
     if (conversation) {
       await messages.deleteMany({ conversationId: id });
       await conversations.deleteOne({ _id: id });
@@ -404,7 +443,7 @@ supportChatRouter.post("/admin/conversations/:id/messages", async (req, res) => 
   }
   const { conversations, messages } = await getCollections();
   const conversation = await conversations.findOne({ _id: id });
-  if (!conversation || conversation.expiresAt.getTime() <= Date.now()) {
+  if (!conversation || isConversationExpired(conversation)) {
     if (conversation) {
       await messages.deleteMany({ conversationId: id });
       await conversations.deleteOne({ _id: id });
@@ -414,6 +453,10 @@ supportChatRouter.post("/admin/conversations/:id/messages", async (req, res) => 
   }
   if (conversation.status !== "open") {
     res.status(409).json({ error: "Reopen this conversation before replying." });
+    return;
+  }
+  if (!conversation.firstMessageAt || !conversation.expiresAt) {
+    res.status(409).json({ error: "Wait for the customer to send their first message." });
     return;
   }
   const now = new Date();
@@ -469,7 +512,14 @@ supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
     return;
   }
   const { conversations } = await getCollections();
-  const result = await conversations.updateOne({ _id: id, expiresAt: { $gt: new Date() } }, { $set: { status, updatedAt: new Date() } });
+  const now = new Date();
+  const result = await conversations.updateOne({
+    _id: id,
+    $or: [
+      { expiresAt: { $gt: now } },
+      { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
+    ],
+  }, { $set: { status, updatedAt: now } });
   if (!result.matchedCount) {
     res.status(404).json({ error: "Conversation not found." });
     return;
