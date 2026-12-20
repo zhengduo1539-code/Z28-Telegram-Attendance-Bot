@@ -4,6 +4,7 @@ var API="https://z28-telegram-attendance-bot-pcs8.onrender.com/api/support";
 var KEY="cm_mall_support_admin_session";
 var loginView=document.getElementById("login-view"),dashboard=document.getElementById("dashboard");
 var loginForm=document.getElementById("login-form"),password=document.getElementById("password"),loginButton=document.getElementById("login-button"),loginNotice=document.getElementById("login-notice");
+var refreshButton=document.getElementById("refresh"),refreshLabel=document.getElementById("refresh-label"),refreshBusy=false;
 var notice=document.getElementById("app-notice"),list=document.getElementById("list"),messages=document.getElementById("messages");
 var customer=document.getElementById("customer"),customerMeta=document.getElementById("customer-meta"),reply=document.getElementById("reply"),replyForm=document.getElementById("reply-form"),send=document.getElementById("send"),toggle=document.getElementById("toggle-status"),deleteButton=document.getElementById("delete-conversation"),mobileBack=document.getElementById("mobile-back");
 var deleteModal=document.getElementById("delete-confirm-modal"),deleteCustomerName=document.getElementById("delete-customer-name"),deleteCancel=document.getElementById("delete-cancel"),deleteConfirm=document.getElementById("delete-confirm");
@@ -41,7 +42,26 @@ function enter(){loginView.classList.add("hidden");dashboard.classList.remove("h
 function leave(){if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePoll=null;listPoll=null;setToken("");activeId="";dashboard.classList.add("hidden");loginView.classList.remove("hidden");password.value="";}
 loginForm.addEventListener("submit",function(e){e.preventDefault();loginButton.disabled=true;hideNotice(loginNotice);api("/admin/login",{method:"POST",headers:{},body:JSON.stringify({password:password.value})}).then(function(d){setToken(d.session);password.value="";enter();}).catch(function(err){showNotice(loginNotice,err.message,true);}).finally(function(){loginButton.disabled=false;});});
 document.getElementById("logout").addEventListener("click",leave);
-document.getElementById("refresh").addEventListener("click",function(){loadList();if(activeId)openConversation(activeId);});
+refreshButton.addEventListener("click",function(){
+  if(refreshBusy)return;
+  refreshBusy=true;
+  var selectedId=activeId;
+  refreshButton.disabled=true;
+  refreshButton.classList.add("is-loading");
+  refreshButton.setAttribute("aria-busy","true");
+  refreshButton.setAttribute("aria-label","Refreshing conversations");
+  refreshLabel.textContent="Refreshing…";
+  var tasks=[loadList()];
+  if(selectedId)tasks.push(openConversation(selectedId,true));
+  Promise.all(tasks).finally(function(){
+    refreshBusy=false;
+    refreshButton.disabled=false;
+    refreshButton.classList.remove("is-loading");
+    refreshButton.setAttribute("aria-busy","false");
+    refreshButton.setAttribute("aria-label","Refresh conversations");
+    refreshLabel.textContent="Refresh";
+  });
+});
 document.querySelectorAll("[data-filter]").forEach(function(b){b.addEventListener("click",function(){filter=b.getAttribute("data-filter");document.querySelectorAll("[data-filter]").forEach(function(x){x.classList.toggle("active",x===b);});loadList();});});
 document.getElementById("search").addEventListener("input",renderList);
 function renderList(){var q=document.getElementById("search").value.trim().toLowerCase();var items=conversations.filter(function(c){return !q||(c.customerName+" "+(c.customerEmail||"")+" "+c.lastMessagePreview).toLowerCase().indexOf(q)>=0;});document.getElementById("list-count").textContent=items.length+" shown";if(!items.length){list.innerHTML='<div class="blank">No conversations found.</div>';return;}list.innerHTML="";items.forEach(function(c){var b=document.createElement("button");b.type="button";b.className="item"+(c.id===activeId?" active":"");b.setAttribute("data-conversation-id",c.id);var row=document.createElement("div");row.className="item-row";var name=document.createElement("span");name.className="item-name";name.textContent=c.customerName;var time=document.createElement("span");time.className="item-time";time.textContent=formatTime(c.lastMessageAt);row.append(name,time);var second=document.createElement("div");second.className="item-row";var preview=document.createElement("span");preview.className="item-preview";preview.textContent=c.lastMessagePreview;second.appendChild(preview);if(c.unreadForAdmin){var unread=document.createElement("span");unread.className="unread";unread.textContent=String(c.unreadForAdmin);second.appendChild(unread);}b.append(row,second);b.addEventListener("click",function(){openConversation(c.id);});list.appendChild(b);});}
