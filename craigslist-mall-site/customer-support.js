@@ -3,6 +3,11 @@
   var API = "https://z28-telegram-attendance-bot-pcs8.onrender.com/api/support";
   var STORAGE_KEY = "cm_mall_support_session_v1";
   var MESSAGE_POLL_INTERVAL_MS = 1000;
+  var TRANSLATIONS = {"en":{"launcherOpen":"Open Customer Support","closeChat":"Close chat","title":"CM Mall Customer Support","tagline":"How can we help you today?","welcome":"Send us a message and our support team will reply here.","startEmpty":"Start a conversation with our support team.","messagesEmpty":"Your messages will appear here.","fullName":"Full name","namePlaceholder":"Enter your full name","accountUsername":"Platform account username","usernamePlaceholder":"Enter your platform username","startHint":"Enter your name and platform account username to begin.","startButton":"Start Chat","nameRequired":"Please enter your full name.","usernameRequired":"Please enter your platform account username.","chatStarted":"Chat started. Send your message and our team will reply here.","connected":"You are connected to CM Mall Customer Support.","replyPlaceholder":"Write your message…","send":"Send Message","keyboardHint":"Press Enter to send · Shift + Enter for a new line. Press Esc to close chat.","closed":"This conversation has been closed by our support team.","closedStatus":"This conversation is closed.","newChat":"Start a New Conversation","pleaseStartNew":"Please start a new conversation.","welcomeBack":"Welcome back. Loading your conversation…","you":"You","networkError":"Unable to reach Customer Support. Please try again.","rateLimit":"Too many requests. Please try again shortly.","sessionExpired":"Your chat session has expired. Please start a new conversation.","accessDenied":"This chat session could not be verified. Please start a new conversation.","conversationClosed":"This conversation is closed. Start a new chat to continue.","genericError":"Something went wrong. Please try again."},"es":{"launcherOpen":"Abrir atención al cliente","closeChat":"Cerrar chat","title":"Atención al cliente de CM Mall","tagline":"¿Cómo podemos ayudarte hoy?","welcome":"Envíanos un mensaje y nuestro equipo de soporte te responderá aquí.","startEmpty":"Inicia una conversación con nuestro equipo de soporte.","messagesEmpty":"Tus mensajes aparecerán aquí.","fullName":"Nombre completo","namePlaceholder":"Introduce tu nombre completo","accountUsername":"Nombre de usuario de la cuenta","usernamePlaceholder":"Introduce tu nombre de usuario de la plataforma","startHint":"Introduce tu nombre y el nombre de usuario de tu cuenta para comenzar.","startButton":"Iniciar chat","nameRequired":"Introduce tu nombre completo.","usernameRequired":"Introduce el nombre de usuario de tu cuenta de la plataforma.","chatStarted":"El chat ha comenzado. Envía tu mensaje y nuestro equipo te responderá aquí.","connected":"Estás conectado con la atención al cliente de CM Mall.","replyPlaceholder":"Escribe tu mensaje…","send":"Enviar mensaje","keyboardHint":"Pulsa Enter para enviar · Shift + Enter para una nueva línea. Pulsa Esc para cerrar el chat.","closed":"Nuestro equipo de soporte ha cerrado esta conversación.","closedStatus":"Esta conversación está cerrada.","newChat":"Iniciar una nueva conversación","pleaseStartNew":"Inicia una nueva conversación.","welcomeBack":"Te damos la bienvenida. Cargando tu conversación…","you":"Tú","networkError":"No se pudo conectar con atención al cliente. Inténtalo de nuevo.","rateLimit":"Demasiadas solicitudes. Inténtalo de nuevo en unos momentos.","sessionExpired":"Tu sesión de chat ha caducado. Inicia una nueva conversación.","accessDenied":"No se pudo verificar esta sesión. Inicia una nueva conversación.","conversationClosed":"Esta conversación está cerrada. Inicia un nuevo chat para continuar.","genericError":"Se ha producido un error. Inténtalo de nuevo."},"fr":{"launcherOpen":"Ouvrir le service client","closeChat":"Fermer le chat","title":"Service client CM Mall","tagline":"Comment pouvons-nous vous aider aujourd’hui ?","welcome":"Envoyez-nous un message et notre équipe d’assistance vous répondra ici.","startEmpty":"Commencez une conversation avec notre équipe d’assistance.","messagesEmpty":"Vos messages apparaîtront ici.","fullName":"Nom complet","namePlaceholder":"Saisissez votre nom complet","accountUsername":"Nom d’utilisateur du compte","usernamePlaceholder":"Saisissez votre nom d’utilisateur de la plateforme","startHint":"Saisissez votre nom et le nom d’utilisateur de votre compte pour commencer.","startButton":"Démarrer le chat","nameRequired":"Veuillez saisir votre nom complet.","usernameRequired":"Veuillez saisir le nom d’utilisateur de votre compte.","chatStarted":"La conversation a commencé. Envoyez votre message et notre équipe vous répondra ici.","connected":"Vous êtes connecté au service client CM Mall.","replyPlaceholder":"Écrivez votre message…","send":"Envoyer le message","keyboardHint":"Appuyez sur Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne. Échap pour fermer le chat.","closed":"Notre équipe d’assistance a fermé cette conversation.","closedStatus":"Cette conversation est fermée.","newChat":"Démarrer une nouvelle conversation","pleaseStartNew":"Veuillez démarrer une nouvelle conversation.","welcomeBack":"Bon retour. Chargement de votre conversation…","you":"Vous","networkError":"Impossible de joindre le service client. Veuillez réessayer.","rateLimit":"Trop de demandes. Veuillez réessayer dans quelques instants.","sessionExpired":"Votre session de chat a expiré. Veuillez démarrer une nouvelle conversation.","accessDenied":"Cette session de chat n’a pas pu être vérifiée. Veuillez démarrer une nouvelle conversation.","conversationClosed":"Cette conversation est fermée. Démarrez un nouveau chat pour continuer.","genericError":"Une erreur s’est produite. Veuillez réessayer."},"am":{"launcherOpen":"የደንበኛ ድጋፍን ክፈት","closeChat":"ውይይትን ዝጋ","title":"CM Mall የደንበኛ ድጋፍ","tagline":"ዛሬ እንዴት ልንረዳዎት እንችላለን?","welcome":"መልዕክት ይላኩልን፤ የድጋፍ ቡድናችን እዚህ ይመልስልዎታል።","startEmpty":"ከድጋፍ ቡድናችን ጋር ውይይት ይጀምሩ።","messagesEmpty":"መልዕክቶችዎ እዚህ ይታያሉ።","fullName":"ሙሉ ስም","namePlaceholder":"ሙሉ ስምዎን ያስገቡ","accountUsername":"የመድረክ መለያ የተጠቃሚ ስም","usernamePlaceholder":"የመድረክ የተጠቃሚ ስምዎን ያስገቡ","startHint":"ለመጀመር ሙሉ ስምዎን እና የመድረክ መለያ የተጠቃሚ ስምዎን ያስገቡ።","startButton":"ውይይት ጀምር","nameRequired":"እባክዎ ሙሉ ስምዎን ያስገቡ።","usernameRequired":"እባክዎ የመድረክ መለያ የተጠቃሚ ስምዎን ያስገቡ።","chatStarted":"ውይይቱ ተጀምሯል። መልዕክትዎን ይላኩ፤ ቡድናችን እዚህ ይመልስልዎታል።","connected":"ከCM Mall የደንበኛ ድጋፍ ጋር ተገናኝተዋል።","replyPlaceholder":"መልዕክትዎን ይጻፉ…","send":"መልዕክት ላክ","keyboardHint":"ለመላክ Enter ይጫኑ · አዲስ መስመር Shift + Enter ይጫኑ። ውይይቱን ለመዝጋት Esc ይጫኑ።","closed":"የድጋፍ ቡድናችን ይህን ውይይት ዘግቶታል።","closedStatus":"ይህ ውይይት ተዘግቷል።","newChat":"አዲስ ውይይት ጀምር","pleaseStartNew":"እባክዎ አዲስ ውይይት ይጀምሩ።","welcomeBack":"እንኳን ደህና መጡ። ውይይትዎ በመጫን ላይ ነው…","you":"እርስዎ","networkError":"የደንበኛ ድጋፍን ማግኘት አልተቻለም። እንደገና ይሞክሩ።","rateLimit":"ብዙ ጥያቄများ တင်ထားပါသည်။ ခဏစောင့်ပြီး ပြန်လည်ကြိုးစားပါ။","sessionExpired":"የውይይት ጊዜዎ አልቋል። እባክዎ አዲስ ውይይት ይጀምሩ።","accessDenied":"ይህን የውይይት ክፍለ ጊዜ ማረጋገጥ አልተቻለም። አዲስ ውይይት ይጀምሩ።","conversationClosed":"ይህ ውይይት ተዘግቷል። ለመቀጠል አዲስ ውይይት ይጀምሩ።","genericError":"ስህተት ተፈጥሯል። እንደገና ይሞክሩ။"},"om":{"launcherOpen":"Deeggarsa Maamilaa Bani","closeChat":"Mari'aa Cufi","title":"Deeggarsa Maamilaa CM Mall","tagline":"Har'a akkamitti isin gargaaruu dandeenya?","welcome":"Ergaa nuuf ergaa; gareen deeggarsa keenyaa asitti isinif deebisa.","startEmpty":"Garee deeggarsa keenyaa waliin mari'ii jalqabaa.","messagesEmpty":"Ergaawwan keessan asitti ni mul'atu.","fullName":"Maqaa guutuu","namePlaceholder":"Maqaa guutuu keessan galchaa","accountUsername":"Maqaa fayyadamaa accountii platformii","usernamePlaceholder":"Maqaa fayyadamaa platformii keessan galchaa","startHint":"Jalqabuuf maqaa keessanii fi maqaa fayyadamaa accountii platformii keessan galchaa.","startButton":"Mari'aa Jalqabi","nameRequired":"Maaloo maqaa guutuu keessan galchaa.","usernameRequired":"Maaloo maqaa fayyadamaa accountii platformii keessan galchaa.","chatStarted":"Mari'aan jalqabameera. Ergaa keessan ergaa; gareen keenya asitti isinif deebisa.","connected":"Deeggarsa Maamilaa CM Mall waliin wal qunnamtaniittu.","replyPlaceholder":"Ergaa keessan barreessaa…","send":"Ergaa Ergi","keyboardHint":"Erguuf Enter tuqaa · Sarara haaraa argachuuf Shift + Enter tuqaa. Mari'aa cufuuf Esc tuqaa.","closed":"Gareen deeggarsa keenyaa mari'aa kana cufeera.","closedStatus":"Mari'aan kun cufameera.","newChat":"Mari'aa Haaraa Jalqabi","pleaseStartNew":"Maaloo mari'aa haaraa jalqabaa.","welcomeBack":"Baga deebitan. Mari'aan keessan fe'amaa jira…","you":"Isin","networkError":"Deeggarsa Maamilaa qunnamuu hin dandeenye. Maaloo irra deebi'aa yaalaa.","rateLimit":"Gaaffiiwwan baay'een ergameera. Maaloo yeroo muraasa booda irra deebi'aa yaalaa.","sessionExpired":"Yeroon mari'aa keessanii xumurameera. Maaloo mari'aa haaraa jalqabaa.","accessDenied":"Marii kana mirkaneessuu hin dandeenye. Maaloo mari'aa haaraa jalqabaa.","conversationClosed":"Mari'aan kun cufameera. Itti fufuuf mari'aa haaraa jalqabaa.","genericError":"Rakkoon uumameera. Maaloo irra deebi'aa yaalaa."},"ar":{"launcherOpen":"فتح دعم العملاء","closeChat":"إغلاق المحادثة","title":"دعم عملاء CM Mall","tagline":"كيف يمكننا مساعدتك اليوم؟","welcome":"أرسل لنا رسالة وسيقوم فريق الدعم بالرد عليك هنا.","startEmpty":"ابدأ محادثة مع فريق الدعم لدينا.","messagesEmpty":"ستظهر رسائلك هنا.","fullName":"الاسم الكامل","namePlaceholder":"أدخل اسمك الكامل","accountUsername":"اسم مستخدم حساب المنصة","usernamePlaceholder":"أدخل اسم المستخدم الخاص بك على المنصة","startHint":"أدخل اسمك واسم مستخدم حساب المنصة للبدء.","startButton":"بدء المحادثة","nameRequired":"يرجى إدخال اسمك الكامل.","usernameRequired":"يرجى إدخال اسم مستخدم حساب المنصة.","chatStarted":"بدأت المحادثة. أرسل رسالتك وسيرد عليك فريقنا هنا.","connected":"أنت متصل بدعم عملاء CM Mall.","replyPlaceholder":"اكتب رسالتك…","send":"إرسال الرسالة","keyboardHint":"اضغط Enter للإرسال · Shift + Enter لسطر جديد. اضغط Esc لإغلاق المحادثة.","closed":"قام فريق الدعم بإغلاق هذه المحادثة.","closedStatus":"هذه المحادثة مغلقة.","newChat":"بدء محادثة جديدة","pleaseStartNew":"يرجى بدء محادثة جديدة.","welcomeBack":"مرحباً بعودتك. جارٍ تحميل محادثتك…","you":"أنت","networkError":"تعذر الاتصال بدعم العملاء. يرجى المحاولة مرة أخرى.","rateLimit":"عدد الطلبات كبير جداً. يرجى المحاولة بعد قليل.","sessionExpired":"انتهت صلاحية جلسة المحادثة. يرجى بدء محادثة جديدة.","accessDenied":"تعذر التحقق من جلسة المحادثة. يرجى بدء محادثة جديدة.","conversationClosed":"هذه المحادثة مغلقة. ابدأ محادثة جديدة للمتابعة.","genericError":"حدث خطأ ما. يرجى المحاولة مرة أخرى."}};
+  var LANGUAGE_STORAGE_KEY = "craigslist-mall-language";
+  var currentLanguage = "en";
+  var currentStatusKey = "welcome";
+  var lastMessages = [];
   var host = document.createElement("div");
   host.id = "cm-mall-customer-support";
   document.body.appendChild(host);
@@ -34,14 +39,21 @@
       .send:disabled{opacity:.55;cursor:not-allowed}
       .hint{color:#8998aa;font-size:10px;line-height:1.5}
       .closed{padding:12px 14px;background:#fff8e8;color:#8a5b10;font-size:11px;line-height:1.5}
+      .field-label{display:block;margin:0 0 -5px;color:#52677f;font-size:10px;font-weight:750;letter-spacing:.1px}
+      .panel[dir="rtl"] .head,.panel[dir="rtl"] .status,.panel[dir="rtl"] .form,.panel[dir="rtl"] .closed{direction:rtl;text-align:right}
+      .panel[dir="rtl"] .messages{direction:rtl}
+      .panel[dir="rtl"] .message,.panel[dir="rtl"] .empty{direction:rtl;text-align:right}
+      .panel[dir="rtl"] .field{direction:rtl;text-align:right}
+      .panel[dir="rtl"] .meta,.panel[dir="rtl"] .time{direction:rtl;text-align:left}
+      .panel[dir="rtl"] .close{margin-inline-start:0;margin-inline-end:auto}
       @media(max-width:480px){.launcher{right:16px;bottom:16px;width:56px;height:56px}.panel{right:10px;bottom:82px;width:calc(100vw - 20px);height:min(570px,calc(100vh - 100px));max-height:calc(100vh - 100px)}}
     </style>
     <button class="launcher" type="button" aria-label="Open Customer Support" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"></path><path d="M8 10h8M8 14h5"></path></svg>
     </button>
-    <section class="panel" aria-label="CM Mall Customer Support" aria-live="polite">
+    <section class="panel" aria-label="CM Mall Customer Support" aria-live="polite" dir="ltr">
       <header class="head"><div><div class="brand">CM Mall Customer Support</div><div class="tagline">How can we help you today?</div></div><button class="close" type="button" aria-label="Close chat">×</button></header>
-      <div class="body"><div class="status">Send us a message and our support team will reply here.</div><div class="messages"><div class="empty">Start a conversation with our support team.</div></div><form class="form"></form></div>
+      <div class="body"><div class="status" role="status">Send us a message and our support team will reply here.</div><div class="messages"><div class="empty">Start a conversation with our support team.</div></div><form class="form"></form></div>
     </section>`;
   var launcher = shadow.querySelector(".launcher");
   var panel = shadow.querySelector(".panel");
@@ -49,6 +61,8 @@
   var statusNode = shadow.querySelector(".status");
   var messagesNode = shadow.querySelector(".messages");
   var formNode = shadow.querySelector(".form");
+  var brandNode = shadow.querySelector(".brand");
+  var taglineNode = shadow.querySelector(".tagline");
   var session = null;
   var pollTimer = null;
   var busy = false;
@@ -56,7 +70,47 @@
   function saveSession() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); } catch (_) {}
   }
-  function setStatus(text) { statusNode.textContent = text; }
+  function translate(key) {
+    var language = TRANSLATIONS[currentLanguage] || TRANSLATIONS.en;
+    return language[key] || TRANSLATIONS.en[key] || key;
+  }
+  function getPageLanguage() {
+    var code = document.documentElement.getAttribute("data-site-language") || "";
+    if (!TRANSLATIONS[code]) {
+      try { code = localStorage.getItem(LANGUAGE_STORAGE_KEY) || ""; } catch (_) {}
+    }
+    if (!TRANSLATIONS[code]) code = document.documentElement.lang || "en";
+    return TRANSLATIONS[code] ? code : "en";
+  }
+  function setStatus(key) {
+    currentStatusKey = key;
+    statusNode.textContent = translate(key);
+  }
+  function showApiError(error) {
+    if (error && error.status === 429) return "rateLimit";
+    if (error && (error.status === 410 || error.status === 404)) return "sessionExpired";
+    if (error && (error.status === 401 || error.status === 403)) return "accessDenied";
+    if (error && error.status === 409) return "conversationClosed";
+    if (error && !error.status) return "networkError";
+    return "genericError";
+  }
+  function applyLanguage(language) {
+    if (!TRANSLATIONS[language]) language = "en";
+    currentLanguage = language;
+    var rtl = language === "ar";
+    panel.setAttribute("lang", language);
+    panel.setAttribute("dir", rtl ? "rtl" : "ltr");
+    panel.setAttribute("aria-label", translate("title"));
+    launcher.setAttribute("aria-label", translate("launcherOpen"));
+    closeButton.setAttribute("aria-label", translate("closeChat"));
+    brandNode.textContent = translate("title");
+    taglineNode.textContent = translate("tagline");
+    statusNode.textContent = translate(currentStatusKey);
+    if (formNode.dataset.mode === "start") showStartForm(true);
+    else if (formNode.dataset.mode === "reply") showReplyForm(true);
+    else if (formNode.dataset.mode === "closed") showClosedForm();
+    renderMessages(lastMessages);
+  }
   function setBusy(value) {
     busy = value;
     var button = formNode.querySelector(".send");
@@ -78,23 +132,27 @@
   }
   function formatTime(value) {
     var date = new Date(value);
-    return isNaN(date.getTime()) ? "" : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    if (isNaN(date.getTime())) return "";
+    var locales = { en: "en-US", es: "es-ES", fr: "fr-FR", am: "am-ET", om: "om-ET", ar: "ar" };
+    try { return date.toLocaleTimeString(locales[currentLanguage] || "en-US", { hour: "2-digit", minute: "2-digit" }); }
+    catch (_) { return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
   }
   function renderMessages(items) {
+    lastMessages = Array.isArray(items) ? items.slice() : [];
     messagesNode.innerHTML = "";
-    if (!items.length) {
+    if (!lastMessages.length) {
       var empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "Your messages will appear here.";
+      empty.textContent = translate("messagesEmpty");
       messagesNode.appendChild(empty);
       return;
     }
-    items.forEach(function (item) {
+    lastMessages.forEach(function (item) {
       var bubble = document.createElement("div");
       bubble.className = "message" + (item.senderType === "customer" ? " customer" : "");
       var name = document.createElement("div");
       name.className = "meta";
-      name.textContent = item.senderType === "customer" ? "You" : "CM Mall Customer Support";
+      name.textContent = item.senderType === "customer" ? translate("you") : translate("title");
       var body = document.createElement("div");
       body.textContent = item.body;
       var time = document.createElement("div");
@@ -107,39 +165,61 @@
     });
     messagesNode.scrollTop = messagesNode.scrollHeight;
   }
-  function showStartForm() {
+  function showStartForm(preserveValues) {
+    var previousName = preserveValues ? ((formNode.querySelector('[name="name"]') || {}).value || "") : "";
+    var previousUsername = preserveValues ? ((formNode.querySelector('[name="username"]') || {}).value || "") : "";
     formNode.dataset.mode = "start";
-    formNode.innerHTML = '<input class="field" name="name" maxlength="80" placeholder="Your name" autocomplete="name" aria-label="Your name" required><button class="send" type="submit" hidden>Start Chat</button><div class="hint">Enter your name to start a conversation with our support team.</div>';
+    formNode.innerHTML = '<label class="field-label" for="cm-support-name"></label><input class="field" id="cm-support-name" name="name" maxlength="80" autocomplete="name" required><label class="field-label" for="cm-support-username"></label><input class="field" id="cm-support-username" name="username" maxlength="80" autocomplete="username" required><button class="send" type="submit" hidden></button><div class="hint"></div>';
     var nameInput = formNode.querySelector('[name="name"]');
+    var usernameInput = formNode.querySelector('[name="username"]');
     var startButton = formNode.querySelector(".send");
-    function updateStartButton() { startButton.hidden = !nameInput.value.trim(); }
+    nameInput.value = previousName;
+    usernameInput.value = previousUsername;
+    formNode.querySelector('label[for="cm-support-name"]').textContent = translate("fullName");
+    nameInput.placeholder = translate("namePlaceholder");
+    nameInput.setAttribute("aria-label", translate("fullName"));
+    formNode.querySelector('label[for="cm-support-username"]').textContent = translate("accountUsername");
+    usernameInput.placeholder = translate("usernamePlaceholder");
+    usernameInput.setAttribute("aria-label", translate("accountUsername"));
+    startButton.textContent = translate("startButton");
+    formNode.querySelector(".hint").textContent = translate("startHint");
+    function updateStartButton() { startButton.hidden = !(nameInput.value.trim() && usernameInput.value.trim()); }
     nameInput.addEventListener("input", updateStartButton);
+    usernameInput.addEventListener("input", updateStartButton);
     updateStartButton();
     formNode.onsubmit = function (event) {
       event.preventDefault();
       if (busy) return;
       var name = nameInput.value.trim();
-      if (!name) return;
+      var username = usernameInput.value.trim();
+      if (!name) { setStatus("nameRequired"); nameInput.focus(); return; }
+      if (!username) { setStatus("usernameRequired"); usernameInput.focus(); return; }
       setBusy(true);
-      api("/conversations", { method: "POST", body: JSON.stringify({ name: name }) })
+      api("/conversations", { method: "POST", body: JSON.stringify({ name: name, username: username }) })
         .then(function (data) {
           session = { conversationId: data.conversationId, visitorToken: data.visitorToken };
           saveSession();
           renderMessages(data.messages || []);
           showReplyForm();
-          setStatus("Chat started. Send your message and our team will reply here.");
+          setStatus("chatStarted");
           var messageInput = formNode.querySelector('[name="message"]');
           if (messageInput) messageInput.focus();
           startPolling();
         })
-        .catch(function (error) { setStatus(error.message); })
+        .catch(function (error) { setStatus(showApiError(error)); })
         .finally(function () { setBusy(false); });
     };
   }
-  function showReplyForm() {
+  function showReplyForm(preserveValues) {
+    var previousMessage = preserveValues ? ((formNode.querySelector('[name="message"]') || {}).value || "") : "";
     formNode.dataset.mode = "reply";
-    formNode.innerHTML = '<textarea class="field" name="message" maxlength="2000" placeholder="Write your message…" required></textarea><button class="send" type="submit">Send Message</button><div class="hint">Press Enter to send · Shift + Enter for a new line. Press Esc to close chat.</div>';
+    formNode.innerHTML = '<textarea class="field" name="message" maxlength="2000" required></textarea><button class="send" type="submit"></button><div class="hint"></div>';
     var messageInput = formNode.querySelector('[name="message"]');
+    messageInput.value = previousMessage;
+    messageInput.placeholder = translate("replyPlaceholder");
+    messageInput.setAttribute("aria-label", translate("replyPlaceholder"));
+    formNode.querySelector(".send").textContent = translate("send");
+    formNode.querySelector(".hint").textContent = translate("keyboardHint");
     messageInput.addEventListener("keydown", function (event) {
       if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
       event.preventDefault();
@@ -161,14 +241,16 @@
         formNode.querySelector('[name="message"]').value = "";
         return refreshConversation();
       }).catch(function (error) {
-        setStatus(error.message);
-        if (error.status === 403 || error.status === 401) resetConversation();
+        setStatus(showApiError(error));
+        if (error.status === 403 || error.status === 401 || error.status === 410) resetConversation();
       }).finally(function () { setBusy(false); });
     };
   }
   function showClosedForm() {
     formNode.dataset.mode = "closed";
-    formNode.innerHTML = '<div class="closed">This conversation has been closed by our support team.</div><button class="send" type="button">Start a New Conversation</button>';
+    formNode.innerHTML = '<div class="closed"></div><button class="send" type="button"></button>';
+    formNode.querySelector(".closed").textContent = translate("closed");
+    formNode.querySelector(".send").textContent = translate("newChat");
     formNode.querySelector("button").addEventListener("click", function () {
       resetConversation();
       refreshConversation();
@@ -189,17 +271,18 @@
     }).then(function (data) {
       renderMessages(data.messages || []);
       if (data.conversation.status === "closed") {
-        setStatus("This conversation is closed.");
+        setStatus("closedStatus");
         if (formNode.dataset.mode !== "closed") showClosedForm();
       } else {
-        setStatus("You are connected to CM Mall Customer Support.");
+        setStatus("connected");
         if (formNode.dataset.mode !== "reply") showReplyForm();
       }
     }).catch(function (error) {
-      setStatus(error.message);
-      if (error.status === 401 || error.status === 403 || error.status === 404) {
+      setStatus(showApiError(error));
+      if (error.status === 401 || error.status === 403 || error.status === 404 || error.status === 410) {
         resetConversation();
-        messagesNode.innerHTML = '<div class="empty">Please start a new conversation.</div>';
+        messagesNode.innerHTML = '<div class="empty"></div>';
+        messagesNode.querySelector(".empty").textContent = translate("pleaseStartNew");
       }
     });
   }
@@ -233,9 +316,27 @@
     }
   });
   if (session) {
-    setStatus("Welcome back. Loading your conversation…");
+    setStatus("welcomeBack");
     showReplyForm();
   } else {
+    setStatus("welcome");
     showStartForm();
   }
+  applyLanguage(getPageLanguage());
+  if (window.MutationObserver) {
+    var languageObserver = new MutationObserver(function () {
+      var language = getPageLanguage();
+      if (language !== currentLanguage) applyLanguage(language);
+    });
+    languageObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-site-language", "lang", "dir"]
+    });
+  }
+  window.addEventListener("storage", function (event) {
+    if (event.key === LANGUAGE_STORAGE_KEY) {
+      var language = getPageLanguage();
+      if (language !== currentLanguage) applyLanguage(language);
+    }
+  });
 })();
