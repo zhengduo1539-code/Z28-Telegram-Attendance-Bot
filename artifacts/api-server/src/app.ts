@@ -8,6 +8,8 @@ import { userApiRouter } from "./bot/user-api";
 import { logger } from "./lib/logger";
 import { getAdminApiContext } from "./bot/admin-runtime";
 import { adminWebsitePageHandler, adminWebsiteRouter } from "./bot/admin-website";
+import { supportChatRouter } from "./bot/support-chat";
+import { supportAdminPageHandler } from "./bot/support-admin";
 
 const app: Express = express();
 
@@ -34,11 +36,13 @@ app.get("/", (_req, res) => {
 });
 
 app.get("/admin", adminPageHandler);
+app.get("/support-admin", supportAdminPageHandler);
 app.get("/admin-website", adminWebsitePageHandler);
 app.use("/api/admin/website-login", adminWebsiteRouter);
 app.get("/user", userPageHandler);
 app.get("/user-app", userPageHandler);
 app.use("/api/admin", adminApiRouter);
+app.use("/api/support", supportChatRouter);
 app.use("/api/group-admin", groupAdminApiRouter);
 app.use("/api/user", userApiRouter);
 app.use("/api", router);
