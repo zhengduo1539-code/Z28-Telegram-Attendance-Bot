@@ -6,14 +6,14 @@ var loginView=document.getElementById("login-view"),dashboard=document.getElemen
 var loginForm=document.getElementById("login-form"),password=document.getElementById("password"),loginButton=document.getElementById("login-button"),loginNotice=document.getElementById("login-notice");
 var notice=document.getElementById("app-notice"),list=document.getElementById("list"),messages=document.getElementById("messages");
 var customer=document.getElementById("customer"),customerMeta=document.getElementById("customer-meta"),reply=document.getElementById("reply"),send=document.getElementById("send"),toggle=document.getElementById("toggle-status"),deleteButton=document.getElementById("delete-conversation");
-var token=sessionStorage.getItem(KEY)||"",activeId="",activeStatus="open",filter="open",conversations=[],poll=null;
+var token=sessionStorage.getItem(KEY)||"",activeId="",activeStatus="open",filter="open",conversations=[],messagePoll=null,listPoll=null;
 function showNotice(node,message,error){node.textContent=message;node.classList.remove("hidden","error");if(error)node.classList.add("error");}
 function hideNotice(node){node.classList.add("hidden");}
 function setToken(value){token=value;if(value)sessionStorage.setItem(KEY,value);else sessionStorage.removeItem(KEY);}
 function api(path,options){options=options||{};options.headers=Object.assign({"Content-Type":"application/json"},options.headers||{});if(token)options.headers["x-admin-session"]=token;return fetch(API+path,options).then(function(r){return r.json().then(function(d){if(!r.ok){var e=new Error(d.error||"Request failed.");e.status=r.status;throw e;}return d;});});}
 function formatTime(value){var d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleString();}
-function enter(){loginView.classList.add("hidden");dashboard.classList.remove("hidden");loadList();if(poll)clearInterval(poll);poll=setInterval(function(){loadList();if(activeId)openConversation(activeId,true);},5000);}
-function leave(){if(poll)clearInterval(poll);poll=null;setToken("");activeId="";dashboard.classList.add("hidden");loginView.classList.remove("hidden");password.value="";}
+function enter(){loginView.classList.add("hidden");dashboard.classList.remove("hidden");loadList();if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePoll=setInterval(function(){if(activeId&&!document.hidden)openConversation(activeId,true);},1000);listPoll=setInterval(function(){if(!document.hidden)loadList();},5000);}
+function leave(){if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePoll=null;listPoll=null;setToken("");activeId="";dashboard.classList.add("hidden");loginView.classList.remove("hidden");password.value="";}
 loginForm.addEventListener("submit",function(e){e.preventDefault();loginButton.disabled=true;hideNotice(loginNotice);api("/admin/login",{method:"POST",headers:{},body:JSON.stringify({password:password.value})}).then(function(d){setToken(d.session);password.value="";enter();}).catch(function(err){showNotice(loginNotice,err.message,true);}).finally(function(){loginButton.disabled=false;});});
 document.getElementById("logout").addEventListener("click",leave);
 document.getElementById("refresh").addEventListener("click",function(){loadList();if(activeId)openConversation(activeId);});
