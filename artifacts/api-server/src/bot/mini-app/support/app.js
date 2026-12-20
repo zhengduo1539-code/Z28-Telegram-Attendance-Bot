@@ -20,8 +20,22 @@
       try { tg.setHeaderColor("#f4f7fb"); } catch (_) {}
     }
   }
+  var adminSession = "";
   function headers() {
-    return { "Content-Type": "application/json", "x-telegram-init-data": initData };
+    return { "Content-Type": "application/json", "x-admin-session": adminSession };
+  }
+  function establishSession() {
+    return fetch("/api/admin/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-telegram-init-data": initData },
+      body: "{}"
+    }).then(function (response) {
+      return response.json().then(function (data) {
+        if (!response.ok) throw new Error(data.error || "Administrator verification failed.");
+        adminSession = data.session;
+        return data;
+      });
+    });
   }
   function request(path, options) {
     options = options || {};
@@ -149,8 +163,17 @@
     list.innerHTML = '<div class="empty">Telegram administrator login is required.</div>';
     return;
   }
-  loadList();
+  establishSession().then(function () {
+    connection.textContent = "Secure connection";
+    setNotice("Administrator access verified.", false);
+    return loadList();
+  }).catch(function (error) {
+    connection.textContent = "Access unavailable";
+    setNotice(error.message, true);
+    list.innerHTML = '<div class="empty">Unable to verify administrator access.</div>';
+  });
   window.setInterval(function () {
+    if (!adminSession) return;
     loadList();
     if (activeId) openConversation(activeId);
   }, 5000);
