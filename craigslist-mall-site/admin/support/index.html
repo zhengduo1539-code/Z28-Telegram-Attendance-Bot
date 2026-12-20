@@ -365,6 +365,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   .conversation-menu{min-width:190px}
 }
 
+.presence-pill{display:inline-flex;align-items:center;gap:7px;min-height:31px;padding:6px 10px;border:1px solid #e1e8f0;border-radius:999px;background:#f8fafc;color:#64748b;font-size:10px;font-weight:800;letter-spacing:.15px;white-space:nowrap}
+.presence-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#94a3b8;box-shadow:0 0 0 3px rgba(148,163,184,.13)}
+.presence-live{padding:2px 5px;border-radius:4px;background:#e8edf4;color:#718198;font-size:8px;font-weight:900;letter-spacing:.7px}
+.presence-pill.online{border-color:#b7e4cd;background:#f0fbf5;color:#18794e}
+.presence-pill.online .presence-dot{background:#16a36a;box-shadow:0 0 0 3px rgba(22,163,106,.13);animation:presence-pulse 2s ease-out infinite}
+.presence-pill.online .presence-live{background:#d8f5e5;color:#18794e}
+@keyframes presence-pulse{0%,100%{box-shadow:0 0 0 3px rgba(22,163,106,.12)}50%{box-shadow:0 0 0 5px rgba(22,163,106,.02)}}
+:root[data-theme="dark"] .presence-pill{border-color:#3a4b62;background:#1a2738;color:#aab9cc}
+:root[data-theme="dark"] .presence-pill .presence-dot{background:#8192aa;box-shadow:0 0 0 3px rgba(129,146,170,.13)}
+:root[data-theme="dark"] .presence-pill .presence-live{background:#29384c;color:#aab9cc}
+:root[data-theme="dark"] .presence-pill.online{border-color:#28634d;background:#142c26;color:#8de0b7}
+:root[data-theme="dark"] .presence-pill.online .presence-dot{background:#36c486;box-shadow:0 0 0 3px rgba(54,196,134,.14)}
+:root[data-theme="dark"] .presence-pill.online .presence-live{background:#1b4938;color:#8de0b7}
+@media(max-width:800px){.presence-pill{min-height:29px;padding:5px 8px;font-size:9px}.top-actions{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.presence-pill.online .presence-dot{animation:none}}
 </style>
 </head>
 <body>
@@ -381,7 +396,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <main class="app hidden" id="dashboard">
   <header class="topbar">
     <div class="topbrand"><div class="mark">CM</div><div><h1>Customer Support</h1><p>CM Mall · Admin Dashboard</p></div></div>
-    <div class="top-actions"><span class="muted" id="connection">Secure session</span><button class="quiet theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button><button class="quiet refresh-button" id="refresh" type="button" aria-label="Refresh conversations" title="Refresh conversations" aria-busy="false"><svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2"/></svg><span id="refresh-label">Refresh</span></button><button class="quiet" id="logout">Sign out</button></div>
+    <div class="top-actions"><span class="presence-pill offline" id="presence-pill" role="status" aria-live="polite"><span class="presence-dot" aria-hidden="true"></span><span id="presence-label">Offline</span><span class="presence-live">LIVE</span></span><span class="muted" id="connection">Secure session</span><button class="quiet theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button><button class="quiet refresh-button" id="refresh" type="button" aria-label="Refresh conversations" title="Refresh conversations" aria-busy="false"><svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2"/></svg><span id="refresh-label">Refresh</span></button><button class="quiet" id="logout">Sign out</button></div>
   </header>
   <div class="stats">
     <div class="stat"><span>All conversations</span><strong id="stat-all">—</strong></div>
