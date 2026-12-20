@@ -33,7 +33,7 @@ deleteButton.addEventListener("click",function(){
   if(!window.confirm("Permanently delete the conversation with "+name+" and all of its messages? This action cannot be undone."))return;
   var id=activeId;deleteButton.disabled=true;toggle.disabled=true;send.disabled=true;
   api("/admin/conversations/"+encodeURIComponent(id),{method:"DELETE"})
-    .then(function(){clearSelection();showNotice(notice,"Conversation and all messages were permanently deleted.",false);return loadList();})
+    .then(function(result){clearSelection();return loadList().then(function(){var count=result.deletedMessages||0;showNotice(notice,"Conversation and "+count+" message"+(count===1?"":"s")+" were permanently deleted.",false);});})
     .catch(handleError)
     .finally(function(){deleteButton.disabled=false;toggle.disabled=false;});
 });
