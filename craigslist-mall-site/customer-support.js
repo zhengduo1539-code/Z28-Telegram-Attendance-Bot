@@ -108,23 +108,28 @@
   }
   function showStartForm() {
     formNode.dataset.mode = "start";
-    formNode.innerHTML = '<input class="field" name="name" maxlength="80" placeholder="Your name" autocomplete="name" required><input class="field" name="email" maxlength="254" type="email" placeholder="Email address (optional)" autocomplete="email"><textarea class="field" name="message" maxlength="2000" placeholder="How can we help you?" required></textarea><button class="send" type="submit">Start Chat</button><div class="hint">Your message will be sent securely to the CM Mall support team.</div>';
+    formNode.innerHTML = '<input class="field" name="name" maxlength="80" placeholder="Your name" autocomplete="name" aria-label="Your name" required><button class="send" type="submit" hidden>Start Chat</button><div class="hint">Enter your name to start a conversation with our support team.</div>';
+    var nameInput = formNode.querySelector('[name="name"]');
+    var startButton = formNode.querySelector(".send");
+    function updateStartButton() { startButton.hidden = !nameInput.value.trim(); }
+    nameInput.addEventListener("input", updateStartButton);
+    updateStartButton();
     formNode.onsubmit = function (event) {
       event.preventDefault();
       if (busy) return;
-      var name = formNode.querySelector('[name="name"]').value.trim();
-      var email = formNode.querySelector('[name="email"]').value.trim();
-      var message = formNode.querySelector('[name="message"]').value.trim();
-      if (!name || !message) return;
+      var name = nameInput.value.trim();
+      if (!name) return;
       setBusy(true);
-      api("/conversations", { method: "POST", body: JSON.stringify({ name: name, email: email, message: message }) })
+      api("/conversations", { method: "POST", body: JSON.stringify({ name: name }) })
         .then(function (data) {
           session = { conversationId: data.conversationId, visitorToken: data.visitorToken };
           saveSession();
           renderMessages(data.messages || []);
-          startPolling();
           showReplyForm();
-          setStatus("Conversation started. Our team will reply here.");
+          setStatus("Chat started. Send your message and our team will reply here.");
+          var messageInput = formNode.querySelector('[name="message"]');
+          if (messageInput) messageInput.focus();
+          startPolling();
         })
         .catch(function (error) { setStatus(error.message); })
         .finally(function () { setBusy(false); });
