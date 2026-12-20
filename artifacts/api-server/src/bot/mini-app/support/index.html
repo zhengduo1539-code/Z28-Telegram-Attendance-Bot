@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>CM Mall Customer Support</title>
+  <script src="https://telegram.org/js/telegram-web-app.js?63"></script>
+  <style>__Z28_STYLE__</style>
+</head>
+<body>
+  <main id="support-app" class="shell">
+    <header class="top">
+      <div class="brand"><div class="mark">CM</div><div><h1>Customer Support</h1><div class="sub">CM Mall · Live Inbox</div></div></div>
+      <div class="status" id="connection">Checking admin access…</div>
+    </header>
+    <div id="notice" class="notice">Connecting to the secure support inbox…</div>
+    <div class="layout">
+      <aside class="inbox">
+        <div class="inbox-head">
+          <div class="inbox-head-row"><h2>Conversations</h2><button class="btn" id="refresh">Refresh</button></div>
+          <div class="filters"><button class="filter active" data-status="open">Open</button><button class="filter" data-status="closed">Closed</button><button class="filter" data-status="all">All</button></div>
+        </div>
+        <div class="list" id="list"><div class="empty">Loading conversations…</div></div>
+      </aside>
+      <section class="chat">
+        <div class="chat-head"><div><div class="customer" id="customer">Select a conversation</div><div class="customer-meta" id="customer-meta">Customer messages will appear here.</div></div><div class="actions"><button class="btn" id="toggle-status" hidden>Close</button></div></div>
+        <div class="messages" id="messages"><div class="blank">Choose a conversation from the inbox.</div></div>
+        <form class="composer" id="reply-form"><textarea id="reply" placeholder="Write a reply…" maxlength="3000" disabled></textarea><button class="btn primary" id="send" type="submit" disabled>Send reply</button></form>
+      </section>
+    </div>
+  </main>
+  <script>__Z28_APP__</script>
+</body>
+</html>
