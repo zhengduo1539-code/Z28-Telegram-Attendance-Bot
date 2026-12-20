@@ -24,6 +24,16 @@
 .list{overflow:auto;flex:1}.item{width:100%;display:block;padding:15px 17px;border:0;border-bottom:1px solid #f0f3f7;background:#fff;text-align:left}.item:hover,.item.active{background:#f4f8ff}.item-row{display:flex;justify-content:space-between;gap:8px}.item-name{font-size:12px;font-weight:780;color:#203750}.item-time{font-size:9px;color:#8998aa;white-space:nowrap}.item-preview{display:block;margin-top:6px;color:#6d7f95;font-size:10px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.unread{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:#1769d2;color:#fff;font-size:9px;font-weight:800}
 .chat{display:flex;flex-direction:column;min-width:0;min-height:590px}.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid #edf1f6}.customer{font-size:13px;font-weight:800}.customer-meta{margin-top:4px;color:#8492a4;font-size:10px}.messages{display:flex;flex:1;flex-direction:column;gap:11px;overflow:auto;padding:20px;background:#f8fafd}.bubble{max-width:min(78%,650px);padding:11px 13px;border:1px solid #e5ebf2;border-radius:12px;background:#fff}.bubble.admin{align-self:flex-end;border-color:#d6e4ff;background:#edf4ff}.sender{margin-bottom:5px;color:#74859a;font-size:9px;font-weight:750}.body{color:#263c55;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.time{margin-top:6px;color:#9aa7b7;font-size:9px;text-align:right}.blank{display:grid;place-items:center;flex:1;padding:30px;color:#8191a5;text-align:center;font-size:12px}
 .composer{display:flex;gap:10px;padding:14px 16px;border-top:1px solid #edf1f6;background:#fff}.composer textarea{flex:1;min-height:45px;max-height:125px;resize:vertical;padding:11px;border:1px solid #dce5f0;border-radius:9px;outline:none;font-size:12px}.composer .primary{min-width:100px}.status-open{color:#16794a}.status-closed{color:#a16207}
+.confirm-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(11,27,47,.58);backdrop-filter:blur(3px)}
+.confirm-dialog{width:min(440px,100%);padding:26px;border:1px solid #e4eaf1;border-radius:17px;background:#fff;box-shadow:0 28px 90px rgba(8,24,45,.28)}
+.confirm-dialog h2{margin:0;color:#1d3149;font-size:19px;letter-spacing:-.45px}
+.confirm-dialog p{margin:11px 0 0;color:#65778d;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.confirm-dialog .confirm-warning{margin-top:8px;color:#8996a7;font-size:11px}
+.confirm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:24px}
+.confirm-actions button{min-width:112px}
+.danger-solid{border:1px solid #b42318;border-radius:9px;background:#b42318;color:#fff;padding:10px 13px;font-size:11px;font-weight:750}
+.danger-solid:hover{background:#981b13}
+.danger-solid:disabled,.confirm-actions .quiet:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:800px){.app{padding:12px}.workspace{grid-template-columns:1fr;min-height:calc(100vh - 190px)}.inbox{border-right:0;border-bottom:1px solid #e8eef5;max-height:38vh}.chat{min-height:55vh}.topbar{align-items:flex-start}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.bubble{max-width:90%}}
 @media(max-width:480px){.chat-head{align-items:flex-start;flex-wrap:wrap}.chat-actions{width:100%;justify-content:flex-end}.topbar{flex-direction:column}.top-actions{width:100%;justify-content:flex-end}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat span{font-size:9px}.stat strong{font-size:19px}.chat-head{padding:13px}.messages{padding:13px}.composer{padding:11px}.composer .primary{min-width:78px;padding:10px}.login-card{padding:25px}}
 </style>
@@ -50,6 +60,17 @@
     <div class="stat"><span>Closed conversations</span><strong id="stat-closed">—</strong></div>
   </div>
   <div class="notice hidden" id="app-notice" role="status"></div>
+  <div class="confirm-overlay hidden" id="delete-confirm-modal">
+    <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-confirm-title" aria-describedby="delete-confirm-description" tabindex="-1">
+      <h2 id="delete-confirm-title">Delete conversation?</h2>
+      <p id="delete-confirm-description">Permanently delete the conversation with <strong id="delete-customer-name"></strong> and all of its messages?</p>
+      <p class="confirm-warning">This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="quiet" id="delete-cancel" type="button">Cancel</button>
+        <button class="danger-solid" id="delete-confirm" type="button">Delete permanently</button>
+      </div>
+    </section>
+  </div>
   <section class="workspace">
     <aside class="inbox">
       <div class="inbox-head">
