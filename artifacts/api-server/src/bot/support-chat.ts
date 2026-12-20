@@ -435,6 +435,30 @@ supportChatRouter.post("/admin/conversations/:id/messages", async (req, res) => 
   res.status(201).json({ message: serializeMessage(message) });
 });
 
+supportChatRouter.delete("/admin/conversations/:id", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const id = validId(req.params.id);
+  if (!id) {
+    res.status(400).json({ error: "Invalid conversation ID." });
+    return;
+  }
+  const { conversations, messages } = await getCollections();
+  const conversation = await conversations.findOne({ _id: id });
+  if (!conversation) {
+    res.status(404).json({ error: "Conversation not found. It may already have expired or been deleted." });
+    return;
+  }
+
+  // Close first to stop new customer/admin replies while the records are removed.
+  await conversations.updateOne({ _id: id }, { $set: { status: "closed", updatedAt: new Date() } });
+  const deletedMessages = await messages.deleteMany({ conversationId: id });
+  await conversations.deleteOne({ _id: id });
+
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, deletedMessages: deletedMessages.deletedCount || 0 });
+});
+
 supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
   const auth = requireSupportAdmin(req, res);
   if (!auth) return;
