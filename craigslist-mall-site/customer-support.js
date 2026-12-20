@@ -2,6 +2,7 @@
   "use strict";
   var API = "https://z28-telegram-attendance-bot-pcs8.onrender.com/api/support";
   var STORAGE_KEY = "cm_mall_support_session_v1";
+  var MESSAGE_POLL_INTERVAL_MS = 1000;
   var host = document.createElement("div");
   host.id = "cm-mall-customer-support";
   document.body.appendChild(host);
@@ -197,7 +198,7 @@
   function startPolling() {
     if (pollTimer) window.clearInterval(pollTimer);
     if (session && panel.classList.contains("open")) {
-      pollTimer = window.setInterval(refreshConversation, 5000);
+      pollTimer = window.setInterval(refreshConversation, MESSAGE_POLL_INTERVAL_MS);
     }
   }
   function openPanel() {
