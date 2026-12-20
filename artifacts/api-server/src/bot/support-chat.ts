@@ -43,6 +43,7 @@ type SupportMessage = {
   senderName: string;
   body: string;
   createdAt: Date;
+  seenAt?: Date;
   expiresAt: Date;
 };
 
@@ -211,6 +212,7 @@ function serializeMessage(message: SupportMessage) {
     senderName: message.senderName,
     body: message.body,
     createdAt: message.createdAt.toISOString(),
+    seenAt: message.seenAt ? message.seenAt.toISOString() : null,
   };
 }
 
@@ -391,6 +393,21 @@ supportChatRouter.get("/conversations/:id/messages", async (req, res) => {
   const { conversation, conversations } = visitor;
   const { messages } = await getCollections();
   const items = await messages.find({ conversationId: conversation._id }).sort({ createdAt: 1 }).limit(200).toArray();
+  const unseenAdminMessageIds = items
+    .filter((item) => item.senderType === "admin" && !item.seenAt)
+    .map((item) => item._id);
+  if (unseenAdminMessageIds.length) {
+    const seenAt = new Date();
+    await messages.updateMany(
+      { conversationId: conversation._id, _id: { $in: unseenAdminMessageIds } },
+      { $set: { seenAt } },
+    );
+    for (const item of items) {
+      if (unseenAdminMessageIds.some((messageId) => messageId.equals(item._id))) {
+        item.seenAt = seenAt;
+      }
+    }
+  }
   await conversations.updateOne({ _id: conversation._id }, { $set: { unreadForCustomer: 0 } });
   res.setHeader("Cache-Control", "no-store");
   res.json({ conversation: serializeConversation(conversation), messages: items.map(serializeMessage) });
