@@ -12,6 +12,7 @@ import { supportChatRouter } from "./bot/support-chat";
 import { supportAdminPageHandler } from "./bot/support-admin";
 
 const app: Express = express();
+app.set("trust proxy", 1);
 
 app.use(
   pinoHttp({
