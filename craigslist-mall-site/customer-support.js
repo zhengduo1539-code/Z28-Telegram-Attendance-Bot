@@ -3,7 +3,8 @@
   var API = "https://z28-telegram-attendance-bot-pcs8.onrender.com/api/support";
   var STORAGE_KEY = "cm_mall_support_session_v1";
   var MESSAGE_POLL_INTERVAL_MS = 1000;
-  var TRANSLATIONS = {"en":{"launcherOpen":"Open Customer Support","closeChat":"Close chat","title":"CM Mall Customer Support","tagline":"How can we help you today?","welcome":"Send us a message and our support team will reply here.","startEmpty":"Start a conversation with our support team.","messagesEmpty":"Your messages will appear here.","fullName":"Full name","namePlaceholder":"Enter your full name","accountUsername":"Platform account username","usernamePlaceholder":"Enter your platform username","startHint":"Enter your name and platform account username to begin.","startButton":"Start Chat","nameRequired":"Please enter your full name.","usernameRequired":"Please enter your platform account username.","chatStarted":"Chat started. Send your message and our team will reply here.","connected":"You are connected to CM Mall Customer Support.","replyPlaceholder":"Write your message…","send":"Send Message","keyboardHint":"Press Enter to send · Shift + Enter for a new line. Press Esc to close chat.","closed":"This conversation has been closed by our support team.","closedStatus":"This conversation is closed.","newChat":"Start a New Conversation","pleaseStartNew":"Please start a new conversation.","welcomeBack":"Welcome back. Loading your conversation…","you":"You","networkError":"Unable to reach Customer Support. Please try again.","rateLimit":"Too many requests. Please try again shortly.","sessionExpired":"Your chat session has expired. Please start a new conversation.","accessDenied":"This chat session could not be verified. Please start a new conversation.","conversationClosed":"This conversation is closed. Start a new chat to continue.","genericError":"Something went wrong. Please try again."},"es":{"launcherOpen":"Abrir atención al cliente","closeChat":"Cerrar chat","title":"Atención al cliente de CM Mall","tagline":"¿Cómo podemos ayudarte hoy?","welcome":"Envíanos un mensaje y nuestro equipo de soporte te responderá aquí.","startEmpty":"Inicia una conversación con nuestro equipo de soporte.","messagesEmpty":"Tus mensajes aparecerán aquí.","fullName":"Nombre completo","namePlaceholder":"Introduce tu nombre completo","accountUsername":"Nombre de usuario de la cuenta","usernamePlaceholder":"Introduce tu nombre de usuario de la plataforma","startHint":"Introduce tu nombre y el nombre de usuario de tu cuenta para comenzar.","startButton":"Iniciar chat","nameRequired":"Introduce tu nombre completo.","usernameRequired":"Introduce el nombre de usuario de tu cuenta de la plataforma.","chatStarted":"El chat ha comenzado. Envía tu mensaje y nuestro equipo te responderá aquí.","connected":"Estás conectado con la atención al cliente de CM Mall.","replyPlaceholder":"Escribe tu mensaje…","send":"Enviar mensaje","keyboardHint":"Pulsa Enter para enviar · Shift + Enter para una nueva línea. Pulsa Esc para cerrar el chat.","closed":"Nuestro equipo de soporte ha cerrado esta conversación.","closedStatus":"Esta conversación está cerrada.","newChat":"Iniciar una nueva conversación","pleaseStartNew":"Inicia una nueva conversación.","welcomeBack":"Te damos la bienvenida. Cargando tu conversación…","you":"Tú","networkError":"No se pudo conectar con atención al cliente. Inténtalo de nuevo.","rateLimit":"Demasiadas solicitudes. Inténtalo de nuevo en unos momentos.","sessionExpired":"Tu sesión de chat ha caducado. Inicia una nueva conversación.","accessDenied":"No se pudo verificar esta sesión. Inicia una nueva conversación.","conversationClosed":"Esta conversación está cerrada. Inicia un nuevo chat para continuar.","genericError":"Se ha producido un error. Inténtalo de nuevo."},"fr":{"launcherOpen":"Ouvrir le service client","closeChat":"Fermer le chat","title":"Service client CM Mall","tagline":"Comment pouvons-nous vous aider aujourd’hui ?","welcome":"Envoyez-nous un message et notre équipe d’assistance vous répondra ici.","startEmpty":"Commencez une conversation avec notre équipe d’assistance.","messagesEmpty":"Vos messages apparaîtront ici.","fullName":"Nom complet","namePlaceholder":"Saisissez votre nom complet","accountUsername":"Nom d’utilisateur du compte","usernamePlaceholder":"Saisissez votre nom d’utilisateur de la plateforme","startHint":"Saisissez votre nom et le nom d’utilisateur de votre compte pour commencer.","startButton":"Démarrer le chat","nameRequired":"Veuillez saisir votre nom complet.","usernameRequired":"Veuillez saisir le nom d’utilisateur de votre compte.","chatStarted":"La conversation a commencé. Envoyez votre message et notre équipe vous répondra ici.","connected":"Vous êtes connecté au service client CM Mall.","replyPlaceholder":"Écrivez votre message…","send":"Envoyer le message","keyboardHint":"Appuyez sur Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne. Échap pour fermer le chat.","closed":"Notre équipe d’assistance a fermé cette conversation.","closedStatus":"Cette conversation est fermée.","newChat":"Démarrer une nouvelle conversation","pleaseStartNew":"Veuillez démarrer une nouvelle conversation.","welcomeBack":"Bon retour. Chargement de votre conversation…","you":"Vous","networkError":"Impossible de joindre le service client. Veuillez réessayer.","rateLimit":"Trop de demandes. Veuillez réessayer dans quelques instants.","sessionExpired":"Votre session de chat a expiré. Veuillez démarrer une nouvelle conversation.","accessDenied":"Cette session de chat n’a pas pu être vérifiée. Veuillez démarrer une nouvelle conversation.","conversationClosed":"Cette conversation est fermée. Démarrez un nouveau chat pour continuer.","genericError":"Une erreur s’est produite. Veuillez réessayer."},"am":{"launcherOpen":"የደንበኛ ድጋፍን ክፈት","closeChat":"ውይይትን ዝጋ","title":"CM Mall የደንበኛ ድጋፍ","tagline":"ዛሬ እንዴት ልንረዳዎት እንችላለን?","welcome":"መልዕክት ይላኩልን፤ የድጋፍ ቡድናችን እዚህ ይመልስልዎታል።","startEmpty":"ከድጋፍ ቡድናችን ጋር ውይይት ይጀምሩ።","messagesEmpty":"መልዕክቶችዎ እዚህ ይታያሉ።","fullName":"ሙሉ ስም","namePlaceholder":"ሙሉ ስምዎን ያስገቡ","accountUsername":"የመድረክ መለያ የተጠቃሚ ስም","usernamePlaceholder":"የመድረክ የተጠቃሚ ስምዎን ያስገቡ","startHint":"ለመጀመር ሙሉ ስምዎን እና የመድረክ መለያ የተጠቃሚ ስምዎን ያስገቡ።","startButton":"ውይይት ጀምር","nameRequired":"እባክዎ ሙሉ ስምዎን ያስገቡ።","usernameRequired":"እባክዎ የመድረክ መለያ የተጠቃሚ ስምዎን ያስገቡ።","chatStarted":"ውይይቱ ተጀምሯል። መልዕክትዎን ይላኩ፤ ቡድናችን እዚህ ይመልስልዎታል።","connected":"ከCM Mall የደንበኛ ድጋፍ ጋር ተገናኝተዋል።","replyPlaceholder":"መልዕክትዎን ይጻፉ…","send":"መልዕክት ላክ","keyboardHint":"ለመላክ Enter ይጫኑ · አዲስ መስመር Shift + Enter ይጫኑ። ውይይቱን ለመዝጋት Esc ይጫኑ።","closed":"የድጋፍ ቡድናችን ይህን ውይይት ዘግቶታል።","closedStatus":"ይህ ውይይት ተዘግቷል።","newChat":"አዲስ ውይይት ጀምር","pleaseStartNew":"እባክዎ አዲስ ውይይት ይጀምሩ።","welcomeBack":"እንኳን ደህና መጡ። ውይይትዎ በመጫን ላይ ነው…","you":"እርስዎ","networkError":"የደንበኛ ድጋፍን ማግኘት አልተቻለም። እንደገና ይሞክሩ።","rateLimit":"ብዙ ጥያቄዎች ተልከዋል። እባክዎ ቆይተው እንደገና ይሞክሩ።","sessionExpired":"የውይይት ጊዜዎ አልቋል። እባክዎ አዲስ ውይይት ይጀምሩ።","accessDenied":"ይህን የውይይት ክፍለ ጊዜ ማረጋገጥ አልተቻለም። አዲስ ውይይት ይጀምሩ።","conversationClosed":"ይህ ውይይት ተዘግቷል። ለመቀጠል አዲስ ውይይት ይጀምሩ።","genericError":"ስህተት ተፈጥሯል። እንደገና ይሞክሩ።"},"om":{"launcherOpen":"Deeggarsa Maamilaa Bani","closeChat":"Mari'aa Cufi","title":"Deeggarsa Maamilaa CM Mall","tagline":"Har'a akkamitti isin gargaaruu dandeenya?","welcome":"Ergaa nuuf ergaa; gareen deeggarsa keenyaa asitti isinif deebisa.","startEmpty":"Garee deeggarsa keenyaa waliin mari'ii jalqabaa.","messagesEmpty":"Ergaawwan keessan asitti ni mul'atu.","fullName":"Maqaa guutuu","namePlaceholder":"Maqaa guutuu keessan galchaa","accountUsername":"Maqaa fayyadamaa accountii platformii","usernamePlaceholder":"Maqaa fayyadamaa platformii keessan galchaa","startHint":"Jalqabuuf maqaa keessanii fi maqaa fayyadamaa accountii platformii keessan galchaa.","startButton":"Mari'aa Jalqabi","nameRequired":"Maaloo maqaa guutuu keessan galchaa.","usernameRequired":"Maaloo maqaa fayyadamaa accountii platformii keessan galchaa.","chatStarted":"Mari'aan jalqabameera. Ergaa keessan ergaa; gareen keenya asitti isinif deebisa.","connected":"Deeggarsa Maamilaa CM Mall waliin wal qunnamtaniittu.","replyPlaceholder":"Ergaa keessan barreessaa…","send":"Ergaa Ergi","keyboardHint":"Erguuf Enter tuqaa · Sarara haaraa argachuuf Shift + Enter tuqaa. Mari'aa cufuuf Esc tuqaa.","closed":"Gareen deeggarsa keenyaa mari'aa kana cufeera.","closedStatus":"Mari'aan kun cufameera.","newChat":"Mari'aa Haaraa Jalqabi","pleaseStartNew":"Maaloo mari'aa haaraa jalqabaa.","welcomeBack":"Baga deebitan. Mari'aan keessan fe'amaa jira…","you":"Isin","networkError":"Deeggarsa Maamilaa qunnamuu hin dandeenye. Maaloo irra deebi'aa yaalaa.","rateLimit":"Gaaffiiwwan baay'een ergameera. Maaloo yeroo muraasa booda irra deebi'aa yaalaa.","sessionExpired":"Yeroon mari'aa keessanii xumurameera. Maaloo mari'aa haaraa jalqabaa.","accessDenied":"Marii kana mirkaneessuu hin dandeenye. Maaloo mari'aa haaraa jalqabaa.","conversationClosed":"Mari'aan kun cufameera. Itti fufuuf mari'aa haaraa jalqabaa.","genericError":"Rakkoon uumameera. Maaloo irra deebi'aa yaalaa."},"ar":{"launcherOpen":"فتح دعم العملاء","closeChat":"إغلاق المحادثة","title":"دعم عملاء CM Mall","tagline":"كيف يمكننا مساعدتك اليوم؟","welcome":"أرسل لنا رسالة وسيقوم فريق الدعم بالرد عليك هنا.","startEmpty":"ابدأ محادثة مع فريق الدعم لدينا.","messagesEmpty":"ستظهر رسائلك هنا.","fullName":"الاسم الكامل","namePlaceholder":"أدخل اسمك الكامل","accountUsername":"اسم مستخدم حساب المنصة","usernamePlaceholder":"أدخل اسم المستخدم الخاص بك على المنصة","startHint":"أدخل اسمك واسم مستخدم حساب المنصة للبدء.","startButton":"بدء المحادثة","nameRequired":"يرجى إدخال اسمك الكامل.","usernameRequired":"يرجى إدخال اسم مستخدم حساب المنصة.","chatStarted":"بدأت المحادثة. أرسل رسالتك وسيرد عليك فريقنا هنا.","connected":"أنت متصل بدعم عملاء CM Mall.","replyPlaceholder":"اكتب رسالتك…","send":"إرسال الرسالة","keyboardHint":"اضغط Enter للإرسال · Shift + Enter لسطر جديد. اضغط Esc لإغلاق المحادثة.","closed":"قام فريق الدعم بإغلاق هذه المحادثة.","closedStatus":"هذه المحادثة مغلقة.","newChat":"بدء محادثة جديدة","pleaseStartNew":"يرجى بدء محادثة جديدة.","welcomeBack":"مرحباً بعودتك. جارٍ تحميل محادثتك…","you":"أنت","networkError":"تعذر الاتصال بدعم العملاء. يرجى المحاولة مرة أخرى.","rateLimit":"عدد الطلبات كبير جداً. يرجى المحاولة بعد قليل.","sessionExpired":"انتهت صلاحية جلسة المحادثة. يرجى بدء محادثة جديدة.","accessDenied":"تعذر التحقق من جلسة المحادثة. يرجى بدء محادثة جديدة.","conversationClosed":"هذه المحادثة مغلقة. ابدأ محادثة جديدة للمتابعة.","genericError":"حدث خطأ ما. يرجى المحاولة مرة أخرى."}};
+  var UNREAD_POLL_INTERVAL_MS = 5000;
+  var TRANSLATIONS = {"en":{"launcherOpen":"Open Customer Support","closeChat":"Close chat","title":"CM Mall Customer Support","tagline":"How can we help you today?","welcome":"Send us a message and our support team will reply here.","startEmpty":"Start a conversation with our support team.","messagesEmpty":"Your messages will appear here.","fullName":"Full name","namePlaceholder":"Enter your full name","accountUsername":"Platform account username","usernamePlaceholder":"Enter your platform username","startHint":"Enter your name and platform account username to begin.","startButton":"Start Chat","nameRequired":"Please enter your full name.","usernameRequired":"Please enter your platform account username.","chatStarted":"Chat started. Send your message and our team will reply here.","connected":"You are connected to CM Mall Customer Support.","replyPlaceholder":"Write your message…","send":"Send Message","keyboardHint":"Press Enter to send · Shift + Enter for a new line. Press Esc to close chat.","closed":"This conversation has been closed by our support team.","closedStatus":"This conversation is closed.","newChat":"Start a New Conversation","pleaseStartNew":"Please start a new conversation.","welcomeBack":"Welcome back. Loading your conversation…","you":"You","networkError":"Unable to reach Customer Support. Please try again.","rateLimit":"Too many requests. Please try again shortly.","sessionExpired":"Your chat session has expired. Please start a new conversation.","accessDenied":"This chat session could not be verified. Please start a new conversation.","conversationClosed":"This conversation is closed. Start a new chat to continue.","genericError":"Something went wrong. Please try again.","unreadMessages":"{count} unread support messages"},"es":{"launcherOpen":"Abrir atención al cliente","closeChat":"Cerrar chat","title":"Atención al cliente de CM Mall","tagline":"¿Cómo podemos ayudarte hoy?","welcome":"Envíanos un mensaje y nuestro equipo de soporte te responderá aquí.","startEmpty":"Inicia una conversación con nuestro equipo de soporte.","messagesEmpty":"Tus mensajes aparecerán aquí.","fullName":"Nombre completo","namePlaceholder":"Introduce tu nombre completo","accountUsername":"Nombre de usuario de la cuenta","usernamePlaceholder":"Introduce tu nombre de usuario de la plataforma","startHint":"Introduce tu nombre y el nombre de usuario de tu cuenta para comenzar.","startButton":"Iniciar chat","nameRequired":"Introduce tu nombre completo.","usernameRequired":"Introduce el nombre de usuario de tu cuenta de la plataforma.","chatStarted":"El chat ha comenzado. Envía tu mensaje y nuestro equipo te responderá aquí.","connected":"Estás conectado con la atención al cliente de CM Mall.","replyPlaceholder":"Escribe tu mensaje…","send":"Enviar mensaje","keyboardHint":"Pulsa Enter para enviar · Shift + Enter para una nueva línea. Pulsa Esc para cerrar el chat.","closed":"Nuestro equipo de soporte ha cerrado esta conversación.","closedStatus":"Esta conversación está cerrada.","newChat":"Iniciar una nueva conversación","pleaseStartNew":"Inicia una nueva conversación.","welcomeBack":"Te damos la bienvenida. Cargando tu conversación…","you":"Tú","networkError":"No se pudo conectar con atención al cliente. Inténtalo de nuevo.","rateLimit":"Demasiadas solicitudes. Inténtalo de nuevo en unos momentos.","sessionExpired":"Tu sesión de chat ha caducado. Inicia una nueva conversación.","accessDenied":"No se pudo verificar esta sesión. Inicia una nueva conversación.","conversationClosed":"Esta conversación está cerrada. Inicia un nuevo chat para continuar.","genericError":"Se ha producido un error. Inténtalo de nuevo.","unreadMessages":"{count} mensajes de soporte sin leer"},"fr":{"launcherOpen":"Ouvrir le service client","closeChat":"Fermer le chat","title":"Service client CM Mall","tagline":"Comment pouvons-nous vous aider aujourd’hui ?","welcome":"Envoyez-nous un message et notre équipe d’assistance vous répondra ici.","startEmpty":"Commencez une conversation avec notre équipe d’assistance.","messagesEmpty":"Vos messages apparaîtront ici.","fullName":"Nom complet","namePlaceholder":"Saisissez votre nom complet","accountUsername":"Nom d’utilisateur du compte","usernamePlaceholder":"Saisissez votre nom d’utilisateur de la plateforme","startHint":"Saisissez votre nom et le nom d’utilisateur de votre compte pour commencer.","startButton":"Démarrer le chat","nameRequired":"Veuillez saisir votre nom complet.","usernameRequired":"Veuillez saisir le nom d’utilisateur de votre compte.","chatStarted":"La conversation a commencé. Envoyez votre message et notre équipe vous répondra ici.","connected":"Vous êtes connecté au service client CM Mall.","replyPlaceholder":"Écrivez votre message…","send":"Envoyer le message","keyboardHint":"Appuyez sur Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne. Échap pour fermer le chat.","closed":"Notre équipe d’assistance a fermé cette conversation.","closedStatus":"Cette conversation est fermée.","newChat":"Démarrer une nouvelle conversation","pleaseStartNew":"Veuillez démarrer une nouvelle conversation.","welcomeBack":"Bon retour. Chargement de votre conversation…","you":"Vous","networkError":"Impossible de joindre le service client. Veuillez réessayer.","rateLimit":"Trop de demandes. Veuillez réessayer dans quelques instants.","sessionExpired":"Votre session de chat a expiré. Veuillez démarrer une nouvelle conversation.","accessDenied":"Cette session de chat n’a pas pu être vérifiée. Veuillez démarrer une nouvelle conversation.","conversationClosed":"Cette conversation est fermée. Démarrez un nouveau chat pour continuer.","genericError":"Une erreur s’est produite. Veuillez réessayer.","unreadMessages":"{count} messages d’assistance non lus"},"am":{"launcherOpen":"የደንበኛ ድጋፍን ክፈት","closeChat":"ውይይትን ዝጋ","title":"CM Mall የደንበኛ ድጋፍ","tagline":"ዛሬ እንዴት ልንረዳዎት እንችላለን?","welcome":"መልዕክት ይላኩልን፤ የድጋፍ ቡድናችን እዚህ ይመልስልዎታል።","startEmpty":"ከድጋፍ ቡድናችን ጋር ውይይት ይጀምሩ።","messagesEmpty":"መልዕክቶችዎ እዚህ ይታያሉ።","fullName":"ሙሉ ስም","namePlaceholder":"ሙሉ ስምዎን ያስገቡ","accountUsername":"የመድረክ መለያ የተጠቃሚ ስም","usernamePlaceholder":"የመድረክ የተጠቃሚ ስምዎን ያስገቡ","startHint":"ለመጀመር ሙሉ ስምዎን እና የመድረክ መለያ የተጠቃሚ ስምዎን ያስገቡ።","startButton":"ውይይት ጀምር","nameRequired":"እባክዎ ሙሉ ስምዎን ያስገቡ።","usernameRequired":"እባክዎ የመድረክ መለያ የተጠቃሚ ስምዎን ያስገቡ።","chatStarted":"ውይይቱ ተጀምሯል። መልዕክትዎን ይላኩ፤ ቡድናችን እዚህ ይመልስልዎታል።","connected":"ከCM Mall የደንበኛ ድጋፍ ጋር ተገናኝተዋል።","replyPlaceholder":"መልዕክትዎን ይጻፉ…","send":"መልዕክት ላክ","keyboardHint":"ለመላክ Enter ይጫኑ · አዲስ መስመር Shift + Enter ይጫኑ። ውይይቱን ለመዝጋት Esc ይጫኑ።","closed":"የድጋፍ ቡድናችን ይህን ውይይት ዘግቶታል።","closedStatus":"ይህ ውይይት ተዘግቷል።","newChat":"አዲስ ውይይት ጀምር","pleaseStartNew":"እባክዎ አዲስ ውይይት ይጀምሩ።","welcomeBack":"እንኳን ደህና መጡ። ውይይትዎ በመጫን ላይ ነው…","you":"እርስዎ","networkError":"የደንበኛ ድጋፍን ማግኘት አልተቻለም። እንደገና ይሞክሩ።","rateLimit":"ብዙ ጥያቄዎች ተልከዋል። እባክዎ ቆይተው እንደገና ይሞክሩ።","sessionExpired":"የውይይት ጊዜዎ አልቋል። እባክዎ አዲስ ውይይት ይጀምሩ።","accessDenied":"ይህን የውይይት ክፍለ ጊዜ ማረጋገጥ አልተቻለም። አዲስ ውይይት ይጀምሩ።","conversationClosed":"ይህ ውይይት ተዘግቷል። ለመቀጠል አዲስ ውይይት ይጀምሩ።","genericError":"ስህተት ተፈጥሯል። እንደገና ይሞክሩ።","unreadMessages":"{count} ያልተነበቡ የድጋፍ መልዕክቶች"},"om":{"launcherOpen":"Deeggarsa Maamilaa Bani","closeChat":"Mari'aa Cufi","title":"Deeggarsa Maamilaa CM Mall","tagline":"Har'a akkamitti isin gargaaruu dandeenya?","welcome":"Ergaa nuuf ergaa; gareen deeggarsa keenyaa asitti isinif deebisa.","startEmpty":"Garee deeggarsa keenyaa waliin mari'ii jalqabaa.","messagesEmpty":"Ergaawwan keessan asitti ni mul'atu.","fullName":"Maqaa guutuu","namePlaceholder":"Maqaa guutuu keessan galchaa","accountUsername":"Maqaa fayyadamaa accountii platformii","usernamePlaceholder":"Maqaa fayyadamaa platformii keessan galchaa","startHint":"Jalqabuuf maqaa keessanii fi maqaa fayyadamaa accountii platformii keessan galchaa.","startButton":"Mari'aa Jalqabi","nameRequired":"Maaloo maqaa guutuu keessan galchaa.","usernameRequired":"Maaloo maqaa fayyadamaa accountii platformii keessan galchaa.","chatStarted":"Mari'aan jalqabameera. Ergaa keessan ergaa; gareen keenya asitti isinif deebisa.","connected":"Deeggarsa Maamilaa CM Mall waliin wal qunnamtaniittu.","replyPlaceholder":"Ergaa keessan barreessaa…","send":"Ergaa Ergi","keyboardHint":"Erguuf Enter tuqaa · Sarara haaraa argachuuf Shift + Enter tuqaa. Mari'aa cufuuf Esc tuqaa.","closed":"Gareen deeggarsa keenyaa mari'aa kana cufeera.","closedStatus":"Mari'aan kun cufameera.","newChat":"Mari'aa Haaraa Jalqabi","pleaseStartNew":"Maaloo mari'aa haaraa jalqabaa.","welcomeBack":"Baga deebitan. Mari'aan keessan fe'amaa jira…","you":"Isin","networkError":"Deeggarsa Maamilaa qunnamuu hin dandeenye. Maaloo irra deebi'aa yaalaa.","rateLimit":"Gaaffiiwwan baay'een ergameera. Maaloo yeroo muraasa booda irra deebi'aa yaalaa.","sessionExpired":"Yeroon mari'aa keessanii xumurameera. Maaloo mari'aa haaraa jalqabaa.","accessDenied":"Marii kana mirkaneessuu hin dandeenye. Maaloo mari'aa haaraa jalqabaa.","conversationClosed":"Mari'aan kun cufameera. Itti fufuuf mari'aa haaraa jalqabaa.","genericError":"Rakkoon uumameera. Maaloo irra deebi'aa yaalaa.","unreadMessages":"{count} ergaa deeggarsa hin dubbifamne"},"ar":{"launcherOpen":"فتح دعم العملاء","closeChat":"إغلاق المحادثة","title":"دعم عملاء CM Mall","tagline":"كيف يمكننا مساعدتك اليوم؟","welcome":"أرسل لنا رسالة وسيقوم فريق الدعم بالرد عليك هنا.","startEmpty":"ابدأ محادثة مع فريق الدعم لدينا.","messagesEmpty":"ستظهر رسائلك هنا.","fullName":"الاسم الكامل","namePlaceholder":"أدخل اسمك الكامل","accountUsername":"اسم مستخدم حساب المنصة","usernamePlaceholder":"أدخل اسم المستخدم الخاص بك على المنصة","startHint":"أدخل اسمك واسم مستخدم حساب المنصة للبدء.","startButton":"بدء المحادثة","nameRequired":"يرجى إدخال اسمك الكامل.","usernameRequired":"يرجى إدخال اسم مستخدم حساب المنصة.","chatStarted":"بدأت المحادثة. أرسل رسالتك وسيرد عليك فريقنا هنا.","connected":"أنت متصل بدعم عملاء CM Mall.","replyPlaceholder":"اكتب رسالتك…","send":"إرسال الرسالة","keyboardHint":"اضغط Enter للإرسال · Shift + Enter لسطر جديد. اضغط Esc لإغلاق المحادثة.","closed":"قام فريق الدعم بإغلاق هذه المحادثة.","closedStatus":"هذه المحادثة مغلقة.","newChat":"بدء محادثة جديدة","pleaseStartNew":"يرجى بدء محادثة جديدة.","welcomeBack":"مرحباً بعودتك. جارٍ تحميل محادثتك…","you":"أنت","networkError":"تعذر الاتصال بدعم العملاء. يرجى المحاولة مرة أخرى.","rateLimit":"عدد الطلبات كبير جداً. يرجى المحاولة بعد قليل.","sessionExpired":"انتهت صلاحية جلسة المحادثة. يرجى بدء محادثة جديدة.","accessDenied":"تعذر التحقق من جلسة المحادثة. يرجى بدء محادثة جديدة.","conversationClosed":"هذه المحادثة مغلقة. ابدأ محادثة جديدة للمتابعة.","genericError":"حدث خطأ ما. يرجى المحاولة مرة أخرى.","unreadMessages":"{count} رسائل دعم غير مقروءة"}};
   var LANGUAGE_STORAGE_KEY = "craigslist-mall-language";
   var currentLanguage = "en";
   var currentStatusKey = "welcome";
@@ -18,6 +19,8 @@
       *{box-sizing:border-box}
       .launcher{position:fixed;right:22px;bottom:22px;z-index:2147483000;width:60px;height:60px;border:0;border-radius:50%;background:#2563eb;color:#fff;box-shadow:0 9px 28px rgba(37,99,235,.32);display:grid;place-items:center;cursor:pointer}
       .launcher svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+      .notification-badge{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:#e53945;color:#fff;font:700 10px/18px Arial,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(15,23,42,.25);box-sizing:border-box}
+      .notification-badge[hidden]{display:none}
       .panel{position:fixed;right:22px;bottom:94px;z-index:2147483000;width:360px;max-width:calc(100vw - 28px);height:520px;max-height:calc(100vh - 125px);display:none;flex-direction:column;overflow:hidden;border:1px solid #dbe5f2;border-radius:18px;background:#fff;box-shadow:0 18px 60px rgba(15,35,65,.22);color:#1f344d}
       .panel.open{display:flex}
       .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;background:#2563eb;color:#fff}
@@ -50,12 +53,15 @@
     </style>
     <button class="launcher" type="button" aria-label="Open Customer Support" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"></path><path d="M8 10h8M8 14h5"></path></svg>
+      <span class="notification-badge" hidden aria-hidden="true"></span>
     </button>
     <section class="panel" aria-label="CM Mall Customer Support" aria-live="polite" dir="ltr">
       <header class="head"><div><div class="brand">CM Mall Customer Support</div><div class="tagline">How can we help you today?</div></div><button class="close" type="button" aria-label="Close chat">×</button></header>
       <div class="body"><div class="status" role="status">Send us a message and our support team will reply here.</div><div class="messages"><div class="empty">Start a conversation with our support team.</div></div><form class="form"></form></div>
     </section>`;
   var launcher = shadow.querySelector(".launcher");
+  var notificationBadge = shadow.querySelector(".notification-badge");
+  var unreadCount = 0;
   var panel = shadow.querySelector(".panel");
   var closeButton = shadow.querySelector(".close");
   var statusNode = shadow.querySelector(".status");
@@ -74,6 +80,15 @@
   function translate(key) {
     var language = TRANSLATIONS[currentLanguage] || TRANSLATIONS.en;
     return language[key] || TRANSLATIONS.en[key] || key;
+  }
+  function setUnreadCount(value) {
+    unreadCount = Math.max(0, Math.floor(Number(value) || 0));
+    notificationBadge.hidden = unreadCount === 0;
+    notificationBadge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+    var label = unreadCount
+      ? translate("unreadMessages").replace("{count}", String(unreadCount))
+      : translate("launcherOpen");
+    launcher.setAttribute("aria-label", label);
   }
   function getPageLanguage() {
     var code = document.documentElement.getAttribute("data-site-language") || "";
@@ -102,7 +117,7 @@
     panel.setAttribute("lang", language);
     panel.setAttribute("dir", rtl ? "rtl" : "ltr");
     panel.setAttribute("aria-label", translate("title"));
-    launcher.setAttribute("aria-label", translate("launcherOpen"));
+    setUnreadCount(unreadCount);
     closeButton.setAttribute("aria-label", translate("closeChat"));
     brandNode.textContent = translate("title");
     taglineNode.textContent = translate("tagline");
@@ -260,8 +275,11 @@
   }
   function resetConversation() {
     session = null;
+    if (pollTimer) window.clearInterval(pollTimer);
+    pollTimer = null;
     if (presenceTimer) window.clearInterval(presenceTimer);
     presenceTimer = null;
+    setUnreadCount(0);
     try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
     showStartForm();
   }
@@ -273,6 +291,7 @@
     return api("/conversations/" + encodeURIComponent(session.conversationId) + "/messages", {
       headers: { "x-support-visitor-token": session.visitorToken }
     }).then(function (data) {
+      setUnreadCount(0);
       renderMessages(data.messages || []);
       if (data.conversation.status === "closed") {
         setStatus("closedStatus");
@@ -287,6 +306,19 @@
         resetConversation();
         messagesNode.innerHTML = '<div class="empty"></div>';
         messagesNode.querySelector(".empty").textContent = translate("pleaseStartNew");
+      }
+    });
+  }
+  function refreshUnreadCount() {
+    if (!session || document.hidden || panel.classList.contains("open")) return Promise.resolve();
+    return api("/conversations/" + encodeURIComponent(session.conversationId) + "/unread", {
+      headers: { "x-support-visitor-token": session.visitorToken }
+    }).then(function (data) {
+      if (panel.classList.contains("open")) setUnreadCount(0);
+      else setUnreadCount(data.unreadCount);
+    }).catch(function (error) {
+      if (error.status === 401 || error.status === 403 || error.status === 404 || error.status === 410) {
+        resetConversation();
       }
     });
   }
@@ -306,20 +338,26 @@
   }
   function startPolling() {
     if (pollTimer) window.clearInterval(pollTimer);
-    if (session && panel.classList.contains("open")) {
-      pollTimer = window.setInterval(refreshConversation, MESSAGE_POLL_INTERVAL_MS);
-    }
+    if (!session) return;
+    var panelIsOpen = panel.classList.contains("open");
+    pollTimer = window.setInterval(function () {
+      if (document.hidden || !session) return;
+      if (panel.classList.contains("open")) refreshConversation();
+      else refreshUnreadCount();
+    }, panelIsOpen ? MESSAGE_POLL_INTERVAL_MS : UNREAD_POLL_INTERVAL_MS);
+    if (!panelIsOpen) refreshUnreadCount();
   }
   function openPanel() {
     panel.classList.add("open");
+    setUnreadCount(0);
     launcher.setAttribute("aria-expanded", "true");
+    startPolling();
     refreshConversation().then(startPolling);
   }
   function closePanel() {
     panel.classList.remove("open");
     launcher.setAttribute("aria-expanded", "false");
-    if (pollTimer) window.clearInterval(pollTimer);
-    pollTimer = null;
+    startPolling();
   }
   launcher.addEventListener("click", function () {
     if (panel.classList.contains("open")) closePanel();
@@ -342,7 +380,15 @@
   }
   applyLanguage(getPageLanguage());
   startCustomerPresence();
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) sendCustomerPresence(); });
+  startPolling();
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    sendCustomerPresence();
+    if (session) {
+      if (panel.classList.contains("open")) refreshConversation();
+      else refreshUnreadCount();
+    }
+  });
   if (window.MutationObserver) {
     var languageObserver = new MutationObserver(function () {
       var language = getPageLanguage();
