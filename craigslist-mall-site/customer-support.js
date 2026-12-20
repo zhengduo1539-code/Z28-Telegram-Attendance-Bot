@@ -175,7 +175,7 @@
         showClosedForm();
       } else {
         setStatus("You are connected to CM Mall Customer Support.");
-        showReplyForm();
+        if (formNode.querySelector('[name="name"]')) showReplyForm();
       }
     }).catch(function (error) {
       setStatus(error.message);
