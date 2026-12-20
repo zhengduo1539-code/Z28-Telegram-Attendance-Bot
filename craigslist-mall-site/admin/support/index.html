@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b2340">
+<title>CM Mall | Support Dashboard</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b45;background:#f4f7fb;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:#f4f7fb}button,input,textarea{font:inherit}button{cursor:pointer}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 12% 10%,#e3efff,transparent 35%),#f4f7fb}
+.login-card{width:min(420px,100%);padding:34px;border:1px solid #e1e9f3;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(19,48,83,.1)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:30px}.mark{width:46px;height:46px;border-radius:14px;background:#1769d2;color:#fff;display:grid;place-items:center;font-weight:850;letter-spacing:-1px}.brand strong{display:block;font-size:17px}.brand small{display:block;margin-top:4px;color:#8292a6;font-size:10px;letter-spacing:1.4px;text-transform:uppercase}
+.login-card h1{margin:0 0 8px;font-size:24px;letter-spacing:-.7px}.muted{color:#75869b;font-size:13px;line-height:1.65}.field{width:100%;height:46px;margin-top:22px;padding:0 13px;border:1px solid #dce5f0;border-radius:10px;outline:none;font-size:14px}.field:focus,textarea:focus{border-color:#79a8f5;box-shadow:0 0 0 3px #eaf2ff}
+.primary{border:0;border-radius:9px;background:#1769d2;color:#fff;padding:12px 17px;font-size:12px;font-weight:750}.primary:disabled{opacity:.55;cursor:not-allowed}.login-card .primary{width:100%;margin-top:12px;height:45px}.notice{margin-top:14px;padding:10px 12px;border-radius:9px;background:#edf4ff;color:#285a9d;font-size:12px;line-height:1.5}.notice.error{background:#fff0f0;color:#b42318}.hidden{display:none!important}
+.app{max-width:1500px;margin:auto;padding:24px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}.topbrand{display:flex;align-items:center;gap:12px}.topbrand .mark{width:42px;height:42px}.topbrand h1{margin:0;font-size:19px;letter-spacing:-.5px}.topbrand p{margin:4px 0 0;color:#8292a6;font-size:11px}.top-actions{display:flex;align-items:center;gap:10px}.quiet{border:1px solid #dce5ef;border-radius:9px;background:#fff;color:#51647c;padding:10px 13px;font-size:11px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}.stat{padding:17px 19px;border:1px solid #e2eaf3;border-radius:13px;background:#fff}.stat span{display:block;color:#8392a5;font-size:11px}.stat strong{display:block;margin-top:7px;font-size:25px;letter-spacing:-.8px}
+.workspace{display:grid;grid-template-columns:360px minmax(0,1fr);min-height:calc(100vh - 190px);border:1px solid #e0e8f1;border-radius:17px;background:#fff;overflow:hidden;box-shadow:0 12px 40px rgba(26,54,93,.05)}
+.inbox{display:flex;flex-direction:column;min-width:0;border-right:1px solid #e8eef5}.inbox-head{padding:17px;border-bottom:1px solid #edf1f6}.inbox-title{display:flex;justify-content:space-between;align-items:center}.inbox-title h2{margin:0;font-size:14px}.filters{display:flex;gap:6px;margin-top:14px}.filter{border:1px solid #e1e8f0;border-radius:8px;background:#fff;color:#63758c;padding:7px 10px;font-size:10px}.filter.active{background:#edf4ff;border-color:#bfd4ff;color:#1d4ed8;font-weight:750}.search{width:100%;height:37px;margin-top:12px;padding:0 11px;border:1px solid #e2e9f1;border-radius:8px;font-size:11px;outline:none}
+.list{overflow:auto;flex:1}.item{width:100%;display:block;padding:15px 17px;border:0;border-bottom:1px solid #f0f3f7;background:#fff;text-align:left}.item:hover,.item.active{background:#f4f8ff}.item-row{display:flex;justify-content:space-between;gap:8px}.item-name{font-size:12px;font-weight:780;color:#203750}.item-time{font-size:9px;color:#8998aa;white-space:nowrap}.item-preview{display:block;margin-top:6px;color:#6d7f95;font-size:10px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.unread{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:#1769d2;color:#fff;font-size:9px;font-weight:800}
+.chat{display:flex;flex-direction:column;min-width:0;min-height:590px}.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid #edf1f6}.customer{font-size:13px;font-weight:800}.customer-meta{margin-top:4px;color:#8492a4;font-size:10px}.messages{display:flex;flex:1;flex-direction:column;gap:11px;overflow:auto;padding:20px;background:#f8fafd}.bubble{max-width:min(78%,650px);padding:11px 13px;border:1px solid #e5ebf2;border-radius:12px;background:#fff}.bubble.admin{align-self:flex-end;border-color:#d6e4ff;background:#edf4ff}.sender{margin-bottom:5px;color:#74859a;font-size:9px;font-weight:750}.body{color:#263c55;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.time{margin-top:6px;color:#9aa7b7;font-size:9px;text-align:right}.blank{display:grid;place-items:center;flex:1;padding:30px;color:#8191a5;text-align:center;font-size:12px}
+.composer{display:flex;gap:10px;padding:14px 16px;border-top:1px solid #edf1f6;background:#fff}.composer textarea{flex:1;min-height:45px;max-height:125px;resize:vertical;padding:11px;border:1px solid #dce5f0;border-radius:9px;outline:none;font-size:12px}.composer .primary{min-width:100px}.status-open{color:#16794a}.status-closed{color:#a16207}
+@media(max-width:800px){.app{padding:12px}.workspace{grid-template-columns:1fr;min-height:calc(100vh - 190px)}.inbox{border-right:0;border-bottom:1px solid #e8eef5;max-height:38vh}.chat{min-height:55vh}.topbar{align-items:flex-start}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.bubble{max-width:90%}}
+@media(max-width:480px){.topbar{flex-direction:column}.top-actions{width:100%;justify-content:flex-end}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat span{font-size:9px}.stat strong{font-size:19px}.chat-head{padding:13px}.messages{padding:13px}.composer{padding:11px}.composer .primary{min-width:78px;padding:10px}.login-card{padding:25px}}
+</style>
+</head>
+<body>
+<section class="login-wrap" id="login-view">
+  <form class="login-card" id="login-form">
+    <div class="brand"><div class="mark">CM</div><div><strong>CM Mall</strong><small>Customer Support</small></div></div>
+    <h1>Admin sign in</h1>
+    <p class="muted">Sign in to manage customer conversations and respond to messages.</p>
+    <input class="field" id="password" type="password" autocomplete="current-password" placeholder="Administrator password" required>
+    <button class="primary" id="login-button" type="submit">Sign in</button>
+    <div class="notice hidden" id="login-notice" role="status"></div>
+  </form>
+</section>
+<main class="app hidden" id="dashboard">
+  <header class="topbar">
+    <div class="topbrand"><div class="mark">CM</div><div><h1>Customer Support</h1><p>CM Mall · Admin Dashboard</p></div></div>
+    <div class="top-actions"><span class="muted" id="connection">Secure session</span><button class="quiet" id="refresh">Refresh</button><button class="quiet" id="logout">Sign out</button></div>
+  </header>
+  <div class="stats">
+    <div class="stat"><span>All conversations</span><strong id="stat-all">—</strong></div>
+    <div class="stat"><span>Open conversations</span><strong id="stat-open">—</strong></div>
+    <div class="stat"><span>Closed conversations</span><strong id="stat-closed">—</strong></div>
+  </div>
+  <div class="notice hidden" id="app-notice" role="status"></div>
+  <section class="workspace">
+    <aside class="inbox">
+      <div class="inbox-head">
+        <div class="inbox-title"><h2>Conversations</h2><span class="muted" id="list-count"></span></div>
+        <div class="filters"><button class="filter active" data-filter="open">Open</button><button class="filter" data-filter="closed">Closed</button><button class="filter" data-filter="all">All</button></div>
+        <input class="search" id="search" type="search" placeholder="Search customers or messages">
+      </div>
+      <div class="list" id="list"><div class="blank">Loading conversations…</div></div>
+    </aside>
+    <section class="chat">
+      <div class="chat-head"><div><div class="customer" id="customer">Select a conversation</div><div class="customer-meta" id="customer-meta">Customer messages will appear here.</div></div><button class="quiet hidden" id="toggle-status">Close conversation</button></div>
+      <div class="messages" id="messages"><div class="blank">Choose a conversation from the inbox.</div></div>
+      <form class="composer" id="reply-form"><textarea id="reply" maxlength="3000" placeholder="Write a reply…" disabled></textarea><button class="primary" id="send" type="submit" disabled>Send reply</button></form>
+    </section>
+  </section>
+</main>
+<script src="app.js" defer></script>
+</body></html>
