@@ -329,6 +329,42 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 /* Hide the composer retention note while a conversation is open */
 .conversation-open .retention-notice{display:none!important}
+
+/* Conversation row menu and pin indicators */
+.item{display:flex;align-items:stretch;gap:0;padding:0;position:relative}
+.item-main{display:block;flex:1;min-width:0;width:100%;padding:15px 8px 15px 18px;border:0;border-radius:0;background:transparent;color:inherit;text-align:left}
+.item-main:hover,.item-main:focus{background:transparent}
+.item-main:focus-visible{outline:2px solid rgba(48,104,224,.28);outline-offset:-3px}
+.item-name{display:flex;align-items:center;gap:7px;min-width:0}
+.pin-indicator{flex:0 0 auto;padding:2px 5px;border:1px solid #d8e4f8;border-radius:5px;background:#edf4ff;color:#315b9a;font-size:8px;font-weight:850;letter-spacing:.35px}
+.item-menu-trigger{display:grid;place-items:center;align-self:center;flex:0 0 34px;width:34px;height:34px;margin:0 9px 0 0;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#708198;font-size:22px;line-height:1}
+.item-menu-trigger:hover,.item-menu-trigger[aria-expanded="true"]{border-color:#dce6f5;background:#edf4ff;color:#245bd6}
+.item-menu-trigger:focus-visible{outline:3px solid rgba(48,104,224,.2);outline-offset:1px}
+.conversation-menu{position:fixed;z-index:1200;display:flex;flex-direction:column;gap:3px;min-width:205px;padding:6px;border:1px solid #e0e7f0;border-radius:12px;background:#fff;box-shadow:0 16px 42px rgba(18,38,66,.2)}
+.conversation-menu button{display:flex;align-items:center;width:100%;min-height:36px;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:#344a63;text-align:left;font-size:11px;font-weight:700}
+.conversation-menu button:hover:not(:disabled){background:#f0f5ff;color:#214fb6}
+.conversation-menu button:focus-visible{outline:2px solid rgba(48,104,224,.35);outline-offset:-2px}
+.conversation-menu button:disabled{color:#a0aaba;cursor:not-allowed}
+.conversation-menu .menu-divider{height:1px;margin:3px 2px;background:#e9eef5}
+.conversation-menu button.menu-danger{color:#b42318}
+.conversation-menu button.menu-danger:hover:not(:disabled){background:#fff1f2;color:#9f1d2a}
+:root[data-theme="dark"] .pin-indicator{border-color:#405a7c;background:#1b2e49;color:#c1d7ff}
+:root[data-theme="dark"] .item-menu-trigger{color:#a9b8cb}
+:root[data-theme="dark"] .item-menu-trigger:hover,
+:root[data-theme="dark"] .item-menu-trigger[aria-expanded="true"]{border-color:#405a7c;background:#253956;color:#dce8ff}
+:root[data-theme="dark"] .conversation-menu{border-color:#34465e;background:#172334;box-shadow:0 18px 46px rgba(0,0,0,.42)}
+:root[data-theme="dark"] .conversation-menu button{color:#d5e1f0}
+:root[data-theme="dark"] .conversation-menu button:hover:not(:disabled){background:#253956;color:#eaf2ff}
+:root[data-theme="dark"] .conversation-menu button:disabled{color:#718198}
+:root[data-theme="dark"] .conversation-menu .menu-divider{background:#34465e}
+:root[data-theme="dark"] .conversation-menu button.menu-danger{color:#ffb8c0}
+:root[data-theme="dark"] .conversation-menu button.menu-danger:hover:not(:disabled){background:#47242f;color:#ffd9dd}
+@media(max-width:800px){
+  .item-main{padding:14px 6px 14px 14px}
+  .item-menu-trigger{flex-basis:36px;width:36px;height:36px;margin-right:7px}
+  .conversation-menu{min-width:190px}
+}
+
 </style>
 </head>
 <body>
@@ -363,6 +399,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
         <button class="danger-solid" id="delete-confirm" type="button">Delete permanently</button>
       </div>
     </section>
+  </div>
+  <div class="conversation-menu hidden" id="conversation-menu" role="menu" aria-label="Conversation actions">
+    <button type="button" role="menuitem" data-action="pin">Pin conversation</button>
+    <button type="button" role="menuitem" data-action="status">Close conversation</button>
+    <div class="menu-divider" role="separator"></div>
+    <button type="button" role="menuitem" class="menu-danger" data-action="delete">Delete conversation</button>
   </div>
   <section class="workspace">
     <aside class="inbox">
