@@ -122,6 +122,7 @@
           session = { conversationId: data.conversationId, visitorToken: data.visitorToken };
           saveSession();
           renderMessages(data.messages || []);
+          startPolling();
           showReplyForm();
           setStatus("Conversation started. Our team will reply here.");
         })
