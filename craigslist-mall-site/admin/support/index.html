@@ -402,8 +402,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   </div>
   <div class="conversation-menu hidden" id="conversation-menu" role="menu" aria-label="Conversation actions">
     <button type="button" role="menuitem" data-action="pin">Pin conversation</button>
-    <button type="button" role="menuitem" data-action="status">Close conversation</button>
-    <div class="menu-divider" role="separator"></div>
     <button type="button" role="menuitem" class="menu-danger" data-action="delete">Delete conversation</button>
   </div>
   <section class="workspace">
@@ -416,7 +414,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <div class="list" id="list"><div class="blank">Loading conversations…</div></div>
     </aside>
     <section class="chat">
-      <div class="chat-head"><button class="quiet mobile-back" id="mobile-back" type="button" aria-label="Back to conversations">← Back to inbox</button><div class="chat-identity"><div class="customer" id="customer">Select a conversation</div><div class="customer-meta" id="customer-meta">Customer messages will appear here.</div></div><div class="chat-actions"><button class="quiet hidden" id="toggle-status">Close conversation</button><button class="danger hidden" id="delete-conversation" type="button">Delete conversation</button></div></div>
+      <div class="chat-head"><button class="quiet mobile-back" id="mobile-back" type="button" aria-label="Back to conversations">← Back to inbox</button><div class="chat-identity"><div class="customer" id="customer">Select a conversation</div><div class="customer-meta" id="customer-meta">Customer messages will appear here.</div></div><div class="chat-actions"><button class="danger hidden" id="delete-conversation" type="button">Delete conversation</button></div></div>
       <div class="messages" id="messages"><div class="blank">Choose a conversation from the inbox.</div></div>
       <div class="retention-notice" role="note" aria-label="Conversation retention information">
         <span class="retention-icon" aria-hidden="true">i</span>
