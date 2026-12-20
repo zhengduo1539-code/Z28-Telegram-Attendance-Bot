@@ -31,7 +31,8 @@ type SupportConversation = {
 };
 type SupportPresence = {
   sessionKey: string;
-  adminId: string;
+  presenceType?: "customer";
+  conversationId?: ObjectId;
   lastSeenAt: Date;
   expiresAt: Date;
 };
@@ -290,54 +291,6 @@ supportChatRouter.post("/admin/login", async (req, res) => {
   res.json({ session, expiresInSeconds: 1800 });
 });
 
-supportChatRouter.get("/presence", async (req, res) => {
-  if (!rateLimit(req, res, "public-presence", 120, 60 * 1000)) return;
-  const { presence } = await getCollections();
-  const now = new Date();
-  const active = await presence.find(
-    { expiresAt: { $gt: now } },
-    { projection: { adminId: 1, lastSeenAt: 1 } },
-  ).toArray();
-  const activeAdminIds = Array.from(new Set(active.map((item) => item.adminId)));
-  const latestSeen = active.reduce<Date | undefined>((latest, item) =>
-    !latest || item.lastSeenAt > latest ? item.lastSeenAt : latest, undefined);
-  res.setHeader("Cache-Control", "no-store");
-  res.json({
-    online: activeAdminIds.length > 0,
-    activeAdmins: activeAdminIds.length,
-    lastSeenAt: latestSeen ? latestSeen.toISOString() : null,
-    live: true,
-    checkedAt: now.toISOString(),
-  });
-});
-
-supportChatRouter.post("/admin/presence/heartbeat", async (req, res) => {
-  if (!rateLimit(req, res, "admin-presence-heartbeat", 20, 60 * 1000)) return;
-  const auth = requireSupportAdmin(req, res);
-  if (!auth) return;
-  const { presence } = await getCollections();
-  const token = req.header("x-admin-session")?.trim() || "telegram-admin:" + auth.user.id;
-  const sessionKey = hashToken(token);
-  const now = new Date();
-  await presence.updateOne(
-    { sessionKey },
-    { $set: { sessionKey, adminId: auth.user.id, lastSeenAt: now, expiresAt: new Date(now.getTime() + PRESENCE_TTL_MS) } },
-    { upsert: true },
-  );
-  res.setHeader("Cache-Control", "no-store");
-  res.json({ ok: true, online: true, expiresInSeconds: PRESENCE_TTL_MS / 1000 });
-});
-
-supportChatRouter.post("/admin/presence/offline", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
-  if (!auth) return;
-  const { presence } = await getCollections();
-  const token = req.header("x-admin-session")?.trim() || "telegram-admin:" + auth.user.id;
-  await presence.deleteOne({ sessionKey: hashToken(token) });
-  res.setHeader("Cache-Control", "no-store");
-  res.json({ ok: true, online: false });
-});
-
 supportChatRouter.post("/conversations", async (req, res) => {
   if (!rateLimit(req, res, "create", 8, 10 * 60 * 1000)) return;
   const customerName = cleanText(req.body?.name, 80);
@@ -407,6 +360,31 @@ supportChatRouter.post("/conversations", async (req, res) => {
   });
 });
 
+supportChatRouter.post("/conversations/:id/presence", async (req, res) => {
+  if (!rateLimit(req, res, "customer-presence", 20, 60 * 1000)) return;
+  const visitor = await getVisitorConversation(req, res);
+  if (!visitor) return;
+  const token = req.header(visitorHeader)?.trim() || "";
+  const sessionKey = "customer:" + hashToken(token);
+  const { presence } = await getCollections();
+  const now = new Date();
+  await presence.updateOne(
+    { sessionKey },
+    {
+      $set: {
+        sessionKey,
+        presenceType: "customer",
+        conversationId: visitor.conversation._id,
+        lastSeenAt: now,
+        expiresAt: new Date(now.getTime() + PRESENCE_TTL_MS),
+      },
+    },
+    { upsert: true },
+  );
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, online: true, expiresInSeconds: PRESENCE_TTL_MS / 1000 });
+});
+
 supportChatRouter.get("/conversations/:id/messages", async (req, res) => {
   const visitor = await getVisitorConversation(req, res);
   if (!visitor) return;
@@ -471,7 +449,7 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
   const status = statusValue === "open" || statusValue === "closed" ? statusValue : undefined;
   const limitValue = Number(req.query.limit);
   const limit = Number.isInteger(limitValue) && limitValue > 0 ? Math.min(limitValue, 100) : 50;
-  const { conversations } = await getCollections();
+  const { conversations, presence } = await getCollections();
   const now = new Date();
   const filter = {
     ...(status ? { status } : {}),
@@ -481,8 +459,25 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
     ],
   };
   const items = await conversations.find(filter).sort({ updatedAt: -1 }).limit(limit).toArray();
+  const activeCustomerPresence = items.length
+    ? await presence.find({
+        presenceType: "customer",
+        conversationId: { $in: items.map((item) => item._id) },
+        expiresAt: { $gt: now },
+      }).project({ conversationId: 1 }).toArray()
+    : [];
+  const onlineConversationIds = new Set(
+    activeCustomerPresence
+      .map((item) => item.conversationId?.toHexString())
+      .filter((id): id is string => !!id),
+  );
   res.setHeader("Cache-Control", "no-store");
-  res.json({ conversations: items.map(serializeConversation) });
+  res.json({
+    conversations: items.map((item) => ({
+      ...serializeConversation(item),
+      customerOnline: onlineConversationIds.has(item._id.toHexString()),
+    })),
+  });
 });
 
 supportChatRouter.get("/admin/conversations/:id/messages", async (req, res) => {
