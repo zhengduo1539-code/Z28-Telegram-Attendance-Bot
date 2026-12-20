@@ -387,6 +387,13 @@ supportChatRouter.post("/conversations/:id/presence", async (req, res) => {
   res.json({ ok: true, online: true, expiresInSeconds: PRESENCE_TTL_MS / 1000 });
 });
 
+supportChatRouter.get("/conversations/:id/unread", async (req, res) => {
+  const visitor = await getVisitorConversation(req, res);
+  if (!visitor) return;
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ unreadCount: Math.max(0, visitor.conversation.unreadForCustomer || 0) });
+});
+
 supportChatRouter.get("/conversations/:id/messages", async (req, res) => {
   const visitor = await getVisitorConversation(req, res);
   if (!visitor) return;
