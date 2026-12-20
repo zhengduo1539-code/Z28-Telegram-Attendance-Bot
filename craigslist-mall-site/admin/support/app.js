@@ -6,7 +6,9 @@ var loginView=document.getElementById("login-view"),dashboard=document.getElemen
 var loginForm=document.getElementById("login-form"),password=document.getElementById("password"),loginButton=document.getElementById("login-button"),loginNotice=document.getElementById("login-notice");
 var notice=document.getElementById("app-notice"),list=document.getElementById("list"),messages=document.getElementById("messages");
 var customer=document.getElementById("customer"),customerMeta=document.getElementById("customer-meta"),reply=document.getElementById("reply"),send=document.getElementById("send"),toggle=document.getElementById("toggle-status"),deleteButton=document.getElementById("delete-conversation");
+var deleteModal=document.getElementById("delete-confirm-modal"),deleteCustomerName=document.getElementById("delete-customer-name"),deleteCancel=document.getElementById("delete-cancel"),deleteConfirm=document.getElementById("delete-confirm");
 var token=sessionStorage.getItem(KEY)||"",activeId="",activeStatus="open",filter="open",conversations=[],messagePoll=null,listPoll=null;
+var deleteTargetId="",deletePending=false;
 function showNotice(node,message,error){node.textContent=message;node.classList.remove("hidden","error");if(error)node.classList.add("error");}
 function hideNotice(node){node.classList.add("hidden");}
 function setToken(value){token=value;if(value)sessionStorage.setItem(KEY,value);else sessionStorage.removeItem(KEY);}
@@ -26,16 +28,57 @@ function openConversation(id,silent){activeId=id;return api("/admin/conversation
 document.getElementById("reply-form").addEventListener("submit",function(e){e.preventDefault();var text=reply.value.trim();if(!text||!activeId||activeStatus!=="open")return;send.disabled=true;api("/admin/conversations/"+encodeURIComponent(activeId)+"/messages",{method:"POST",body:JSON.stringify({message:text})}).then(function(){reply.value="";return openConversation(activeId);}).catch(handleError).finally(function(){send.disabled=activeStatus!=="open";});});
 toggle.addEventListener("click",function(){if(!activeId)return;toggle.disabled=true;var next=activeStatus==="open"?"closed":"open";api("/admin/conversations/"+encodeURIComponent(activeId),{method:"PATCH",body:JSON.stringify({status:next})}).then(function(){return openConversation(activeId);}).then(loadList).catch(handleError).finally(function(){toggle.disabled=false;});});
 function clearSelection(){activeId="";activeStatus="open";customer.textContent="Select a conversation";customerMeta.textContent="Customer messages will appear here.";messages.innerHTML='<div class="blank">Choose a conversation from the inbox.</div>';reply.value="";reply.disabled=true;send.disabled=true;toggle.classList.add("hidden");deleteButton.classList.add("hidden");renderList();}
-deleteButton.addEventListener("click",function(){
-  if(!activeId)return;
+function showDeleteConfirmation(){
+  if(!activeId||deletePending)return;
   var selected=conversations.find(function(c){return c.id===activeId;});
-  var name=selected?selected.customerName:"this customer";
-  if(!window.confirm("Permanently delete the conversation with "+name+" and all of its messages? This action cannot be undone."))return;
-  var id=activeId;deleteButton.disabled=true;toggle.disabled=true;send.disabled=true;
+  deleteTargetId=activeId;
+  deleteCustomerName.textContent=selected?selected.customerName:"this customer";
+  deleteModal.classList.remove("hidden");
+  deleteCancel.focus();
+}
+function hideDeleteConfirmation(){
+  if(deletePending)return;
+  deleteModal.classList.add("hidden");
+  deleteTargetId="";
+  if(!deleteButton.classList.contains("hidden"))deleteButton.focus();
+}
+deleteButton.addEventListener("click",showDeleteConfirmation);
+deleteCancel.addEventListener("click",hideDeleteConfirmation);
+deleteModal.addEventListener("click",function(e){if(e.target===deleteModal)hideDeleteConfirmation();});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&!deleteModal.classList.contains("hidden"))hideDeleteConfirmation();
+});
+deleteConfirm.addEventListener("click",function(){
+  if(!deleteTargetId||deletePending)return;
+  var id=deleteTargetId;
+  deletePending=true;
+  deleteConfirm.disabled=true;
+  deleteCancel.disabled=true;
+  deleteConfirm.textContent="Deleting…";
+  deleteButton.disabled=true;toggle.disabled=true;send.disabled=true;
   api("/admin/conversations/"+encodeURIComponent(id),{method:"DELETE"})
-    .then(function(result){clearSelection();return loadList().then(function(){var count=result.deletedMessages||0;showNotice(notice,"Conversation and "+count+" message"+(count===1?"":"s")+" were permanently deleted.",false);});})
-    .catch(handleError)
-    .finally(function(){deleteButton.disabled=false;toggle.disabled=false;});
+    .then(function(result){
+      deleteModal.classList.add("hidden");
+      deleteTargetId="";
+      clearSelection();
+      return loadList().then(function(){
+        var count=result.deletedMessages||0;
+        showNotice(notice,"Conversation and "+count+" message"+(count===1?"":"s")+" were permanently deleted.",false);
+      });
+    })
+    .catch(function(err){
+      deleteModal.classList.add("hidden");
+      deleteTargetId="";
+      handleError(err);
+    })
+    .finally(function(){
+      deletePending=false;
+      deleteConfirm.disabled=false;
+      deleteCancel.disabled=false;
+      deleteConfirm.textContent="Delete permanently";
+      deleteButton.disabled=false;
+      toggle.disabled=false;
+    });
 });
 function handleError(err){if(err.status===401||err.status===403){leave();showNotice(loginNotice,"Your admin session has expired. Please sign in again.",true);return;}showNotice(notice,err.message,true);}
 if(token){api("/admin/conversations?status=open").then(enter).catch(function(){setToken("");});}
