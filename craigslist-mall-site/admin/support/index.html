@@ -36,6 +36,154 @@
 .danger-solid:disabled,.confirm-actions .quiet:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:800px){.app{padding:12px}.workspace{grid-template-columns:1fr;min-height:calc(100vh - 190px)}.inbox{border-right:0;border-bottom:1px solid #e8eef5;max-height:38vh}.chat{min-height:55vh}.topbar{align-items:flex-start}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.bubble{max-width:90%}}
 @media(max-width:480px){.chat-head{align-items:flex-start;flex-wrap:wrap}.chat-actions{width:100%;justify-content:flex-end}.topbar{flex-direction:column}.top-actions{width:100%;justify-content:flex-end}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat span{font-size:9px}.stat strong{font-size:19px}.chat-head{padding:13px}.messages{padding:13px}.composer{padding:11px}.composer .primary{min-width:78px;padding:10px}.login-card{padding:25px}}
+
+/* CM Mall Support Dashboard — refined visual system */
+:root{
+  color-scheme:light;
+  --ink:#17283f;
+  --muted:#708198;
+  --line:#e4eaf2;
+  --surface:#fff;
+  --canvas:#f3f6fb;
+  --blue:#245bd6;
+  --blue-dark:#1c49b3;
+  --blue-soft:#edf3ff;
+  --green:#13845a;
+  --red:#bd3542;
+  --shadow-sm:0 2px 8px rgba(19,39,68,.045);
+  --shadow-md:0 12px 32px rgba(19,39,68,.085);
+}
+body{background:linear-gradient(180deg,#f7f9fc 0%,#eff3f8 100%);color:var(--ink)}
+button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(48,104,224,.2);outline-offset:2px}
+.login-wrap{background:radial-gradient(ellipse at 14% 12%,rgba(47,102,218,.11),transparent 36%),radial-gradient(ellipse at 88% 85%,rgba(36,91,214,.07),transparent 35%),#f4f7fb}
+.login-card{border-color:#e5ebf4;border-radius:22px;box-shadow:0 28px 80px rgba(20,42,73,.11)}
+.mark{background:linear-gradient(145deg,#3478ef,#1d4fbf);box-shadow:0 7px 18px rgba(36,91,214,.2)}
+.field,.search,.composer textarea{border-color:#dbe4ef;background:#fff;transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+.field:hover,.search:hover,.composer textarea:hover{border-color:#bdcce0}
+.field:focus,.search:focus,.composer textarea:focus{border-color:#7da2ef;box-shadow:0 0 0 4px rgba(48,104,224,.11);outline:0}
+.primary{border:1px solid var(--blue);background:linear-gradient(135deg,#3476eb,#245bd6);box-shadow:0 5px 13px rgba(36,91,214,.17);letter-spacing:.1px}
+.primary:hover:not(:disabled){background:linear-gradient(135deg,#2867df,#1d4fbf);box-shadow:0 8px 18px rgba(36,91,214,.25);transform:translateY(-2px)}
+.primary:active:not(:disabled),.danger-solid:active:not(:disabled){transform:translateY(0) scale(.985);box-shadow:0 2px 6px rgba(19,39,68,.12)}
+.quiet{border-color:#dce5f0;background:linear-gradient(180deg,#fff,#f9fbfe);color:#4d6078;box-shadow:0 1px 2px rgba(20,42,73,.025)}
+.quiet:hover:not(:disabled){border-color:#b9cbed;background:#edf4ff;color:#214fb6;box-shadow:0 6px 14px rgba(30,69,139,.11);transform:translateY(-2px)}
+.quiet:active:not(:disabled),.danger:active:not(:disabled){transform:translateY(0) scale(.985)}
+.danger{border-color:#efcbd0;background:#fff;color:var(--red);box-shadow:0 1px 2px rgba(20,42,73,.025)}
+.danger:hover:not(:disabled){border-color:#e8aab2;background:#fff1f2;color:#a52634;box-shadow:0 6px 14px rgba(166,38,52,.11);transform:translateY(-2px)}
+.danger-solid{background:linear-gradient(135deg,#d34b57,#b92f3e);border-color:#b92f3e;box-shadow:0 5px 13px rgba(185,47,62,.16)}
+.danger-solid:hover:not(:disabled){background:linear-gradient(135deg,#c33b49,#a92332);box-shadow:0 8px 18px rgba(185,47,62,.22);transform:translateY(-2px)}
+.topbar{padding:2px 2px 18px;border-bottom:1px solid rgba(221,230,240,.85)}
+.topbrand .mark{border-radius:13px}
+.topbrand h1{font-size:20px;font-weight:760;letter-spacing:-.7px}
+.topbrand p{font-size:11px;letter-spacing:.15px}
+.top-actions{gap:9px}
+.stats{gap:15px}
+.stat{position:relative;overflow:hidden;border-color:#e4eaf2;border-radius:15px;box-shadow:var(--shadow-sm);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.stat:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#4a83ef,#245bd6);opacity:.9}
+.stat:hover{transform:translateY(-2px);border-color:#d2def0;box-shadow:var(--shadow-md)}
+.stat span{font-weight:650;letter-spacing:.1px}
+.stat strong{color:#1d3453;font-variant-numeric:tabular-nums}
+.workspace{border-color:#e1e8f1;border-radius:18px;box-shadow:0 18px 48px rgba(24,47,79,.075)}
+.inbox{background:#fff}
+.inbox-head{padding:19px;border-bottom-color:#e9eef5}
+.inbox-title h2{font-size:14px;font-weight:800;letter-spacing:.1px}
+.filters{gap:7px}
+.filter{border-color:#e1e8f0;background:#f9fbfd;color:#61738a;padding:8px 12px;font-size:10px;font-weight:750;transition:all .18s ease}
+.filter:hover{border-color:#b9cbed;background:#eef4ff;color:#2455bc;transform:translateY(-1px);box-shadow:0 4px 10px rgba(35,77,150,.08)}
+.filter.active{border-color:#c6d7fa;background:#eaf1ff;color:#214fb6;box-shadow:inset 0 0 0 1px rgba(36,91,214,.035)}
+.search{border-radius:9px}
+.list{scrollbar-width:thin;scrollbar-color:#d5dfeb transparent}
+.item{position:relative;padding:16px 18px;border-bottom-color:#eff3f7;transition:background-color .16s ease,box-shadow .16s ease}
+.item:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 4px 4px 0;background:#2c65db;opacity:0;transition:opacity .16s ease}
+.item:hover{background:#f5f8fe;box-shadow:inset 0 0 0 1px rgba(49,99,194,.035)}
+.item:hover:before,.item.active:before{opacity:1}
+.item.active{background:#eef4ff}
+.item-name{font-size:12px;color:#1d3452}
+.item-preview{color:#718198}
+.unread{background:#2b63d7;box-shadow:0 2px 6px rgba(43,99,215,.2)}
+.chat{background:#fff}
+.chat-head{padding:18px 21px;border-bottom-color:#e9eef5}
+.customer{color:#1c3452;font-size:14px}
+.customer-meta{font-size:10px;color:#7c8ba0}
+.messages{background:linear-gradient(180deg,#f8fafd,#f5f8fc);scrollbar-width:thin;scrollbar-color:#d5dfeb transparent}
+.bubble{border-color:#e3eaf3;border-radius:14px;box-shadow:0 2px 7px rgba(20,42,73,.035)}
+.bubble.admin{border-color:#d5e2fb;background:linear-gradient(145deg,#eff4ff,#eaf1ff)}
+.sender{letter-spacing:.15px}
+.composer{border-top-color:#e8edf4;padding:15px 17px}
+.composer textarea{border-radius:11px;line-height:1.55}
+.composer .primary{border-radius:10px}
+.notice{border:1px solid #dce8fb;background:#f0f5ff;color:#315b9a;border-radius:11px}
+.notice.error{border-color:#f2d4d7;background:#fff3f3;color:#a82e3b}
+.confirm-dialog{border-color:#e5ebf3;border-radius:19px;box-shadow:0 30px 90px rgba(8,24,45,.25)}
+.blank{color:#8492a6}
+.mobile-back{display:none}
+@media(min-width:801px){
+  .workspace{min-height:calc(100vh - 205px)}
+  .inbox{min-height:600px}
+  .chat{min-height:600px}
+}
+@media(max-width:1100px) and (min-width:801px){
+  .app{padding:18px}
+  .workspace{grid-template-columns:310px minmax(0,1fr)}
+}
+@media(max-width:800px){
+  body{background:#f2f5fa}
+  .app{padding:12px;max-width:680px}
+  .topbar{padding-bottom:14px;margin-bottom:15px;gap:12px}
+  .topbrand{gap:10px}
+  .topbrand .mark{width:39px;height:39px}
+  .topbrand h1{font-size:18px}
+  .top-actions{gap:7px}
+  .top-actions .muted{font-size:10px}
+  .top-actions button{padding:9px 11px;font-size:10px}
+  .stats{gap:8px;margin-bottom:13px}
+  .stat{padding:12px 12px 12px 14px;border-radius:12px}
+  .stat span{font-size:9px;line-height:1.35}
+  .stat strong{font-size:21px;margin-top:6px}
+  .workspace{display:block;min-height:0;height:calc(100dvh - 168px);max-height:900px;border-radius:15px}
+  .inbox{height:100%;max-height:none;border:0}
+  .inbox-head{padding:14px}
+  .list{min-height:0}
+  .item{padding:15px}
+  .chat{display:none;min-height:0;height:100%;width:100%}
+  .conversation-open .inbox{display:none}
+  .conversation-open .chat{display:flex}
+  .chat-head{padding:12px 13px;gap:9px;align-items:center;flex-wrap:wrap}
+  .mobile-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:37px;padding:8px 11px;font-size:10px;order:0}
+  .chat-identity{flex:1;min-width:120px;order:1}
+  .chat-actions{width:100%;justify-content:flex-end;order:2}
+  .messages{min-height:0;padding:13px;gap:9px}
+  .bubble{max-width:91%;padding:10px 12px}
+  .body{font-size:12px}
+  .composer{gap:8px;padding:10px}
+  .composer textarea{min-height:44px;max-height:112px;padding:10px;font-size:12px}
+  .composer .primary{min-width:88px;padding:10px 11px}
+  .confirm-dialog{padding:22px;border-radius:16px}
+}
+@media(max-width:480px){
+  .app{padding:9px}
+  .topbrand h1{font-size:17px}
+  .topbrand p{font-size:10px}
+  .top-actions{width:auto;justify-content:flex-end;margin-left:auto}
+  .top-actions .muted{display:none}
+  .stats{gap:6px}
+  .stat{padding:11px 8px 11px 10px}
+  .stat span{font-size:8px}
+  .stat strong{font-size:19px}
+  .workspace{height:calc(100dvh - 153px)}
+  .inbox-head{padding:12px}
+  .filters{gap:5px}
+  .filter{flex:1;padding:8px 7px}
+  .chat-head{padding:10px}
+  .customer{font-size:13px}
+  .customer-meta{font-size:9px}
+  .chat-actions .quiet,.chat-actions .danger{padding:9px 10px;font-size:10px}
+  .composer .primary{min-width:78px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+
 </style>
 </head>
 <body>
@@ -81,7 +229,7 @@
       <div class="list" id="list"><div class="blank">Loading conversations…</div></div>
     </aside>
     <section class="chat">
-      <div class="chat-head"><div><div class="customer" id="customer">Select a conversation</div><div class="customer-meta" id="customer-meta">Customer messages will appear here.</div></div><div class="chat-actions"><button class="quiet hidden" id="toggle-status">Close conversation</button><button class="danger hidden" id="delete-conversation" type="button">Delete conversation</button></div></div>
+      <div class="chat-head"><button class="quiet mobile-back" id="mobile-back" type="button" aria-label="Back to conversations">← Back to inbox</button><div class="chat-identity"><div class="customer" id="customer">Select a conversation</div><div class="customer-meta" id="customer-meta">Customer messages will appear here.</div></div><div class="chat-actions"><button class="quiet hidden" id="toggle-status">Close conversation</button><button class="danger hidden" id="delete-conversation" type="button">Delete conversation</button></div></div>
       <div class="messages" id="messages"><div class="blank">Choose a conversation from the inbox.</div></div>
       <form class="composer" id="reply-form"><textarea id="reply" maxlength="3000" placeholder="Write a reply…" disabled></textarea><button class="primary" id="send" type="submit" disabled>Send reply</button></form>
     </section>
