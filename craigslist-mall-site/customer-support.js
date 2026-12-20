@@ -17,28 +17,36 @@
     <style>
       :host{all:initial;font-family:Inter,Arial,sans-serif}
       *{box-sizing:border-box}
-      .launcher{position:fixed;right:22px;bottom:22px;z-index:2147483000;width:60px;height:60px;border:0;border-radius:50%;background:#2563eb;color:#fff;box-shadow:0 9px 28px rgba(37,99,235,.32);display:grid;place-items:center;cursor:pointer}
-      .launcher svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+      .launcher{position:fixed;right:22px;bottom:22px;z-index:2147483000;width:62px;height:62px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:linear-gradient(145deg,#3478ed 0%,#1747a8 100%);color:#fff;box-shadow:0 10px 26px rgba(25,78,170,.32),inset 0 1px 0 rgba(255,255,255,.2);display:grid;place-items:center;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+      .launcher:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(25,78,170,.38),inset 0 1px 0 rgba(255,255,255,.2)}
+      .launcher:focus-visible{outline:3px solid rgba(59,130,246,.35);outline-offset:3px}
+      .launcher svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
       .notification-badge{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:#e53945;color:#fff;font:700 10px/18px Arial,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(15,23,42,.25);box-sizing:border-box}
       .notification-badge[hidden]{display:none}
-      .panel{position:fixed;right:22px;bottom:94px;z-index:2147483000;width:360px;max-width:calc(100vw - 28px);height:520px;max-height:calc(100vh - 125px);display:none;flex-direction:column;overflow:hidden;border:1px solid #dbe5f2;border-radius:18px;background:#fff;box-shadow:0 18px 60px rgba(15,35,65,.22);color:#1f344d}
+      .panel{position:fixed;right:22px;bottom:100px;z-index:2147483000;width:370px;max-width:calc(100vw - 28px);height:540px;max-height:calc(100vh - 125px);display:none;flex-direction:column;overflow:hidden;border:1px solid #dbe5f2;border-radius:20px;background:#fff;box-shadow:0 20px 64px rgba(15,35,65,.24);color:#1f344d}
       .panel.open{display:flex}
-      .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;background:#2563eb;color:#fff}
-      .brand{font-size:15px;font-weight:800;letter-spacing:-.2px}.tagline{margin-top:4px;font-size:11px;color:rgba(255,255,255,.8)}
-      .close{width:30px;height:30px;border:0;border-radius:8px;background:rgba(255,255,255,.13);color:#fff;font-size:20px;cursor:pointer}
+      .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;background:linear-gradient(135deg,#245fbd 0%,#173f85 100%);color:#fff}
+      .support-identity{display:flex;align-items:center;gap:11px;min-width:0}
+      .support-avatar{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+      .support-avatar svg{width:29px;height:29px;fill:none;stroke:#fff;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+      .support-heading{min-width:0}
+      .brand{font-size:14px;font-weight:800;letter-spacing:-.2px;line-height:1.35}.tagline{margin-top:4px;font-size:11px;color:rgba(255,255,255,.82);line-height:1.35}
+      .close{width:32px;height:32px;flex:0 0 32px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.13);color:#fff;font-size:20px;cursor:pointer;transition:background .15s ease}
+      .close:hover{background:rgba(255,255,255,.22)}
       .body{display:flex;flex:1;min-height:0;flex-direction:column;background:#f7f9fc}
-      .status{padding:9px 14px;border-bottom:1px solid #e9eef5;color:#74859b;font-size:11px}
+      .status{padding:11px 15px;border-bottom:1px solid #e9eef5;background:#fbfcfe;color:#74859b;font-size:11px;line-height:1.45}
       .messages{display:flex;flex:1;flex-direction:column;gap:10px;overflow:auto;padding:14px}
-      .message{max-width:86%;padding:10px 12px;border:1px solid #e4eaf2;border-radius:12px;background:#fff;color:#253b55;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-      .message.customer{align-self:flex-end;border-color:#d4e3ff;background:#edf4ff}
+      .message{max-width:86%;padding:11px 13px;border:1px solid #e4eaf2;border-radius:14px 14px 14px 5px;background:#fff;color:#253b55;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 5px rgba(23,43,77,.035)}
+      .message.customer{align-self:flex-end;border-color:#c9dcff;border-radius:14px 14px 5px 14px;background:#eaf2ff}
       .meta{margin-bottom:4px;color:#71839a;font-size:10px;font-weight:750}
       .time{margin-top:5px;color:#9aa8b8;font-size:9px;text-align:right}
       .empty{margin:auto;padding:24px;color:#8392a5;text-align:center;font-size:12px;line-height:1.6}
-      .form{display:flex;flex-direction:column;gap:10px;padding:15px;background:#fff;border-top:1px solid #e8edf4}
+      .form{display:flex;flex-direction:column;gap:10px;padding:15px;background:#fff;border-top:1px solid #e8edf4;box-shadow:0 -4px 12px rgba(24,47,78,.025)}
       .field{width:100%;min-height:42px;padding:10px 12px;border:1px solid #dce5ef;border-radius:9px;background:#fff;color:#20364f;font:13px Arial,sans-serif;outline:none}
       .field:focus{border-color:#8ab1ff;box-shadow:0 0 0 3px rgba(37,99,235,.09)}
       textarea.field{min-height:82px;resize:vertical;line-height:1.5}
-      .send{min-height:42px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
+      .send{min-height:43px;border:0;border-radius:10px;background:linear-gradient(135deg,#3478ed,#1d4fae);color:#fff;font-size:12px;font-weight:750;letter-spacing:.1px;cursor:pointer;box-shadow:0 4px 10px rgba(37,99,235,.15);transition:filter .15s ease,transform .15s ease}
+      .send:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px)}
       .send:disabled{opacity:.55;cursor:not-allowed}
       .hint{color:#8998aa;font-size:10px;line-height:1.5}
       .closed{padding:12px 14px;background:#fff8e8;color:#8a5b10;font-size:11px;line-height:1.5}
@@ -49,14 +57,36 @@
       .panel[dir="rtl"] .field{direction:rtl;text-align:right}
       .panel[dir="rtl"] .meta,.panel[dir="rtl"] .time{direction:rtl;text-align:left}
       .panel[dir="rtl"] .close{margin-inline-start:0;margin-inline-end:auto}
-      @media(max-width:480px){.launcher{right:16px;bottom:16px;width:56px;height:56px}.panel{right:10px;bottom:82px;width:calc(100vw - 20px);height:min(570px,calc(100vh - 100px));max-height:calc(100vh - 100px)}}
+      @media(max-width:480px){.launcher{right:16px;bottom:16px;width:58px;height:58px}.panel{right:10px;bottom:88px;width:calc(100vw - 20px);height:min(590px,calc(100vh - 106px));max-height:calc(100vh - 106px)}.head{padding:15px 15px}.support-avatar{width:42px;height:42px;flex-basis:42px}.brand{font-size:13px}}
     </style>
     <button class="launcher" type="button" aria-label="Open Customer Support" aria-expanded="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"></path><path d="M8 10h8M8 14h5"></path></svg>
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M6.5 17v-2a9.5 9.5 0 0 1 19 0v2" />
+        <rect x="5" y="16" width="5" height="8" rx="2.3" />
+        <rect x="22" y="16" width="5" height="8" rx="2.3" />
+        <path d="M24.5 23.5c-.8 3-3.2 4.5-7.2 4.5h-1.8" />
+        <circle cx="13.5" cy="10.5" r="3.2" />
+        <path d="M8.5 25.5c.6-3 2.4-4.6 5-5.1 1.3-.3 2.7-.3 4 0" />
+      </svg>
       <span class="notification-badge" hidden aria-hidden="true"></span>
     </button>
     <section class="panel" aria-label="CM Mall Customer Support" aria-live="polite" dir="ltr">
-      <header class="head"><div><div class="brand">CM Mall Customer Support</div><div class="tagline">How can we help you today?</div></div><button class="close" type="button" aria-label="Close chat">×</button></header>
+      <header class="head">
+        <div class="support-identity">
+          <div class="support-avatar" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path d="M6.5 17v-2a9.5 9.5 0 0 1 19 0v2" />
+              <rect x="5" y="16" width="5" height="8" rx="2.3" />
+              <rect x="22" y="16" width="5" height="8" rx="2.3" />
+              <circle cx="13.5" cy="10.5" r="3.2" />
+              <path d="M8.5 26c.6-3.3 2.8-5.2 6.5-5.5h2c3.7.3 5.9 2.2 6.5 5.5" />
+              <path d="M24.5 23.5c-.8 2.5-2.5 3.5-5 3.5" />
+            </svg>
+          </div>
+          <div class="support-heading"><div class="brand">CM Mall Customer Support</div><div class="tagline">How can we help you today?</div></div>
+        </div>
+        <button class="close" type="button" aria-label="Close chat">×</button>
+      </header>
       <div class="body"><div class="status" role="status">Send us a message and our support team will reply here.</div><div class="messages"><div class="empty">Start a conversation with our support team.</div></div><form class="form"></form></div>
     </section>`;
   var launcher = shadow.querySelector(".launcher");
