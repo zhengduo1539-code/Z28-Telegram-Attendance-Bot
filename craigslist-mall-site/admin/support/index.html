@@ -273,6 +273,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   .top-actions .theme-toggle{display:inline-flex}
 }
 
+
+/* Refresh control: clear icon, compact progress feedback */
+.refresh-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:94px;min-height:37px;padding:9px 13px;border:1px solid #d6e2f2;border-radius:10px;background:linear-gradient(180deg,#fff,#f4f8ff);color:#31547f;font-size:11px;font-weight:780;letter-spacing:.08px;box-shadow:0 2px 5px rgba(27,55,94,.045)}
+.refresh-button:hover:not(:disabled){border-color:#9eb8e7;background:linear-gradient(180deg,#f6f9ff,#e8f0ff);color:#214fb6;box-shadow:0 7px 16px rgba(36,91,214,.14);transform:translateY(-2px)}
+.refresh-button:active:not(:disabled){transform:translateY(0) scale(.985)}
+.refresh-button:disabled{opacity:.78;cursor:wait;box-shadow:none}
+.refresh-icon{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.refresh-button:hover:not(:disabled) .refresh-icon{transform:rotate(-22deg)}
+.refresh-button.is-loading .refresh-icon{animation:cm-refresh-spin .85s linear infinite}
+.refresh-button.is-loading{border-color:#b9cbed;background:#edf4ff;color:#2455bc}
+@keyframes cm-refresh-spin{to{transform:rotate(360deg)}}
+:root[data-theme="dark"] .refresh-button{border-color:#405675;background:linear-gradient(180deg,#20324b,#18283d);color:#d3e2fb}
+:root[data-theme="dark"] .refresh-button:hover:not(:disabled){border-color:#6b8fc6;background:linear-gradient(180deg,#2a4263,#213754);color:#fff;box-shadow:0 7px 16px rgba(0,0,0,.25)}
+:root[data-theme="dark"] .refresh-button.is-loading{border-color:#5875a0;background:#253956;color:#e3edff}
+@media(max-width:800px){.refresh-button{min-width:88px;min-height:36px;gap:7px;padding:8px 10px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.refresh-button.is-loading .refresh-icon{animation:none}}
+
 </style>
 </head>
 <body>
@@ -289,7 +306,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <main class="app hidden" id="dashboard">
   <header class="topbar">
     <div class="topbrand"><div class="mark">CM</div><div><h1>Customer Support</h1><p>CM Mall · Admin Dashboard</p></div></div>
-    <div class="top-actions"><span class="muted" id="connection">Secure session</span><button class="quiet theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button><button class="quiet" id="refresh">Refresh</button><button class="quiet" id="logout">Sign out</button></div>
+    <div class="top-actions"><span class="muted" id="connection">Secure session</span><button class="quiet theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button><button class="quiet refresh-button" id="refresh" type="button" aria-label="Refresh conversations" title="Refresh conversations" aria-busy="false"><svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2"/></svg><span id="refresh-label">Refresh</span></button><button class="quiet" id="logout">Sign out</button></div>
   </header>
   <div class="stats">
     <div class="stat"><span>All conversations</span><strong id="stat-all">—</strong></div>
