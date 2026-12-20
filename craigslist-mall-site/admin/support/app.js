@@ -6,7 +6,7 @@ var loginView=document.getElementById("login-view"),dashboard=document.getElemen
 var loginForm=document.getElementById("login-form"),password=document.getElementById("password"),loginButton=document.getElementById("login-button"),loginNotice=document.getElementById("login-notice");
 var refreshButton=document.getElementById("refresh"),refreshLabel=document.getElementById("refresh-label"),refreshBusy=false;
 var notice=document.getElementById("app-notice"),list=document.getElementById("list"),messages=document.getElementById("messages");
-var customer=document.getElementById("customer"),customerMeta=document.getElementById("customer-meta"),reply=document.getElementById("reply"),replyForm=document.getElementById("reply-form"),send=document.getElementById("send"),toggle=document.getElementById("toggle-status"),deleteButton=document.getElementById("delete-conversation"),mobileBack=document.getElementById("mobile-back");
+var customer=document.getElementById("customer"),customerMeta=document.getElementById("customer-meta"),reply=document.getElementById("reply"),replyForm=document.getElementById("reply-form"),send=document.getElementById("send"),deleteButton=document.getElementById("delete-conversation"),mobileBack=document.getElementById("mobile-back");
 var deleteModal=document.getElementById("delete-confirm-modal"),deleteCustomerName=document.getElementById("delete-customer-name"),deleteCancel=document.getElementById("delete-cancel"),deleteConfirm=document.getElementById("delete-confirm");
 var token=sessionStorage.getItem(KEY)||"",activeId="",activeStatus="open",filter="open",conversations=[],messagePoll=null,listPoll=null;
 var deleteTargetId="",deletePending=false,deleteReturnFocus=null;
@@ -89,13 +89,11 @@ function openConversationMenu(id,trigger,focusFirst){
   menuConversationId=id;
   menuTrigger=trigger;
   var pinAction=menu.querySelector('[data-action="pin"]');
-  var statusAction=menu.querySelector('[data-action="status"]');
-  var pinned=isPinned(id);
+    var pinned=isPinned(id);
   pinAction.textContent=pinned?"Unpin conversation":(pinnedIds.length>=5?"Pin limit reached (5/5)":"Pin conversation");
   pinAction.disabled=!pinned&&pinnedIds.length>=5;
   pinAction.setAttribute("aria-disabled",String(pinAction.disabled));
   pinAction.title=pinAction.disabled?"Unpin a conversation to free a pin slot.":"";
-  statusAction.textContent=selected.status==="open"?"Close conversation":"Reopen conversation";
   menu.classList.remove("hidden");
   var rect=trigger.getBoundingClientRect();
   var menuWidth=menu.offsetWidth,menuHeight=menu.offsetHeight;
@@ -120,16 +118,6 @@ function togglePinnedConversation(id){
   savePinnedIds();
   renderList();
 }
-function updateConversationStatus(id){
-  var selected=conversations.find(function(c){return c.id===id;});
-  if(!selected)return;
-  var next=selected.status==="open"?"closed":"open";
-  return api("/admin/conversations/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({status:next})})
-    .then(function(){
-      if(activeId===id)return openConversation(id,true).then(loadList);
-      return loadList();
-    }).catch(handleError);
-}
 menu.addEventListener("click",function(e){
   var actionButton=e.target.closest("button[data-action]");
   if(!actionButton||actionButton.disabled||!menuConversationId)return;
@@ -140,7 +128,6 @@ menu.addEventListener("click",function(e){
   var trigger=menuTrigger;
   closeConversationMenu(false);
   if(action==="pin")togglePinnedConversation(id);
-  else if(action==="status")updateConversationStatus(id);
   else if(action==="delete")showDeleteConfirmation(id,trigger);
 });
 document.addEventListener("click",function(e){
@@ -235,12 +222,11 @@ function renderList(){
 }
 function loadList(){return api("/admin/conversations?status="+encodeURIComponent(filter)).then(function(d){conversations=d.conversations||[];renderList();document.getElementById("connection").textContent="Secure session";return api("/admin/conversations?status=all&limit=100");}).then(function(d){var all=d.conversations||[];if(all.length<100){var validIds=all.map(function(c){return c.id;});var cleaned=pinnedIds.filter(function(id){return validIds.indexOf(id)!==-1;});if(cleaned.length!==pinnedIds.length){pinnedIds=cleaned;savePinnedIds();renderList();}}document.getElementById("stat-all").textContent=all.length;document.getElementById("stat-open").textContent=all.filter(function(c){return c.status==="open";}).length;document.getElementById("stat-closed").textContent=all.filter(function(c){return c.status==="closed";}).length;hideNotice(notice);}).catch(handleError);}
 function renderMessages(items){messages.innerHTML="";if(!items.length){messages.innerHTML='<div class="blank">No messages in this conversation yet.</div>';return;}items.forEach(function(m){var bubble=document.createElement("div");bubble.className="bubble"+(m.senderType==="admin"?" admin":"");var sender=document.createElement("div");sender.className="sender";sender.textContent=m.senderName;var body=document.createElement("div");body.className="body";body.textContent=m.body;var time=document.createElement("div");time.className="time";time.textContent=formatTime(m.createdAt);bubble.append(sender,body,time);messages.appendChild(bubble);});messages.scrollTop=messages.scrollHeight;}
-function openConversation(id,silent){activeId=id;return api("/admin/conversations/"+encodeURIComponent(id)+"/messages").then(function(d){dashboard.classList.add("conversation-open");activeStatus=d.conversation.status;customer.textContent=d.conversation.customerName;var hasFirstMessage=!!d.conversation.firstMessageAt;var languageNames={en:"English",es:"Español",fr:"Français",am:"Amharic",om:"Afaan Oromoo",ar:"العربية"};var customerLanguage=languageNames[d.conversation.customerLanguage]||"English";var accountUsername=d.conversation.customerUsername||"Not provided";customerMeta.textContent="Platform username: "+accountUsername+" · Language: "+customerLanguage+" · "+activeStatus.toUpperCase()+(hasFirstMessage?"":" · Waiting for first message");renderMessages(d.messages||[]);var canReply=activeStatus==="open"&&hasFirstMessage;reply.disabled=!canReply;send.disabled=!canReply;reply.placeholder=canReply?"Write a reply…":"Waiting for the customer's first message…";toggle.classList.remove("hidden");toggle.textContent=activeStatus==="open"?"Close conversation":"Reopen conversation";deleteButton.classList.remove("hidden");if(!silent){renderList();hideNotice(notice);}}).catch(handleError);}
+function openConversation(id,silent){activeId=id;return api("/admin/conversations/"+encodeURIComponent(id)+"/messages").then(function(d){dashboard.classList.add("conversation-open");activeStatus=d.conversation.status;customer.textContent=d.conversation.customerName;var hasFirstMessage=!!d.conversation.firstMessageAt;var languageNames={en:"English",es:"Español",fr:"Français",am:"Amharic",om:"Afaan Oromoo",ar:"العربية"};var customerLanguage=languageNames[d.conversation.customerLanguage]||"English";var accountUsername=d.conversation.customerUsername||"Not provided";customerMeta.textContent="Platform username: "+accountUsername+" · Language: "+customerLanguage+" · "+activeStatus.toUpperCase()+(hasFirstMessage?"":" · Waiting for first message");renderMessages(d.messages||[]);var canReply=activeStatus==="open"&&hasFirstMessage;reply.disabled=!canReply;send.disabled=!canReply;reply.placeholder=canReply?"Write a reply…":"Waiting for the customer's first message…";deleteButton.classList.remove("hidden");if(!silent){renderList();hideNotice(notice);}}).catch(handleError);}
 replyForm.addEventListener("submit",function(e){e.preventDefault();var text=reply.value.trim();if(!text||!activeId||activeStatus!=="open")return;send.disabled=true;api("/admin/conversations/"+encodeURIComponent(activeId)+"/messages",{method:"POST",body:JSON.stringify({message:text})}).then(function(){reply.value="";return openConversation(activeId);}).catch(handleError).finally(function(){send.disabled=activeStatus!=="open";});});
 reply.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!send.disabled&&reply.value.trim())replyForm.requestSubmit(send);}});
 mobileBack.addEventListener("click",function(){var previousId=activeId;clearSelection();var items=list.querySelectorAll(".item-main");for(var i=0;i<items.length;i++){if(items[i].getAttribute("data-conversation-id")===previousId){items[i].focus();return;}}if(items[0])items[0].focus();});
-toggle.addEventListener("click",function(){if(!activeId)return;toggle.disabled=true;var next=activeStatus==="open"?"closed":"open";api("/admin/conversations/"+encodeURIComponent(activeId),{method:"PATCH",body:JSON.stringify({status:next})}).then(function(){return openConversation(activeId);}).then(loadList).catch(handleError).finally(function(){toggle.disabled=false;});});
-function clearSelection(){activeId="";activeStatus="open";dashboard.classList.remove("conversation-open");customer.textContent="Select a conversation";customerMeta.textContent="Customer messages will appear here.";messages.innerHTML='<div class="blank">Choose a conversation from the inbox.</div>';reply.value="";reply.disabled=true;send.disabled=true;toggle.classList.add("hidden");deleteButton.classList.add("hidden");renderList();}
+function clearSelection(){activeId="";activeStatus="open";dashboard.classList.remove("conversation-open");customer.textContent="Select a conversation";customerMeta.textContent="Customer messages will appear here.";messages.innerHTML='<div class="blank">Choose a conversation from the inbox.</div>';reply.value="";reply.disabled=true;send.disabled=true;deleteButton.classList.add("hidden");renderList();}
 function showDeleteConfirmation(id,returnFocus){
   id=id||activeId;
   if(!id||deletePending)return;
@@ -286,7 +272,7 @@ deleteConfirm.addEventListener("click",function(){
   deleteConfirm.disabled=true;
   deleteCancel.disabled=true;
   deleteConfirm.textContent="Deleting…";
-  if(deletingActive){deleteButton.disabled=true;toggle.disabled=true;send.disabled=true;}
+  if(deletingActive){deleteButton.disabled=true;send.disabled=true;}
   api("/admin/conversations/"+encodeURIComponent(id),{method:"DELETE"})
     .then(function(result){
       deleteModal.classList.add("hidden");
@@ -311,7 +297,7 @@ deleteConfirm.addEventListener("click",function(){
       deleteConfirm.disabled=false;
       deleteCancel.disabled=false;
       deleteConfirm.textContent="Delete permanently";
-      if(deletingActive){deleteButton.disabled=false;toggle.disabled=false;}
+      if(deletingActive){deleteButton.disabled=false;}
     });
 });
 function handleError(err){if(err.status===401||err.status===403){leave();showNotice(loginNotice,"Your admin session has expired. Please sign in again.",true);return;}showNotice(notice,err.message,true);}
