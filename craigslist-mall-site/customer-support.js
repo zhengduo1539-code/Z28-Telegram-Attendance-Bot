@@ -107,6 +107,7 @@
     messagesNode.scrollTop = messagesNode.scrollHeight;
   }
   function showStartForm() {
+    formNode.dataset.mode = "start";
     formNode.innerHTML = '<input class="field" name="name" maxlength="80" placeholder="Your name" autocomplete="name" required><input class="field" name="email" maxlength="254" type="email" placeholder="Email address (optional)" autocomplete="email"><textarea class="field" name="message" maxlength="2000" placeholder="How can we help you?" required></textarea><button class="send" type="submit">Start Chat</button><div class="hint">Your message will be sent securely to the CM Mall support team.</div>';
     formNode.onsubmit = function (event) {
       event.preventDefault();
@@ -129,6 +130,7 @@
     };
   }
   function showReplyForm() {
+    formNode.dataset.mode = "reply";
     formNode.innerHTML = '<textarea class="field" name="message" maxlength="2000" placeholder="Write your message…" required></textarea><button class="send" type="submit">Send Message</button>';
     formNode.onsubmit = function (event) {
       event.preventDefault();
@@ -150,6 +152,7 @@
     };
   }
   function showClosedForm() {
+    formNode.dataset.mode = "closed";
     formNode.innerHTML = '<div class="closed">This conversation has been closed by our support team.</div><button class="send" type="button">Start a New Conversation</button>';
     formNode.querySelector("button").addEventListener("click", function () {
       resetConversation();
@@ -172,10 +175,10 @@
       renderMessages(data.messages || []);
       if (data.conversation.status === "closed") {
         setStatus("This conversation is closed.");
-        showClosedForm();
+        if (formNode.dataset.mode !== "closed") showClosedForm();
       } else {
         setStatus("You are connected to CM Mall Customer Support.");
-        if (formNode.querySelector('[name="name"]')) showReplyForm();
+        if (formNode.dataset.mode !== "reply") showReplyForm();
       }
     }).catch(function (error) {
       setStatus(error.message);
