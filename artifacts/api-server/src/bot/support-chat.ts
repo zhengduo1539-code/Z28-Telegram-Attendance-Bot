@@ -15,6 +15,8 @@ type SupportConversation = {
   _id: ObjectId;
   visitorTokenHash: string;
   customerName: string;
+  customerUsername?: string;
+  customerLanguage?: string;
   customerEmail?: string;
   status: SupportStatus;
   lastMessagePreview: string;
@@ -204,6 +206,8 @@ function serializeConversation(conversation: SupportConversation) {
   return {
     id: conversation._id.toHexString(),
     customerName: conversation.customerName,
+    customerUsername: conversation.customerUsername || null,
+    customerLanguage: conversation.customerLanguage || "en",
     customerEmail: conversation.customerEmail || null,
     status: conversation.status,
     lastMessagePreview: conversation.lastMessagePreview,
@@ -278,12 +282,19 @@ supportChatRouter.post("/admin/login", async (req, res) => {
 supportChatRouter.post("/conversations", async (req, res) => {
   if (!rateLimit(req, res, "create", 8, 10 * 60 * 1000)) return;
   const customerName = cleanText(req.body?.name, 80);
+  const customerUsername = cleanText(req.body?.username, 80);
+  const requestedLanguage = cleanText(req.body?.language, 8).toLowerCase();
+  const customerLanguage = ["en", "es", "fr", "am", "om", "ar"].includes(requestedLanguage) ? requestedLanguage : "en";
   // Email remains accepted only for older website versions; the current customer
   // interface no longer asks for or sends an email address.
   const customerEmail = cleanText(req.body?.email, 254);
   const body = cleanText(req.body?.message, 2000);
   if (!customerName) {
-    res.status(400).json({ error: "Please enter your name." });
+    res.status(400).json({ error: "Please enter your full name." });
+    return;
+  }
+  if (!customerUsername) {
+    res.status(400).json({ error: "Please enter your platform account username." });
     return;
   }
   if (customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
@@ -300,6 +311,8 @@ supportChatRouter.post("/conversations", async (req, res) => {
     _id: conversationId,
     visitorTokenHash: hashToken(visitorToken),
     customerName,
+    customerUsername,
+    customerLanguage,
     ...(customerEmail ? { customerEmail } : {}),
     status: "open",
     lastMessagePreview: body ? body.slice(0, 160) : "Waiting for the customer's first message",
@@ -351,6 +364,10 @@ supportChatRouter.post("/conversations/:id/messages", async (req, res) => {
   const visitor = await getVisitorConversation(req, res);
   if (!visitor) return;
   const body = cleanText(req.body?.message, 2000);
+  const requestedLanguage = cleanText(req.body?.language, 8).toLowerCase();
+  const customerLanguage = ["en", "es", "fr", "am", "om", "ar"].includes(requestedLanguage)
+    ? requestedLanguage
+    : visitor.conversation.customerLanguage || "en";
   if (!body) {
     res.status(400).json({ error: "Please enter a message." });
     return;
@@ -379,6 +396,7 @@ supportChatRouter.post("/conversations/:id/messages", async (req, res) => {
       updatedAt: now,
       firstMessageAt: visitor.conversation.firstMessageAt || now,
       expiresAt,
+      customerLanguage,
     },
     $unset: { draftExpiresAt: "" },
     $inc: { unreadForAdmin: 1 },
