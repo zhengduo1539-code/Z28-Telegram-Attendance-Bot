@@ -138,7 +138,15 @@
   }
   function showReplyForm() {
     formNode.dataset.mode = "reply";
-    formNode.innerHTML = '<textarea class="field" name="message" maxlength="2000" placeholder="Write your message…" required></textarea><button class="send" type="submit">Send Message</button>';
+    formNode.innerHTML = '<textarea class="field" name="message" maxlength="2000" placeholder="Write your message…" required></textarea><button class="send" type="submit">Send Message</button><div class="hint">Press Enter to send · Shift + Enter for a new line. Press Esc to close chat.</div>';
+    var messageInput = formNode.querySelector('[name="message"]');
+    messageInput.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+      event.preventDefault();
+      if (busy || !messageInput.value.trim()) return;
+      if (typeof formNode.requestSubmit === "function") formNode.requestSubmit();
+      else formNode.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
     formNode.onsubmit = function (event) {
       event.preventDefault();
       if (busy || !session) return;
@@ -217,6 +225,13 @@
     else openPanel();
   });
   closeButton.addEventListener("click", closePanel);
+  shadow.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && panel.classList.contains("open")) {
+      event.preventDefault();
+      closePanel();
+      launcher.focus();
+    }
+  });
   if (session) {
     setStatus("Welcome back. Loading your conversation…");
     showReplyForm();
