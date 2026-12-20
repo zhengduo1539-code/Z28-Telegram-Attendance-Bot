@@ -361,7 +361,7 @@ supportChatRouter.post("/conversations", async (req, res) => {
 });
 
 supportChatRouter.post("/conversations/:id/presence", async (req, res) => {
-  if (!rateLimit(req, res, "customer-presence", 20, 60 * 1000)) return;
+  if (!rateLimit(req, res, "customer-presence", 600, 60 * 1000)) return;
   const visitor = await getVisitorConversation(req, res);
   if (!visitor) return;
   const token = req.header(visitorHeader)?.trim() || "";
