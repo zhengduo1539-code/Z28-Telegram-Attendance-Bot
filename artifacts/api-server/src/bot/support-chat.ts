@@ -869,8 +869,8 @@ supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
   const threads = await Promise.all(agents.map(async (agent) => {
     const threadId = String(agent.adminId);
     const latest = await teamMessages.find({ threadId }).sort({ createdAt: -1 }).limit(1).next();
-    const unread = await teamMessages.countDocuments(auth.user.role === "owner"
-      ? { threadId, senderRole: "admin", readByOwner: false }
+    const unread = await teamMessages.countDocuments(auth.user.role !== "agent"
+      ? { threadId, senderRole: { $in: ["admin", "agent"] }, readByOwner: false }
       : { threadId, senderRole: "owner", readByAgent: false });
     const agentPresence = presenceByAdmin.get(agent.adminId);
     const agentOnline = !!agentPresence;
@@ -889,8 +889,8 @@ supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
       agentTyping,
       ownerOnline,
       ownerTyping,
-      peerOnline: auth.user.role === "owner" ? agentOnline : ownerOnline,
-      peerTyping: auth.user.role === "owner" ? agentTyping : ownerTyping,
+      peerOnline: auth.user.role !== "agent" ? agentOnline : ownerOnline,
+      peerTyping: auth.user.role !== "agent" ? agentTyping : ownerTyping,
     };
   }));
   res.setHeader("Cache-Control", "no-store");
