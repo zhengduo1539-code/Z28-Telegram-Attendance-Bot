@@ -946,9 +946,8 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   if(!ownerInboxPage||!ownerAgentPage||!ownerAdminPage)throw new Error("Owner dashboard page containers are missing.");
   var ownerAdminGrid=ownerAdminPage.querySelector(".support-admin-page-grid");
   if(!ownerAdminGrid)throw new Error("Owner administrator page container is missing.");
-  if(adminModal&&adminModal.parentNode!==ownerAdminGrid)ownerAdminGrid.appendChild(adminModal);
-  if(adminAccountsModal&&adminAccountsModal.parentNode!==ownerAdminGrid)ownerAdminGrid.appendChild(adminAccountsModal);
-  if(teamChatOverlay&&teamChatOverlay.parentNode!==ownerAgentPage)ownerAgentPage.appendChild(teamChatOverlay);
+  // Owner-only management and internal messaging are rendered by owner-dashboard.js.
+  // Keep the legacy Agent-to-Owner overlay detached from the Owner page container.
   var ownerAgentNavButton=ownerNav.querySelector('[data-owner-page="agent-messages"]');
   var ownerAgentNavBadge=document.getElementById("support-owner-agent-unread");
   var ownerCurrentPage="inbox";
@@ -969,8 +968,8 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     ownerInboxPage.classList.toggle("hidden",page!=="inbox");
     ownerAgentPage.classList.toggle("hidden",page!=="agent-messages");
     ownerAdminPage.classList.toggle("hidden",page!=="manage-admins");
-    teamChatOverlay.classList.toggle("hidden",page!=="agent-messages");
-    teamChatOverlay.classList.add("owner-team-chat-page");
+    teamChatOverlay.classList.add("hidden");
+    teamChatOverlay.classList.remove("owner-team-chat-page");
     ownerNav.querySelectorAll("[data-owner-page]").forEach(function(button){
       var active=button.getAttribute("data-owner-page")===page;
       button.classList.toggle("active",active);
@@ -984,14 +983,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     if(page==="agent-messages"&&teamSelectedAgentId===null)teamLoadThreads(false);
     if(page==="manage-admins")loadAdminAccounts();
   }
-  ownerNav.addEventListener("click",function(e){
-    var button=e.target.closest("[data-owner-page]");
-    if(!button||!currentAdminUser||currentAdminUser.role!=="owner")return;
-    var page=button.getAttribute("data-owner-page");
-    if(page==="agent-messages")teamOpen();
-    else if(page==="manage-admins")openAdminManager();
-    else navigateOwnerPage("inbox");
-  });
+  // Owner page navigation is handled by the independent static-page controller.
   var ownerAdminBackButton=document.getElementById("support-owner-admin-back");
   if(ownerAdminBackButton)ownerAdminBackButton.addEventListener("click",function(){navigateOwnerPage("inbox");});
   window.addEventListener("popstate",function(){
@@ -1134,7 +1126,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     teamThreadRequestBusy=true;
     return api("/admin/team-chat/threads").then(function(d){
       teamThreads=d.threads||[];
-      if(currentAdminUser.role==="admin")teamSelectedAgentId=teamThreads.length?teamThreads[0].agentId:null;
+      if(currentAdminUser.role!=="owner")teamSelectedAgentId=teamThreads.length?teamThreads[0].agentId:null;
       else if(currentAdminUser.role==="owner"&&teamSelectedAgentId!==null&&!teamThreads.some(function(t){return Number(t.agentId)===Number(teamSelectedAgentId);}))teamSelectedAgentId=null;
       teamSetUnread(teamThreads);
       teamRenderThreads();
