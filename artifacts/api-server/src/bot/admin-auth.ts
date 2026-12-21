@@ -3,7 +3,7 @@ import type { Request } from "express";
 
 const MAX_INIT_DATA_AGE_MS = 10 * 60 * 1000;
 const FUTURE_CLOCK_SKEW_MS = 60 * 1000;
-const ADMIN_SESSION_TTL_MS = 30 * 60 * 1000;
+const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
 export type TelegramWebAppUser = {
   id: number;
