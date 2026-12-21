@@ -840,6 +840,13 @@
     }
   }
 
+  // Keep page-aware polling in sync with programmatic navigation initiated by app.js.
+  document.addEventListener("support-owner-page-state-sync", function (event) {
+    var page = event && event.detail ? event.detail.page : "";
+    if (["dashboard", "inbox", "agent-messages", "manage-admins"].indexOf(page) < 0) return;
+    currentPage = page;
+  });
+
   function applyRole(user) {
     var nextUser = user && user.role ? user : null;
     var identityChanged = !nextUser || !currentUser || nextUser.username !== currentUser.username;
