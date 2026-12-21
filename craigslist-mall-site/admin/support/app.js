@@ -610,9 +610,31 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   document.getElementById("extra-activity-close").addEventListener("click",function(){modal.classList.add("hidden");});modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.add("hidden");});
   var baseLoadList=loadList,initialInboxLoaded=false,lastUnread={};
   loadList=function(){var previous={};conversations.forEach(function(c){previous[c.id]=Number(c.unreadForAdmin||0);});return baseLoadList().then(function(){var next={};conversations.forEach(function(c){var count=Number(c.unreadForAdmin||0);next[c.id]=count;if(initialInboxLoaded&&count>Number(previous[c.id]||0)){var message=c.customerName+" sent a new message.";showToast(message);if("Notification" in window&&Notification.permission==="granted"&&document.hidden){new Notification("CM Mall Customer Support",{body:message});}}});lastUnread=next;initialInboxLoaded=true;});};
-  if("Notification" in window&&Notification.permission==="default"){/* Permission is requested only after the admin opts in. */}
-  var notifyButton=document.createElement("button");notifyButton.type="button";notifyButton.className="quiet";notifyButton.textContent="Enable notifications";notifyButton.title="Allow desktop notifications for new customer messages";topActions.insertBefore(notifyButton,activityButton);
-  notifyButton.addEventListener("click",function(){if(!("Notification" in window)){showToast("Desktop notifications are not supported in this browser.");return;}Notification.requestPermission().then(function(p){notifyButton.textContent=p==="granted"?"Notifications enabled":"Notifications unavailable";showToast(p==="granted"?"Desktop notifications enabled.":"Notification permission was not granted.");});});
+  var notifyButton=document.createElement("button");notifyButton.type="button";notifyButton.className="quiet notification-button";notifyButton.innerHTML='<svg class="notification-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg><span class="notification-label">Enable alerts</span>';notifyButton.title="Enable desktop alerts for new customer messages";topActions.insertBefore(notifyButton,activityButton);
+  var notifyLabel=notifyButton.querySelector(".notification-label");
+  function updateNotificationButton(permission){
+    var supported="Notification" in window;
+    if(!supported){notifyLabel.textContent="Unavailable";notifyButton.disabled=true;notifyButton.title="Desktop notifications are not supported in this browser.";notifyButton.setAttribute("aria-label","Desktop notifications unavailable");notifyButton.setAttribute("aria-pressed","false");notifyButton.classList.remove("is-enabled","is-blocked");return;}
+    notifyButton.disabled=false;
+    notifyButton.classList.toggle("is-enabled",permission==="granted");
+    notifyButton.classList.toggle("is-blocked",permission==="denied");
+    notifyButton.setAttribute("aria-pressed",permission==="granted"?"true":"false");
+    if(permission==="granted"){notifyLabel.textContent="Alerts on";notifyButton.title="Desktop notifications are enabled for new customer messages.";notifyButton.setAttribute("aria-label","Desktop notifications enabled");}
+    else if(permission==="denied"){notifyLabel.textContent="Blocked";notifyButton.title="Notifications are blocked by your browser. Allow them in this site's settings.";notifyButton.setAttribute("aria-label","Desktop notifications blocked by browser");}
+    else{notifyLabel.textContent="Enable alerts";notifyButton.title="Enable desktop alerts for new customer messages.";notifyButton.setAttribute("aria-label","Enable desktop notifications");}
+  }
+  updateNotificationButton("Notification" in window?Notification.permission:"unsupported");
+  notifyButton.addEventListener("click",function(){
+    if(!("Notification" in window)){showToast("Desktop notifications are not supported in this browser.");return;}
+    if(Notification.permission==="granted"){updateNotificationButton("granted");showToast("Desktop notifications are already enabled.");return;}
+    if(Notification.permission==="denied"){updateNotificationButton("denied");showToast("Notifications are blocked in your browser settings. Allow notifications for this site, then reload the dashboard.");return;}
+    notifyButton.disabled=true;
+    Notification.requestPermission().then(function(permission){
+      updateNotificationButton(permission);
+      showToast(permission==="granted"?"Desktop notifications enabled.": "Notification permission was not granted.");
+    }).catch(function(){updateNotificationButton(Notification.permission);showToast("Unable to update notification permission. Please check your browser settings.");});
+  });
+  window.addEventListener("focus",function(){if("Notification" in window)updateNotificationButton(Notification.permission);});
   if(typeof renderList==="function"){var baseRenderList=renderList;renderList=function(){baseRenderList();renderAssignment();};}
 })();
 
