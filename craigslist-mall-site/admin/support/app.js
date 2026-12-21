@@ -947,6 +947,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       if(!selectedExists){
         teamSelectedAgentId=null;
         teamMessagesNode.innerHTML='<div class="team-chat-empty">Select an Agent to view messages.</div>';
+        teamSetPeerStatus({online:false,typing:false});
         teamInput.disabled=true;teamSend.disabled=true;
       }
     }).catch(function(e){teamStatusNode.textContent=e.message;})
@@ -965,6 +966,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
           subtitle.textContent="Private conversation with Agent "+(index+1)+" · "+d.agent.displayName;
         }else subtitle.textContent="Private conversation with Owner";
       }
+      teamSetPeerStatus(d.peerStatus);
       teamRenderMessages(d.messages||[]);
       teamSend.disabled=false;
       return api("/admin/team-chat/threads").then(function(next){
@@ -983,16 +985,22 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     teamLoadThreads(true).then(function(){if(teamSelectedAgentId)teamInput.focus();});
   }
   function teamClose(){
+    teamStopTyping();
     teamChatOverlay.classList.add("hidden");
     teamChatButton.focus();
   }
   teamChatButton.addEventListener("click",teamOpen);
+  document.getElementById("logout").addEventListener("click",function(){teamStopTyping();teamPostPresence(false);if(teamPresenceTimer){clearInterval(teamPresenceTimer);teamPresenceTimer=null;}},{capture:true});
+  document.addEventListener("visibilitychange",function(){if(!currentAdminUser)return;if(document.hidden){teamStopTyping();teamPostPresence(false);}else teamPostPresence(true);});
   document.getElementById("team-chat-close").addEventListener("click",teamClose);
   teamChatOverlay.addEventListener("click",function(e){if(e.target===teamChatOverlay)teamClose();});
+  teamInput.addEventListener("input",function(){if(teamInput.value.trim())teamStartTyping();else teamStopTyping();});
+  teamInput.addEventListener("blur",teamStopTyping);
   teamForm.addEventListener("submit",function(e){
     e.preventDefault();
     var body=teamInput.value.trim();
     if(!body||!teamSelectedAgentId||teamBusy)return;
+    teamStopTyping();
     teamBusy=true;teamSend.disabled=true;teamStatusNode.textContent="Sending…";
     api("/admin/team-chat/messages",{method:"POST",body:JSON.stringify({agentId:teamSelectedAgentId,message:body})})
       .then(function(){teamInput.value="";teamStatusNode.textContent="Message sent.";return teamLoadMessages().then(function(){teamInput.focus();});})
@@ -1021,6 +1029,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   // the selected conversation.
   document.addEventListener("support-admin-authenticated",function(){
     teamChatLabel.textContent=currentAdminUser&&currentAdminUser.role==="owner"?"Agent Messages":"Contact to Owner";
+    teamStartPresence();
     teamLoadThreads(false);
     if(!teamPoll){
       teamPoll=setInterval(function(){
