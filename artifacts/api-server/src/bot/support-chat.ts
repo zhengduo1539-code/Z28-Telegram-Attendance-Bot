@@ -56,7 +56,8 @@ type SupportActivity = {
   customerName?: string;
   details?: string;
   createdAt: Date;
-};\ntype SupportMessage = {
+};
+type SupportMessage = {
   _id: ObjectId;
   conversationId: ObjectId;
   senderType: "customer" | "admin";
@@ -164,7 +165,9 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   const db = await databasePromise;
   const conversations = db.collection<SupportConversation>(CONVERSATIONS);
   const messages = db.collection<SupportMessage>(MESSAGES);
-  const presence = db.collection<SupportPresence>(PRESENCE);\n  const notes = db.collection<SupportInternalNote>(INTERNAL_NOTES);\n  const activities = db.collection<SupportActivity>(ACTIVITIES);
+  const presence = db.collection<SupportPresence>(PRESENCE);
+  const notes = db.collection<SupportInternalNote>(INTERNAL_NOTES);
+  const activities = db.collection<SupportActivity>(ACTIVITIES);
   if (!indexesPromise) {
     indexesPromise = (async () => {
       await migrateLegacySupportExpiry(conversations, messages);
@@ -175,8 +178,10 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         messages.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_conversation_created" }),
         messages.createIndex({ expiresAt: 1 }, { name: "cm_support_message_expiry", expireAfterSeconds: 0 }),
         presence.createIndex({ sessionKey: 1 }, { name: "cm_support_presence_session", unique: true }),
-        presence.createIndex({ expiresAt: 1 }, { name: "cm_support_presence_expiry", expireAfterSeconds: 0 }),\n        notes.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_notes_conversation_created" }),
-        notes.createIndex({ expiresAt: 1 }, { name: "cm_support_notes_expiry", expireAfterSeconds: 0 }),\n        activities.createIndex({ createdAt: -1 }, { name: "cm_support_activity_created" }),
+        presence.createIndex({ expiresAt: 1 }, { name: "cm_support_presence_expiry", expireAfterSeconds: 0 }),
+        notes.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_notes_conversation_created" }),
+        notes.createIndex({ expiresAt: 1 }, { name: "cm_support_notes_expiry", expireAfterSeconds: 0 }),
+        activities.createIndex({ createdAt: -1 }, { name: "cm_support_activity_created" }),
       ]);
     })().catch((error: unknown) => {
       indexesPromise = undefined;
@@ -257,7 +262,9 @@ function serializeConversation(conversation: SupportConversation) {
     updatedAt: conversation.updatedAt.toISOString(),
     firstMessageAt: conversation.firstMessageAt ? conversation.firstMessageAt.toISOString() : null,
     unreadForAdmin: conversation.unreadForAdmin,
-    unreadForCustomer: conversation.unreadForCustomer,\n    assignedAdminId: conversation.assignedAdminId ?? null,\n    assignedAdminName: conversation.assignedAdminName || null,
+    unreadForCustomer: conversation.unreadForCustomer,
+    assignedAdminId: conversation.assignedAdminId ?? null,
+    assignedAdminName: conversation.assignedAdminName || null,
   };
 }
 
