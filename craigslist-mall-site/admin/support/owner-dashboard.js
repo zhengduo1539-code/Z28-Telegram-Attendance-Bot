@@ -525,23 +525,21 @@
   });
 
   function ownerAgentEscapeHandler(event){
-    if(event.key!=="Escape"||event.isComposing)return;
-    if(currentPage==="manage-admins"){
-      var visibleModal=adminPage.querySelector(".owner-admin-modal:not(.hidden)");
-      if(visibleModal){event.preventDefault();closeAdminModal(visibleModal);return;}
-      if(activeRowId!==null){
+    var phase=event.detail&&event.detail.phase;
+    if(phase==="overlay"){
+      if(currentPage==="manage-admins"&&activeRowId!==null){
         var inlineEditor=adminPage.querySelector(".owner-admin-inline");
         var inlineButtons=inlineEditor?inlineEditor.querySelectorAll("button"):[];
         for(var inlineIndex=0;inlineIndex<inlineButtons.length;inlineIndex++){
           if(inlineButtons[inlineIndex].textContent.trim()==="Cancel"){event.preventDefault();inlineButtons[inlineIndex].click();return;}
         }
       }
+      if(currentPage==="agent-messages"&&!composePanel.classList.contains("hidden")){event.preventDefault();composePanel.classList.add("hidden");agentNewButton.focus();return;}
     }
-    if(currentPage==="agent-messages"&&!composePanel.classList.contains("hidden")){event.preventDefault();composePanel.classList.add("hidden");agentNewButton.focus();return;}
-    if(currentPage==="agent-messages"&&selectedAgentId!==null){event.preventDefault();clearAgentSelection(true);}
+    if(phase==="thread"&&currentPage==="agent-messages"&&selectedAgentId!==null){event.preventDefault();clearAgentSelection(true);}
   }
-  window.addEventListener("keydown",ownerAgentEscapeHandler,true);
-  window.addEventListener("pagehide",function(){window.removeEventListener("keydown",ownerAgentEscapeHandler,true);});
+  document.addEventListener("cm-support-dashboard-escape",ownerAgentEscapeHandler);
+  window.addEventListener("pagehide",function(){document.removeEventListener("cm-support-dashboard-escape",ownerAgentEscapeHandler);});
 
   var adminForm = document.getElementById("owner-admin-form");
   var adminTableBody = document.getElementById("owner-admin-table-body");
