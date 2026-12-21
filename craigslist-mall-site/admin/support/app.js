@@ -102,53 +102,53 @@ if(onlineFilterButton)onlineFilterButton.addEventListener("click",function(){
   onlineOnly=!onlineOnly;updateQuickFilter(onlineFilterButton,onlineOnly);updateKpiHighlight();renderList();
 });
 if(languageFilterSelect)languageFilterSelect.addEventListener("change",function(){
-
- function updateKpiHighlight(){
-   var selected="";
-   if(languageFilter==="all"&&!unreadOnly&&!onlineOnly){
-     if(filter==="all")selected="all";
-     else if(filter==="open")selected="open";
-     else if(filter==="closed")selected="closed";
-   }else if(filter==="all"&&languageFilter==="all"&&unreadOnly&&!onlineOnly)selected="unread";
-   else if(filter==="all"&&languageFilter==="all"&&onlineOnly&&!unreadOnly)selected="online";
-   document.querySelectorAll("[data-kpi-filter]").forEach(function(card){
-     var active=card.getAttribute("data-kpi-filter")===selected;
-     card.classList.toggle("is-selected",active);
-     card.setAttribute("aria-pressed",String(active));
-   });
- }
- function syncInboxFilterControls(){
-   document.querySelectorAll("[data-filter]").forEach(function(button){
-     var selected=button.getAttribute("data-filter")===filter;
-     button.classList.toggle("active",selected);
-     button.setAttribute("aria-pressed",String(selected));
-   });
-   updateQuickFilter(unreadFilterButton,unreadOnly);
-   updateQuickFilter(onlineFilterButton,onlineOnly);
-   if(languageFilterSelect)languageFilterSelect.value=languageFilter;
-   updateKpiHighlight();
- }
- document.querySelectorAll("[data-kpi-filter]").forEach(function(card){
-   card.addEventListener("click",function(){
-     var key=card.getAttribute("data-kpi-filter");
-     if(key==="unread"||key==="online"){
-       filter="all";
-       unreadOnly=key==="unread";
-       onlineOnly=key==="online";
-     }else{
-       filter=key==="closed"?"closed":(key==="open"?"open":"all");
-       unreadOnly=false;
-       onlineOnly=false;
-     }
-     languageFilter="all";
-     syncInboxFilterControls();
-     loadList();
-   });
- });
- syncInboxFilterControls();
-
-  languageFilter=languageFilterSelect.value||"all";updateKpiHighlight();renderList();
+  languageFilter=languageFilterSelect.value||"all";
+  updateKpiHighlight();
+  renderList();
 });
+function updateKpiHighlight(){
+  var selected="";
+  if(languageFilter==="all"&&!unreadOnly&&!onlineOnly){
+    if(filter==="all")selected="all";
+    else if(filter==="open")selected="open";
+    else if(filter==="closed")selected="closed";
+  }else if(filter==="all"&&languageFilter==="all"&&unreadOnly&&!onlineOnly)selected="unread";
+  else if(filter==="all"&&languageFilter==="all"&&onlineOnly&&!unreadOnly)selected="online";
+  document.querySelectorAll("[data-kpi-filter]").forEach(function(card){
+    var active=card.getAttribute("data-kpi-filter")===selected;
+    card.classList.toggle("is-selected",active);
+    card.setAttribute("aria-pressed",String(active));
+  });
+}
+function syncInboxFilterControls(){
+  document.querySelectorAll("[data-filter]").forEach(function(button){
+    var selected=button.getAttribute("data-filter")===filter;
+    button.classList.toggle("active",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  });
+  updateQuickFilter(unreadFilterButton,unreadOnly);
+  updateQuickFilter(onlineFilterButton,onlineOnly);
+  if(languageFilterSelect)languageFilterSelect.value=languageFilter;
+  updateKpiHighlight();
+}
+document.querySelectorAll("[data-kpi-filter]").forEach(function(card){
+  card.addEventListener("click",function(){
+    var key=card.getAttribute("data-kpi-filter");
+    if(key==="unread"||key==="online"){
+      filter="all";
+      unreadOnly=key==="unread";
+      onlineOnly=key==="online";
+    }else{
+      filter=key==="closed"?"closed":(key==="open"?"open":"all");
+      unreadOnly=false;
+      onlineOnly=false;
+    }
+    languageFilter="all";
+    syncInboxFilterControls();
+    loadList();
+  });
+});
+syncInboxFilterControls();
 function savePinnedIds(){try{localStorage.setItem(PIN_KEY,JSON.stringify(pinnedIds));}catch(_){}}
 function isPinned(id){return pinnedIds.indexOf(id)!==-1;}
 function closeConversationMenu(restoreFocus){
