@@ -968,17 +968,37 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
 </section>
 <main class="app hidden" id="dashboard">
   <header class="topbar">
-    <div class="topbrand"><div class="mark">CM</div><div><h1>Customer Support</h1><p>CM Mall · Admin Dashboard</p></div></div>
+    <div class="topbrand"><div class="mark">CM</div><div><h1>CM Mall</h1><p>Admin Dashboard · Support Operations</p></div></div>
     <div class="top-actions"><span class="muted" id="connection">Secure session</span><button class="quiet theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button><button class="quiet refresh-button" id="refresh" type="button" aria-label="Refresh conversations" title="Refresh conversations" aria-busy="false"><svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2"/></svg><span id="refresh-label">Refresh</span></button><button class="quiet" id="logout">Sign out</button></div>
   </header>
   <div id="support-owner-shell" class="support-owner-shell hidden">
     <nav id="support-owner-nav" class="support-owner-nav" aria-label="Owner dashboard pages">
       <div class="support-owner-nav-heading">WORKSPACE</div>
-      <button type="button" class="support-owner-nav-item active" data-owner-page="inbox" aria-current="page">Customer Inbox</button>
-      <button type="button" class="support-owner-nav-item" data-owner-page="agent-messages">Agent Messages<span class="support-owner-nav-badge" id="support-owner-agent-unread" hidden></span></button>
-      <button type="button" class="support-owner-nav-item" data-owner-page="manage-admins">Manage admins</button>
+      <button type="button" class="support-owner-nav-item active" data-owner-page="dashboard" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg><span>Dashboard</span></button>
+      <button type="button" class="support-owner-nav-item" data-owner-page="inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 13h5"></path></svg><span>Customer Inbox</span></button>
+      <button type="button" class="support-owner-nav-item" data-owner-page="agent-messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"></path><path d="M8 9h8M8 13h5"></path></svg><span>Agent Messages</span><span class="support-owner-nav-badge" id="support-owner-agent-unread" hidden></span></button>
+      <button type="button" class="support-owner-nav-item" data-owner-page="manage-admins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0M17 8h4M19 6v4M17 16h4"></path></svg><span>Manage admins</span></button>
     </nav>
     <div id="support-owner-page-deck" class="support-owner-page-deck">
+      <section id="support-owner-dashboard-page" class="support-owner-page">
+        <div class="owner-overview-header"><div><span class="owner-overview-eyebrow">WORKSPACE OVERVIEW</span><h2>Dashboard</h2><p>Monitor customer support activity from one place.</p></div><span class="owner-overview-updated" id="owner-overview-updated">Waiting for data…</span></div>
+        <section class="owner-overview-kpis" aria-label="Support performance summary">
+          <article class="owner-overview-kpi"><span class="owner-overview-kpi-label">Conversations</span><strong id="overview-stat-all">—</strong><small>Total received</small></article>
+          <article class="owner-overview-kpi"><span class="owner-overview-kpi-label">Unread</span><strong id="overview-stat-unread">—</strong><small>Awaiting a reply</small></article>
+          <article class="owner-overview-kpi"><span class="owner-overview-kpi-label">Open</span><strong id="overview-stat-open">—</strong><small>In progress</small></article>
+          <article class="owner-overview-kpi"><span class="owner-overview-kpi-label">Online</span><strong id="overview-stat-online">—</strong><small>Customers online</small></article>
+          <article class="owner-overview-kpi"><span class="owner-overview-kpi-label">Closed</span><strong id="overview-stat-closed">—</strong><small>Resolved conversations</small></article>
+        </section>
+        <div class="owner-overview-grid">
+          <section class="owner-overview-card owner-overview-activity"><div class="owner-overview-card-heading"><div><h3>Recent conversations</h3><p>Latest customer activity</p></div><button type="button" class="owner-overview-link" data-overview-page="inbox">View inbox</button></div><div class="owner-overview-activity-list" id="overview-recent-activity"><div class="owner-overview-empty">Loading recent conversations…</div></div></section>
+          <section class="owner-overview-card owner-overview-actions"><div class="owner-overview-card-heading"><div><h3>Quick actions</h3><p>Go directly to a workspace</p></div></div>
+            <button type="button" class="owner-overview-action" data-overview-page="inbox"><span class="owner-overview-action-icon">01</span><span><strong>Open Customer Inbox</strong><small>Review and respond to customers</small></span><span class="owner-overview-arrow">→</span></button>
+            <button type="button" class="owner-overview-action" data-overview-page="agent-messages"><span class="owner-overview-action-icon">02</span><span><strong>Agent Messages</strong><small>Coordinate with support agents</small></span><span class="owner-overview-arrow">→</span></button>
+            <button type="button" class="owner-overview-action" data-overview-page="manage-admins"><span class="owner-overview-action-icon">03</span><span><strong>Manage admins</strong><small>Manage support account access</small></span><span class="owner-overview-arrow">→</span></button>
+            <div class="owner-overview-security"><span class="owner-overview-security-dot"></span><span><strong>Secure admin session</strong><small>Dashboard access is protected by your active session.</small></span></div>
+          </section>
+        </div>
+      </section>
       <section id="support-owner-inbox-page" class="support-owner-page">
   <section class="stats" aria-label="Support overview">
     <button type="button" class="stat stat-all" data-kpi-filter="all" aria-label="Show all conversations" aria-pressed="false" title="Total conversations">
@@ -1072,6 +1092,6 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
     </div>
   </div>
 </main>
-<script src="app.js?v=cm-red-black-ui-20261222-3" defer></script>
-<script src="owner-dashboard.js?v=cm-red-black-ui-20261222-3" defer></script>
+<script src="app.js?v=cm-dashboard-a-crimson-20261222-1" defer></script>
+<script src="owner-dashboard.js?v=cm-dashboard-a-crimson-20261222-1" defer></script>
 </body></html>
