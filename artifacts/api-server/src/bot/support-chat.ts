@@ -98,12 +98,26 @@ type SupportMessage = {
   expiresAt: Date;
 };
 
+type SupportTeamMessage = {
+  _id: ObjectId;
+  agentId: number;
+  threadId: string;
+  senderId: number;
+  senderRole: SupportAdminRole;
+  senderName: string;
+  body: string;
+  createdAt: Date;
+  readByOwner: boolean;
+  readByAgent: boolean;
+};
+
 const CONVERSATIONS = "cm_support_conversations";
 const CUSTOMERS = "cm_support_customers";
 const MESSAGES = "cm_support_messages";
 const PRESENCE = "cm_support_presence";
 const ACTIVITIES = "cm_support_admin_activity";
 const ADMIN_ACCOUNTS = "cm_support_admin_accounts";
+const TEAM_MESSAGES = "cm_support_team_messages";
 const SUPPORT_ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const PRESENCE_TTL_MS = 45 * 1000;
 const SUPPORT_TTL_MS = 24 * 60 * 60 * 1000;
@@ -345,7 +359,7 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
   }
 }
 
-async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity>; adminAccounts: Collection<SupportAdminAccount> }> {
+async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity>; adminAccounts: Collection<SupportAdminAccount>; teamMessages: Collection<SupportTeamMessage> }> {
   const context = getAdminApiContext();
   const uri = context?.config.mongodbUri;
   if (!uri) throw new Error("Customer Support is not configured because MONGODB_URI is unavailable.");
@@ -373,6 +387,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   const presence = db.collection<SupportPresence>(PRESENCE);
   const activities = db.collection<SupportActivity>(ACTIVITIES);
   const adminAccounts = db.collection<SupportAdminAccount>(ADMIN_ACCOUNTS);
+  const teamMessages = db.collection<SupportTeamMessage>(TEAM_MESSAGES);
   if (!indexesPromise) {
     indexesPromise = (async () => {
       await migrateLegacySupportExpiry(conversations, messages, activities);
@@ -396,6 +411,8 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         adminAccounts.createIndex({ usernameNormalized: 1 }, { name: "cm_support_admin_username_unique", unique: true }),
         adminAccounts.createIndex({ adminId: 1 }, { name: "cm_support_admin_id_unique", unique: true }),
         adminAccounts.createIndex({ role: 1, active: 1, lastAssignedAt: 1, createdAt: 1 }, { name: "cm_support_admin_round_robin" }),
+        teamMessages.createIndex({ threadId: 1, createdAt: 1 }, { name: "cm_support_team_thread_created" }),
+        teamMessages.createIndex({ agentId: 1, readByOwner: 1, readByAgent: 1 }, { name: "cm_support_team_unread" }),
       ]);
     })().catch((error: unknown) => {
       indexesPromise = undefined;
@@ -403,7 +420,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
     });
   }
   await indexesPromise;
-  return { conversations, customers, messages, presence, activities, adminAccounts };
+  return { conversations, customers, messages, presence, activities, adminAccounts, teamMessages };
 }
 
 function hashToken(token: string): string {
@@ -774,6 +791,98 @@ supportChatRouter.get("/admin/me", async (req, res) => {
   if (!auth) return;
   res.setHeader("Cache-Control", "no-store");
   res.json({ user: { username: auth.account.username, displayName: auth.account.displayName, role: auth.account.role } });
+});
+
+supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
+  const auth = await requireSupportAdmin(req, res);
+  if (!auth) return;
+  const { adminAccounts, teamMessages } = await getCollections();
+  const agents = auth.user.role === "owner"
+    ? await adminAccounts.find({ role: "admin" }).sort({ displayName: 1 }).toArray()
+    : [auth.account];
+  const threads = await Promise.all(agents.map(async (agent) => {
+    const threadId = String(agent.adminId);
+    const latest = await teamMessages.find({ threadId }).sort({ createdAt: -1 }).limit(1).next();
+    const unread = await teamMessages.countDocuments(auth.user.role === "owner"
+      ? { threadId, senderRole: "admin", readByOwner: false }
+      : { threadId, senderRole: "owner", readByAgent: false });
+    return {
+      agentId: agent.adminId,
+      displayName: agent.displayName,
+      username: agent.username,
+      active: agent.active,
+      latestMessage: latest?.body || "",
+      latestAt: latest?.createdAt.toISOString() || null,
+      unread,
+    };
+  }));
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ threads });
+});
+
+supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
+  const auth = await requireSupportAdmin(req, res);
+  if (!auth) return;
+  const requestedId = Number(req.query.agentId);
+  const agentId = auth.user.role === "owner" ? requestedId : auth.user.id;
+  if (!Number.isSafeInteger(agentId) || agentId <= 0) {
+    res.status(400).json({ error: "Choose a valid Agent conversation." });
+    return;
+  }
+  const { adminAccounts, teamMessages } = await getCollections();
+  const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin" });
+  if (!agent) { res.status(404).json({ error: "Agent account not found." }); return; }
+  const threadId = String(agentId);
+  const filter = { threadId };
+  const items = await teamMessages.find(filter).sort({ createdAt: 1 }).limit(300).toArray();
+  if (auth.user.role === "owner") {
+    await teamMessages.updateMany({ threadId, senderRole: "admin", readByOwner: false }, { $set: { readByOwner: true } });
+  } else {
+    await teamMessages.updateMany({ threadId, senderRole: "owner", readByAgent: false }, { $set: { readByAgent: true } });
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    agent: { id: agent.adminId, displayName: agent.displayName, username: agent.username },
+    messages: items.map((item) => ({
+      id: item._id.toHexString(), senderId: item.senderId, senderRole: item.senderRole,
+      senderName: item.senderName, body: item.body, createdAt: item.createdAt.toISOString(),
+      read: auth.user.role === "owner" ? item.readByOwner : item.readByAgent,
+    })),
+  });
+});
+
+supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
+  const auth = await requireSupportAdmin(req, res);
+  if (!auth) return;
+  const body = cleanText(req.body?.message, 3000);
+  const requestedId = Number(req.body?.agentId);
+  const agentId = auth.user.role === "owner" ? requestedId : auth.user.id;
+  if (!body || body.length > 3000 || !Number.isSafeInteger(agentId) || agentId <= 0) {
+    res.status(400).json({ error: "Enter a message and choose a valid Agent." });
+    return;
+  }
+  const { adminAccounts, teamMessages } = await getCollections();
+  const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin" });
+  if (!agent) { res.status(404).json({ error: "Agent account not found." }); return; }
+  const now = new Date();
+  const message: SupportTeamMessage = {
+    _id: new ObjectId(),
+    agentId,
+    threadId: String(agentId),
+    senderId: auth.user.id,
+    senderRole: auth.user.role,
+    senderName: auth.user.first_name,
+    body,
+    createdAt: now,
+    readByOwner: auth.user.role === "owner",
+    readByAgent: auth.user.role === "admin",
+  };
+  await teamMessages.insertOne(message);
+  res.setHeader("Cache-Control", "no-store");
+  res.status(201).json({ message: {
+    id: message._id.toHexString(), senderId: message.senderId, senderRole: message.senderRole,
+    senderName: message.senderName, body: message.body, createdAt: now.toISOString(), read: true,
+  } });
 });
 
 supportChatRouter.post("/conversations", async (req, res) => {
