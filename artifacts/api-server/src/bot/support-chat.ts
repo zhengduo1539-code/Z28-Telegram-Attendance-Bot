@@ -45,6 +45,7 @@ type SupportCustomer = {
     username: string;
     changedAt: Date;
   }>;
+  identityKeyLinked?: boolean;
   createdAt: Date;
   updatedAt: Date;
   lastSeenAt: Date;
@@ -217,6 +218,42 @@ function validId(value: string): ObjectId | undefined {
   return ObjectId.isValid(value) ? new ObjectId(value) : undefined;
 }
 
+async function ensureLegacyConversationCustomerId(
+  customers: Collection<SupportCustomer>,
+  conversations: Collection<SupportConversation>,
+  conversation: SupportConversation,
+): Promise<void> {
+  if (conversation.customerId) return;
+  const now = new Date();
+  // A deterministic, conversation-scoped placeholder avoids losing the ID
+  // until the customer's updated widget supplies its persistent browser key.
+  const customerKeyHash = hashToken("cm-support-legacy:" + conversation._id.toHexString());
+  await customers.updateOne(
+    { customerKeyHash },
+    {
+      $setOnInsert: {
+        _id: new ObjectId(),
+        customerKeyHash,
+        customerName: conversation.customerName,
+        customerUsername: conversation.customerUsername || "",
+        identityHistory: [],
+        identityKeyLinked: false,
+        createdAt: now,
+        updatedAt: now,
+        lastSeenAt: now,
+      },
+    },
+    { upsert: true },
+  );
+  const profile = await customers.findOne({ customerKeyHash });
+  if (!profile) return;
+  await conversations.updateOne(
+    { _id: conversation._id, customerId: { $exists: false } },
+    { $set: { customerId: profile._id } },
+  );
+  conversation.customerId = profile._id;
+}
+
 function cleanText(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
@@ -308,12 +345,37 @@ async function getVisitorConversation(req: Request, res: Response) {
     res.status(410).json({ error: "This chat session has expired. Please start a new chat." });
     return undefined;
   }
-  // Link legacy conversations to a persistent browser identity once. Existing
-  // customer records are never overwritten by an older conversation snapshot.
-  const customerKey = req.header(customerKeyHeader)?.trim() || "";
-  if (!conversation.customerId && CUSTOMER_KEY_PATTERN.test(customerKey)) {
-    const customerKeyHash = hashToken(customerKey.toLowerCase());
+  // Link the browser key to this customer. A legacy placeholder ID is
+  // promoted in place so the customer keeps the same visible ID after refresh.
+  const suppliedCustomerKey = req.header(customerKeyHeader)?.trim() || "";
+  if (CUSTOMER_KEY_PATTERN.test(suppliedCustomerKey)) {
+    const customerKeyHash = hashToken(suppliedCustomerKey.toLowerCase());
     let profile = await customers.findOne({ customerKeyHash });
+    if (!profile && conversation.customerId) {
+      const legacyProfile = await customers.findOne({
+        _id: conversation.customerId,
+        identityKeyLinked: false,
+      });
+      if (legacyProfile) {
+        try {
+          await customers.updateOne(
+            { _id: legacyProfile._id, identityKeyLinked: false },
+            {
+              $set: {
+                customerKeyHash,
+                identityKeyLinked: true,
+                updatedAt: new Date(),
+                lastSeenAt: new Date(),
+              },
+            },
+          );
+          profile = await customers.findOne({ _id: legacyProfile._id });
+        } catch (error: unknown) {
+          if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === 11000)) throw error;
+          profile = await customers.findOne({ customerKeyHash });
+        }
+      }
+    }
     if (!profile) {
       const now = new Date();
       const candidate: SupportCustomer = {
@@ -322,6 +384,7 @@ async function getVisitorConversation(req: Request, res: Response) {
         customerName: conversation.customerName,
         customerUsername: conversation.customerUsername || "",
         identityHistory: [],
+        identityKeyLinked: true,
         createdAt: now,
         updatedAt: now,
         lastSeenAt: now,
@@ -334,13 +397,14 @@ async function getVisitorConversation(req: Request, res: Response) {
         profile = await customers.findOne({ customerKeyHash });
       }
     }
-    if (profile) {
-      await conversations.updateOne(
-        { _id: id, customerId: { $exists: false } },
-        { $set: { customerId: profile._id } },
-      );
+    if (profile && !profile._id.equals(conversation.customerId || new ObjectId())) {
+      await conversations.updateOne({ _id: id }, { $set: { customerId: profile._id } });
+      conversation.customerId = profile._id;
+    } else if (profile) {
       conversation.customerId = profile._id;
     }
+  } else {
+    await ensureLegacyConversationCustomerId(customers, conversations, conversation);
   }
   return { conversations, customers, messages, conversation };
 }
@@ -413,6 +477,7 @@ supportChatRouter.post("/conversations", async (req, res) => {
       customerName,
       customerUsername,
       identityHistory: [],
+      identityKeyLinked: true,
       createdAt: now,
       updatedAt: now,
       lastSeenAt: now,
@@ -613,7 +678,7 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
   const status = statusValue === "open" || statusValue === "closed" ? statusValue : undefined;
   const limitValue = Number(req.query.limit);
   const limit = Number.isInteger(limitValue) && limitValue > 0 ? Math.min(limitValue, 100) : 50;
-  const { conversations, presence } = await getCollections();
+  const { conversations, customers, presence } = await getCollections();
   const now = new Date();
   const filter = {
     ...(status ? { status } : {}),
@@ -623,6 +688,7 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
     ],
   };
   const items = await conversations.find(filter).sort({ updatedAt: -1 }).limit(limit).toArray();
+  await Promise.all(items.map((item) => ensureLegacyConversationCustomerId(customers, conversations, item)));
   const activeCustomerPresence = items.length
     ? await presence.find({
         presenceType: "customer",
