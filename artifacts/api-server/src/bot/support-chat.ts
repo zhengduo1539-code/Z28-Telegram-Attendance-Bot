@@ -1,16 +1,29 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { MongoClient, ObjectId, type Collection, type Db } from "mongodb";
 import { Router, type Request, type Response } from "express";
 import { getAdminApiContext } from "./admin-runtime";
-import {
-  createAdminSession,
-  getAdminSession,
-  getTelegramInitData,
-  isConfiguredAdmin,
-  validateTelegramInitData,
-} from "./admin-auth";
-
 type SupportStatus = "open" | "closed";
+type SupportAdminRole = "owner" | "admin";
+type SupportAdminAccount = {
+  _id: ObjectId;
+  adminId: number;
+  username: string;
+  usernameNormalized: string;
+  displayName: string;
+  passwordHash: string;
+  role: SupportAdminRole;
+  active: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  lastAssignedAt?: Date;
+};
+type SupportAdminUser = {
+  id: number;
+  username: string;
+  first_name: string;
+  role: SupportAdminRole;
+  accountId: string;
+};
 type SupportConversation = {
   _id: ObjectId;
   visitorTokenHash: string;
@@ -88,6 +101,8 @@ const CUSTOMERS = "cm_support_customers";
 const MESSAGES = "cm_support_messages";
 const PRESENCE = "cm_support_presence";
 const ACTIVITIES = "cm_support_admin_activity";
+const ADMIN_ACCOUNTS = "cm_support_admin_accounts";
+const SUPPORT_ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const PRESENCE_TTL_MS = 45 * 1000;
 const SUPPORT_TTL_MS = 24 * 60 * 60 * 1000;
 const ACTIVITY_TTL_MS = 90 * 24 * 60 * 60 * 1000;
@@ -279,6 +294,25 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
         },
       },
     },
+    {
+      name: ADMIN_ACCOUNTS,
+      schema: {
+        bsonType: "object",
+        required: ["adminId", "username", "usernameNormalized", "displayName", "passwordHash", "role", "active", "createdAt", "updatedAt"],
+        properties: {
+          adminId: { bsonType: ["int", "long", "double"], minimum: 1 },
+          username: { bsonType: "string", minLength: 3, maxLength: 32 },
+          usernameNormalized: { bsonType: "string", minLength: 3, maxLength: 32 },
+          displayName: { bsonType: "string", minLength: 1, maxLength: 80 },
+          passwordHash: { bsonType: "string", minLength: 40, maxLength: 256 },
+          role: { enum: ["owner", "admin"] },
+          active: { bsonType: "bool" },
+          createdAt: { bsonType: "date" },
+          updatedAt: { bsonType: "date" },
+          lastAssignedAt: { bsonType: "date" },
+        },
+      },
+    },
   ];
 
   for (const item of schemas) {
@@ -307,7 +341,7 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
   }
 }
 
-async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity> }> {
+async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity>; adminAccounts: Collection<SupportAdminAccount> }> {
   const context = getAdminApiContext();
   const uri = context?.config.mongodbUri;
   if (!uri) throw new Error("Customer Support is not configured because MONGODB_URI is unavailable.");
@@ -334,6 +368,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   const messages = db.collection<SupportMessage>(MESSAGES);
   const presence = db.collection<SupportPresence>(PRESENCE);
   const activities = db.collection<SupportActivity>(ACTIVITIES);
+  const adminAccounts = db.collection<SupportAdminAccount>(ADMIN_ACCOUNTS);
   if (!indexesPromise) {
     indexesPromise = (async () => {
       await migrateLegacySupportExpiry(conversations, messages, activities);
@@ -353,6 +388,9 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         presence.createIndex({ presenceType: 1, conversationId: 1, expiresAt: 1 }, { name: "cm_support_presence_conversation_active" }),
         activities.createIndex({ createdAt: -1 }, { name: "cm_support_activity_created" }),
         activities.createIndex({ expiresAt: 1 }, { name: "cm_support_activity_expiry", expireAfterSeconds: 0 }),
+        adminAccounts.createIndex({ usernameNormalized: 1 }, { name: "cm_support_admin_username_unique", unique: true }),
+        adminAccounts.createIndex({ adminId: 1 }, { name: "cm_support_admin_id_unique", unique: true }),
+        adminAccounts.createIndex({ role: 1, active: 1, lastAssignedAt: 1, createdAt: 1 }, { name: "cm_support_admin_round_robin" }),
       ]);
     })().catch((error: unknown) => {
       indexesPromise = undefined;
@@ -360,7 +398,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
     });
   }
   await indexesPromise;
-  return { conversations, customers, messages, presence, activities };
+  return { conversations, customers, messages, presence, activities, adminAccounts };
 }
 
 function hashToken(token: string): string {
@@ -417,31 +455,109 @@ function cleanText(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-function requireSupportAdmin(req: Request, res: Response) {
+function normalizeAdminUsername(value: unknown): string {
+  return cleanText(value, 32).toLowerCase();
+}
+
+function validAdminUsername(value: string): boolean {
+  return /^[a-z0-9][a-z0-9._-]{2,31}$/.test(value);
+}
+
+function hashAdminPassword(password: string): string {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, 64);
+  return "scrypt$" + salt.toString("hex") + "$" + hash.toString("hex");
+}
+
+function verifyAdminPassword(password: string, stored: string): boolean {
+  const parts = stored.split("$");
+  if (parts.length !== 3 || parts[0] !== "scrypt" || !/^[a-f0-9]{32}$/i.test(parts[1]) || !/^[a-f0-9]{128}$/i.test(parts[2])) return false;
+  const expected = Buffer.from(parts[2], "hex");
+  const actual = scryptSync(password, Buffer.from(parts[1], "hex"), 64);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+function createSupportAdminSession(account: SupportAdminAccount, secret: string): string {
+  const payload = Buffer.from(JSON.stringify({
+    v: 1,
+    uid: account.adminId,
+    aid: account._id.toHexString(),
+    exp: Date.now() + SUPPORT_ADMIN_SESSION_TTL_MS,
+    nonce: randomBytes(12).toString("base64url"),
+  }), "utf8").toString("base64url");
+  const signature = createHmac("sha256", secret).update("CM Mall Support Account:" + payload).digest("hex");
+  return payload + "." + signature;
+}
+
+function readSupportAdminSession(token: string, secret: string): { id: number; accountId: string } | undefined {
+  const separator = token.lastIndexOf(".");
+  if (separator <= 0 || separator >= token.length - 1) return undefined;
+  const payload = token.slice(0, separator);
+  const signature = token.slice(separator + 1);
+  if (!/^[a-f0-9]{64}$/i.test(signature)) return undefined;
+  const expected = createHmac("sha256", secret).update("CM Mall Support Account:" + payload).digest();
+  const supplied = Buffer.from(signature, "hex");
+  if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) return undefined;
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      v?: unknown; uid?: unknown; aid?: unknown; exp?: unknown;
+    };
+    if (decoded.v !== 1 || typeof decoded.uid !== "number" || !Number.isSafeInteger(decoded.uid) ||
+        typeof decoded.aid !== "string" || !ObjectId.isValid(decoded.aid) ||
+        typeof decoded.exp !== "number" || decoded.exp <= Date.now()) return undefined;
+    return { id: decoded.uid, accountId: decoded.aid };
+  } catch {
+    return undefined;
+  }
+}
+
+function serializeAdminAccount(account: SupportAdminAccount) {
+  return {
+    id: account.adminId,
+    username: account.username,
+    displayName: account.displayName,
+    role: account.role,
+    active: account.active,
+    createdAt: account.createdAt.toISOString(),
+  };
+}
+
+function hasConversationAccess(conversation: SupportConversation, user: SupportAdminUser): boolean {
+  return user.role === "owner" || conversation.assignedAdminId === user.id;
+}
+
+async function requireSupportAdmin(req: Request, res: Response) {
   const context = getAdminApiContext();
   if (!context?.config.token || !context.config.mongodbUri) {
     res.status(503).json({ error: "Customer Support is temporarily unavailable." });
     return undefined;
   }
   const sessionToken = req.header("x-admin-session")?.trim() || "";
-  const sessionUser = sessionToken ? getAdminSession(sessionToken, context.config.token) : undefined;
-  if (sessionUser && isConfiguredAdmin(sessionUser.id, context.config.botOwnerId, context.config.adminIds)) {
-    // Sliding session: renew the signed admin token whenever an authenticated
-    // dashboard request succeeds. The browser stores the replacement token.
-    res.setHeader("x-admin-session-renewed", createAdminSession(sessionUser, context.config.token));
-    res.setHeader("Access-Control-Expose-Headers", "x-admin-session-renewed");
-    return { context, user: sessionUser };
-  }
-  const validated = validateTelegramInitData(getTelegramInitData(req), context.config.token);
-  if (!validated) {
-    res.status(401).json({ error: "Open Customer Support from the authorized Telegram Admin Panel." });
+  const session = sessionToken ? readSupportAdminSession(sessionToken, context.config.token) : undefined;
+  if (!session) {
+    res.status(401).json({ error: "Your session has expired. Please sign in again." });
     return undefined;
   }
-  if (!isConfiguredAdmin(validated.user.id, context.config.botOwnerId, context.config.adminIds)) {
-    res.status(403).json({ error: "Administrator access required." });
+  const { adminAccounts } = await getCollections();
+  const account = await adminAccounts.findOne({
+    _id: new ObjectId(session.accountId),
+    adminId: session.id,
+    active: true,
+  });
+  if (!account) {
+    res.status(401).json({ error: "This administrator account is disabled or no longer available." });
     return undefined;
   }
-  return { context, user: validated.user };
+  const user: SupportAdminUser = {
+    id: account.adminId,
+    username: account.username,
+    first_name: account.displayName,
+    role: account.role,
+    accountId: account._id.toHexString(),
+  };
+  res.setHeader("x-admin-session-renewed", createSupportAdminSession(account, context.config.token));
+  res.setHeader("Access-Control-Expose-Headers", "x-admin-session-renewed");
+  return { context, user, account };
 }
 
 function serializeMessage(message: SupportMessage) {
@@ -497,7 +613,7 @@ async function getVisitorConversation(req: Request, res: Response) {
     res.status(401).json({ error: "This chat session is invalid. Please start a new chat." });
     return undefined;
   }
-  const { conversations, customers, messages } = await getCollections();
+  const { conversations, customers, messages, adminAccounts } = await getCollections();
   const conversation = await conversations.findOne({ _id: id });
   if (!conversation || !safeHashMatches(conversation.visitorTokenHash, token)) {
     res.status(403).json({ error: "You do not have access to this conversation." });
@@ -582,26 +698,58 @@ supportChatRouter.post("/admin/login", async (req, res) => {
     res.status(503).json({ error: "Customer Support is temporarily unavailable." });
     return;
   }
-  const configuredPassword = process.env.CM_MALL_SUPPORT_ADMIN_PASSWORD || "";
-  if (configuredPassword.length < 8) {
-    res.status(503).json({ error: "Website admin login is not configured. Set CM_MALL_SUPPORT_ADMIN_PASSWORD in the existing Render service." });
+  const { adminAccounts, conversations } = await getCollections();
+  let owner = await adminAccounts.findOne({ role: "owner" });
+  if (!owner) {
+    const bootstrapPassword = process.env.CM_MALL_SUPPORT_ADMIN_PASSWORD || "";
+    if (bootstrapPassword.length < 8) {
+      res.status(503).json({ error: "Owner account setup is unavailable. Check the existing support admin password setting in Render." });
+      return;
+    }
+    const objectId = new ObjectId();
+    const configuredId = context.config.botOwnerId;
+    const adminId = configuredId && Number.isSafeInteger(configuredId) && configuredId > 0
+      ? configuredId
+      : Number.parseInt(objectId.toHexString().slice(0, 12), 16);
+    const username = normalizeAdminUsername(process.env.CM_MALL_SUPPORT_OWNER_USERNAME || "owner");
+    const now = new Date();
+    owner = {
+      _id: objectId,
+      adminId,
+      username: validAdminUsername(username) ? username : "owner",
+      usernameNormalized: validAdminUsername(username) ? username : "owner",
+      displayName: "Owner",
+      passwordHash: hashAdminPassword(bootstrapPassword),
+      role: "owner",
+      active: true,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await adminAccounts.insertOne(owner);
+    // Existing conversations remain available to the Owner after the account migration.
+    await conversations.updateMany({}, { $set: { assignedAdminId: owner.adminId, assignedAdminName: owner.displayName } });
+  }
+  const username = normalizeAdminUsername(req.body?.username);
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  const account = username ? await adminAccounts.findOne({ usernameNormalized: username, active: true }) : null;
+  if (!account || !verifyAdminPassword(password, account.passwordHash)) {
+    res.status(401).json({ error: "Incorrect username or password." });
     return;
   }
-  const suppliedPassword = typeof req.body?.password === "string" ? req.body.password : "";
-  const expected = createHash("sha256").update(configuredPassword, "utf8").digest();
-  const actual = createHash("sha256").update(suppliedPassword, "utf8").digest();
-  if (!suppliedPassword || !timingSafeEqual(expected, actual)) {
-    res.status(401).json({ error: "Incorrect administrator password." });
-    return;
-  }
-  const adminId = context.config.botOwnerId || context.config.adminIds[0];
-  if (!adminId || !isConfiguredAdmin(adminId, context.config.botOwnerId, context.config.adminIds)) {
-    res.status(503).json({ error: "No configured Telegram owner or administrator ID is available." });
-    return;
-  }
-  const session = createAdminSession({ id: adminId, first_name: "CM Mall Admin" }, context.config.token);
+  const session = createSupportAdminSession(account, context.config.token);
   res.setHeader("Cache-Control", "no-store");
-  res.json({ session, expiresInSeconds: 43200 });
+  res.json({
+    session,
+    expiresInSeconds: Math.floor(SUPPORT_ADMIN_SESSION_TTL_MS / 1000),
+    user: { username: account.username, displayName: account.displayName, role: account.role },
+  });
+});
+
+supportChatRouter.get("/admin/me", async (req, res) => {
+  const auth = await requireSupportAdmin(req, res);
+  if (!auth) return;
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ user: { username: auth.account.username, displayName: auth.account.displayName, role: auth.account.role } });
 });
 
 supportChatRouter.post("/conversations", async (req, res) => {
@@ -691,8 +839,11 @@ supportChatRouter.post("/conversations", async (req, res) => {
   const draftExpiresAt = body ? undefined : new Date(now.getTime() + SUPPORT_TTL_MS);
   const visitorToken = randomBytes(32).toString("base64url");
   const conversationId = new ObjectId();
+  const activeAdmins = await adminAccounts.find({ role: "admin", active: true }).sort({ lastAssignedAt: 1, createdAt: 1 }).limit(1).toArray();
+  const assignedAccount = activeAdmins[0] || await adminAccounts.findOne({ role: "owner", active: true });
   const conversation: SupportConversation = {
     _id: conversationId,
+    ...(assignedAccount ? { assignedAdminId: assignedAccount.adminId, assignedAdminName: assignedAccount.displayName } : {}),
     visitorTokenHash: hashToken(visitorToken),
     customerId: customerProfile._id,
     customerIdentityChanged,
@@ -713,6 +864,9 @@ supportChatRouter.post("/conversations", async (req, res) => {
     unreadForCustomer: 0,
   };
   await conversations.insertOne(conversation);
+  if (assignedAccount && assignedAccount.role === "admin") {
+    await adminAccounts.updateOne({ _id: assignedAccount._id }, { $set: { lastAssignedAt: now } });
+  }
   const createdMessages: SupportMessage[] = [];
   if (body && expiresAt) {
     const message: SupportMessage = {
@@ -842,7 +996,7 @@ supportChatRouter.post("/conversations/:id/messages", async (req, res) => {
 });
 
 supportChatRouter.get("/admin/conversations", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const statusValue = typeof req.query.status === "string" ? req.query.status : "open";
   const status = statusValue === "open" || statusValue === "closed" ? statusValue : undefined;
@@ -852,6 +1006,7 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
   const now = new Date();
   const filter = {
     ...(status ? { status } : {}),
+    ...(auth.user.role === "owner" ? {} : { assignedAdminId: auth.user.id }),
     $or: [
       { expiresAt: { $gt: now } },
       { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
@@ -911,7 +1066,7 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
 });
 
 supportChatRouter.get("/admin/conversations/:id/messages", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const id = validId(req.params.id);
   if (!id) {
@@ -928,6 +1083,7 @@ supportChatRouter.get("/admin/conversations/:id/messages", async (req, res) => {
     res.status(404).json({ error: "Conversation not found or expired." });
     return;
   }
+  if (!hasConversationAccess(conversation, auth.user)) { res.status(404).json({ error: "Conversation not found." }); return; }
   const items = await messages.find({ conversationId: id }).sort({ createdAt: 1 }).limit(300).toArray();
   if (req.query.markRead === "1") {
     await conversations.updateOne({ _id: id }, { $set: { unreadForAdmin: 0 } });
@@ -937,7 +1093,7 @@ supportChatRouter.get("/admin/conversations/:id/messages", async (req, res) => {
 });
 
 supportChatRouter.patch("/admin/conversations/:id/read-state", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const id = validId(req.params.id);
   const isRead = req.body?.isRead;
@@ -955,6 +1111,7 @@ supportChatRouter.patch("/admin/conversations/:id/read-state", async (req, res) 
     res.status(404).json({ error: "Conversation not found or expired." });
     return;
   }
+  if (!hasConversationAccess(conversation, auth.user)) { res.status(404).json({ error: "Conversation not found." }); return; }
   const unreadForAdmin = isRead ? 0 : 1;
   await conversations.updateOne({ _id: id }, { $set: { unreadForAdmin } });
   res.setHeader("Cache-Control", "no-store");
@@ -962,7 +1119,7 @@ supportChatRouter.patch("/admin/conversations/:id/read-state", async (req, res) 
 });
 
 supportChatRouter.post("/admin/conversations/:id/messages", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const id = validId(req.params.id);
   const body = cleanText(req.body?.message, 3000);
@@ -980,6 +1137,7 @@ supportChatRouter.post("/admin/conversations/:id/messages", async (req, res) => 
     res.status(404).json({ error: "Conversation not found or expired." });
     return;
   }
+  if (!hasConversationAccess(conversation, auth.user)) { res.status(404).json({ error: "Conversation not found." }); return; }
   if (conversation.status !== "open") {
     res.status(409).json({ error: "Reopen this conversation before replying." });
     return;
@@ -1033,7 +1191,7 @@ async function recordSupportActivity(
 }
 
 supportChatRouter.get("/admin/health", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const started = Date.now();
   try {
@@ -1048,34 +1206,135 @@ supportChatRouter.get("/admin/health", async (req, res) => {
 });
 
 supportChatRouter.get("/admin/admins", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
-  const ids = Array.from(new Set([auth.context.config.botOwnerId, ...auth.context.config.adminIds].filter((id): id is number => typeof id === "number" && id > 0)));
+  const { adminAccounts } = await getCollections();
+  const accounts = auth.user.role === "owner"
+    ? await adminAccounts.find({}).sort({ role: -1, createdAt: 1 }).toArray()
+    : [auth.account];
   res.setHeader("Cache-Control", "no-store");
-  res.json({ admins: ids.map((id) => ({ id, name: id === auth.user.id ? (auth.user.username ? "@" + auth.user.username : auth.user.first_name || "You") : "Admin " + id })) });
+  res.json({ admins: accounts.map((account) => ({
+    id: account.adminId,
+    name: account.displayName,
+    username: account.username,
+    role: account.role,
+    active: account.active,
+  })) });
+});
+
+supportChatRouter.get("/admin/accounts", async (req, res) => {
+  const auth = await requireSupportAdmin(req, res);
+  if (!auth) return;
+  if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
+  const { adminAccounts } = await getCollections();
+  const accounts = await adminAccounts.find({ role: "admin" }).sort({ createdAt: 1 }).toArray();
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ accounts: accounts.map(serializeAdminAccount) });
+});
+
+supportChatRouter.post("/admin/accounts", async (req, res) => {
+  const auth = await requireSupportAdmin(req, res);
+  if (!auth) return;
+  if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
+  const username = normalizeAdminUsername(req.body?.username);
+  const displayName = cleanText(req.body?.displayName, 80);
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  if (!validAdminUsername(username) || !displayName || password.length < 10 || password.length > 128) {
+    res.status(400).json({ error: "Use a 3–32 character username, a display name, and a password of at least 10 characters." });
+    return;
+  }
+  const { adminAccounts, activities } = await getCollections();
+  if (await adminAccounts.findOne({ usernameNormalized: username })) {
+    res.status(409).json({ error: "That username is already in use." });
+    return;
+  }
+  const objectId = new ObjectId();
+  const now = new Date();
+  const account: SupportAdminAccount = {
+    _id: objectId,
+    adminId: Number.parseInt(objectId.toHexString().slice(0, 12), 16),
+    username,
+    usernameNormalized: username,
+    displayName,
+    passwordHash: hashAdminPassword(password),
+    role: "admin",
+    active: true,
+    createdAt: now,
+    updatedAt: now,
+  };
+  try {
+    await adminAccounts.insertOne(account);
+  } catch (error: unknown) {
+    if (typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === 11000) {
+      res.status(409).json({ error: "That username is already in use. Choose another username." });
+      return;
+    }
+    throw error;
+  }
+  await recordSupportActivity(activities, auth.user, "Created admin account", undefined, undefined, username);
+  res.status(201).json({ ok: true, account: serializeAdminAccount(account) });
+});
+
+supportChatRouter.patch("/admin/accounts/:id", async (req, res) => {
+  const auth = await requireSupportAdmin(req, res);
+  if (!auth) return;
+  if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
+  const adminId = Number(req.params.id);
+  if (!Number.isSafeInteger(adminId) || adminId <= 0) { res.status(400).json({ error: "Invalid administrator ID." }); return; }
+  const { adminAccounts, conversations, activities } = await getCollections();
+  const account = await adminAccounts.findOne({ adminId, role: "admin" });
+  if (!account) { res.status(404).json({ error: "Administrator account not found." }); return; }
+  const set: Partial<SupportAdminAccount> = { updatedAt: new Date() };
+  let changed = false;
+  if (Object.prototype.hasOwnProperty.call(req.body || {}, "active")) {
+    if (typeof req.body.active !== "boolean") { res.status(400).json({ error: "Invalid account status." }); return; }
+    set.active = req.body.active;
+    changed = true;
+  }
+  if (Object.prototype.hasOwnProperty.call(req.body || {}, "password")) {
+    const password = typeof req.body.password === "string" ? req.body.password : "";
+    if (password.length < 10 || password.length > 128) { res.status(400).json({ error: "Password must contain at least 10 characters." }); return; }
+    set.passwordHash = hashAdminPassword(password);
+    changed = true;
+  }
+  if (Object.prototype.hasOwnProperty.call(req.body || {}, "displayName")) {
+    const displayName = cleanText(req.body.displayName, 80);
+    if (!displayName) { res.status(400).json({ error: "Enter a display name." }); return; }
+    set.displayName = displayName;
+    changed = true;
+  }
+  if (!changed) { res.status(400).json({ error: "Choose an account change to save." }); return; }
+  await adminAccounts.updateOne({ _id: account._id }, { $set: set });
+  if (typeof set.displayName === "string") {
+    await conversations.updateMany({ assignedAdminId: adminId }, { $set: { assignedAdminName: set.displayName } });
+  }
+  await recordSupportActivity(activities, auth.user, "Updated admin account", undefined, undefined, account.username);
+  const updated = await adminAccounts.findOne({ _id: account._id });
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, account: updated ? serializeAdminAccount(updated) : null });
 });
 
 supportChatRouter.get("/admin/activity", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const { activities } = await getCollections();
   const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 50));
-  const rows = await activities.find({}).sort({ createdAt: -1 }).limit(limit).toArray();
+  const rows = await activities.find(auth.user.role === "owner" ? {} : { adminId: auth.user.id }).sort({ createdAt: -1 }).limit(limit).toArray();
   res.setHeader("Cache-Control", "no-store");
   res.json({ activities: rows.map((item) => ({ id: item._id.toHexString(), adminName: item.adminName, action: item.action, customerName: item.customerName || null, details: item.details || null, createdAt: item.createdAt.toISOString() })) });
 });
 
 supportChatRouter.patch("/admin/conversations/:id/assignment", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
+  if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
   const id = validId(req.params.id);
   const assignedAdminId = req.body?.adminId === null ? null : Number(req.body?.adminId);
   if (!id || (assignedAdminId !== null && (!Number.isSafeInteger(assignedAdminId) || assignedAdminId <= 0))) {
     res.status(400).json({ error: "Choose a valid administrator." }); return;
   }
-  const ids = Array.from(new Set([auth.context.config.botOwnerId, ...auth.context.config.adminIds].filter((value): value is number => typeof value === "number" && value > 0)));
-  if (assignedAdminId !== null && !ids.includes(assignedAdminId)) { res.status(400).json({ error: "That administrator is not configured for this support service." }); return; }
-  const { conversations, activities } = await getCollections();
+  const { adminAccounts, conversations, activities } = await getCollections();
+  if (assignedAdminId !== null && !(await adminAccounts.findOne({ adminId: assignedAdminId, active: true }))) { res.status(400).json({ error: "Choose an active administrator account." }); return; }
   const conversation = await conversations.findOne({ _id: id });
   if (!conversation || isConversationExpired(conversation)) { res.status(404).json({ error: "Conversation not found or expired." }); return; }
   const adminName = assignedAdminId === null ? null : (assignedAdminId === auth.user.id ? (auth.user.username ? "@" + auth.user.username : auth.user.first_name || "You") : "Admin " + assignedAdminId);
@@ -1103,7 +1362,7 @@ function cleanSupportLabels(value: unknown): string[] {
 }
 
 supportChatRouter.patch("/admin/conversations/:id/metadata", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const id = validId(req.params.id);
   const hasPriority = Object.prototype.hasOwnProperty.call(req.body || {}, "priority");
@@ -1119,6 +1378,7 @@ supportChatRouter.patch("/admin/conversations/:id/metadata", async (req, res) =>
     res.status(404).json({ error: "Conversation not found or expired." });
     return;
   }
+  if (!hasConversationAccess(conversation, auth.user)) { res.status(404).json({ error: "Conversation not found." }); return; }
   const set: Partial<SupportConversation> = { updatedAt: new Date() };
   if (hasPriority) set.priority = priority;
   if (hasLabels) set.labels = cleanSupportLabels(req.body.labels);
@@ -1135,7 +1395,7 @@ supportChatRouter.patch("/admin/conversations/:id/metadata", async (req, res) =>
 });
 
 supportChatRouter.get("/admin/follow-ups", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const { conversations } = await getCollections();
   const now = new Date();
@@ -1146,7 +1406,7 @@ supportChatRouter.get("/admin/follow-ups", async (req, res) => {
       { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
     ],
   };
-  const rows = await conversations.find(filter).sort({ followUpAt: 1 }).limit(200).toArray();
+  const rows = await conversations.find(auth.user.role === "owner" ? filter : { $and: [filter, { assignedAdminId: auth.user.id }] }).sort({ followUpAt: 1 }).limit(200).toArray();
   res.setHeader("Cache-Control", "no-store");
   res.json({
     followUps: rows.map((item) => ({
@@ -1162,7 +1422,7 @@ supportChatRouter.get("/admin/follow-ups", async (req, res) => {
 });
 
 supportChatRouter.patch("/admin/conversations/:id/follow-up", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const id = validId(req.params.id);
   const rawAt = req.body?.followUpAt;
@@ -1177,6 +1437,7 @@ supportChatRouter.patch("/admin/conversations/:id/follow-up", async (req, res) =
     res.status(404).json({ error: "Conversation not found or expired." });
     return;
   }
+  if (!hasConversationAccess(conversation, auth.user)) { res.status(404).json({ error: "Conversation not found." }); return; }
   if (rawAt === null) {
     await conversations.updateOne({ _id: id }, { $unset: { followUpAt: "", followUpNote: "" }, $set: { updatedAt: new Date() } });
     await recordSupportActivity(activities, auth.user, "Completed follow-up reminder", id, conversation.customerName);
@@ -1198,16 +1459,17 @@ supportChatRouter.patch("/admin/conversations/:id/follow-up", async (req, res) =
 });
 
 supportChatRouter.get("/admin/analytics", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const { conversations, messages } = await getCollections();
   const now = new Date();
-  const retainedFilter = {
+  const retainedBaseFilter = {
     $or: [
       { expiresAt: { $gt: now } },
       { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
     ],
   };
+  const retainedFilter = auth.user.role === "owner" ? retainedBaseFilter : { $and: [retainedBaseFilter, { assignedAdminId: auth.user.id }] };
   const [total, open, closed, unreadRows, highPriority, unassigned, dueFollowUps, upcomingFollowUps, priorityRows, activeIds] = await Promise.all([
     conversations.countDocuments(retainedFilter),
     conversations.countDocuments({ ...retainedFilter, status: "open" }),
@@ -1265,9 +1527,10 @@ supportChatRouter.get("/admin/analytics", async (req, res) => {
 });
 
 supportChatRouter.get("/admin/assignments", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
-  const { conversations } = await getCollections();
+  if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
+  const { conversations, adminAccounts } = await getCollections();
   const now = new Date();
   const retainedFilter = {
     $or: [
@@ -1276,14 +1539,15 @@ supportChatRouter.get("/admin/assignments", async (req, res) => {
     ],
   };
   const rows = await conversations.find({ $and: [retainedFilter, { status: "open" }] }).sort({ updatedAt: -1 }).limit(100).toArray();
-  const ids = Array.from(new Set([auth.context.config.botOwnerId, ...auth.context.config.adminIds].filter((value): value is number => typeof value === "number" && value > 0)));
+  const accountRows = await adminAccounts.find({}).sort({ createdAt: 1 }).toArray();
+  const ids = accountRows.map((account) => account.adminId);
   const counts = new Map<number, number>();
   for (const row of rows) {
     if (typeof row.assignedAdminId === "number") counts.set(row.assignedAdminId, (counts.get(row.assignedAdminId) || 0) + 1);
   }
   const admins = ids.map((id) => ({
     id,
-    name: id === auth.user.id ? (auth.user.username ? "@" + auth.user.username : auth.user.first_name || "You") : "Admin " + id,
+    name: accountRows.find((account) => account.adminId === id)?.displayName || "Administrator",
     assignedCount: counts.get(id) || 0,
   }));
   res.setHeader("Cache-Control", "no-store");
@@ -1300,7 +1564,7 @@ supportChatRouter.get("/admin/assignments", async (req, res) => {
 });
 
 supportChatRouter.delete("/admin/conversations/:id", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const id = validId(req.params.id);
   if (!id) {
@@ -1313,6 +1577,7 @@ supportChatRouter.delete("/admin/conversations/:id", async (req, res) => {
     res.status(404).json({ error: "Conversation not found. It may already have expired or been deleted." });
     return;
   }
+  if (!hasConversationAccess(conversation, auth.user)) { res.status(404).json({ error: "Conversation not found." }); return; }
 
   // Close first to stop new customer/admin replies while the records are removed.
   await conversations.updateOne({ _id: id }, { $set: { status: "closed", updatedAt: new Date() } });
@@ -1325,7 +1590,7 @@ supportChatRouter.delete("/admin/conversations/:id", async (req, res) => {
 });
 
 supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
+  const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const id = validId(req.params.id);
   const status = req.body?.status;
@@ -1335,6 +1600,10 @@ supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
   }
   const { conversations } = await getCollections();
   const now = new Date();
+  const existingConversation = await conversations.findOne({ _id: id });
+  if (!existingConversation || isConversationExpired(existingConversation) || !hasConversationAccess(existingConversation, auth.user)) {
+    res.status(404).json({ error: "Conversation not found." }); return;
+  }
   const result = await conversations.updateOne({
     _id: id,
     $or: [
