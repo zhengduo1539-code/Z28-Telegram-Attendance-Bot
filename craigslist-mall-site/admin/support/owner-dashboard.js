@@ -218,6 +218,28 @@
     "@media(min-width:768px){.owner-agent-back{display:none!important}.owner-agent-layout{display:grid;grid-template-columns:280px minmax(0,1fr)}.owner-agent-list-pane{display:flex}.owner-agent-conversation{display:flex}}",
     "@media(prefers-reduced-motion:reduce){.owner-agent-thread,.owner-ui-primary,.owner-ui-quiet,.owner-ui-danger{transition:none!important}}"
   ].join("\n");
+
+  style.textContent += [
+    "#dashboard.owner-dashboard{height:100dvh;min-height:100dvh;max-height:100dvh;overflow:hidden}",
+    "#dashboard.owner-dashboard>#support-owner-shell{min-height:0;height:calc(100dvh - 78px);overflow:hidden}",
+    "#dashboard.owner-dashboard #support-owner-page-deck{min-height:0;height:100%;overflow:hidden}",
+    "#dashboard.owner-dashboard #support-owner-admin-page{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}",
+    "#dashboard.owner-dashboard #support-owner-admin-page.hidden{display:none!important}",
+    "#dashboard.owner-dashboard #support-owner-admin-page .support-admin-page-grid{display:flex;flex:1 1 auto;flex-direction:column;gap:16px;min-width:0;min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;padding:0 4px 48px;overscroll-behavior:contain;scrollbar-gutter:stable}",
+    ".owner-admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:0 0 auto;padding:3px 2px 12px;border-bottom:1px solid #29394e}",
+    ".owner-admin-heading{padding:0;border:0}.owner-admin-toolbar-actions,.owner-admin-summary-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
+    ".owner-admin-accounts-card{order:0;flex:0 0 auto;padding:14px;border-radius:12px}",
+    ".owner-admin-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:10px}",
+    ".owner-admin-summary .owner-admin-card-description{margin:4px 0 0}.owner-admin-summary-count{color:#9badc2;font-size:10px;font-weight:750;white-space:nowrap}",
+    ".owner-admin-search{width:min(220px,38vw);height:34px;padding:0 10px;border:1px solid #34475f;border-radius:8px;background:#101d2c;color:#e8eef8;font:inherit;font-size:10px;outline:none}",
+    ".owner-admin-table{min-width:760px}.owner-admin-table th{padding:9px 10px}.owner-admin-table td{padding:9px 10px}",
+    ".owner-admin-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,9,18,.72);backdrop-filter:blur(5px)}",
+    ".owner-admin-modal.hidden{display:none!important}.owner-admin-modal-panel{width:min(620px,100%);max-height:min(88dvh,760px);overflow:auto;padding:20px;border:1px solid #34475f;border-radius:14px;background:#132236;box-shadow:0 24px 80px rgba(0,0,0,.42)}",
+    ".owner-admin-permissions-panel{width:min(850px,100%)}.owner-admin-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}",
+    ".owner-admin-modal-head h3{margin:0;color:#eef4fc;font-size:16px;font-weight:800}.owner-admin-modal-head p{margin:5px 0 0;color:#91a4bb;font-size:10px;line-height:1.5}",
+    ".owner-admin-modal-close{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:1px solid #3a4d65;border-radius:9px;background:#1a2a3f;color:#dce7f5;font-size:22px;line-height:1;cursor:pointer}",
+    "@media(max-width:767px){#dashboard.owner-dashboard>#support-owner-shell{height:calc(100dvh - 112px);min-height:0;overflow:hidden}#dashboard.owner-dashboard #support-owner-page-deck{height:100%;min-height:0;overflow:hidden}#dashboard.owner-dashboard #support-owner-admin-page{height:100%;min-height:0;overflow:hidden}#dashboard.owner-dashboard #support-owner-admin-page .support-admin-page-grid{min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;padding:0 2px calc(48px + env(safe-area-inset-bottom))}.owner-admin-toolbar{align-items:flex-start;flex-direction:column;gap:10px}.owner-admin-toolbar-actions{width:100%}.owner-admin-toolbar-actions button{flex:1}.owner-admin-summary{align-items:flex-start;flex-direction:column}.owner-admin-summary-tools{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.owner-admin-summary-count{grid-column:1/-1}.owner-admin-search{width:100%;min-width:0}.owner-admin-accounts-card{padding:11px}.owner-admin-table-wrap{max-width:100%;overflow-x:auto}.owner-admin-modal{padding:12px}.owner-admin-modal-panel{max-height:calc(100dvh - 24px);padding:16px}.owner-admin-form-grid{grid-template-columns:minmax(0,1fr)}.owner-admin-form .owner-admin-field-full{grid-column:auto}}"
+  ].join("\n");
   document.head.appendChild(style);
 
   function agentEmpty(title, description) {
@@ -257,38 +279,10 @@
     return;
   }
   adminGrid.innerHTML = [
-    '<section class="owner-admin-card">',
-      '<h3>Create Support Account</h3>',
-      '<p class="owner-admin-card-description">Create a separate dashboard login and choose the permissions for this support team member.</p>',
-      '<form class="owner-admin-form" id="owner-admin-form">',
-        '<div class="owner-admin-form-grid">',
-          '<label>Username<input name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" autocomplete="off" placeholder="e.g. agent01" required></label>',
-          '<label>Email (optional)<input name="email" type="email" maxlength="254" autocomplete="off" placeholder="agent@example.com"></label>',
-          '<label>Full Name<input name="displayName" type="text" maxlength="80" placeholder="Full name" required></label>',
-          '<label>Role<select name="role"><option value="owner" disabled>Owner · protected</option><option value="admin">Admin</option><option value="agent" selected>Agent</option></select></label>',
-          '<label class="owner-admin-field-full">Temporary Password<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required></label>',
-        '</div>',
-        '<p class="owner-admin-hint">Owner access is protected. Admins can view the team inbox, assign customers to Agents and access Agent Messages. Agents can only view and reply to conversations assigned to them.</p>',
-        '<div class="owner-admin-form-footer"><span class="owner-admin-status" id="owner-admin-create-status" role="status" aria-live="polite"></span><button class="owner-ui-primary" id="owner-admin-create-submit" type="submit">Create Account</button></div>',
-      '</form>',
-    '</section>',
-    '<section class="owner-admin-card owner-role-matrix">',
-      '<h3>Role Permissions</h3>',
-      '<p class="owner-admin-card-description">Permissions are enforced by the API, not only by dashboard visibility.</p>',
-      '<div class="owner-admin-table-wrap"><table class="owner-admin-table"><thead><tr><th>Permission</th><th>Owner</th><th>Admin</th><th>Agent</th></tr></thead><tbody>',
-        '<tr><td>View all Customer Inbox conversations</td><td>Yes</td><td>Yes</td><td>No</td></tr>',
-        '<tr><td>View and reply to assigned conversations</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>',
-        '<tr><td>Assign or reassign customers to Agents</td><td>Yes</td><td>Yes</td><td>No</td></tr>',
-        '<tr><td>Agent Messages</td><td>All Agents</td><td>All Agents</td><td>Own thread</td></tr>',
-        '<tr><td>Manage accounts / Owner Dashboard</td><td>Yes</td><td>No</td><td>No</td></tr>',
-      '</tbody></table></div>',
-    '</section>',
-    '<section class="owner-admin-card">',
-      '<div class="owner-admin-table-head"><div><h3>Support Accounts</h3><p class="owner-admin-card-description">Manage roles, access status and credentials.</p></div><span class="owner-admin-count" id="owner-admin-count">Loading…</span><button class="owner-ui-quiet" id="owner-admin-refresh" type="button">Refresh</button></div>',
-      '<div class="owner-admin-status" id="owner-admin-list-status" role="status" aria-live="polite">Loading administrator accounts…</div>',
-      '<div class="owner-admin-table-wrap"><table class="owner-admin-table"><thead><tr><th>Name</th><th>Username / Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="owner-admin-table-body"><tr><td colspan="6">Loading administrator accounts…</td></tr></tbody></table></div>',
-      '<p class="owner-admin-hint">Accounts are disabled rather than permanently deleted so existing customer assignments and internal message history remain intact.</p>',
-    '</section>'
+    '<div class="owner-admin-toolbar"><div class="owner-admin-heading"><h2>Manage administrators</h2><p>Create accounts and manage access for your support team.</p></div><div class="owner-admin-toolbar-actions"><button class="owner-ui-primary" id="owner-admin-open-create" type="button">+ Create Account</button><button class="owner-ui-quiet" id="owner-admin-open-permissions" type="button">Role Permissions</button></div></div>',
+    '<section class="owner-admin-card owner-admin-accounts-card"><div class="owner-admin-summary"><div><h3>Support Accounts</h3><p class="owner-admin-card-description">View roles, account status and access controls.</p></div><div class="owner-admin-summary-tools"><span class="owner-admin-summary-count" id="owner-admin-summary">Loading accounts…</span><input class="owner-admin-search" id="owner-admin-search" type="search" placeholder="Search accounts" aria-label="Search support accounts"><button class="owner-ui-quiet" id="owner-admin-refresh" type="button">Refresh</button></div></div><div class="owner-admin-status" id="owner-admin-list-status" role="status" aria-live="polite">Loading administrator accounts…</div><div class="owner-admin-table-wrap"><table class="owner-admin-table"><thead><tr><th>Name</th><th>Username / Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="owner-admin-table-body"><tr><td colspan="6">Loading administrator accounts…</td></tr></tbody></table></div><p class="owner-admin-hint">Accounts are disabled rather than permanently deleted so existing customer assignments and internal message history remain intact.</p></section>',
+    '<div class="owner-admin-modal hidden" id="owner-admin-create-modal" role="presentation"><section class="owner-admin-modal-panel" role="dialog" aria-modal="true" aria-labelledby="owner-admin-create-title"><header class="owner-admin-modal-head"><div><h3 id="owner-admin-create-title">Create Support Account</h3><p>Create a secure dashboard login for a team member.</p></div><button class="owner-admin-modal-close" type="button" data-admin-modal-close aria-label="Close">×</button></header><form class="owner-admin-form" id="owner-admin-form"><div class="owner-admin-form-grid"><label>Username<input name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" autocomplete="off" placeholder="e.g. agent01" required></label><label>Email (optional)<input name="email" type="email" maxlength="254" autocomplete="off" placeholder="agent@example.com"></label><label>Full Name<input name="displayName" type="text" maxlength="80" placeholder="Full name" required></label><label>Role<select name="role"><option value="owner" disabled>Owner · protected</option><option value="admin">Admin</option><option value="agent" selected>Agent</option></select></label><label class="owner-admin-field-full">Temporary Password<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required></label></div><p class="owner-admin-hint">Owner access is protected. Admins can view the team inbox, assign customers to Agents and access Agent Messages. Agents can only view and reply to conversations assigned to them.</p><div class="owner-admin-form-footer"><span class="owner-admin-status" id="owner-admin-create-status" role="status" aria-live="polite"></span><div><button class="owner-ui-quiet" type="button" data-admin-modal-close>Cancel</button> <button class="owner-ui-primary" id="owner-admin-create-submit" type="submit">Create Account</button></div></div></form></section></div>',
+    '<div class="owner-admin-modal hidden" id="owner-admin-permissions-modal" role="presentation"><section class="owner-admin-modal-panel owner-admin-permissions-panel" role="dialog" aria-modal="true" aria-labelledby="owner-admin-permissions-title"><header class="owner-admin-modal-head"><div><h3 id="owner-admin-permissions-title">Role Permissions</h3><p>Access is enforced by the API, not only by dashboard visibility.</p></div><button class="owner-admin-modal-close" type="button" data-admin-modal-close aria-label="Close">×</button></header><div class="owner-admin-table-wrap"><table class="owner-admin-table"><thead><tr><th>Permission</th><th>Owner</th><th>Admin</th><th>Agent</th></tr></thead><tbody><tr><td>View all Customer Inbox conversations</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>View and reply to assigned conversations</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Assign or reassign customers to Agents</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>Agent Messages</td><td>All Agents</td><td>All Agents</td><td>Own thread</td></tr><tr><td>Manage accounts / Owner Dashboard</td><td>Yes</td><td>No</td><td>No</td></tr></tbody></table></div></section></div>'
   ].join("");
 
   var agentSearch = document.getElementById("owner-agent-search");
@@ -514,7 +508,7 @@
   function ownerAgentEscapeHandler(event){
     if(event.key!=="Escape"||event.isComposing)return;
     if(currentPage==="agent-messages"&&!composePanel.classList.contains("hidden")){event.preventDefault();composePanel.classList.add("hidden");agentNewButton.focus();return;}
-    if(currentPage==="manage-admins"&&activeRowId!==null){var inlineEditor=adminPage.querySelector(".owner-admin-inline");var inlineButtons=inlineEditor?inlineEditor.querySelectorAll("button"):[];for(var inlineIndex=0;inlineIndex<inlineButtons.length;inlineIndex++){if(inlineButtons[inlineIndex].textContent.trim()==="Cancel"){event.preventDefault();inlineButtons[inlineIndex].click();return;}}}
+    if(currentPage==="manage-admins"){var visibleModal=adminPage.querySelector(".owner-admin-modal:not(.hidden)");if(visibleModal){event.preventDefault();closeAdminModal(visibleModal);return;}if(activeRowId!==null){var inlineEditor=adminPage.querySelector(".owner-admin-inline");var inlineButtons=inlineEditor?inlineEditor.querySelectorAll("button"):[];for(var inlineIndex=0;inlineIndex<inlineButtons.length;inlineIndex++){if(inlineButtons[inlineIndex].textContent.trim()==="Cancel"){event.preventDefault();inlineButtons[inlineIndex].click();return;}}}}
     if(currentPage==="agent-messages"&&selectedAgentId!==null){event.preventDefault();clearAgentSelection(true);}
   }
   window.addEventListener("keydown",ownerAgentEscapeHandler,true);
@@ -697,6 +691,9 @@
       accountsLoaded = true;
       var active = accounts.filter(function (account) { return account.active; }).length;
       adminCount.textContent = active + " active · " + accounts.length + " total";
+      var ownerCount = accounts.filter(function (account) { return account.role === "owner"; }).length;
+      var summary = document.getElementById("owner-admin-summary");
+      if (summary) summary.textContent = active + " Active · " + ownerCount + " Owner · " + Math.max(0, accounts.length - ownerCount) + " Staff";
       if (activeRowId === null && !isSubmittingAction) renderAdminRows();
       adminStatus("");
     }).catch(function (error) {
@@ -721,6 +718,39 @@
       }
     }).finally(function () { if (requestId === accountsRequestSeq) accountsBusy = false; });
   }
+
+
+  var adminCreateModal = document.getElementById("owner-admin-create-modal");
+  var adminPermissionsModal = document.getElementById("owner-admin-permissions-modal");
+  var adminSearch = document.getElementById("owner-admin-search");
+  var lastAdminModalTrigger = null;
+  function closeAdminModal(modal) {
+    if (!modal) return;
+    modal.classList.add("hidden");
+    if (lastAdminModalTrigger && typeof lastAdminModalTrigger.focus === "function") lastAdminModalTrigger.focus();
+    lastAdminModalTrigger = null;
+  }
+  function openAdminModal(modal, trigger) {
+    if (!modal) return;
+    lastAdminModalTrigger = trigger || document.activeElement;
+    modal.classList.remove("hidden");
+    var target = modal.querySelector("input:not([type=hidden]),select,button");
+    if (target) target.focus();
+  }
+  document.getElementById("owner-admin-open-create").addEventListener("click", function () { openAdminModal(adminCreateModal, this); });
+  document.getElementById("owner-admin-open-permissions").addEventListener("click", function () { openAdminModal(adminPermissionsModal, this); });
+  adminPage.querySelectorAll("[data-admin-modal-close]").forEach(function (button) {
+    button.addEventListener("click", function () { closeAdminModal(button.closest(".owner-admin-modal")); });
+  });
+  [adminCreateModal, adminPermissionsModal].forEach(function (modal) {
+    modal.addEventListener("click", function (event) { if (event.target === modal) closeAdminModal(modal); });
+  });
+  if (adminSearch) adminSearch.addEventListener("input", function () {
+    var query = String(adminSearch.value || "").trim().toLowerCase();
+    Array.prototype.forEach.call(adminTableBody.querySelectorAll("tr"), function (row) {
+      row.hidden = !!query && row.textContent.toLowerCase().indexOf(query) === -1;
+    });
+  });
 
   adminRefreshButton.type = "button";
   adminRefreshButton.addEventListener("click", function (event) { event.preventDefault(); event.stopPropagation(); loadAccounts(true); });
