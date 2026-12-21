@@ -499,6 +499,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     #dashboard .composer textarea{font-size:10px}
   }
   @media(prefers-reduced-motion:reduce){#dashboard .admin-layout *{transition:none!important;animation:none!important}}
+  `;
   style.textContent += `\n  @media(min-width:801px){#dashboard:not(.conversation-open) .workspace{grid-template-columns:320px minmax(0,1fr)!important}}\n  `;
   style.textContent += `
     #dashboard .support-profile.support-customer-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:10px 12px 14px;padding:12px;border:1px solid #e2eaf3;border-radius:12px;background:#fff;box-shadow:0 2px 7px rgba(19,39,68,.035)}
