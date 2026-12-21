@@ -407,6 +407,88 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     .support-tools-sidebar .support-quick-replies input{flex:1 1 100%!important;max-width:none!important}
   }
   `;
+  style.textContent += `
+  /* Keep the dashboard inside the browser viewport and scroll each panel independently. */
+  #dashboard:not(.hidden){
+    position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;
+    width:100%;max-width:1500px;height:100vh;height:100dvh;max-height:100dvh;
+    min-height:0;margin:0 auto;padding:clamp(10px,1.35vw,20px);overflow:hidden;
+  }
+  #dashboard:not(.hidden)>.topbar,
+  #dashboard:not(.hidden)>.stats{flex:0 0 auto;min-width:0}
+  #dashboard:not(.hidden)>.topbar{margin-bottom:12px}
+  #dashboard:not(.hidden)>.stats{margin-bottom:12px}
+  #dashboard .workspace{
+    display:grid;flex:1 1 0;height:auto!important;min-height:0!important;max-height:none!important;
+    overflow:hidden;grid-template-columns:minmax(205px,230px) minmax(260px,1fr) minmax(195px,220px)!important;
+  }
+  #dashboard .inbox,#dashboard .chat,#dashboard .support-tools-sidebar{
+    height:100%;min-height:0!important;max-height:none!important;overflow:hidden;
+  }
+  #dashboard .inbox{display:flex;flex-direction:column}
+  #dashboard .inbox-head{flex:0 0 auto}
+  #dashboard .list{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  #dashboard .chat{display:flex;flex-direction:column}
+  #dashboard .chat-head,#dashboard .support-profile,
+  #dashboard .retention-notice,#dashboard .composer{flex:0 0 auto;min-width:0}
+  #dashboard .messages{
+    flex:1 1 0;height:auto;min-height:0;overflow-x:hidden;overflow-y:auto;
+    overscroll-behavior:contain;scrollbar-gutter:stable;
+  }
+  #dashboard .composer{
+    display:flex;position:relative;z-index:3;flex:0 0 auto;
+    padding-bottom:max(12px,env(safe-area-inset-bottom));
+  }
+  #dashboard .composer textarea{
+    width:100%;min-width:0;max-height:min(22dvh,140px);
+    overflow-y:auto;resize:none;
+  }
+  #dashboard .support-tools-sidebar{
+    display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  #dashboard .support-notes-list{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  @media(min-width:1101px){
+    #dashboard .workspace{grid-template-columns:minmax(270px,300px) minmax(360px,1fr) minmax(250px,290px)!important}
+  }
+  @media(max-width:1100px) and (min-width:801px){
+    #dashboard:not(.hidden){padding:10px}
+    #dashboard:not(.hidden)>.topbar{gap:8px;margin-bottom:9px;padding-bottom:10px}
+    #dashboard:not(.hidden)>.stats{gap:7px;margin-bottom:9px}
+    #dashboard .stat{padding:9px 10px}
+    #dashboard .stat span{font-size:9px;line-height:1.25}
+    #dashboard .stat strong{margin-top:4px;font-size:18px}
+    #dashboard .top-actions{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+    #dashboard .top-actions button{padding:7px 8px;font-size:9px}
+    #dashboard .chat-head{gap:7px;padding:11px 12px;flex-wrap:wrap}
+    #dashboard .chat-identity{flex:1;min-width:0}
+    #dashboard .chat-actions{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  }
+  @media(max-height:720px) and (min-width:801px){
+    #dashboard:not(.hidden){padding:8px 12px}
+    #dashboard:not(.hidden)>.topbar{margin-bottom:7px;padding-bottom:8px}
+    #dashboard:not(.hidden)>.stats{margin-bottom:7px}
+    #dashboard .stat{padding:7px 10px}
+    #dashboard .stat strong{margin-top:2px;font-size:17px}
+    #dashboard .chat-head{padding-top:9px;padding-bottom:9px}
+    #dashboard .composer{padding-top:9px;padding-bottom:9px}
+    #dashboard .composer textarea{min-height:40px;max-height:18dvh}
+  }
+  @media(max-width:800px){
+    #dashboard:not(.hidden){padding:9px}
+    #dashboard:not(.hidden)>.topbar{margin-bottom:9px}
+    #dashboard:not(.hidden)>.stats{margin-bottom:9px}
+    #dashboard .workspace{
+      display:block!important;flex:1 1 0;height:auto!important;min-height:0!important;
+      max-height:none!important;overflow:hidden;
+    }
+    #dashboard .inbox{height:100%;max-height:none;min-height:0}
+    #dashboard .chat{height:100%;min-height:0}
+    #dashboard .messages{flex:1 1 0;min-height:0}
+    #dashboard .composer{flex:0 0 auto}
+    #dashboard .support-tools-sidebar{display:none!important}
+  }
+`;
   document.head.appendChild(style);
   var topActions=document.querySelector(".top-actions");
   var chatActions=document.querySelector(".chat-actions");
