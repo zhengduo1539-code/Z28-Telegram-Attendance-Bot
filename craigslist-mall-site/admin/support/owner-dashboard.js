@@ -141,6 +141,7 @@
     ".owner-compose-panel select,.owner-admin-form input,.owner-admin-form select,.owner-admin-inline input,.owner-admin-inline select{min-width:0;min-height:37px;padding:8px 10px;border:1px solid #364a63;border-radius:8px;background:#101c2b;color:#e8eef8;font:inherit;font-size:11px;outline:none}",
     ".owner-compose-panel select{width:min(280px,70vw)}",
     ".owner-agent-layout{display:grid;grid-template-columns:280px minmax(0,1fr);flex:1 1 auto;min-height:0;min-width:0;overflow:hidden;border:1px solid #2b3b50;border-radius:14px;background:#111d2b}",
+    ".owner-agent-back{display:none;align-items:center;gap:6px;min-height:34px;padding:7px 10px;border:1px solid #3a4d65;border-radius:8px;background:#19283b;color:#d5e1f0;font:inherit;font-size:10px;font-weight:750;cursor:pointer}",
     ".owner-agent-list-pane{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid #2b3b50;background:#121f30}",
     ".owner-agent-list-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;border-bottom:1px solid #29394e;color:#c5d1e0;font-size:11px;font-weight:800}",
     ".owner-agent-thread-list{flex:1;min-height:0;overflow:auto}",
@@ -213,6 +214,8 @@
     "@media(max-width:1050px){.owner-admin-grid{grid-template-columns:minmax(0,1fr)}.owner-admin-card{width:100%}}",
     "@media(max-width:900px){#dashboard.owner-dashboard>#support-owner-shell{grid-template-columns:180px minmax(0,1fr)!important;gap:10px}.owner-agent-layout{grid-template-columns:235px minmax(0,1fr)}}",
     "@media(max-width:700px){#dashboard.owner-dashboard{height:auto;min-height:100vh;max-height:none;overflow:visible}#dashboard.owner-dashboard>#support-owner-shell{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr);gap:9px;min-height:calc(100vh - 120px);overflow:visible}#dashboard.owner-dashboard #support-owner-nav{flex-direction:row!important;align-items:center;gap:5px;overflow-x:auto;padding:6px}#dashboard.owner-dashboard #support-owner-nav .support-owner-nav-heading{display:none}#dashboard.owner-dashboard .support-owner-nav-item{width:auto;flex:0 0 auto;min-height:37px;padding:8px 10px;white-space:nowrap}#dashboard.owner-dashboard #support-owner-page-deck{min-height:70vh;overflow:visible}#dashboard.owner-dashboard #support-owner-inbox-page{overflow:visible}#dashboard.owner-dashboard #support-owner-inbox-page .stats{grid-template-columns:repeat(5,minmax(116px,1fr));overflow-x:auto;padding-bottom:3px}#dashboard.owner-dashboard #support-owner-inbox-page .workspace{min-height:65vh;height:auto}#dashboard.owner-dashboard #support-owner-agent-page,#dashboard.owner-dashboard #support-owner-admin-page{overflow:visible}.owner-agent-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(165px,34%) minmax(340px,1fr);min-height:620px;overflow:visible}.owner-agent-list-pane{border-right:0;border-bottom:1px solid #2b3b50}.owner-agent-thread-list{max-height:220px}.owner-agent-conversation{min-height:340px}.owner-agent-search{width:min(100%,230px)}.owner-admin-grid{overflow:visible}.owner-admin-form-grid{grid-template-columns:minmax(0,1fr)}.owner-admin-form .owner-admin-field-full{grid-column:auto}}",
+    "@media(max-width:767px){html,body{overflow-x:hidden}#dashboard.owner-dashboard{height:100dvh;min-height:100dvh;max-height:100dvh;overflow:hidden}#dashboard.owner-dashboard #support-owner-page-deck{min-height:0;height:100%;overflow:hidden}#dashboard.owner-dashboard #support-owner-agent-page{height:100%;min-height:0;overflow:hidden}.owner-agent-view{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}.owner-agent-toolbar{flex:0 0 auto;min-width:0}.owner-compose-panel{flex:0 0 auto}.owner-agent-layout{display:flex;flex:1 1 auto;min-height:0;height:auto;grid-template-columns:none;grid-template-rows:none;overflow:hidden}.owner-agent-list-pane{display:flex;flex:1 1 100%;width:100%;min-width:0;min-height:0;border:0}.owner-agent-thread-list{max-height:none;min-height:0;overflow-y:auto;overflow-x:hidden}.owner-agent-conversation{display:none;flex:1 1 100%;width:100%;min-width:0;min-height:0;overflow:hidden}.owner-agent-page.thread-selected .owner-agent-list-pane{display:none}.owner-agent-page.thread-selected .owner-agent-conversation{display:flex}.owner-agent-back{display:none}.owner-agent-page.thread-selected .owner-agent-back{display:inline-flex}.owner-agent-chat-header{flex:0 0 auto;min-width:0}.owner-agent-messages{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}.owner-agent-compose{position:sticky;bottom:0;z-index:2;flex:0 0 auto;min-width:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#142235}.owner-agent-compose textarea{min-width:0;max-height:28dvh}.owner-agent-bubble{max-width:92%;overflow-wrap:anywhere}.owner-agent-tools{min-width:0;flex-wrap:wrap}.owner-agent-search{width:min(100%,230px)}}",
+    "@media(min-width:768px){.owner-agent-back{display:none!important}.owner-agent-layout{display:grid;grid-template-columns:280px minmax(0,1fr)}.owner-agent-list-pane{display:flex}.owner-agent-conversation{display:flex}}",
     "@media(prefers-reduced-motion:reduce){.owner-agent-thread,.owner-ui-primary,.owner-ui-quiet,.owner-ui-danger{transition:none!important}}"
   ].join("\n");
   document.head.appendChild(style);
@@ -239,7 +242,7 @@
       '<div class="owner-agent-layout">',
         '<aside class="owner-agent-list-pane"><div class="owner-agent-list-heading"><span>Agents</span><span id="owner-agent-count">0</span></div><div class="owner-agent-thread-list" id="owner-agent-thread-list"></div></aside>',
         '<section class="owner-agent-conversation">',
-          '<header class="owner-agent-chat-header"><div><div class="owner-agent-chat-title" id="owner-agent-chat-title">Select an Agent</div><div class="owner-agent-chat-subtitle" id="owner-agent-chat-subtitle">Choose an Agent to view the private conversation.</div></div><span class="owner-agent-presence" id="owner-agent-peer-status"></span></header>',
+          '<header class="owner-agent-chat-header"><button class="owner-agent-back" id="owner-agent-back" type="button" aria-label="Back to Agent conversations">← Back</button><div><div class="owner-agent-chat-title" id="owner-agent-chat-title">Select an Agent</div><div class="owner-agent-chat-subtitle" id="owner-agent-chat-subtitle">Choose an Agent to view the private conversation.</div></div><span class="owner-agent-presence" id="owner-agent-peer-status"></span></header>',
           '<div class="owner-agent-messages" id="owner-agent-messages"></div>',
           '<form class="owner-agent-compose" id="owner-agent-form"><textarea id="owner-agent-input" maxlength="3000" placeholder="Write an internal message…" aria-label="Write an internal message" disabled required></textarea><button class="owner-ui-primary" id="owner-agent-send" type="submit" disabled>Send</button></form>',
         '</section>',
@@ -304,6 +307,9 @@
   var agentInput = document.getElementById("owner-agent-input");
   var agentSend = document.getElementById("owner-agent-send");
   var agentStatus = document.getElementById("owner-agent-status");
+  var agentBack = document.getElementById("owner-agent-back");
+  function syncAgentMobileView(){agentPage.classList.toggle("thread-selected",selectedAgentId!==null);}
+  function clearAgentSelection(returnFocus){selectedAgentId=null;agentInput.value="";agentInput.disabled=true;agentSend.disabled=true;agentChatTitle.textContent="Select an Agent";agentChatSubtitle.textContent="Choose an Agent to view the private conversation.";peerStatus.textContent="";setAgentStatus("");renderMessageEmpty(agentThreads.length?"Select an Agent":"No internal agent messages yet",agentThreads.length?"Choose a conversation from the list or use New Internal Message.":"Create an Agent account in Manage admins to start a private team conversation.");renderThreads();syncAgentMobileView();if(returnFocus){var first=threadList.querySelector("button");if(first)first.focus();else agentBack.focus();}}
 
   function setAgentStatus(message, isError) {
     agentStatus.textContent = message || "";
@@ -407,6 +413,7 @@
       renderThreads();
       updateRecipientOptions();
       if (refreshSelected && selectedAgentId !== null) return loadMessages(false);
+      syncAgentMobileView();
       if (selectedAgentId === null) {
         agentChatTitle.textContent = "Select an Agent";
         agentChatSubtitle.textContent = "Choose an Agent to view the private conversation.";
@@ -448,6 +455,7 @@
   function selectAgent(agentId) {
     if (!Number.isSafeInteger(agentId) || agentId <= 0) return;
     selectedAgentId = agentId;
+    syncAgentMobileView();
     agentInput.disabled = false;
     agentSend.disabled = sendBusy;
     renderThreads();
@@ -455,13 +463,14 @@
     loadMessages(false).then(function () { agentInput.focus(); });
   }
 
+  agentBack.addEventListener("click",function(){clearAgentSelection(true);});
   agentSearch.addEventListener("input", renderThreads);
   agentNewButton.addEventListener("click", function () {
     composePanel.classList.toggle("hidden");
     updateRecipientOptions();
     if (!composePanel.classList.contains("hidden")) composeRecipient.focus();
   });
-  composeCancel.addEventListener("click", function () { composePanel.classList.add("hidden"); });
+  composeCancel.addEventListener("click", function () { composePanel.classList.add("hidden");agentNewButton.focus(); });
   composeStart.addEventListener("click", function () {
     var id = Number(composeRecipient.value);
     if (!Number.isSafeInteger(id) || id <= 0) {
@@ -501,6 +510,16 @@
       agentForm.requestSubmit();
     }
   });
+
+  function ownerAgentEscapeHandler(event){
+    if(event.key!=="Escape"||event.isComposing||currentPage!=="agent-messages")return;
+    if(!composePanel.classList.contains("hidden")){event.preventDefault();composePanel.classList.add("hidden");agentNewButton.focus();return;}
+    var inlineEditor=adminPage.querySelector(".owner-admin-inline");
+    if(currentPage==="manage-admins"&&inlineEditor){var cancel=inlineEditor.querySelector("button[data-action=\"cancel\"],button.cancel,button");if(cancel){event.preventDefault();cancel.click();return;}}
+    if(selectedAgentId!==null){event.preventDefault();clearAgentSelection(true);}
+  }
+  window.addEventListener("keydown",ownerAgentEscapeHandler,true);
+  window.addEventListener("pagehide",function(){window.removeEventListener("keydown",ownerAgentEscapeHandler,true);});
 
   var adminForm = document.getElementById("owner-admin-form");
   var adminTableBody = document.getElementById("owner-admin-table-body");
