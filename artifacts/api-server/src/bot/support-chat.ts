@@ -613,7 +613,7 @@ async function getVisitorConversation(req: Request, res: Response) {
     res.status(401).json({ error: "This chat session is invalid. Please start a new chat." });
     return undefined;
   }
-  const { conversations, customers, messages, adminAccounts } = await getCollections();
+  const { conversations, customers, messages } = await getCollections();
   const conversation = await conversations.findOne({ _id: id });
   if (!conversation || !safeHashMatches(conversation.visitorTokenHash, token)) {
     res.status(403).json({ error: "You do not have access to this conversation." });
@@ -774,7 +774,7 @@ supportChatRouter.post("/conversations", async (req, res) => {
     res.status(400).json({ error: "Please enter a valid email address." });
     return;
   }
-  const { conversations, customers, messages } = await getCollections();
+  const { conversations, customers, messages, adminAccounts } = await getCollections();
   const now = new Date();
   const suppliedCustomerKey = req.header(customerKeyHeader)?.trim() || "";
   const customerKey = CUSTOMER_KEY_PATTERN.test(suppliedCustomerKey)
@@ -1151,7 +1151,7 @@ supportChatRouter.post("/admin/conversations/:id/messages", async (req, res) => 
     _id: new ObjectId(),
     conversationId: id,
     senderType: "admin",
-    senderName: "CM Mall Customer Support",
+    senderName: auth.user.first_name || "CM Mall Support",
     body,
     createdAt: now,
     expiresAt: conversation.expiresAt,
@@ -1180,7 +1180,7 @@ async function recordSupportActivity(
   await activities.insertOne({
     _id: new ObjectId(),
     adminId: admin.id,
-    adminName: admin.username ? "@" + admin.username : (admin.first_name || "Administrator"),
+    adminName: admin.first_name || (admin.username ? "@" + admin.username : "Administrator"),
     action,
     ...(conversationId ? { conversationId } : {}),
     ...(customerName ? { customerName } : {}),
@@ -1337,7 +1337,8 @@ supportChatRouter.patch("/admin/conversations/:id/assignment", async (req, res) 
   if (assignedAdminId !== null && !(await adminAccounts.findOne({ adminId: assignedAdminId, active: true }))) { res.status(400).json({ error: "Choose an active administrator account." }); return; }
   const conversation = await conversations.findOne({ _id: id });
   if (!conversation || isConversationExpired(conversation)) { res.status(404).json({ error: "Conversation not found or expired." }); return; }
-  const adminName = assignedAdminId === null ? null : (assignedAdminId === auth.user.id ? (auth.user.username ? "@" + auth.user.username : auth.user.first_name || "You") : "Admin " + assignedAdminId);
+  const assignedAccount = assignedAdminId === null ? null : await adminAccounts.findOne({ adminId: assignedAdminId, active: true });
+  const adminName = assignedAccount?.displayName || null;
   await conversations.updateOne({ _id: id }, { $set: { assignedAdminId, assignedAdminName: adminName, updatedAt: new Date() } });
   await recordSupportActivity(activities, auth.user, assignedAdminId === null ? "Unassigned conversation" : "Assigned conversation", id, conversation.customerName, adminName || "Unassigned");
   res.setHeader("Cache-Control", "no-store");
