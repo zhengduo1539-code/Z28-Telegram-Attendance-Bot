@@ -798,7 +798,7 @@ supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
   if (!auth) return;
   const { adminAccounts, teamMessages } = await getCollections();
   const agents = auth.user.role === "owner"
-    ? await adminAccounts.find({ role: "admin" }).sort({ displayName: 1 }).toArray()
+    ? await adminAccounts.find({ role: "admin" }).sort({ createdAt: 1, adminId: 1 }).toArray()
     : [auth.account];
   const threads = await Promise.all(agents.map(async (agent) => {
     const threadId = String(agent.adminId);
