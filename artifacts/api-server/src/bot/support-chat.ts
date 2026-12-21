@@ -38,7 +38,25 @@ type SupportPresence = {
   lastSeenAt: Date;
   expiresAt: Date;
 };
-type SupportInternalNote = {\n  _id: ObjectId;\n  conversationId: ObjectId;\n  adminId: number;\n  adminName: string;\n  body: string;\n  createdAt: Date;\n};\ntype SupportActivity = {\n  _id: ObjectId;\n  adminId: number;\n  adminName: string;\n  action: string;\n  conversationId?: ObjectId;\n  customerName?: string;\n  details?: string;\n  createdAt: Date;\n};\ntype SupportMessage = {
+type SupportInternalNote = {
+  _id: ObjectId;
+  conversationId: ObjectId;
+  adminId: number;
+  adminName: string;
+  body: string;
+  createdAt: Date;
+  expiresAt: Date;
+};
+type SupportActivity = {
+  _id: ObjectId;
+  adminId: number;
+  adminName: string;
+  action: string;
+  conversationId?: ObjectId;
+  customerName?: string;
+  details?: string;
+  createdAt: Date;
+};\ntype SupportMessage = {
   _id: ObjectId;
   conversationId: ObjectId;
   senderType: "customer" | "admin";
@@ -51,7 +69,9 @@ type SupportInternalNote = {\n  _id: ObjectId;\n  conversationId: ObjectId;\n  a
 
 const CONVERSATIONS = "cm_support_conversations";
 const MESSAGES = "cm_support_messages";
-const PRESENCE = "cm_support_presence";\nconst INTERNAL_NOTES = "cm_support_internal_notes";\nconst ACTIVITIES = "cm_support_admin_activity";
+const PRESENCE = "cm_support_presence";
+const INTERNAL_NOTES = "cm_support_internal_notes";
+const ACTIVITIES = "cm_support_admin_activity";
 const PRESENCE_TTL_MS = 45 * 1000;
 const SUPPORT_TTL_MS = 24 * 60 * 60 * 1000;
 const visitorHeader = "x-support-visitor-token";
@@ -155,7 +175,8 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         messages.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_conversation_created" }),
         messages.createIndex({ expiresAt: 1 }, { name: "cm_support_message_expiry", expireAfterSeconds: 0 }),
         presence.createIndex({ sessionKey: 1 }, { name: "cm_support_presence_session", unique: true }),
-        presence.createIndex({ expiresAt: 1 }, { name: "cm_support_presence_expiry", expireAfterSeconds: 0 }),\n        notes.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_notes_conversation_created" }),\n        activities.createIndex({ createdAt: -1 }, { name: "cm_support_activity_created" }),
+        presence.createIndex({ expiresAt: 1 }, { name: "cm_support_presence_expiry", expireAfterSeconds: 0 }),\n        notes.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_notes_conversation_created" }),
+        notes.createIndex({ expiresAt: 1 }, { name: "cm_support_notes_expiry", expireAfterSeconds: 0 }),\n        activities.createIndex({ createdAt: -1 }, { name: "cm_support_activity_created" }),
       ]);
     })().catch((error: unknown) => {
       indexesPromise = undefined;
@@ -629,6 +650,8 @@ supportChatRouter.post("/admin/conversations/:id/messages", async (req, res) => 
     expiresAt: conversation.expiresAt,
   };
   await messages.insertOne(message);
+  const { activities } = await getCollections();
+  await recordSupportActivity(activities, auth.user, "Sent a reply", id, conversation.customerName);
   await conversations.updateOne({ _id: id }, {
     $set: { lastMessagePreview: body.slice(0, 160), lastMessageAt: now, updatedAt: now },
     $inc: { unreadForCustomer: 1 },
@@ -712,9 +735,9 @@ supportChatRouter.post("/admin/conversations/:id/notes", async (req, res) => {
   if (!id || !body) { res.status(400).json({ error: "Enter an internal note." }); return; }
   const { conversations, notes, activities } = await getCollections();
   const conversation = await conversations.findOne({ _id: id });
-  if (!conversation || isConversationExpired(conversation)) { res.status(404).json({ error: "Conversation not found or expired." }); return; }
+  if (!conversation || isConversationExpired(conversation) || !conversation.expiresAt) { res.status(404).json({ error: "An active customer conversation is required for an internal note." }); return; }
   const adminName = auth.user.username ? "@" + auth.user.username : (auth.user.first_name || "Administrator");
-  const note: SupportInternalNote = { _id: new ObjectId(), conversationId: id, adminId: auth.user.id, adminName, body, createdAt: new Date() };
+  const note: SupportInternalNote = { _id: new ObjectId(), conversationId: id, adminId: auth.user.id, adminName, body, createdAt: new Date(), expiresAt: conversation.expiresAt };
   await notes.insertOne(note);
   await recordSupportActivity(activities, auth.user, "Added an internal note", id, conversation.customerName);
   res.status(201).json({ note: { id: note._id.toHexString(), adminName, body, createdAt: note.createdAt.toISOString() } });
