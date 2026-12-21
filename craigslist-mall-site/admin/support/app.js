@@ -911,7 +911,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     teamThreadRequestBusy=true;
     return api("/admin/team-chat/threads").then(function(d){
       teamThreads=d.threads||[];
-      if(currentAdminUser.role==="admin")teamSelectedAgentId=currentAdminUser.id;
+      if(currentAdminUser.role==="admin")teamSelectedAgentId=teamThreads.length?teamThreads[0].agentId:null;
       else if(teamSelectedAgentId===null&&teamThreads.length)teamSelectedAgentId=teamThreads[0].agentId;
       teamSetUnread(teamThreads);
       teamRenderThreads();
