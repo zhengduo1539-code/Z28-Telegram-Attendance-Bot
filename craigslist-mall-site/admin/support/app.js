@@ -693,6 +693,73 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   loadHealth();window.setInterval(function(){if(!document.hidden)loadHealth();},30000);
   activityButton.addEventListener("click",function(){modal.classList.remove("hidden");var target=document.getElementById("extra-activity-list");target.textContent="Loading activity…";api("/admin/activity?limit=60").then(function(d){target.innerHTML="";(d.activities||[]).forEach(function(a){var row=document.createElement("div");row.className="support-activity-row";var main=document.createElement("div");main.textContent=a.adminName+" · "+a.action+(a.customerName?" · "+a.customerName:"");var small=document.createElement("small");small.textContent=new Date(a.createdAt).toLocaleString()+(a.details?" · "+a.details:"");row.append(main,small);target.appendChild(row);});if(!target.children.length)target.textContent="No activity recorded yet.";}).catch(function(e){target.textContent=e.message;});});
   document.getElementById("extra-activity-close").addEventListener("click",function(){modal.classList.add("hidden");});modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.add("hidden");});
+  function loadAdminAccounts(){
+    var target=document.getElementById("support-admin-account-list");
+    target.textContent="Loading accounts…";
+    return api("/admin/accounts").then(function(d){
+      target.textContent="";
+      var accounts=d.accounts||[];
+      document.getElementById("support-admin-count").textContent=accounts.length+" account"+(accounts.length===1?"":"s");
+      if(!accounts.length){
+        var empty=document.createElement("div");empty.className="support-admin-empty";empty.textContent="No additional administrator accounts have been created.";target.appendChild(empty);return;
+      }
+      accounts.forEach(function(account){
+        var row=document.createElement("div");row.className="support-admin-account-row";
+        var primary=document.createElement("div");primary.className="support-admin-account-primary";
+        var name=document.createElement("strong");name.textContent=account.displayName;
+        var usernameText=document.createElement("small");usernameText.textContent="@"+account.username;
+        var status=document.createElement("span");status.className="support-admin-account-status "+(account.active?"is-active":"is-disabled");status.textContent=account.active?"Active":"Disabled";
+        primary.append(name,usernameText,status);
+        var actions=document.createElement("div");actions.className="support-admin-account-actions";
+        var toggle=document.createElement("button");toggle.type="button";toggle.className="support-tool-btn";toggle.textContent=account.active?"Disable":"Enable";
+        toggle.addEventListener("click",function(){
+          toggle.disabled=true;
+          api("/admin/accounts/"+account.id,{method:"PATCH",body:JSON.stringify({active:!account.active})})
+            .then(loadAdminAccounts)
+            .catch(function(err){document.getElementById("support-admin-create-status").textContent=err.message;})
+            .finally(function(){toggle.disabled=false;});
+        });
+        actions.appendChild(toggle);
+        var reset=document.createElement("div");reset.className="support-admin-reset";
+        var newPassword=document.createElement("input");newPassword.type="password";newPassword.className="support-admin-reset-input";newPassword.minLength=10;newPassword.maxLength=128;newPassword.autocomplete="new-password";newPassword.placeholder="New password (10+ characters)";
+        var resetButton=document.createElement("button");resetButton.type="button";resetButton.className="support-tool-btn";resetButton.textContent="Reset password";
+        resetButton.addEventListener("click",function(){
+          if(newPassword.value.length<10){newPassword.setCustomValidity("Use at least 10 characters.");newPassword.reportValidity();return;}
+          newPassword.setCustomValidity("");resetButton.disabled=true;
+          api("/admin/accounts/"+account.id,{method:"PATCH",body:JSON.stringify({password:newPassword.value})})
+            .then(function(){newPassword.value="";document.getElementById("support-admin-create-status").textContent="Password reset for @"+account.username+".";})
+            .catch(function(err){document.getElementById("support-admin-create-status").textContent=err.message;})
+            .finally(function(){resetButton.disabled=false;});
+        });
+        reset.append(newPassword,resetButton);row.append(primary,actions,reset);target.appendChild(row);
+      });
+    }).catch(function(err){target.textContent=err.message;});
+  }
+  adminManageButton.addEventListener("click",function(){
+    adminModal.classList.remove("hidden");
+    document.getElementById("support-admin-create-status").textContent="";
+    loadAdminAccounts();
+  });
+  document.getElementById("support-admin-close").addEventListener("click",function(){adminModal.classList.add("hidden");});
+  adminModal.addEventListener("click",function(e){if(e.target===adminModal)adminModal.classList.add("hidden");});
+  document.getElementById("support-admin-create-form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var form=e.currentTarget,data=new FormData(form);
+    var button=document.getElementById("support-admin-create-button");
+    var status=document.getElementById("support-admin-create-status");
+    button.disabled=true;status.textContent="Creating account…";
+    api("/admin/accounts",{method:"POST",body:JSON.stringify({
+      username:data.get("username"),displayName:data.get("displayName"),password:data.get("password")
+    })}).then(function(){
+      form.reset();status.textContent="Administrator account created.";
+      return Promise.all([
+        loadAdminAccounts(),
+        api("/admin/admins").then(function(d){adminList=d.admins||[];renderAssignment();})
+      ]);
+    }).catch(function(err){status.textContent=err.message;})
+      .finally(function(){button.disabled=false;});
+  });
+
   var notificationPreferenceKey="cm-support-desktop-alerts";
   function readDesktopAlertsPreference(){
     try{var stored=window.localStorage.getItem(notificationPreferenceKey);if(stored==="on")return true;if(stored==="off")return false;}catch(e){}
