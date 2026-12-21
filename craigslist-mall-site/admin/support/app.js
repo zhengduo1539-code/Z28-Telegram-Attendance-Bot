@@ -978,6 +978,20 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   function teamOpen(){
     if(!currentAdminUser)return;
     var isOwner=currentAdminUser.role==="owner";
+    if(isOwner){
+      // Owner should always land on the Agent list, never an automatically
+      // reopened conversation. A conversation opens only after an Agent is
+      // explicitly selected from the list.
+      teamStopTyping();
+      teamSelectedAgentId=null;
+      teamInput.value="";
+      teamInput.disabled=true;
+      teamSend.disabled=true;
+      teamMessagesNode.innerHTML='<div class="team-chat-empty">Select an Agent to view messages.</div>';
+      teamSetPeerStatus({online:false,typing:false});
+      var subtitle=document.getElementById("team-chat-subtitle");
+      if(subtitle)subtitle.textContent="Select an Agent to view messages.";
+    }
     teamChatOverlay.classList.toggle("agent-view",!isOwner);
     document.getElementById("team-chat-title").textContent=isOwner?"Agent Messages":"Contact to Owner";
     teamChatOverlay.classList.remove("hidden");
