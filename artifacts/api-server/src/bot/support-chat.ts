@@ -38,15 +38,6 @@ type SupportPresence = {
   lastSeenAt: Date;
   expiresAt: Date;
 };
-type SupportInternalNote = {
-  _id: ObjectId;
-  conversationId: ObjectId;
-  adminId: number;
-  adminName: string;
-  body: string;
-  createdAt: Date;
-  expiresAt: Date;
-};
 type SupportActivity = {
   _id: ObjectId;
   adminId: number;
@@ -71,7 +62,6 @@ type SupportMessage = {
 const CONVERSATIONS = "cm_support_conversations";
 const MESSAGES = "cm_support_messages";
 const PRESENCE = "cm_support_presence";
-const INTERNAL_NOTES = "cm_support_internal_notes";
 const ACTIVITIES = "cm_support_admin_activity";
 const PRESENCE_TTL_MS = 45 * 1000;
 const SUPPORT_TTL_MS = 24 * 60 * 60 * 1000;
@@ -141,7 +131,7 @@ async function migrateLegacySupportExpiry(
   if (pending.length) await messages.bulkWrite(pending, { ordered: false });
 }
 
-async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; notes: Collection<SupportInternalNote>; activities: Collection<SupportActivity> }> {
+async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity> }> {
   const context = getAdminApiContext();
   const uri = context?.config.mongodbUri;
   if (!uri) throw new Error("Customer Support is not configured because MONGODB_URI is unavailable.");
@@ -166,7 +156,6 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   const conversations = db.collection<SupportConversation>(CONVERSATIONS);
   const messages = db.collection<SupportMessage>(MESSAGES);
   const presence = db.collection<SupportPresence>(PRESENCE);
-  const notes = db.collection<SupportInternalNote>(INTERNAL_NOTES);
   const activities = db.collection<SupportActivity>(ACTIVITIES);
   if (!indexesPromise) {
     indexesPromise = (async () => {
@@ -179,8 +168,6 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         messages.createIndex({ expiresAt: 1 }, { name: "cm_support_message_expiry", expireAfterSeconds: 0 }),
         presence.createIndex({ sessionKey: 1 }, { name: "cm_support_presence_session", unique: true }),
         presence.createIndex({ expiresAt: 1 }, { name: "cm_support_presence_expiry", expireAfterSeconds: 0 }),
-        notes.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_notes_conversation_created" }),
-        notes.createIndex({ expiresAt: 1 }, { name: "cm_support_notes_expiry", expireAfterSeconds: 0 }),
         activities.createIndex({ createdAt: -1 }, { name: "cm_support_activity_created" }),
       ]);
     })().catch((error: unknown) => {
@@ -189,7 +176,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
     });
   }
   await indexesPromise;
-  return { conversations, messages, presence, notes, activities };
+  return { conversations, messages, presence, activities };
 }
 
 function hashToken(token: string): string {
@@ -721,35 +708,6 @@ supportChatRouter.get("/admin/activity", async (req, res) => {
   res.json({ activities: rows.map((item) => ({ id: item._id.toHexString(), adminName: item.adminName, action: item.action, customerName: item.customerName || null, details: item.details || null, createdAt: item.createdAt.toISOString() })) });
 });
 
-supportChatRouter.get("/admin/conversations/:id/notes", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
-  if (!auth) return;
-  const id = validId(req.params.id);
-  if (!id) { res.status(400).json({ error: "Invalid conversation ID." }); return; }
-  const { conversations, notes } = await getCollections();
-  const conversation = await conversations.findOne({ _id: id });
-  if (!conversation || isConversationExpired(conversation)) { res.status(404).json({ error: "Conversation not found or expired." }); return; }
-  const rows = await notes.find({ conversationId: id }).sort({ createdAt: 1 }).limit(100).toArray();
-  res.setHeader("Cache-Control", "no-store");
-  res.json({ notes: rows.map((item) => ({ id: item._id.toHexString(), adminName: item.adminName, body: item.body, createdAt: item.createdAt.toISOString() })) });
-});
-
-supportChatRouter.post("/admin/conversations/:id/notes", async (req, res) => {
-  const auth = requireSupportAdmin(req, res);
-  if (!auth) return;
-  const id = validId(req.params.id);
-  const body = cleanText(req.body?.note, 2000);
-  if (!id || !body) { res.status(400).json({ error: "Enter an internal note." }); return; }
-  const { conversations, notes, activities } = await getCollections();
-  const conversation = await conversations.findOne({ _id: id });
-  if (!conversation || isConversationExpired(conversation) || !conversation.expiresAt) { res.status(404).json({ error: "An active customer conversation is required for an internal note." }); return; }
-  const adminName = auth.user.username ? "@" + auth.user.username : (auth.user.first_name || "Administrator");
-  const note: SupportInternalNote = { _id: new ObjectId(), conversationId: id, adminId: auth.user.id, adminName, body, createdAt: new Date(), expiresAt: conversation.expiresAt };
-  await notes.insertOne(note);
-  await recordSupportActivity(activities, auth.user, "Added an internal note", id, conversation.customerName);
-  res.status(201).json({ note: { id: note._id.toHexString(), adminName, body, createdAt: note.createdAt.toISOString() } });
-});
-
 supportChatRouter.patch("/admin/conversations/:id/assignment", async (req, res) => {
   const auth = requireSupportAdmin(req, res);
   if (!auth) return;
@@ -778,7 +736,7 @@ supportChatRouter.delete("/admin/conversations/:id", async (req, res) => {
     res.status(400).json({ error: "Invalid conversation ID." });
     return;
   }
-  const { conversations, messages, notes, activities } = await getCollections();
+  const { conversations, messages, activities } = await getCollections();
   const conversation = await conversations.findOne({ _id: id });
   if (!conversation) {
     res.status(404).json({ error: "Conversation not found. It may already have expired or been deleted." });
@@ -788,7 +746,6 @@ supportChatRouter.delete("/admin/conversations/:id", async (req, res) => {
   // Close first to stop new customer/admin replies while the records are removed.
   await conversations.updateOne({ _id: id }, { $set: { status: "closed", updatedAt: new Date() } });
   const deletedMessages = await messages.deleteMany({ conversationId: id });
-  await notes.deleteMany({ conversationId: id });
   await recordSupportActivity(activities, auth.user, "Deleted conversation", id, conversation.customerName);
   await conversations.deleteOne({ _id: id });
 
