@@ -588,7 +588,6 @@ function serializeAdminAccount(account: SupportAdminAccount) {
     email: account.email || null,
     displayName: account.displayName,
     role: account.role === "owner" ? "owner" : (account.staffType || "admin"),
-    email: account.email || null,
     active: account.active,
     createdAt: account.createdAt.toISOString(),
   };
