@@ -857,7 +857,9 @@ supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
   const now = new Date();
   const agents = auth.user.role === "owner"
     ? await adminAccounts.find({ role: "admin" }).sort({ createdAt: 1, adminId: 1 }).toArray()
-    : [auth.account];
+    : auth.user.role === "admin"
+      ? await adminAccounts.find({ role: "admin", staffType: "agent", active: true }).sort({ createdAt: 1, adminId: 1 }).toArray()
+      : [auth.account];
   const ownerAccount = await adminAccounts.findOne({ role: "owner", active: true });
   const activePresence = await teamPresence.find({ expiresAt: { $gt: now } }).toArray();
   const presenceByAdmin = new Map<number, SupportTeamPresence>();
@@ -926,7 +928,7 @@ supportChatRouter.post("/admin/team-chat/typing", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const requestedId = Number(req.body?.agentId);
-  const agentId = auth.user.role === "owner" ? requestedId : auth.user.id;
+  const agentId = auth.user.role === "agent" ? auth.user.id : requestedId;
   const isTyping = req.body?.isTyping;
   if (!Number.isSafeInteger(agentId) || agentId <= 0 || typeof isTyping !== "boolean") {
     res.status(400).json({ error: "Provide a valid conversation and typing state." });
@@ -958,7 +960,7 @@ supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const requestedId = Number(req.query.agentId);
-  const agentId = auth.user.role === "owner" ? requestedId : auth.user.id;
+  const agentId = auth.user.role === "agent" ? auth.user.id : requestedId;
   if (!Number.isSafeInteger(agentId) || agentId <= 0) {
     res.status(400).json({ error: "Choose a valid Agent conversation." });
     return;
@@ -968,13 +970,13 @@ supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
   if (!agent) { res.status(404).json({ error: "Agent account not found." }); return; }
   const threadId = String(agentId);
   const items = await teamMessages.find({ threadId }).sort({ createdAt: 1 }).limit(300).toArray();
-  if (auth.user.role === "owner") {
-    await teamMessages.updateMany({ threadId, senderRole: "admin", readByOwner: false }, { $set: { readByOwner: true } });
+  if (auth.user.role !== "agent") {
+    await teamMessages.updateMany({ threadId, senderRole: { $in: ["admin", "owner"] }, readByOwner: false }, { $set: { readByOwner: true } });
   } else {
     await teamMessages.updateMany({ threadId, senderRole: "owner", readByAgent: false }, { $set: { readByAgent: true } });
   }
   const ownerAccount = await adminAccounts.findOne({ role: "owner", active: true });
-  const peerId = auth.user.role === "owner" ? agent.adminId : ownerAccount?.adminId;
+  const peerId = auth.user.role === "agent" ? ownerAccount?.adminId : agent.adminId;
   const peerPresence = peerId ? await teamPresence.findOne({ adminId: peerId, expiresAt: { $gt: new Date() } }) : null;
   const now = new Date();
   const peerTyping = !!(peerPresence?.typingThreadId === threadId && peerPresence.typingUntil && peerPresence.typingUntil.getTime() > now.getTime());
@@ -1006,7 +1008,7 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
   if (!auth) return;
   const body = cleanText(req.body?.message, 3000);
   const requestedId = Number(req.body?.agentId);
-  const agentId = auth.user.role === "owner" ? requestedId : auth.user.id;
+  const agentId = auth.user.role === "agent" ? auth.user.id : requestedId;
   if (!body || body.length > 3000 || !Number.isSafeInteger(agentId) || agentId <= 0) {
     res.status(400).json({ error: "Enter a message and choose a valid Agent." });
     return;
@@ -1683,7 +1685,12 @@ supportChatRouter.patch("/admin/conversations/:id/assignment", async (req, res) 
     res.status(400).json({ error: "Choose a valid administrator." }); return;
   }
   const { adminAccounts, conversations, activities, customers } = await getCollections();
-  if (assignedAdminId !== null && !(await adminAccounts.findOne({ adminId: assignedAdminId, role: "admin", staffType: "agent", active: true }))) { res.status(400).json({ error: "Choose an active Agent account. Customers can only be assigned to active Agents." }); return; }
+  if (assignedAdminId !== null) {
+    const targetFilter = auth.user.role === "owner"
+      ? { adminId: assignedAdminId, active: true }
+      : { adminId: assignedAdminId, role: "admin", staffType: "agent", active: true };
+    if (!(await adminAccounts.findOne(targetFilter))) { res.status(400).json({ error: "Choose an active Agent account." }); return; }
+  }
   const conversation = await conversations.findOne({ _id: id });
   if (!conversation || isConversationExpired(conversation)) { res.status(404).json({ error: "Conversation not found or expired." }); return; }
   const assignedAccount = assignedAdminId === null ? null : await adminAccounts.findOne({ adminId: assignedAdminId, active: true });
@@ -1724,6 +1731,7 @@ function cleanSupportLabels(value: unknown): string[] {
 supportChatRouter.patch("/admin/conversations/:id/metadata", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
+  if (!requirePermission(auth.user, ["owner", "admin"], res)) return;
   const id = validId(req.params.id);
   const hasPriority = Object.prototype.hasOwnProperty.call(req.body || {}, "priority");
   const hasLabels = Object.prototype.hasOwnProperty.call(req.body || {}, "labels");
@@ -1784,6 +1792,7 @@ supportChatRouter.get("/admin/follow-ups", async (req, res) => {
 supportChatRouter.patch("/admin/conversations/:id/follow-up", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
+  if (!requirePermission(auth.user, ["owner", "admin"], res)) return;
   const id = validId(req.params.id);
   const rawAt = req.body?.followUpAt;
   const hasNote = Object.prototype.hasOwnProperty.call(req.body || {}, "note");
@@ -1926,6 +1935,7 @@ supportChatRouter.get("/admin/assignments", async (req, res) => {
 supportChatRouter.delete("/admin/conversations/:id", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
+  if (!requirePermission(auth.user, ["owner", "admin"], res)) return;
   const id = validId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Invalid conversation ID." });
@@ -1952,6 +1962,7 @@ supportChatRouter.delete("/admin/conversations/:id", async (req, res) => {
 supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
+  if (!requirePermission(auth.user, ["owner", "admin"], res)) return;
   const id = validId(req.params.id);
   const status = req.body?.status;
   if (!id || (status !== "open" && status !== "closed")) {
