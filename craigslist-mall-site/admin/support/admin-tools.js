@@ -49,6 +49,8 @@
   style.id = "cm-admin-tools-style";
   style.textContent = css;
   document.head.appendChild(style);
+  style.textContent += ".cm-followup-toast{position:fixed;right:18px;bottom:18px;z-index:1500;width:min(390px,calc(100vw - 36px));padding:14px;border:1px solid #c9d9f4;border-radius:12px;background:#fff;color:#243b59;box-shadow:0 14px 40px rgba(15,35,65,.2)}.cm-followup-toast strong{display:block;font-size:11px}.cm-followup-toast p{margin:6px 0 11px;color:#60738c;font-size:10px;line-height:1.55}.cm-followup-toast-actions{display:flex;justify-content:flex-end;gap:7px}:root[data-theme='dark'] .cm-followup-toast{background:#151f2e;border-color:#35465d;color:#e7eef8}:root[data-theme='dark'] .cm-followup-toast p{color:#a6b6ca}";
+
 
   function node(tag, className, text) {
     var item = document.createElement(tag);
@@ -450,6 +452,56 @@
     }
     load();
   }
+
+
+  var followUpToast = node("div", "cm-followup-toast hidden");
+  followUpToast.setAttribute("role", "status");
+  followUpToast.setAttribute("aria-live", "polite");
+  var followUpToastTitle = node("strong", "", "Follow-up reminder");
+  var followUpToastText = node("p");
+  var followUpToastActions = node("div", "cm-followup-toast-actions");
+  var followUpToastView = button("View reminders", "primary", function () {
+    followUpToast.classList.add("hidden");
+    setPage("followups");
+  });
+  var followUpToastDismiss = button("Dismiss", "", function () { followUpToast.classList.add("hidden"); });
+  followUpToastActions.append(followUpToastView, followUpToastDismiss);
+  followUpToast.append(followUpToastTitle, followUpToastText, followUpToastActions);
+  document.body.appendChild(followUpToast);
+  var followUpNotifiedKey = "cm-support-followups-notified-v1";
+  var notifiedFollowUps = [];
+  try {
+    var savedFollowUps = JSON.parse(sessionStorage.getItem(followUpNotifiedKey) || "[]");
+    if (Array.isArray(savedFollowUps)) notifiedFollowUps = savedFollowUps.filter(function (id) { return typeof id === "string"; });
+  } catch (_) {}
+  var followUpToastTimer = null;
+  function checkDueFollowUps() {
+    if (dashboard.classList.contains("hidden")) return;
+    api("/admin/follow-ups").then(function (data) {
+      var due = (data.followUps || []).filter(function (item) {
+        return item.followUpAt && new Date(item.followUpAt).getTime() <= Date.now();
+      });
+      var dueIds = due.map(function (item) { return item.id; });
+      var fresh = due.filter(function (item) { return notifiedFollowUps.indexOf(item.id) === -1; });
+      notifiedFollowUps = dueIds;
+      try { sessionStorage.setItem(followUpNotifiedKey, JSON.stringify(notifiedFollowUps)); } catch (_) {}
+      if (!fresh.length) return;
+      var names = fresh.slice(0, 3).map(function (item) { return item.customerName || "Customer"; });
+      var summary = fresh.length === 1
+        ? "Follow up with " + names[0] + (fresh[0].followUpNote ? ": " + fresh[0].followUpNote : "") + "."
+        : fresh.length + " follow-up reminders are due: " + names.join(", ") + (fresh.length > 3 ? " and more." : ".");
+      followUpToastText.textContent = summary;
+      followUpToast.classList.remove("hidden");
+      if (followUpToastTimer) window.clearTimeout(followUpToastTimer);
+      if (!document.hidden) {
+        followUpToastTimer = window.setTimeout(function () { followUpToast.classList.add("hidden"); }, 15000);
+      } else if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("CM Mall · Follow-up reminder", { body: summary });
+      }
+    }).catch(function () {});
+  }
+  window.setInterval(checkDueFollowUps, 30000);
+  window.addEventListener("focus", checkDueFollowUps);
 
   setPage("inbox");
   window.cmMallAdminTools = { navigate: setPage };
