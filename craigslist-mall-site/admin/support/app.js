@@ -1224,9 +1224,6 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     baseUpdateAdminIdentity();
     syncOwnerNavigation();
   };
-  document.addEventListener("support-admin-authenticated",function(){
-    if(currentAdminUser&&currentAdminUser.role==="owner")navigateOwnerPage(ownerPageFromHash(),false);
-  });
   syncOwnerNavigation();
 
   
