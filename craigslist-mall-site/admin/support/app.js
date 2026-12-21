@@ -927,7 +927,9 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   }
   function teamLoadMessages(){
     if(!teamSelectedAgentId||!currentAdminUser)return Promise.resolve();
-    teamInput.disabled=true;teamSend.disabled=true;
+    // Keep the composer enabled during background polling. Disabling a focused
+    // textarea drops keyboard focus and makes the typing cursor disappear.
+    teamSend.disabled=true;
     return api("/admin/team-chat/messages?agentId="+encodeURIComponent(teamSelectedAgentId)).then(function(d){
       var subtitle=document.getElementById("team-chat-subtitle");
       if(subtitle){
@@ -937,12 +939,12 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
         }else subtitle.textContent="Private conversation with Owner";
       }
       teamRenderMessages(d.messages||[]);
-      teamInput.disabled=false;teamSend.disabled=false;
+      teamSend.disabled=false;
       return api("/admin/team-chat/threads").then(function(next){
         teamThreads=next.threads||[];teamSetUnread(teamThreads);teamRenderThreads();
       });
     }).catch(function(e){teamStatusNode.textContent=e.message;})
-      .finally(function(){teamInput.disabled=false;teamSend.disabled=!teamSelectedAgentId;});
+      .finally(function(){teamSend.disabled=!teamSelectedAgentId;});
   }
   function teamOpen(){
     if(!currentAdminUser)return;
