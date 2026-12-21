@@ -747,7 +747,17 @@
   }
 
   function applyRole(user) {
-    currentUser = user && user.role ? user : null;
+    var nextUser = user && user.role ? user : null;
+    var identityChanged = !nextUser || !currentUser || nextUser.username !== currentUser.username;
+    currentUser = nextUser;
+    if (identityChanged) {
+      accountsLoaded = false;
+      accounts = [];
+      activeRowId = null;
+      isSubmittingAction = false;
+      accountsRequestSeq += 1;
+      accountsBusy = false;
+    }
     var authenticated = !!currentUser;
     var isOwner = authenticated && currentUser.role === "owner";
     shell.classList.toggle("hidden", !authenticated);
