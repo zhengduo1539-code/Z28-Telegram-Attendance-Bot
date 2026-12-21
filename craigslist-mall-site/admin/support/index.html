@@ -606,6 +606,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 :root[data-theme="dark"] .notification-button.is-blocked{border-color:#66563a;background:#342b1b;color:#e5c27b}
 @media(max-width:800px){.top-actions .notification-button{min-height:33px;padding:7px 9px;font-size:10px}}
 @media(max-width:480px){.top-actions .notification-button{gap:6px;padding:7px 9px}}
+
+/* Persistent customer identity details */
+.support-profile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px;margin:8px 12px;padding:11px 13px;border:1px solid #e2eaf3;border-radius:11px;background:#f8fafd}
+.support-profile>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.support-profile>div>span{color:#7a8ca3;font-size:9px;font-weight:750;letter-spacing:.15px}
+.support-profile>div>strong{color:#253b55;font-size:11px;font-weight:750;line-height:1.45;overflow-wrap:anywhere}
+.support-profile .support-profile-identity{grid-column:1/-1;padding:8px 10px;border:1px solid #ead9b6;border-radius:8px;background:#fff8e9}
+.support-profile .support-profile-identity>span{color:#886629}
+.support-profile .support-profile-identity>strong{color:#74531d}
+:root[data-theme="dark"] .support-profile{border-color:#2d4058;background:#172435}
+:root[data-theme="dark"] .support-profile>div>span{color:#9aabc0}
+:root[data-theme="dark"] .support-profile>div>strong{color:#e0e9f5}
+:root[data-theme="dark"] .support-profile .support-profile-identity{border-color:#665438;background:#332b1d}
+:root[data-theme="dark"] .support-profile .support-profile-identity>span{color:#dfc17f}
+:root[data-theme="dark"] .support-profile .support-profile-identity>strong{color:#f0d99e}
+@media(max-width:480px){.support-profile{gap:8px 10px;margin:7px 8px;padding:9px 10px}.support-profile>div>strong{font-size:10px}}
 </style>
 </head>
 <body>
@@ -708,5 +724,5 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     </section>
   </section>
 </main>
-<script src="app.js?v=notification-toggle-20261221" defer></script>
+<script src="app.js?v=customer-identity-admin-20261221" defer></script>
 </body></html>
