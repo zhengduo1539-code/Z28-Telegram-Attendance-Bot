@@ -608,30 +608,54 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   loadHealth();window.setInterval(function(){if(!document.hidden)loadHealth();},30000);
   activityButton.addEventListener("click",function(){modal.classList.remove("hidden");var target=document.getElementById("extra-activity-list");target.textContent="Loading activity…";api("/admin/activity?limit=60").then(function(d){target.innerHTML="";(d.activities||[]).forEach(function(a){var row=document.createElement("div");row.className="support-activity-row";var main=document.createElement("div");main.textContent=a.adminName+" · "+a.action+(a.customerName?" · "+a.customerName:"");var small=document.createElement("small");small.textContent=new Date(a.createdAt).toLocaleString()+(a.details?" · "+a.details:"");row.append(main,small);target.appendChild(row);});if(!target.children.length)target.textContent="No activity recorded yet.";}).catch(function(e){target.textContent=e.message;});});
   document.getElementById("extra-activity-close").addEventListener("click",function(){modal.classList.add("hidden");});modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.add("hidden");});
+  var notificationPreferenceKey="cm-support-desktop-alerts";
+  function readDesktopAlertsPreference(){
+    try{var stored=window.localStorage.getItem(notificationPreferenceKey);if(stored==="on")return true;if(stored==="off")return false;}catch(e){}
+    return "Notification" in window&&Notification.permission==="granted";
+  }
+  function saveDesktopAlertsPreference(enabled){
+    try{window.localStorage.setItem(notificationPreferenceKey,enabled?"on":"off");}catch(e){}
+  }
+  var desktopAlertsEnabled=readDesktopAlertsPreference();
   var baseLoadList=loadList,initialInboxLoaded=false,lastUnread={};
-  loadList=function(){var previous={};conversations.forEach(function(c){previous[c.id]=Number(c.unreadForAdmin||0);});return baseLoadList().then(function(){var next={};conversations.forEach(function(c){var count=Number(c.unreadForAdmin||0);next[c.id]=count;if(initialInboxLoaded&&count>Number(previous[c.id]||0)){var message=c.customerName+" sent a new message.";showToast(message);if("Notification" in window&&Notification.permission==="granted"&&document.hidden){new Notification("CM Mall Customer Support",{body:message});}}});lastUnread=next;initialInboxLoaded=true;});};
+  loadList=function(){var previous={};conversations.forEach(function(c){previous[c.id]=Number(c.unreadForAdmin||0);});return baseLoadList().then(function(){var next={};conversations.forEach(function(c){var count=Number(c.unreadForAdmin||0);next[c.id]=count;if(initialInboxLoaded&&count>Number(previous[c.id]||0)){var message=c.customerName+" sent a new message.";showToast(message);if(desktopAlertsEnabled&&"Notification" in window&&Notification.permission==="granted"&&document.hidden){new Notification("CM Mall Customer Support",{body:message});}}});lastUnread=next;initialInboxLoaded=true;});};
   var notifyButton=document.createElement("button");notifyButton.type="button";notifyButton.className="quiet notification-button";notifyButton.innerHTML='<svg class="notification-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path></svg><span class="notification-label">Enable alerts</span>';notifyButton.title="Enable desktop alerts for new customer messages";topActions.insertBefore(notifyButton,activityButton);
   var notifyLabel=notifyButton.querySelector(".notification-label");
   function updateNotificationButton(permission){
     var supported="Notification" in window;
-    if(!supported){notifyLabel.textContent="Unavailable";notifyButton.disabled=true;notifyButton.title="Desktop notifications are not supported in this browser.";notifyButton.setAttribute("aria-label","Desktop notifications unavailable");notifyButton.setAttribute("aria-pressed","false");notifyButton.classList.remove("is-enabled","is-blocked");return;}
+    if(!supported){notifyLabel.textContent="Unavailable";notifyButton.disabled=true;notifyButton.title="Desktop notifications are not supported in this browser.";notifyButton.setAttribute("aria-label","Desktop notifications unavailable");notifyButton.setAttribute("aria-pressed","false");notifyButton.classList.remove("is-enabled","is-disabled","is-blocked");return;}
     notifyButton.disabled=false;
-    notifyButton.classList.toggle("is-enabled",permission==="granted");
+    notifyButton.classList.toggle("is-enabled",permission==="granted"&&desktopAlertsEnabled);
+    notifyButton.classList.toggle("is-disabled",permission==="granted"&&!desktopAlertsEnabled);
     notifyButton.classList.toggle("is-blocked",permission==="denied");
-    notifyButton.setAttribute("aria-pressed",permission==="granted"?"true":"false");
-    if(permission==="granted"){notifyLabel.textContent="Alerts on";notifyButton.title="Desktop notifications are enabled for new customer messages.";notifyButton.setAttribute("aria-label","Desktop notifications enabled");}
-    else if(permission==="denied"){notifyLabel.textContent="Blocked";notifyButton.title="Notifications are blocked by your browser. Allow them in this site's settings.";notifyButton.setAttribute("aria-label","Desktop notifications blocked by browser");}
-    else{notifyLabel.textContent="Enable alerts";notifyButton.title="Enable desktop alerts for new customer messages.";notifyButton.setAttribute("aria-label","Enable desktop notifications");}
+    notifyButton.setAttribute("aria-pressed",permission==="granted"&&desktopAlertsEnabled?"true":"false");
+    if(permission==="granted"){
+      notifyLabel.textContent=desktopAlertsEnabled?"Alerts on":"Alerts off";
+      notifyButton.title=desktopAlertsEnabled?"Turn desktop alerts off.":"Turn desktop alerts on.";
+      notifyButton.setAttribute("aria-label",desktopAlertsEnabled?"Turn desktop alerts off":"Turn desktop alerts on");
+    }else if(permission==="denied"){
+      notifyLabel.textContent="Blocked";notifyButton.title="Notifications are blocked by your browser. Allow them in this site's settings.";notifyButton.setAttribute("aria-label","Desktop notifications blocked by browser");
+    }else{
+      notifyLabel.textContent="Enable alerts";notifyButton.title="Enable desktop alerts for new customer messages.";notifyButton.setAttribute("aria-label","Enable desktop notifications");
+    }
   }
   updateNotificationButton("Notification" in window?Notification.permission:"unsupported");
   notifyButton.addEventListener("click",function(){
     if(!("Notification" in window)){showToast("Desktop notifications are not supported in this browser.");return;}
-    if(Notification.permission==="granted"){updateNotificationButton("granted");showToast("Desktop notifications are already enabled.");return;}
     if(Notification.permission==="denied"){updateNotificationButton("denied");showToast("Notifications are blocked in your browser settings. Allow notifications for this site, then reload the dashboard.");return;}
+    if(Notification.permission==="granted"){
+      desktopAlertsEnabled=!desktopAlertsEnabled;
+      saveDesktopAlertsPreference(desktopAlertsEnabled);
+      updateNotificationButton("granted");
+      showToast(desktopAlertsEnabled?"Desktop alerts enabled.":"Desktop alerts paused.");
+      return;
+    }
     notifyButton.disabled=true;
     Notification.requestPermission().then(function(permission){
+      if(permission==="granted"){desktopAlertsEnabled=true;saveDesktopAlertsPreference(true);}
+      else{desktopAlertsEnabled=false;saveDesktopAlertsPreference(false);}
       updateNotificationButton(permission);
-      showToast(permission==="granted"?"Desktop notifications enabled.": "Notification permission was not granted.");
+      showToast(permission==="granted"?"Desktop notifications enabled.":"Notification permission was not granted.");
     }).catch(function(){updateNotificationButton(Notification.permission);showToast("Unable to update notification permission. Please check your browser settings.");});
   });
   window.addEventListener("focus",function(){if("Notification" in window)updateNotificationButton(Notification.permission);});
