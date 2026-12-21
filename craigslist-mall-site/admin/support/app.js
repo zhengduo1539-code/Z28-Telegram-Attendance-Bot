@@ -363,10 +363,32 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   .support-health:before{content:"";width:7px;height:7px;border-radius:50%;background:#16a36a}.support-health.degraded{background:#fff5e9;border-color:#f0ddc2;color:#a16207}.support-health.degraded:before{background:#d98a22}
   .support-profile{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line,#e4eaf2)}
   .support-profile div{min-width:0}.support-profile span{display:block;color:#8492a5;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.45px}.support-profile strong{display:block;margin-top:4px;color:#2a405b;font-size:11px;overflow-wrap:anywhere}
-  .support-quick-replies{display:flex;gap:7px;align-items:center;padding:9px 16px 0;background:#fff}.support-quick-replies select{flex:1;min-width:0;border:1px solid #dce5f0;border-radius:8px;padding:8px;background:#fff;color:#425873;font-size:10px}
+  .support-quick-replies{display:flex;gap:9px;flex-direction:column;align-items:stretch;padding:12px 13px 18px;background:#fff}
+  .support-quick-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#314760;font-size:11px;font-weight:800}
+  .support-quick-heading span:last-child{color:#8492a5;font-size:9px;font-weight:700;font-variant-numeric:tabular-nums}
+  .support-quick-replies select,.support-quick-replies input{display:block;width:100%;min-width:0;min-height:38px;border:1px solid #dce5f0;border-radius:9px;padding:8px 10px;background:#fff;color:#425873;font-size:10px;outline:none}
+  .support-quick-replies select:focus,.support-quick-replies input:focus{border-color:#7da2ef;box-shadow:0 0 0 3px rgba(48,104,224,.1)}
+  .support-quick-replies input::placeholder{color:#8998aa}
+  .support-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .support-quick-actions .support-tool-btn{min-width:0;padding:8px 6px}
+  .support-quick-actions .support-tool-btn:disabled{opacity:.52;cursor:not-allowed}
+  .support-quick-editor{display:flex;flex-direction:column;gap:7px;padding-top:8px;border-top:1px solid #edf1f6}
+  .support-quick-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .support-quick-editor-footer>span{color:#8492a5;font-size:9px;font-variant-numeric:tabular-nums}
+  .support-quick-editor-footer>div{display:flex;gap:6px}
+  .support-quick-editor-footer .support-tool-btn{padding:7px 9px}
+  .support-quick-hint{margin:0;color:#8492a5;font-size:9px;line-height:1.5}
+
   .support-toast{position:fixed;right:22px;bottom:22px;z-index:1200;max-width:min(380px,calc(100vw - 32px));padding:13px 16px;border:1px solid #cbdcf7;border-radius:12px;background:#fff;color:#1e3d69;box-shadow:0 12px 35px rgba(20,42,73,.18);font-size:12px;line-height:1.5}
   .support-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:rgba(11,27,47,.55)}.support-modal-card{width:min(650px,100%);max-height:80vh;overflow:auto;padding:22px;border-radius:16px;background:#fff;color:#263c55;box-shadow:0 25px 80px rgba(0,0,0,.25)}.support-modal-card h2{margin:0 0 14px;font-size:17px}.support-activity-row{padding:10px 0;border-bottom:1px solid #edf1f6;font-size:11px}.support-activity-row small{display:block;margin-top:4px;color:#8492a5;font-size:9px}
   :root[data-theme="dark"] .support-profile,:root[data-theme="dark"] .support-quick-replies{background:#151f2e;border-color:#29384c}
+  :root[data-theme="dark"] .support-quick-heading{color:#dce7f5}
+  :root[data-theme="dark"] .support-quick-heading span:last-child,:root[data-theme="dark"] .support-quick-editor-footer>span,:root[data-theme="dark"] .support-quick-hint{color:#899bb2}
+  :root[data-theme="dark"] .support-quick-replies select,:root[data-theme="dark"] .support-quick-replies input{background:#101a29;border-color:#35465d;color:#e7eef8}
+  :root[data-theme="dark"] .support-quick-replies select:focus,:root[data-theme="dark"] .support-quick-replies input:focus{border-color:#7199ec;box-shadow:0 0 0 3px rgba(77,126,226,.18)}
+  :root[data-theme="dark"] .support-quick-replies input::placeholder{color:#8192aa}
+  :root[data-theme="dark"] .support-quick-editor{border-top-color:#29384c}
+
   :root[data-theme="dark"] .support-profile strong{color:#dce7f5}
   :root[data-theme="dark"] .support-tool-btn,:root[data-theme="dark"] .support-tool-row select,:root[data-theme="dark"] .support-tool-row input,:root[data-theme="dark"] .support-quick-replies select{background:#101a29;border-color:#35465d;color:#e7eef8}
   :root[data-theme="dark"] .support-toast,:root[data-theme="dark"] .support-modal-card{background:#151f2e;border-color:#35465d;color:#e7eef8}
@@ -487,7 +509,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var profile=document.createElement("section");profile.className="support-profile";profile.innerHTML='<div><span>Customer</span><strong id="extra-profile-name">—</strong></div><div><span>Platform username</span><strong id="extra-profile-username">—</strong></div><div><span>Language</span><strong id="extra-profile-language">—</strong></div><div><span>Started</span><strong id="extra-profile-created">—</strong></div>';
   messagePane.parentNode.insertBefore(profile,messagePane);profile.classList.add("hidden");
   var assignment=document.createElement("select");assignment.className="support-assignment-select";assignment.setAttribute("aria-label","Assign conversation to administrator");assignment.style.maxWidth="170px";assignment.innerHTML='<option value="">Unassigned</option>';chatActions.insertBefore(assignment,chatActions.firstChild);
-  var quick=document.createElement("div");quick.className="support-quick-replies";quick.innerHTML='<select id="extra-quick-select" aria-label="Choose a quick reply"><option value="">Choose a saved reply…</option></select><button type="button" class="support-tool-btn" id="extra-quick-delete" disabled>Delete selected</button><input id="extra-quick-new" maxlength="300" placeholder="Save a new quick reply…" aria-label="New quick reply" style="flex:1;max-width:220px"><button type="button" class="support-tool-btn" id="extra-quick-save">Save</button>';
+  var quick=document.createElement("div");quick.className="support-quick-replies";quick.innerHTML='<div class="support-quick-heading"><span>Saved replies</span><span id="extra-quick-count">0 / 30 saved</span></div><input type="search" id="extra-quick-search" maxlength="80" placeholder="Search saved replies…" aria-label="Search saved replies"><select id="extra-quick-select" aria-label="Choose a quick reply"><option value="">Choose a saved reply…</option></select><div class="support-quick-actions"><button type="button" class="support-tool-btn" id="extra-quick-edit" disabled>Edit selected</button><button type="button" class="support-tool-btn" id="extra-quick-delete" disabled>Delete selected</button></div><div class="support-quick-editor"><input id="extra-quick-new" maxlength="300" placeholder="Save a new quick reply…" aria-label="New quick reply"><div class="support-quick-editor-footer"><span id="extra-quick-length">0 / 300</span><div><button type="button" class="support-tool-btn hidden" id="extra-quick-cancel">Cancel</button><button type="button" class="support-tool-btn" id="extra-quick-save">Save reply</button></div></div><p class="support-quick-hint">Built-in replies are protected. Your custom replies can be edited or deleted.</p></div>';
   var toolsSidebar=document.createElement("aside");toolsSidebar.className="support-tools-sidebar hidden";toolsSidebar.setAttribute("aria-label","Quick replies");toolsSidebar.innerHTML='<div class="support-sidebar-heading">Quick Replies</div>';
   toolsSidebar.appendChild(quick);
   var workspace=document.querySelector(".workspace");if(workspace)workspace.appendChild(toolsSidebar);
@@ -497,11 +519,99 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var quickDefaults=["Thank you for contacting CM Mall. How can I help you today?","Thank you for your patience. We are checking this for you.","Please share your platform username so we can assist you.","Your request has been received. We will update you shortly."];
   function getQuick(){try{var a=JSON.parse(localStorage.getItem(quickKey)||"null");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x.trim();}):quickDefaults.slice();}catch(e){return quickDefaults.slice();}}
   function saveQuick(items){try{localStorage.setItem(quickKey,JSON.stringify(items));}catch(e){}}
-  function renderQuick(){var sel=document.getElementById("extra-quick-select");var keep=sel.value;sel.innerHTML='<option value="">Choose a saved reply…</option>';getQuick().forEach(function(t,i){var o=document.createElement("option");o.value=String(i);o.textContent=t.length>65?t.slice(0,62)+"…":t;sel.appendChild(o);});sel.value=keep;}
+  var quickSelect=document.getElementById("extra-quick-select");
+  var quickSearch=document.getElementById("extra-quick-search");
+  var quickInput=document.getElementById("extra-quick-new");
+  var quickSave=document.getElementById("extra-quick-save");
+  var quickEdit=document.getElementById("extra-quick-edit");
+  var quickCancel=document.getElementById("extra-quick-cancel");
+  var quickDelete=document.getElementById("extra-quick-delete");
+  var quickCount=document.getElementById("extra-quick-count");
+  var quickLength=document.getElementById("extra-quick-length");
+  var quickDeleteArmed=false,quickEditIndex=null;
+  function selectedQuickIndex(){var raw=quickSelect.value;if(raw==="")return -1;var index=Number(raw);return Number.isInteger(index)?index:-1;}
+  function isBuiltInQuick(value){return quickDefaults.indexOf(value)!==-1;}
+  function updateQuickLength(){quickLength.textContent=quickInput.value.length+" / 300";}
+  function cancelQuickEdit(clearInput){
+    quickEditIndex=null;
+    if(clearInput!==false)quickInput.value="";
+    quickSave.textContent="Save reply";
+    quickCancel.classList.add("hidden");
+    updateQuickLength();
+  }
+  function updateQuickControls(){
+    var index=selectedQuickIndex(),items=getQuick(),value=index>=0?items[index]:"";
+    var builtIn=!!value&&isBuiltInQuick(value);
+    quickEdit.disabled=!value||builtIn||quickEditIndex!==null;
+    quickEdit.textContent=builtIn?"Built-in reply":(quickEditIndex!==null?"Editing reply":"Edit selected");
+    quickDeleteArmed=false;
+    quickDelete.textContent=builtIn?"Default reply":"Delete selected";
+    quickDelete.disabled=!value||builtIn||quickEditIndex!==null;
+    quickDelete.title=builtIn?"Built-in replies cannot be edited or deleted.":"";
+  }
+  function renderQuick(preferredIndex){
+    var items=getQuick(),keep=preferredIndex===undefined?quickSelect.value:String(preferredIndex);
+    var query=quickSearch.value.trim().toLocaleLowerCase();
+    quickSelect.innerHTML="";
+    var placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose a saved reply…";quickSelect.appendChild(placeholder);
+    var defaults=[],custom=[];
+    items.forEach(function(value,index){
+      if(query&&value.toLocaleLowerCase().indexOf(query)===-1)return;
+      var option=document.createElement("option");option.value=String(index);
+      option.textContent=value.length>72?value.slice(0,69)+"…":value;
+      (isBuiltInQuick(value)?defaults:custom).push(option);
+    });
+    if(defaults.length){var group=document.createElement("optgroup");group.label="Built-in replies";defaults.forEach(function(o){group.appendChild(o);});quickSelect.appendChild(group);}
+    if(custom.length){var group=document.createElement("optgroup");group.label="Your replies";custom.forEach(function(o){group.appendChild(o);});quickSelect.appendChild(group);}
+    quickSelect.value=keep;
+    if(quickSelect.value!==keep)quickSelect.value="";
+    quickCount.textContent=query?(defaults.length+custom.length)+" of "+items.length+" shown":items.length+" / 30 saved";
+    updateQuickControls();
+  }
   renderQuick();
-  document.getElementById("extra-quick-select").addEventListener("change",function(){var sel=this;var i=Number(sel.value);var items=getQuick();if(!Number.isInteger(i)||!items[i])return;var r=document.getElementById("reply");r.value=(r.value?r.value+"\n":"")+items[i];r.focus();document.getElementById("extra-quick-delete").disabled=false;});
-  var quickDelete=document.getElementById("extra-quick-delete");var quickDeleteArmed=false;function updateQuickDelete(){var sel=document.getElementById("extra-quick-select");var i=Number(sel.value);var items=getQuick();var chosen=Number.isInteger(i)?items[i]:"";var builtIn=!!chosen&&quickDefaults.indexOf(chosen)!==-1;quickDeleteArmed=false;quickDelete.textContent=builtIn?"Default reply":"Delete selected";quickDelete.disabled=!chosen||builtIn;}quickDelete.addEventListener("click",function(){var sel=document.getElementById("extra-quick-select");var i=Number(sel.value);var items=getQuick();if(!Number.isInteger(i)||!items[i]||quickDefaults.indexOf(items[i])!==-1)return;if(!quickDeleteArmed){quickDeleteArmed=true;quickDelete.textContent="Confirm delete";showToast("Click Confirm delete to remove this custom reply.");return;}items.splice(i,1);saveQuick(items);quickDeleteArmed=false;renderQuick();updateQuickDelete();showToast("Custom quick reply deleted.");});document.getElementById("extra-quick-select").addEventListener("change",updateQuickDelete);
-  document.getElementById("extra-quick-save").addEventListener("click",function(){var input=document.getElementById("extra-quick-new");var value=input.value.trim();if(!value)return;var items=getQuick();if(items.length>=30){showToast("You can save up to 30 quick replies.");return;}items.push(value);saveQuick(items);input.value="";renderQuick();document.getElementById("extra-quick-select").value=String(items.length-1);updateQuickDelete();showToast("Custom quick reply saved on this browser.");});
+  quickSelect.addEventListener("change",function(){
+    cancelQuickEdit(true);
+    var index=selectedQuickIndex(),items=getQuick();
+    if(index<0||!items[index]){updateQuickControls();return;}
+    var composer=document.getElementById("reply");
+    composer.value=(composer.value?composer.value+"\n":"")+items[index];
+    composer.focus();
+    updateQuickControls();
+  });
+  quickSearch.addEventListener("input",function(){renderQuick();});
+  quickInput.addEventListener("input",updateQuickLength);
+  quickEdit.addEventListener("click",function(){
+    var index=selectedQuickIndex(),items=getQuick();
+    if(index<0||!items[index]||isBuiltInQuick(items[index]))return;
+    quickEditIndex=index;quickInput.value=items[index];
+    quickSave.textContent="Update reply";quickCancel.classList.remove("hidden");
+    updateQuickLength();updateQuickControls();quickInput.focus();quickInput.select();
+  });
+  quickCancel.addEventListener("click",function(){cancelQuickEdit(true);updateQuickControls();});
+  quickDelete.addEventListener("click",function(){
+    var index=selectedQuickIndex(),items=getQuick();
+    if(index<0||!items[index]||isBuiltInQuick(items[index])||quickEditIndex!==null)return;
+    if(!quickDeleteArmed){quickDeleteArmed=true;quickDelete.textContent="Confirm delete";showToast("Click Confirm delete to remove this custom reply.");return;}
+    items.splice(index,1);saveQuick(items);cancelQuickEdit(true);renderQuick("");showToast("Custom quick reply deleted.");
+  });
+  function saveQuickReply(){
+    var value=quickInput.value.trim(),items=getQuick();
+    if(!value){showToast("Enter a reply before saving.");quickInput.focus();return;}
+    var duplicate=items.some(function(item,index){return index!==quickEditIndex&&item.trim().toLocaleLowerCase()===value.toLocaleLowerCase();});
+    if(duplicate){showToast("A matching quick reply already exists.");quickInput.focus();return;}
+    if(quickEditIndex!==null){
+      if(quickEditIndex<0||quickEditIndex>=items.length||isBuiltInQuick(items[quickEditIndex])){cancelQuickEdit(true);renderQuick();showToast("Built-in replies cannot be edited.");return;}
+      items[quickEditIndex]=value;var updatedIndex=quickEditIndex;
+      saveQuick(items);cancelQuickEdit(true);renderQuick(updatedIndex);showToast("Custom quick reply updated.");
+      return;
+    }
+    if(items.length>=30){showToast("You can save up to 30 quick replies.");return;}
+    items.push(value);var addedIndex=items.length-1;
+    saveQuick(items);quickSearch.value="";cancelQuickEdit(true);renderQuick(addedIndex);showToast("Custom quick reply saved on this browser.");
+  }
+  quickSave.addEventListener("click",saveQuickReply);
+  quickInput.addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();saveQuickReply();}});
+
   function showToast(message){toast.textContent=message;toast.classList.remove("hidden");window.clearTimeout(showToast.timer);showToast.timer=window.setTimeout(function(){toast.classList.add("hidden");},5500);}
   function langName(code){return ({en:"English",es:"Español",fr:"Français",am:"Amharic",om:"Afaan Oromoo",ar:"العربية"})[code]||"English";}
   var adminList=[];
