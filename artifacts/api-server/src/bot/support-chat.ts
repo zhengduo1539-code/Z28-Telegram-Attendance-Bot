@@ -1275,7 +1275,7 @@ supportChatRouter.get("/admin/assignments", async (req, res) => {
       { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
     ],
   };
-  const rows = await conversations.find(retainedFilter).sort({ updatedAt: -1 }).limit(100).toArray();
+  const rows = await conversations.find({ $and: [retainedFilter, { status: "open" }] }).sort({ updatedAt: -1 }).limit(100).toArray();
   const ids = Array.from(new Set([auth.context.config.botOwnerId, ...auth.context.config.adminIds].filter((value): value is number => typeof value === "number" && value > 0)));
   const counts = new Map<number, number>();
   for (const row of rows) {
@@ -1341,7 +1341,10 @@ supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
       { expiresAt: { $gt: now } },
       { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
     ],
-  }, { $set: { status, updatedAt: now } });
+  }, {
+    $set: { status, updatedAt: now },
+    ...(status === "closed" ? { $unset: { followUpAt: "", followUpNote: "" } } : {}),
+  });
   if (!result.matchedCount) {
     res.status(404).json({ error: "Conversation not found." });
     return;
@@ -1349,7 +1352,7 @@ supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
   if (result.modifiedCount) {
     const { activities } = await getCollections();
     const conversation = await conversations.findOne({ _id: id });
-    await recordSupportActivity(activities, auth.user, status === "closed" ? "Closed conversation" : "Reopened conversation", id, conversation?.customerName);
+    await recordSupportActivity(activities, auth.user, status === "closed" ? "Closed conversation" : "Reopened conversation", id, conversation?.customerName, status === "closed" && conversation?.followUpAt ? "Cleared the scheduled follow-up reminder" : undefined);
   }
   res.setHeader("Cache-Control", "no-store");
   res.json({ ok: true, status });
