@@ -1029,8 +1029,8 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
     senderName: auth.user.first_name,
     body,
     createdAt: now,
-    readByOwner: auth.user.role === "owner",
-    readByAgent: auth.user.role !== "owner",
+    readByOwner: auth.user.role !== "agent",
+    readByAgent: auth.user.role === "agent",
   };
   await teamMessages.insertOne(message);
   await teamPresence.updateOne(
