@@ -394,6 +394,48 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @media(max-width:800px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.quick-filters{gap:6px}}
 @media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px}.stat span{font-size:9px}.stat strong{font-size:19px}}
 
+
+/* Match assignment and quick-reply fields to the dashboard control system. */
+.support-assignment-select{
+  display:block;appearance:none;-webkit-appearance:none;
+  width:100%;max-width:170px;min-width:0;min-height:36px;
+  padding:8px 34px 8px 11px;
+  border:1px solid #dbe4ef;border-radius:9px;
+  background-color:#fff;color:#425873;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7e96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+  font:600 11px/1.35 Inter,ui-sans-serif,system-ui,sans-serif;
+  box-shadow:0 1px 2px rgba(20,42,73,.035);
+  cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+.support-assignment-select:hover{border-color:#bdcce0;background-color:#f9fbfe}
+.support-assignment-select:focus{outline:0;border-color:#7da2ef;box-shadow:0 0 0 3px rgba(48,104,224,.11)}
+.support-assignment-select:disabled{opacity:.58;cursor:not-allowed}
+.support-quick-replies input#extra-quick-new{
+  display:block;width:100%;max-width:none;min-width:0;min-height:38px;
+  padding:9px 11px;border:1px solid #dbe4ef;border-radius:9px;
+  background:#fff;color:#263c55;font:500 11px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;
+  box-shadow:0 1px 2px rgba(20,42,73,.035);
+  outline:none;transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+.support-quick-replies input#extra-quick-new::placeholder{color:#8998aa;opacity:1}
+.support-quick-replies input#extra-quick-new:hover{border-color:#bdcce0;background:#fbfcfe}
+.support-quick-replies input#extra-quick-new:focus{border-color:#7da2ef;box-shadow:0 0 0 3px rgba(48,104,224,.11);outline:0}
+:root[data-theme="dark"] .support-assignment-select{
+  border-color:#35465d;background-color:#101a29;color:#e7eef8;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aab9cc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  box-shadow:0 1px 3px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] .support-assignment-select:hover{border-color:#526b8c;background-color:#192638}
+:root[data-theme="dark"] .support-assignment-select:focus{border-color:#7199ec;box-shadow:0 0 0 3px rgba(77,126,226,.18)}
+:root[data-theme="dark"] .support-quick-replies input#extra-quick-new{
+  border-color:#35465d;background:#101a29;color:#e7eef8;box-shadow:0 1px 3px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] .support-quick-replies input#extra-quick-new::placeholder{color:#8192aa}
+:root[data-theme="dark"] .support-quick-replies input#extra-quick-new:hover{border-color:#526b8c;background:#142033}
+:root[data-theme="dark"] .support-quick-replies input#extra-quick-new:focus{border-color:#7199ec;box-shadow:0 0 0 3px rgba(77,126,226,.18)}
+@media(max-width:800px){.support-assignment-select{max-width:100%;min-height:37px}.support-quick-replies input#extra-quick-new{min-height:38px}}
+
 </style>
 </head>
 <body>
@@ -472,5 +514,5 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     </section>
   </section>
 </main>
-<script src="app.js?v=quick-reply-default-protection-20261221" defer></script>
+<script src="app.js?v=dashboard-controls-20261221" defer></script>
 </body></html>
