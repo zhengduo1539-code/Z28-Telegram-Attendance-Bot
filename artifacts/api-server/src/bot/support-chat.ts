@@ -716,7 +716,7 @@ supportChatRouter.post("/admin/login", async (req, res) => {
   // credentials have been verified. Failed login attempts must not mutate data.
   if (!(await adminAccounts.findOne({ role: "owner" }))) {
     const bootstrapPassword = process.env.CM_MALL_SUPPORT_ADMIN_PASSWORD || "";
-    if (bootstrapPassword.length < 8) {
+    if (bootstrapPassword.length < 6) {
       res.status(503).json({ error: "Owner account setup is unavailable. Check the existing support admin password setting in Render." });
       return;
     }
@@ -1278,8 +1278,8 @@ supportChatRouter.post("/admin/accounts", async (req, res) => {
   const username = normalizeAdminUsername(req.body?.username);
   const displayName = cleanText(req.body?.displayName, 80);
   const password = typeof req.body?.password === "string" ? req.body.password : "";
-  if (!validAdminUsername(username) || !displayName || password.length < 10 || password.length > 128) {
-    res.status(400).json({ error: "Use a 3–32 character username, a display name, and a password of at least 10 characters." });
+  if (!validAdminUsername(username) || !displayName || password.length < 6 || password.length > 128) {
+    res.status(400).json({ error: "Use a 3–32 character username, a display name, and a password of at least 6 characters." });
     return;
   }
   const { adminAccounts, activities } = await getCollections();
@@ -1332,7 +1332,7 @@ supportChatRouter.patch("/admin/accounts/:id", async (req, res) => {
   }
   if (Object.prototype.hasOwnProperty.call(req.body || {}, "password")) {
     const password = typeof req.body.password === "string" ? req.body.password : "";
-    if (password.length < 10 || password.length > 128) { res.status(400).json({ error: "Password must contain at least 10 characters." }); return; }
+    if (password.length < 6 || password.length > 128) { res.status(400).json({ error: "Password must contain at least 6 characters." }); return; }
     set.passwordHash = hashAdminPassword(password);
     changed = true;
   }
