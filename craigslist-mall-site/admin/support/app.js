@@ -14,6 +14,7 @@ var token=sessionStorage.getItem(KEY)||"",activeId="",activeStatus="open",filter
 var unreadOnly=false,onlineOnly=false,languageFilter="all";
 var deleteTargetId="",deletePending=false,deleteReturnFocus=null;
 var menu=document.getElementById("conversation-menu"),menuConversationId="",menuTrigger=null;
+var chatMorePanel=null,chatMoreTrigger=null;
 var PIN_KEY="cm-support-pinned-conversations",pinnedIds=[];
 try{
   var storedPins=JSON.parse(localStorage.getItem(PIN_KEY)||"[]");
@@ -301,6 +302,7 @@ deleteCancel.addEventListener("click",hideDeleteConfirmation);
 deleteModal.addEventListener("click",function(e){if(e.target===deleteModal)hideDeleteConfirmation();});
 function supportEscapeHandler(e){
   if(e.key!=="Escape"||e.isComposing)return;
+  if(chatMorePanel&&!hasClass(chatMorePanel,"hidden")){e.preventDefault();chatMorePanel.classList.add("hidden");if(chatMoreTrigger)chatMoreTrigger.setAttribute("aria-expanded","false");if(chatMoreTrigger)chatMoreTrigger.focus();return;}
   if(menu&&!hasClass(menu,"hidden")){e.preventDefault();closeConversationMenu(true);return;}
   if(deleteModal&&!hasClass(deleteModal,"hidden")){e.preventDefault();hideDeleteConfirmation();return;}
   var openDialogs=document.querySelectorAll("dialog[open], [role=\"dialog\"]:not(.team-chat-window), [aria-modal=\"true\"]:not(#support-team-chat-overlay), .support-modal:not(.hidden), .modal-backdrop:not(.hidden)");
@@ -567,7 +569,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   document.head.appendChild(expiryStyle);
   var assignment=document.createElement("select");assignment.className="support-assignment-select";assignment.setAttribute("aria-label","Assign conversation to Agent");assignment.style.maxWidth="170px";assignment.innerHTML='<option value="">Unassigned</option>';chatActions.insertBefore(assignment,chatActions.firstChild);
   var quick=document.createElement("div");quick.className="support-quick-replies";quick.innerHTML='<div class="support-quick-heading"><span>Saved replies</span><span id="extra-quick-count">0 / 30 saved</span></div><input type="search" id="extra-quick-search" maxlength="80" placeholder="Search saved replies…" aria-label="Search saved replies"><select id="extra-quick-select" aria-label="Choose a quick reply"><option value="">Choose a saved reply…</option></select><div class="support-quick-actions"><button type="button" class="support-tool-btn" id="extra-quick-edit" disabled>Edit selected</button><button type="button" class="support-tool-btn" id="extra-quick-delete" disabled>Delete selected</button></div><div class="support-quick-editor"><input id="extra-quick-new" maxlength="300" placeholder="Save a new quick reply…" aria-label="New quick reply"><div class="support-quick-editor-footer"><span id="extra-quick-length">0 / 300</span><div><button type="button" class="support-tool-btn hidden" id="extra-quick-cancel">Cancel</button><button type="button" class="support-tool-btn" id="extra-quick-save">Save reply</button></div></div><p class="support-quick-hint">Built-in replies are protected. Your custom replies can be edited or deleted.</p></div>';
-  var toolsSidebar=document.createElement("aside");toolsSidebar.className="support-tools-sidebar hidden";toolsSidebar.setAttribute("aria-label","Conversation tools");toolsSidebar.innerHTML='<div class="support-sidebar-heading">Quick Replies</div>';
+   var toolsSidebar=document.createElement("aside");toolsSidebar.className="support-tools-sidebar hidden";toolsSidebar.setAttribute("aria-label","Conversation tools");toolsSidebar.innerHTML='<div class="support-sidebar-heading"><span>Quick Replies &amp; Details</span><button type="button" class="support-sidebar-close" aria-label="Close details and replies">×</button></div>';
   toolsSidebar.appendChild(quick);
   toolsSidebar.appendChild(profile);
   var workspace=document.querySelector(".workspace");if(workspace)workspace.appendChild(toolsSidebar);
@@ -1331,6 +1333,118 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   updateAdminIdentity();
   syncOwnerNavigation();
   if(typeof renderList==="function"){var baseRenderList=renderList;renderList=function(){baseRenderList();renderAssignment();};}
+var detailsDrawerDefault=window.matchMedia?window.matchMedia("(min-width:1500px)").matches:false;
+  var detailsDrawerOpen=detailsDrawerDefault;
+  var detailsToggle=document.createElement("button");
+  detailsToggle.type="button";
+  detailsToggle.className="chat-header-tool details-toggle";
+  detailsToggle.textContent="Details";
+  detailsToggle.title="Details / Replies";
+  detailsToggle.setAttribute("aria-label","Toggle Details and Replies panel");
+  detailsToggle.setAttribute("aria-expanded","false");
+  var inboxToggle=document.createElement("button");
+  inboxToggle.type="button";
+  inboxToggle.className="chat-header-tool inbox-pane-toggle";
+  inboxToggle.textContent="Inbox";
+  inboxToggle.title="Collapse conversations list";
+  inboxToggle.setAttribute("aria-label","Collapse conversations list");
+  var chatMoreWrap=document.createElement("div");
+  chatMoreWrap.className="chat-more-menu hidden";
+  chatMoreWrap.setAttribute("aria-label","Conversation actions");
+  chatMoreTrigger=document.createElement("button");
+  chatMoreTrigger.type="button";
+  chatMoreTrigger.className="chat-header-tool chat-more-trigger";
+  chatMoreTrigger.textContent="…";
+  chatMoreTrigger.title="More conversation actions";
+  chatMoreTrigger.setAttribute("aria-label","More conversation actions");
+  chatMoreTrigger.setAttribute("aria-haspopup","menu");
+  chatMoreTrigger.setAttribute("aria-expanded","false");
+  chatMorePanel=document.createElement("div");
+  chatMorePanel.className="chat-more-panel hidden";
+  chatMorePanel.setAttribute("role","menu");
+  if(deleteButton){
+    deleteButton.classList.add("chat-more-delete");
+    deleteButton.setAttribute("role","menuitem");
+    deleteButton.textContent="Delete conversation";
+    chatMorePanel.appendChild(deleteButton);
+  }
+  chatMoreWrap.append(chatMoreTrigger,chatMorePanel);
+  chatActions.insertBefore(inboxToggle,assignment);
+  chatActions.append(detailsToggle,chatMoreWrap);
+  var detailsCloseButton=toolsSidebar.querySelector(".support-sidebar-close");
+  function applyDetailsDrawerState(){
+    var visible=!!activeId&&detailsDrawerOpen;
+    toolsSidebar.classList.toggle("hidden",!visible);
+    dashboard.classList.toggle("details-open",visible);
+    detailsToggle.setAttribute("aria-expanded",String(visible));
+    detailsToggle.classList.toggle("active",visible);
+    detailsToggle.title=visible?"Hide Quick Replies and Customer details":"Show Quick Replies and Customer details";
+  }
+  function updateInboxHeaderControls(){
+    var tablet=window.matchMedia?window.matchMedia("(min-width:801px) and (max-width:1200px)").matches:(window.innerWidth>800&&window.innerWidth<=1200);
+    inboxToggle.hidden=!tablet;
+    var collapsed=workspace.classList.contains("inbox-collapsed");
+    inboxToggle.textContent=collapsed?"Show Inbox":"Inbox";
+    inboxToggle.title=collapsed?"Show conversations list":"Collapse conversations list";
+    inboxToggle.setAttribute("aria-label",inboxToggle.title);
+  }
+  function updateChatHeaderActions(){
+    var role=currentAdminUser&&currentAdminUser.role?currentAdminUser.role:"";
+    var canDelete=role!=="agent"&&!!activeId&&deleteButton&&!deleteButton.hidden&&!deleteButton.classList.contains("hidden");
+    chatMoreWrap.classList.toggle("hidden",!canDelete);
+    if(!canDelete){
+      chatMorePanel.classList.add("hidden");
+      chatMoreTrigger.setAttribute("aria-expanded","false");
+    }
+    detailsToggle.disabled=!activeId;
+    detailsToggle.classList.toggle("hidden",!activeId);
+    updateInboxHeaderControls();
+  }
+  detailsToggle.addEventListener("click",function(){
+    if(!activeId)return;
+    detailsDrawerOpen=!detailsDrawerOpen;
+    applyDetailsDrawerState();
+  });
+  if(detailsCloseButton)detailsCloseButton.addEventListener("click",function(){
+    detailsDrawerOpen=false;
+    applyDetailsDrawerState();
+    detailsToggle.focus();
+  });
+  chatMoreTrigger.addEventListener("click",function(){
+    var open=chatMorePanel.classList.contains("hidden");
+    chatMorePanel.classList.toggle("hidden",!open);
+    chatMoreTrigger.setAttribute("aria-expanded",String(open));
+  });
+  inboxToggle.addEventListener("click",function(){
+    workspace.classList.toggle("inbox-collapsed");
+    updateInboxHeaderControls();
+  });
+  document.addEventListener("pointerdown",function(event){
+    if(!chatMoreWrap.contains(event.target)&&!chatMorePanel.classList.contains("hidden")){
+      chatMorePanel.classList.add("hidden");
+      chatMoreTrigger.setAttribute("aria-expanded","false");
+    }
+  });
+  if(deleteButton)deleteButton.addEventListener("click",function(){
+    chatMorePanel.classList.add("hidden");
+    chatMoreTrigger.setAttribute("aria-expanded","false");
+  });
+  var openConversationBeforeDrawer=openConversation;
+  openConversation=function(id,silent){
+    var promise=openConversationBeforeDrawer(id,silent);
+    promise.then(function(){if(activeId===id){applyDetailsDrawerState();updateChatHeaderActions();}});
+    return promise;
+  };
+  var clearSelectionBeforeDrawer=clearSelection;
+  clearSelection=function(){
+    clearSelectionBeforeDrawer();
+    applyDetailsDrawerState();
+    updateChatHeaderActions();
+  };
+  document.addEventListener("support-admin-authenticated",updateChatHeaderActions);
+  window.addEventListener("resize",function(){updateInboxHeaderControls();applyDetailsDrawerState();});
+  applyDetailsDrawerState();
+  updateChatHeaderActions();
 })();
 
 
