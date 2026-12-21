@@ -346,6 +346,10 @@
     return api("/conversations/" + encodeURIComponent(session.conversationId) + "/messages", {
       headers: { "x-support-visitor-token": session.visitorToken }
     }).then(function (data) {
+      var conversation = data.conversation || {};
+      var existingName = conversation.customerName || conversation.name;
+      var existingUsername = conversation.customerUsername || conversation.username;
+      if (existingName && existingUsername) saveCustomerProfile(existingName, existingUsername);
       setUnreadCount(0);
       renderMessages(data.messages || []);
       if (data.conversation.status === "closed") {
