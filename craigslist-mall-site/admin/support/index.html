@@ -622,6 +622,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 :root[data-theme="dark"] .support-profile .support-profile-identity>span{color:#dfc17f}
 :root[data-theme="dark"] .support-profile .support-profile-identity>strong{color:#f0d99e}
 @media(max-width:480px){.support-profile{gap:8px 10px;margin:7px 8px;padding:9px 10px}.support-profile>div>strong{font-size:10px}}
+ .login-field-label{display:block;margin:2px 0 -7px;color:#536780;font-size:11px;font-weight:750}
+:root[data-theme="dark"] .login-field-label{color:#c3d0e0}
 </style>
 </head>
 <body>
@@ -630,7 +632,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="login-brand-row"><div class="brand"><div class="mark">CM</div><div><strong>CM Mall</strong><small>Customer Support</small></div></div><button class="theme-toggle" id="theme-toggle-login" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button></div>
     <h1>Admin sign in</h1>
     <p class="muted">Sign in to manage customer conversations and respond to messages.</p>
-    <input class="field" id="password" type="password" autocomplete="current-password" placeholder="Administrator password" required>
+    <label class="login-field-label" for="username">Username</label>
+    <input class="field" id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" placeholder="Enter your username" required>
+    <label class="login-field-label" for="password">Password</label>
+    <input class="field" id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
     <button class="primary" id="login-button" type="submit">Sign in</button>
     <div class="notice hidden" id="login-notice" role="status"></div>
   </form>
