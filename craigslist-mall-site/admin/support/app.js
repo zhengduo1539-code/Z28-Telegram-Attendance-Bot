@@ -812,6 +812,93 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     }).catch(function(){updateNotificationButton(Notification.permission);showToast("Unable to update notification permission. Please check your browser settings.","top","warning");});
   });
   window.addEventListener("focus",function(){if("Notification" in window)updateNotificationButton(Notification.permission);});
+
+  // Private Owner-Agent team chat. This messaging store is separate from customer
+  // conversations and intentionally has no 24-hour TTL.
+  var teamChatButton=document.createElement("button");
+  teamChatButton.type="button";teamChatButton.className="quiet";teamChatButton.id="support-team-chat-button";
+  teamChatButton.textContent="Team Chat";
+  var teamChatUnread=document.createElement("span");teamChatUnread.className="team-chat-unread hidden";teamChatUnread.style.cssText="display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:5px;padding:0 4px;border-radius:99px;background:#245bd6;color:#fff;font-size:9px;font-weight:800";
+  teamChatButton.appendChild(teamChatUnread);
+  var teamChatOverlay=document.createElement("div");teamChatOverlay.id="support-team-chat-overlay";teamChatOverlay.className="hidden";
+  teamChatOverlay.innerHTML='<section class="team-chat-window" role="dialog" aria-modal="true" aria-label="Internal team chat"><header class="team-chat-header"><div><strong>Team Chat</strong><small id="team-chat-subtitle">Private messages between Owner and Agent</small></div><button type="button" id="team-chat-close" class="quiet">Close</button></header><div class="team-chat-layout"><aside id="team-chat-threads" class="team-chat-threads"></aside><section class="team-chat-conversation"><div id="team-chat-messages" class="team-chat-messages"><div class="team-chat-empty">Select a conversation.</div></div><form id="team-chat-form" class="team-chat-composer"><textarea id="team-chat-input" maxlength="3000" placeholder="Write a message…" required></textarea><button class="primary" id="team-chat-send" type="submit">Send</button></form></section></div><div id="team-chat-status" class="team-chat-status" role="status"></div></section>';
+  var teamChatStyle=document.createElement("style");
+  teamChatStyle.textContent='#support-team-chat-overlay{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:rgba(9,18,32,.52)}#support-team-chat-overlay.hidden{display:none}.team-chat-window{display:flex;flex-direction:column;width:min(900px,96vw);height:min(690px,88vh);overflow:hidden;border:1px solid #dce5f0;border-radius:16px;background:#fff;box-shadow:0 24px 80px rgba(0,0,0,.24);color:#263b55}.team-chat-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid #e5ebf3}.team-chat-header>div{display:flex;flex-direction:column;gap:3px}.team-chat-header strong{font-size:14px}.team-chat-header small{color:#8492a5;font-size:10px}.team-chat-layout{display:grid;grid-template-columns:260px minmax(0,1fr);flex:1;min-height:0}.team-chat-threads{overflow:auto;border-right:1px solid #e5ebf3;background:#f8fafd}.team-chat-thread{display:flex;flex-direction:column;gap:4px;width:100%;padding:13px 14px;border:0;border-bottom:1px solid #e9eef5;background:transparent;text-align:left;color:inherit;cursor:pointer}.team-chat-thread.active{background:#eaf1fc}.team-chat-thread strong{font-size:11px}.team-chat-thread small{overflow:hidden;color:#7e8da2;font-size:9px;text-overflow:ellipsis;white-space:nowrap}.team-chat-thread .unread{align-self:flex-start;color:#245bd6;font-size:9px;font-weight:800}.team-chat-conversation{display:flex;flex-direction:column;min-width:0;min-height:0}.team-chat-messages{display:flex;flex:1;flex-direction:column;gap:10px;overflow:auto;padding:18px;background:#f9fbfd}.team-chat-bubble{max-width:78%;padding:10px 12px;border:1px solid #e2e9f2;border-radius:12px;background:#fff;overflow-wrap:anywhere}.team-chat-bubble.mine{align-self:flex-end;border-color:#d6e4fb;background:#edf4ff}.team-chat-bubble strong{display:block;margin-bottom:4px;font-size:9px;color:#536780}.team-chat-bubble p{margin:0;font-size:11px;line-height:1.6;white-space:pre-wrap}.team-chat-bubble time{display:block;margin-top:5px;color:#8997a9;font-size:8px}.team-chat-composer{display:flex;align-items:flex-end;gap:9px;padding:12px;border-top:1px solid #e5ebf3}.team-chat-composer textarea{flex:1;min-height:42px;max-height:110px;resize:vertical;padding:10px;border:1px solid #dce5ef;border-radius:9px;font:inherit;font-size:11px}.team-chat-status{min-height:18px;padding:0 14px 7px;color:#74849a;font-size:9px}:root[data-theme="dark"] .team-chat-window{border-color:#2e4058;background:#142133;color:#e3ebf6}:root[data-theme="dark"] .team-chat-header,:root[data-theme="dark"] .team-chat-composer{border-color:#2b3d54}:root[data-theme="dark"] .team-chat-threads{border-color:#2b3d54;background:#101b2a}:root[data-theme="dark"] .team-chat-thread{border-color:#293b52;color:#e3ebf6}:root[data-theme="dark"] .team-chat-thread.active{background:#1d3452}:root[data-theme="dark"] .team-chat-messages{background:#101b2a}:root[data-theme="dark"] .team-chat-bubble{border-color:#344860;background:#1a2a3e;color:#e3ebf6}:root[data-theme="dark"] .team-chat-bubble.mine{border-color:#3a5680;background:#1d3555}:root[data-theme="dark"] .team-chat-composer textarea{border-color:#394d66;background:#101b2a;color:#e3ebf6}@media(max-width:620px){#support-team-chat-overlay{padding:0}.team-chat-window{width:100vw;height:100dvh;border-radius:0}.team-chat-layout{grid-template-columns:112px minmax(0,1fr)}.team-chat-thread{padding:11px 8px}.team-chat-messages{padding:10px}.team-chat-bubble{max-width:92%}}';
+  document.head.appendChild(teamChatStyle);document.body.appendChild(teamChatOverlay);
+  var teamChatTopActions=document.querySelector(".top-actions");
+  if(teamChatTopActions){teamChatTopActions.insertBefore(teamChatButton,document.getElementById("logout"));}
+  var teamSelectedAgentId=null,teamThreads=[],teamPoll=null,teamBusy=false;
+  var teamThreadNode=document.getElementById("team-chat-threads"),teamMessagesNode=document.getElementById("team-chat-messages"),teamStatusNode=document.getElementById("team-chat-status"),teamInput=document.getElementById("team-chat-input"),teamSend=document.getElementById("team-chat-send");
+  function teamEscape(value){return String(value==null?"":value);}
+  function teamRenderThreads(){
+    teamThreadNode.textContent="";
+    if(!teamThreads.length){var empty=document.createElement("div");empty.className="team-chat-empty";empty.textContent=currentAdminUser&&currentAdminUser.role==="owner"?"No Agent accounts yet.":"Your private conversation with Owner will appear here.";teamThreadNode.appendChild(empty);return;}
+    teamThreads.forEach(function(t){
+      var button=document.createElement("button");button.type="button";button.className="team-chat-thread"+(Number(t.agentId)===Number(teamSelectedAgentId)?" active":"");
+      var name=document.createElement("strong");name.textContent=t.displayName+(t.active===false?" · Disabled":"");
+      var preview=document.createElement("small");preview.textContent=t.latestMessage||"No messages yet";
+      button.append(name,preview);
+      if(t.unread){var badge=document.createElement("span");badge.className="unread";badge.textContent=t.unread+" unread";button.appendChild(badge);}
+      button.addEventListener("click",function(){teamSelectedAgentId=Number(t.agentId);teamRenderThreads();teamLoadMessages();});
+      teamThreadNode.appendChild(button);
+    });
+  }
+  function teamRenderMessages(items){
+    teamMessagesNode.textContent="";
+    if(!items.length){var empty=document.createElement("div");empty.className="team-chat-empty";empty.textContent="No messages yet. Start the conversation.";teamMessagesNode.appendChild(empty);return;}
+    items.forEach(function(m){
+      var bubble=document.createElement("article");bubble.className="team-chat-bubble"+(m.senderRole===currentAdminUser.role?" mine":"");
+      var sender=document.createElement("strong");sender.textContent=m.senderName+(m.senderRole==="owner"?" · Owner":" · Agent");
+      var body=document.createElement("p");body.textContent=m.body;
+      var time=document.createElement("time");time.textContent=formatTime(m.createdAt);
+      bubble.append(sender,body,time);teamMessagesNode.appendChild(bubble);
+    });
+    teamMessagesNode.scrollTop=teamMessagesNode.scrollHeight;
+  }
+  function teamLoadThreads(){
+    if(!currentAdminUser)return Promise.resolve();
+    return api("/admin/team-chat/threads").then(function(d){
+      teamThreads=d.threads||[];
+      if(currentAdminUser.role==="admin")teamSelectedAgentId=currentAdminUser.id;
+      else if(teamSelectedAgentId===null&&teamThreads.length)teamSelectedAgentId=teamThreads[0].agentId;
+      var unread=teamThreads.reduce(function(sum,t){return sum+Number(t.unread||0);},0);
+      teamChatUnread.textContent=unread>99?"99+":String(unread);teamChatUnread.classList.toggle("hidden",unread===0);
+      teamRenderThreads();
+      if(teamSelectedAgentId&&teamThreads.some(function(t){return Number(t.agentId)===Number(teamSelectedAgentId);}))return teamLoadMessages();
+      teamMessagesNode.innerHTML='<div class="team-chat-empty">Select an Agent to view messages.</div>';
+    }).catch(function(e){teamStatusNode.textContent=e.message;});
+  }
+  function teamLoadMessages(){
+    if(!teamSelectedAgentId)return Promise.resolve();
+    return api("/admin/team-chat/messages?agentId="+encodeURIComponent(teamSelectedAgentId)).then(function(d){
+      var subtitle=document.getElementById("team-chat-subtitle");
+      if(subtitle)subtitle.textContent=currentAdminUser.role==="owner"?"Private conversation with "+d.agent.displayName:"Private conversation with Owner";
+      teamRenderMessages(d.messages||[]);
+      return teamLoadThreadCountsOnly();
+    }).catch(function(e){teamStatusNode.textContent=e.message;});
+  }
+  function teamLoadThreadCountsOnly(){
+    return api("/admin/team-chat/threads").then(function(d){teamThreads=d.threads||[];var unread=teamThreads.reduce(function(sum,t){return sum+Number(t.unread||0);},0);teamChatUnread.textContent=unread>99?"99+":String(unread);teamChatUnread.classList.toggle("hidden",unread===0);teamRenderThreads();});
+  }
+  function teamOpen(){
+    if(!currentAdminUser)return;
+    teamChatOverlay.classList.remove("hidden");teamStatusNode.textContent="";teamLoadThreads();
+    if(teamPoll)clearInterval(teamPoll);
+    teamPoll=setInterval(function(){if(!teamChatOverlay.classList.contains("hidden")&&!document.hidden&&!teamBusy){teamLoadThreads();}},3000);
+  }
+  function teamClose(){teamChatOverlay.classList.add("hidden");if(teamPoll)clearInterval(teamPoll);teamPoll=null;}
+  teamChatButton.addEventListener("click",teamOpen);
+  document.getElementById("team-chat-close").addEventListener("click",teamClose);
+  teamChatOverlay.addEventListener("click",function(e){if(e.target===teamChatOverlay)teamClose();});
+  document.getElementById("team-chat-form").addEventListener("submit",function(e){
+    e.preventDefault();var body=teamInput.value.trim();if(!body||!teamSelectedAgentId||teamBusy)return;
+    teamBusy=true;teamSend.disabled=true;teamStatusNode.textContent="Sending…";
+    api("/admin/team-chat/messages",{method:"POST",body:JSON.stringify({agentId:teamSelectedAgentId,message:body})})
+      .then(function(){teamInput.value="";teamStatusNode.textContent="Message sent.";return teamLoadMessages();})
+      .catch(function(err){teamStatusNode.textContent=err.message;})
+      .finally(function(){teamBusy=false;teamSend.disabled=false;});
+  });
+  teamInput.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();document.getElementById("team-chat-form").requestSubmit();}});
   updateAdminIdentity();
   if(typeof renderList==="function"){var baseRenderList=renderList;renderList=function(){baseRenderList();renderAssignment();};}
 })();
