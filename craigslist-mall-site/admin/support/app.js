@@ -258,10 +258,13 @@ function supportEscapeHandler(e){
   if(e.key!=="Escape"||e.isComposing)return;
   if(menu&&!hasClass(menu,"hidden")){e.preventDefault();closeConversationMenu(true);return;}
   if(deleteModal&&!hasClass(deleteModal,"hidden")){e.preventDefault();hideDeleteConfirmation();return;}
-  var openDialog=document.querySelector("dialog[open], [role=\"dialog\"]:not(.hidden):not(#support-team-chat-overlay), [aria-modal=\"true\"]:not(.hidden):not(#support-team-chat-overlay), .support-modal:not(.hidden), .modal-backdrop:not(.hidden)");
-  if(openDialog){
-    var close=openDialog.querySelector("[data-modal-close], [aria-label=\"Close\"], .modal-close, .close-button, button.quiet");
+  var openDialogs=document.querySelectorAll("dialog[open], [role=\"dialog\"]:not(.team-chat-window), [aria-modal=\"true\"]:not(#support-team-chat-overlay), .support-modal:not(.hidden), .modal-backdrop:not(.hidden)");
+  for(var dialogIndex=0;dialogIndex<openDialogs.length;dialogIndex++){
+    var openDialog=openDialogs[dialogIndex];
+    if(openDialog.closest(".hidden")||openDialog.closest("#support-team-chat-overlay"))continue;
+    if(window.getComputedStyle(openDialog).display==="none"||window.getComputedStyle(openDialog).visibility==="hidden")continue;
     if(openDialog.tagName==="DIALOG"&&typeof openDialog.close==="function"){e.preventDefault();openDialog.close();return;}
+    var close=openDialog.querySelector("[data-modal-close], #extra-activity-close, [aria-label=\"Close\"], .modal-close, .close-button, button.quiet, .support-tool-btn");
     if(close){e.preventDefault();close.click();return;}
   }
   if(!teamChatOverlay.classList.contains("hidden")&&teamSelectedAgentId!==null){e.preventDefault();teamClearSelectedThread(true);return;}
