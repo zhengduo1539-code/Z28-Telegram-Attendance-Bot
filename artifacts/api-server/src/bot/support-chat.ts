@@ -706,25 +706,40 @@ supportChatRouter.post("/admin/login", async (req, res) => {
     return;
   }
   const { adminAccounts, conversations, customers } = await getCollections();
-  let owner = await adminAccounts.findOne({ role: "owner" });
-  if (!owner) {
+  const username = normalizeAdminUsername(req.body?.username);
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  let account = username
+    ? await adminAccounts.findOne({ usernameNormalized: username, active: true })
+    : null;
+
+  // Create the initial Owner account only after the submitted bootstrap
+  // credentials have been verified. Failed login attempts must not mutate data.
+  if (!(await adminAccounts.findOne({ role: "owner" }))) {
     const bootstrapPassword = process.env.CM_MALL_SUPPORT_ADMIN_PASSWORD || "";
     if (bootstrapPassword.length < 8) {
       res.status(503).json({ error: "Owner account setup is unavailable. Check the existing support admin password setting in Render." });
       return;
     }
+    const configuredUsername = normalizeAdminUsername(process.env.CM_MALL_SUPPORT_OWNER_USERNAME || "owner");
+    const ownerUsername = validAdminUsername(configuredUsername) ? configuredUsername : "owner";
+    const expected = createHash("sha256").update(bootstrapPassword, "utf8").digest();
+    const supplied = createHash("sha256").update(password, "utf8").digest();
+    if (username !== ownerUsername || !password || !timingSafeEqual(expected, supplied)) {
+      res.status(401).json({ error: "Incorrect username or password." });
+      return;
+    }
+
     const objectId = new ObjectId();
     const configuredId = context.config.botOwnerId;
     const adminId = configuredId && Number.isSafeInteger(configuredId) && configuredId > 0
       ? configuredId
       : Number.parseInt(objectId.toHexString().slice(0, 12), 16);
-    const username = normalizeAdminUsername(process.env.CM_MALL_SUPPORT_OWNER_USERNAME || "owner");
     const now = new Date();
-    owner = {
+    account = {
       _id: objectId,
       adminId,
-      username: validAdminUsername(username) ? username : "owner",
-      usernameNormalized: validAdminUsername(username) ? username : "owner",
+      username: ownerUsername,
+      usernameNormalized: ownerUsername,
       displayName: "Owner",
       passwordHash: hashAdminPassword(bootstrapPassword),
       role: "owner",
@@ -732,15 +747,16 @@ supportChatRouter.post("/admin/login", async (req, res) => {
       createdAt: now,
       updatedAt: now,
     };
-    await adminAccounts.insertOne(owner);
-    // Existing conversations remain available to the Owner after the account migration.
-    await conversations.updateMany({}, { $set: { assignedAdminId: owner.adminId, assignedAdminName: owner.displayName } });
-    await customers.updateMany({}, { $set: { assignedAdminId: owner.adminId, assignedAdminName: owner.displayName } });
+    await adminAccounts.insertOne(account);
+    // Existing customers and conversations remain accessible to the Owner after migration.
+    await conversations.updateMany({}, { $set: { assignedAdminId: account.adminId, assignedAdminName: account.displayName } });
+    await customers.updateMany({}, { $set: { assignedAdminId: account.adminId, assignedAdminName: account.displayName } });
+  } else if (!account || !verifyAdminPassword(password, account.passwordHash)) {
+    res.status(401).json({ error: "Incorrect username or password." });
+    return;
   }
-  const username = normalizeAdminUsername(req.body?.username);
-  const password = typeof req.body?.password === "string" ? req.body.password : "";
-  const account = username ? await adminAccounts.findOne({ usernameNormalized: username, active: true }) : null;
-  if (!account || !verifyAdminPassword(password, account.passwordHash)) {
+
+  if (!account) {
     res.status(401).json({ error: "Incorrect username or password." });
     return;
   }
