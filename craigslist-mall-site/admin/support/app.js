@@ -882,7 +882,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       button.addEventListener("click",function(){
         teamSelectedAgentId=Number(t.agentId);
         teamRenderThreads();
-        teamLoadMessages();
+        teamLoadMessages().then(function(){teamInput.focus();});
       });
       teamThreadNode.appendChild(button);
     });
@@ -966,7 +966,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     if(!body||!teamSelectedAgentId||teamBusy)return;
     teamBusy=true;teamSend.disabled=true;teamStatusNode.textContent="Sending…";
     api("/admin/team-chat/messages",{method:"POST",body:JSON.stringify({agentId:teamSelectedAgentId,message:body})})
-      .then(function(){teamInput.value="";teamStatusNode.textContent="Message sent.";return teamLoadMessages();})
+      .then(function(){teamInput.value="";teamStatusNode.textContent="Message sent.";return teamLoadMessages().then(function(){teamInput.focus();});})
       .catch(function(err){teamStatusNode.textContent=err.message;})
       .finally(function(){teamBusy=false;teamSend.disabled=!teamSelectedAgentId;});
   });
