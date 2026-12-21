@@ -4,7 +4,7 @@ var API="https://z28-telegram-attendance-bot-pcs8.onrender.com/api/support";
 var KEY="cm_mall_support_admin_session";
 var ACTIVE_CONVERSATION_KEY="cm_mall_support_active_conversation";
 var loginView=document.getElementById("login-view"),dashboard=document.getElementById("dashboard");
-var loginForm=document.getElementById("login-form"),username=document.getElementById("username"),password=document.getElementById("password"),loginButton=document.getElementById("login-button"),loginNotice=document.getElementById("login-notice");
+var loginForm=document.getElementById("login-form"),username=document.getElementById("username"),password=document.getElementById("password"),passwordToggle=document.getElementById("password-toggle"),loginButton=document.getElementById("login-button"),loginNotice=document.getElementById("login-notice");
 var currentAdminUser=null;
 var refreshButton=document.getElementById("refresh"),refreshLabel=document.getElementById("refresh-label"),refreshBusy=false;
 var notice=document.getElementById("app-notice"),list=document.getElementById("list"),messages=document.getElementById("messages");
@@ -23,23 +23,27 @@ try{
 var themeToggleButtons=document.querySelectorAll(".theme-toggle");
 var themeColorMeta=document.querySelector('meta[name="theme-color"]');
 function applyTheme(theme,persist){
-  var selected=theme==="dark"?"dark":"light";
-  document.documentElement.setAttribute("data-theme",selected);
+  var selected=theme==="light"?"light":"dark";
+  document.documentElement.dataset.theme=selected;
   themeToggleButtons.forEach(function(button){
     button.textContent=selected==="dark"?"Light mode":"Dark mode";
     button.setAttribute("aria-label",selected==="dark"?"Switch to light theme":"Switch to dark theme");
     button.setAttribute("aria-pressed",String(selected==="dark"));
     button.setAttribute("title",selected==="dark"?"Switch to light theme":"Switch to dark theme");
   });
-  if(themeColorMeta)themeColorMeta.setAttribute("content",selected==="dark"?"#0d1523":"#0b2340");
-  if(persist){try{localStorage.setItem("cm-support-theme",selected);}catch(_){}}
+  if(themeColorMeta)themeColorMeta.setAttribute("content",selected==="dark"?"#09090b":"#fafafa");
+  if(persist){try{localStorage.setItem("theme",selected);}catch(_){}}
 }
 var savedTheme="dark";
-try{savedTheme=localStorage.getItem("cm-support-theme")==="dark"?"dark":"light";}catch(_){}
-applyTheme(document.documentElement.getAttribute("data-theme")||savedTheme,false);
+try{
+  var storedTheme=localStorage.getItem("theme");
+  if(storedTheme==="dark"||storedTheme==="light")savedTheme=storedTheme;
+  else localStorage.setItem("theme","dark");
+}catch(_){}
+applyTheme(savedTheme,false);
 themeToggleButtons.forEach(function(button){
   button.addEventListener("click",function(){
-    var current=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";
+    var current=document.documentElement.dataset.theme==="light"?"light":"dark";
     applyTheme(current==="dark"?"light":"dark",true);
   });
 });
@@ -60,6 +64,16 @@ function conversationStateMarkup(state,hasFirstMessage){
 function updateAdminIdentity(){var identity=document.getElementById("support-admin-identity");var assignmentSelect=document.querySelector(".support-assignment-select");var role=currentAdminUser&&currentAdminUser.role?currentAdminUser.role:"";var canAssign=role==="owner"||role==="admin";if(identity){identity.textContent=currentAdminUser?(currentAdminUser.displayName+" · "+(role==="owner"?"Owner":role==="agent"?"Agent":"Admin")):"";identity.classList.toggle("hidden",!currentAdminUser);}if(assignmentSelect){assignmentSelect.hidden=!canAssign;assignmentSelect.style.display=assignmentSelect.hidden?"none":"";assignmentSelect.disabled=assignmentSelect.hidden||!activeId;}if(deleteButton)deleteButton.hidden=role==="agent";dashboard.dataset.supportRole=role||"signed-out";}
 function enter(resumeConversationId){loginView.classList.add("hidden");dashboard.classList.remove("hidden");updateAdminIdentity();loadList();if(resumeConversationId){openConversation(resumeConversationId,true);}if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePollBusy=false;messagePoll=setInterval(function(){if(activeId&&!document.hidden&&!messagePollBusy){var pollingId=activeId;messagePollBusy=true;openConversation(pollingId,true).finally(function(){messagePollBusy=false;});}},1000);listPoll=setInterval(function(){if(!document.hidden)loadList();},5000);}
 function leave(preserveConversation){if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePoll=null;listPoll=null;if(!preserveConversation)sessionStorage.removeItem(ACTIVE_CONVERSATION_KEY);setToken("");activeId="";currentAdminUser=null;dashboard.classList.add("hidden");loginView.classList.remove("hidden");if(username)username.value="";password.value="";updateAdminIdentity();}
+if(passwordToggle&&password){
+  passwordToggle.addEventListener("click",function(){
+    var visible=password.type==="password";
+    password.type=visible?"text":"password";
+    passwordToggle.textContent=visible?"Hide":"Show";
+    passwordToggle.setAttribute("aria-label",visible?"Hide password":"Show password");
+    passwordToggle.setAttribute("aria-pressed",String(visible));
+    password.focus();
+  });
+}
 loginForm.addEventListener("submit",function(e){e.preventDefault();loginButton.disabled=true;hideNotice(loginNotice);api("/admin/login",{method:"POST",headers:{},body:JSON.stringify({username:username?username.value.trim():"",password:password.value})}).then(function(d){setToken(d.session);currentAdminUser=d.user||null;document.dispatchEvent(new Event("support-admin-authenticated"));var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";password.value="";if(username)username.value="";enter(resumeId);}).catch(function(err){showNotice(loginNotice,err.message,true);}).finally(function(){loginButton.disabled=false;});});
 document.getElementById("logout").addEventListener("click",leave);
 refreshButton.addEventListener("click",function(){
@@ -302,8 +316,6 @@ deleteCancel.addEventListener("click",hideDeleteConfirmation);
 deleteModal.addEventListener("click",function(e){if(e.target===deleteModal)hideDeleteConfirmation();});
 function supportEscapeHandler(e){
   if(e.key!=="Escape"||e.isComposing)return;
-  if(chatMorePanel&&!hasClass(chatMorePanel,"hidden")){e.preventDefault();chatMorePanel.classList.add("hidden");if(chatMoreTrigger)chatMoreTrigger.setAttribute("aria-expanded","false");if(chatMoreTrigger)chatMoreTrigger.focus();return;}
-  if(menu&&!hasClass(menu,"hidden")){e.preventDefault();closeConversationMenu(true);return;}
   if(deleteModal&&!hasClass(deleteModal,"hidden")){e.preventDefault();hideDeleteConfirmation();return;}
   var openDialogs=document.querySelectorAll("dialog[open], [role=\"dialog\"]:not(.team-chat-window), [aria-modal=\"true\"]:not(#support-team-chat-overlay), .support-modal:not(.hidden), .modal-backdrop:not(.hidden)");
   for(var dialogIndex=0;dialogIndex<openDialogs.length;dialogIndex++){
@@ -314,6 +326,10 @@ function supportEscapeHandler(e){
     var close=openDialog.querySelector("[data-modal-close], #extra-activity-close, [aria-label=\"Close\"], .modal-close, .close-button, button.quiet, .support-tool-btn");
     if(close){e.preventDefault();close.click();return;}
   }
+  var detailsDrawer=document.querySelector("#dashboard .support-tools-sidebar:not(.hidden)");
+  if(detailsDrawer){var drawerClose=detailsDrawer.querySelector(".support-sidebar-close");if(drawerClose){e.preventDefault();drawerClose.click();return;}}
+  if(chatMorePanel&&!hasClass(chatMorePanel,"hidden")){e.preventDefault();chatMorePanel.classList.add("hidden");if(chatMoreTrigger)chatMoreTrigger.setAttribute("aria-expanded","false");if(chatMoreTrigger)chatMoreTrigger.focus();return;}
+  if(menu&&!hasClass(menu,"hidden")){e.preventDefault();closeConversationMenu(true);return;}
   if(!teamChatOverlay.classList.contains("hidden")&&teamSelectedAgentId!==null){e.preventDefault();teamClearSelectedThread(true);return;}
   if(dashboard&&dashboard.classList.contains("owner-dashboard")&&(window.location.hash==="#agent-messages"||window.location.hash==="#manage-admins"))return;
   if(activeId){e.preventDefault();var previousId=activeId;clearSelection();var items=list.querySelectorAll(".item-main");var focusTarget=null;for(var i=0;i<items.length;i++){if(items[i].getAttribute("data-conversation-id")===previousId){focusTarget=items[i];break;}}if(!focusTarget)focusTarget=items[0]||null;if(focusTarget)focusTarget.focus();}
