@@ -7,7 +7,7 @@ var loginView=document.getElementById("login-view"),dashboard=document.getElemen
 var loginForm=document.getElementById("login-form"),password=document.getElementById("password"),loginButton=document.getElementById("login-button"),loginNotice=document.getElementById("login-notice");
 var refreshButton=document.getElementById("refresh"),refreshLabel=document.getElementById("refresh-label"),refreshBusy=false;
 var notice=document.getElementById("app-notice"),list=document.getElementById("list"),messages=document.getElementById("messages");
-var customer=document.getElementById("customer"),customerMeta=document.getElementById("customer-meta"),reply=document.getElementById("reply"),replyForm=document.getElementById("reply-form"),send=document.getElementById("send"),deleteButton=document.getElementById("delete-conversation"),mobileBack=document.getElementById("mobile-back");
+var customer=document.getElementById("customer"),customerMeta=document.getElementById("customer-meta"),customerAvatar=document.getElementById("customer-avatar"),chatStatus=document.getElementById("chat-status"),reply=document.getElementById("reply"),replyForm=document.getElementById("reply-form"),send=document.getElementById("send"),deleteButton=document.getElementById("delete-conversation"),mobileBack=document.getElementById("mobile-back");
 var deleteModal=document.getElementById("delete-confirm-modal"),deleteCustomerName=document.getElementById("delete-customer-name"),deleteCancel=document.getElementById("delete-cancel"),deleteConfirm=document.getElementById("delete-confirm");
 var token=sessionStorage.getItem(KEY)||"",activeId="",activeStatus="open",filter="open",conversations=[],messagePoll=null,listPoll=null,messagePollBusy=false,messageRequestSeq=0,lastRenderedMessageSignature="",lastRenderedMessageConversationId="";
 var unreadOnly=false,onlineOnly=false,languageFilter="all";
@@ -47,6 +47,14 @@ function hideNotice(node){if(node)node.classList.add("hidden");}
 function setToken(value){token=value;if(value)sessionStorage.setItem(KEY,value);else sessionStorage.removeItem(KEY);}
 function api(path,options){options=options||{};options.headers=Object.assign({"Content-Type":"application/json"},options.headers||{});var requestToken=token;if(requestToken)options.headers["x-admin-session"]=requestToken;return fetch(API+path,options).then(function(r){var renewed=r.headers.get("x-admin-session-renewed");if(renewed&&token===requestToken)setToken(renewed);return r.json().then(function(d){if(!r.ok){var e=new Error(d.error||"Request failed.");e.status=r.status;throw e;}return d;});});}
 function formatTime(value){var d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleString();}
+function formatListTime(value){var date=new Date(value);if(isNaN(date.getTime()))return "";var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());var day=new Date(date.getFullYear(),date.getMonth(),date.getDate());var days=Math.round((today-day)/86400000);if(days===0)return date.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});if(days===1)return "Yesterday";if(days>1&&days<7)return date.toLocaleDateString([],{weekday:"short"});return date.toLocaleDateString([],{month:"short",day:"numeric",year:date.getFullYear()!==now.getFullYear()?"numeric":undefined});}
+function customerInitials(value){var name=String(value||"Customer").trim();if(!name)return "CU";var parts=name.split(/\s+/);var initials=parts.length>1?parts.slice(0,2).map(function(part){return Array.from(part)[0]||"";}).join(""):Array.from(name).slice(0,2).join("");return initials.toLocaleUpperCase()||"CU";}
+function conversationStateMarkup(state,hasFirstMessage){
+  if(state==="loading")return '<div class="conversation-state conversation-state-loading"><div class="conversation-state-icon loading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20l1.4-4.8a8.4 8.4 0 1 1 16.6-3.7Z"></path></svg></div><h3>Loading conversation</h3><p>Retrieving customer details and message history.</p></div>';
+  if(state==="unselected")return '<div class="conversation-state conversation-state-unselected"><div class="conversation-state-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20l1.4-4.8a8.4 8.4 0 1 1 16.6-3.7Z"></path><path d="M8.5 11.8h.01m3.5 0h.01m3.5 0h.01"></path></svg></div><h3>Select a conversation</h3><p>Choose a customer from your inbox to view their messages and respond.</p><div class="conversation-state-tip"><strong>Quick tip</strong><span>Use search and filters to find a conversation faster.</span></div></div>';
+  if(!hasFirstMessage)return '<div class="conversation-state conversation-state-waiting"><div class="conversation-state-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div><h3>Waiting for the customer’s first message</h3><p>This conversation is ready. You can send a reply after the customer starts the conversation.</p></div>';
+  return '<div class="conversation-state conversation-state-no-messages"><div class="conversation-state-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20l1.4-4.8a8.4 8.4 0 1 1 16.6-3.7Z"></path></svg></div><h3>No messages to display</h3><p>There are currently no messages in this conversation.</p></div>';
+}
 function enter(resumeConversationId){loginView.classList.add("hidden");dashboard.classList.remove("hidden");loadList();if(resumeConversationId){openConversation(resumeConversationId,true);}if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePollBusy=false;messagePoll=setInterval(function(){if(activeId&&!document.hidden&&!messagePollBusy){var pollingId=activeId;messagePollBusy=true;openConversation(pollingId,true).finally(function(){messagePollBusy=false;});}},1000);listPoll=setInterval(function(){if(!document.hidden)loadList();},5000);}
 function leave(preserveConversation){if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePoll=null;listPoll=null;if(!preserveConversation)sessionStorage.removeItem(ACTIVE_CONVERSATION_KEY);setToken("");activeId="";dashboard.classList.add("hidden");loginView.classList.remove("hidden");password.value="";}
 loginForm.addEventListener("submit",function(e){e.preventDefault();loginButton.disabled=true;hideNotice(loginNotice);api("/admin/login",{method:"POST",headers:{},body:JSON.stringify({password:password.value})}).then(function(d){setToken(d.session);var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";password.value="";enter(resumeId);}).catch(function(err){showNotice(loginNotice,err.message,true);}).finally(function(){loginButton.disabled=false;});});
@@ -185,99 +193,41 @@ menu.addEventListener("keydown",function(e){
 });
 function renderList(){
   var q=document.getElementById("search").value.trim().toLowerCase();
-  var items=conversations.filter(function(c){var matchesQuery=!q||(c.customerName+" "+(c.customerEmail||"")+" "+(c.customerUsername||"")+" "+(c.customerLanguage||"")+" "+c.lastMessagePreview).toLowerCase().indexOf(q)>=0;var matchesUnread=!unreadOnly||Number(c.unreadForAdmin||0)>0;var matchesOnline=!onlineOnly||c.customerOnline===true;var matchesLanguage=languageFilter==="all"||(c.customerLanguage||"en")===languageFilter;return matchesQuery&&matchesUnread&&matchesOnline&&matchesLanguage;});
-  items.sort(function(a,b){
-    var ai=pinnedIds.indexOf(a.id),bi=pinnedIds.indexOf(b.id);
-    if(ai!==-1&&bi!==-1)return ai-bi;
-    if(ai!==-1)return -1;
-    if(bi!==-1)return 1;
-    return 0;
-  });
-  document.getElementById("list-count").textContent=items.length+" shown · "+pinnedIds.length+"/5 pinned";
-  var preserveId=menu&&!hasClass(menu,"hidden")?menuConversationId:"";
-  if(preserveId)closeConversationMenu(false);
-  if(!items.length){var hasActiveFilters=!!q||unreadOnly||onlineOnly||languageFilter!=="all";list.innerHTML=hasActiveFilters?'<div class="blank empty-state"><div class="empty-state-card"><strong>No matching conversations</strong><p>Try changing the search or clearing one or more filters.</p></div></div>':'<div class="blank empty-state"><div class="empty-state-card"><strong>No conversations to display</strong><p>Conversations and all related messages are automatically deleted after 24 hours. Selecting <b>Delete conversation</b> immediately and permanently deletes that conversation and every related message.</p></div></div>';return;}
+  var items=conversations.filter(function(c){var searchable=[c.customerName,c.customerEmail,c.customerUsername,c.customerLanguage,c.lastMessagePreview].filter(Boolean).join(" ").toLowerCase();var matchesQuery=!q||searchable.indexOf(q)>=0;var matchesUnread=!unreadOnly||Number(c.unreadForAdmin||0)>0;var matchesOnline=!onlineOnly||c.customerOnline===true;var matchesLanguage=languageFilter==="all"||(c.customerLanguage||"en")===languageFilter;return matchesQuery&&matchesUnread&&matchesOnline&&matchesLanguage;});
+  items.sort(function(a,b){var ai=pinnedIds.indexOf(a.id),bi=pinnedIds.indexOf(b.id);if(ai!==-1&&bi!==-1)return ai-bi;if(ai!==-1)return -1;if(bi!==-1)return 1;return 0;});
+  var countLabel=items.length+" "+(items.length===1?"conversation":"conversations");if(pinnedIds.length)countLabel+=" · "+pinnedIds.length+"/5 pinned";document.getElementById("list-count").textContent=countLabel;
+  var preserveId=menu&&!hasClass(menu,"hidden")?menuConversationId:"";if(preserveId)closeConversationMenu(false);
+  if(!items.length){var hasActiveFilters=!!q||unreadOnly||onlineOnly||languageFilter!=="all";var title=hasActiveFilters?"No matching conversations":(filter==="open"?"No open conversations":(filter==="closed"?"No closed conversations":"No conversations yet"));var description=hasActiveFilters?"Try a different search term or adjust your inbox filters.":(filter==="all"?"New customer conversations will appear here when customers contact your support team.":"There are currently no conversations in this view.");var icon=hasActiveFilters?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h6l2 2h9v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Z"></path></svg>';list.innerHTML='<div class="inbox-empty-state"><div class="inbox-empty-icon">'+icon+'</div><strong>'+title+'</strong><p>'+description+'</p></div>';return;}
   list.innerHTML="";
   items.forEach(function(c){
-    var item=document.createElement("div");
-    item.className="item"+(c.id===activeId?" active":"");
-    item.setAttribute("data-conversation-id",c.id);
-    var main=document.createElement("button");
-    main.type="button";
-    main.className="item-main";
-    main.setAttribute("data-conversation-id",c.id);
-    var row=document.createElement("div");
-    row.className="item-row";
-    var name=document.createElement("span");
-    name.className="item-name";
-    if(c.customerOnline){
-      var onlineDot=document.createElement("span");
-      onlineDot.className="customer-online-dot";
-      onlineDot.title="Customer online";
-      onlineDot.setAttribute("aria-label","Customer online");
-      name.appendChild(onlineDot);
-    }
-    var customerName=document.createElement("span");
-    customerName.className="customer-name";
-    customerName.textContent=c.customerName;
-    name.appendChild(customerName);
-    if(isPinned(c.id)){
-      var pin=document.createElement("span");
-      pin.className="pin-indicator";
-      pin.textContent="PINNED";
-      name.appendChild(pin);
-    }
-    var time=document.createElement("span");
-    time.className="item-time";
-    time.textContent=formatTime(c.lastMessageAt);
-    row.append(name,time);
-    var second=document.createElement("div");
-    second.className="item-row";
-    var preview=document.createElement("span");
-    preview.className="item-preview";
-    preview.textContent=(c.customerUsername?c.customerUsername+" · ":"")+c.lastMessagePreview;
-    second.appendChild(preview);
-    if(c.unreadForAdmin){
-      var unread=document.createElement("span");
-      unread.className="unread";
-      unread.textContent=String(c.unreadForAdmin);
-      second.appendChild(unread);
-    }
-    main.append(row,second);
-    main.addEventListener("click",function(){closeConversationMenu(false);openConversation(c.id);});
-    var trigger=document.createElement("button");
-    trigger.type="button";
-    trigger.className="item-menu-trigger";
-    trigger.textContent="⋮";
-    trigger.setAttribute("aria-label","Actions for "+c.customerName);
-    trigger.setAttribute("aria-haspopup","menu");
-    trigger.setAttribute("aria-expanded","false");
-    trigger.addEventListener("click",function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      openConversationMenu(c.id,trigger,true);
-    });
-    item.append(main,trigger);
-    list.appendChild(item);
+    var unreadCount=Number(c.unreadForAdmin||0);var item=document.createElement("div");item.className="item"+(c.id===activeId?" active":"")+(unreadCount>0?" has-unread":"");item.setAttribute("data-conversation-id",c.id);
+    var main=document.createElement("button");main.type="button";main.className="item-main";main.setAttribute("data-conversation-id",c.id);main.setAttribute("aria-pressed",String(c.id===activeId));if(c.id===activeId)main.setAttribute("aria-current","true");
+    var avatar=document.createElement("span");avatar.className="item-avatar";avatar.textContent=customerInitials(c.customerName);avatar.setAttribute("aria-hidden","true");
+    var content=document.createElement("span");content.className="item-content";var row=document.createElement("span");row.className="item-row";var name=document.createElement("span");name.className="item-name";
+    if(c.customerOnline){var onlineDot=document.createElement("span");onlineDot.className="customer-online-dot";onlineDot.title="Customer online";onlineDot.setAttribute("aria-label","Customer online");name.appendChild(onlineDot);}
+    var customerName=document.createElement("span");customerName.className="customer-name";customerName.textContent=c.customerName||"Unknown customer";name.appendChild(customerName);
+    if(isPinned(c.id)){var pin=document.createElement("span");pin.className="pin-indicator";pin.textContent="PINNED";name.appendChild(pin);}
+    if(c.status==="closed"){var closed=document.createElement("span");closed.className="item-closed-label";closed.textContent="Closed";name.appendChild(closed);}
+    var time=document.createElement("span");time.className="item-time";time.textContent=formatListTime(c.lastMessageAt);row.append(name,time);
+    var second=document.createElement("span");second.className="item-row item-preview-row";var preview=document.createElement("span");preview.className="item-preview";var username=c.customerUsername?"@"+String(c.customerUsername).replace(/^@/,"")+" · ":"";preview.textContent=username+(c.lastMessagePreview||"No messages yet");second.appendChild(preview);
+    if(unreadCount>0){var unread=document.createElement("span");unread.className="unread";unread.textContent=unreadCount>99?"99+":String(unreadCount);unread.setAttribute("aria-label",unreadCount+" unread messages");second.appendChild(unread);}
+    content.append(row,second);main.append(avatar,content);main.addEventListener("click",function(){closeConversationMenu(false);openConversation(c.id);});
+    var trigger=document.createElement("button");trigger.type="button";trigger.className="item-menu-trigger";trigger.textContent="⋮";trigger.setAttribute("aria-label","Actions for "+(c.customerName||"customer"));trigger.setAttribute("aria-haspopup","menu");trigger.setAttribute("aria-expanded","false");trigger.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();openConversationMenu(c.id,trigger,true);});
+    item.append(main,trigger);list.appendChild(item);
   });
-  if(preserveId){
-    var rows=list.querySelectorAll(".item");
-    for(var i=0;i<rows.length;i++){
-      if(rows[i].getAttribute("data-conversation-id")===preserveId){
-        var trigger=rows[i].querySelector(".item-menu-trigger");
-        if(trigger)openConversationMenu(preserveId,trigger,false);
-        break;
-      }
-    }
-  }
+  if(preserveId){var rows=list.querySelectorAll(".item");for(var i=0;i<rows.length;i++){if(rows[i].getAttribute("data-conversation-id")===preserveId){var trigger=rows[i].querySelector(".item-menu-trigger");if(trigger)openConversationMenu(preserveId,trigger,false);break;}}}
 }
 function loadList(){return api("/admin/conversations?status="+encodeURIComponent(filter)+"&limit=100").then(function(d){conversations=d.conversations||[];renderList();document.getElementById("connection").textContent="Secure session";return api("/admin/conversations?status=all&limit=100");}).then(function(d){var all=d.conversations||[];if(all.length<100){var validIds=all.map(function(c){return c.id;});var cleaned=pinnedIds.filter(function(id){return validIds.indexOf(id)!==-1;});if(cleaned.length!==pinnedIds.length){pinnedIds=cleaned;savePinnedIds();renderList();}}var stats=d.stats||{all:all.length,open:all.filter(function(c){return c.status==="open";}).length,closed:all.filter(function(c){return c.status==="closed";}).length,unread:all.reduce(function(total,c){return total+Number(c.unreadForAdmin||0);},0),online:all.filter(function(c){return c.customerOnline===true;}).length};document.getElementById("stat-all").textContent=stats.all;document.getElementById("stat-open").textContent=stats.open;document.getElementById("stat-closed").textContent=stats.closed;document.getElementById("stat-unread").textContent=stats.unread;document.getElementById("stat-online").textContent=stats.online;hideNotice(notice);}).catch(handleError);}
-function renderMessages(items,forceBottom){items=Array.isArray(items)?items:[];var signature=JSON.stringify(items.map(function(m){return [m.id||m._id||"",m.senderType||"",m.senderName||"",m.body||"",m.createdAt||"",m.seenAt||""];}));var sameConversation=lastRenderedMessageConversationId===activeId;if(!forceBottom&&sameConversation&&signature===lastRenderedMessageSignature)return;var previousTop=messages.scrollTop;var remaining=messages.scrollHeight-messages.scrollTop-messages.clientHeight;var wasAtBottom=remaining<=24;messages.innerHTML="";if(!items.length){messages.innerHTML='<div class="blank">No messages in this conversation yet.</div>';messages.scrollTop=0;}else{items.forEach(function(m){var bubble=document.createElement("div");bubble.className="bubble"+(m.senderType==="admin"?" admin":"");var sender=document.createElement("div");sender.className="sender";sender.textContent=m.senderName;var body=document.createElement("div");body.className="body";body.textContent=m.body;var time=document.createElement("div");time.className="time";time.textContent=formatTime(m.createdAt);if(m.senderType==="admin"&&m.seenAt){var receipt=document.createElement("span");receipt.className="seen-receipt";receipt.textContent="✓✓ Seen";receipt.title="Customer has seen this message";time.appendChild(receipt);}bubble.append(sender,body,time);messages.appendChild(bubble);});if(forceBottom||!sameConversation||wasAtBottom)messages.scrollTop=messages.scrollHeight;else messages.scrollTop=Math.min(previousTop,Math.max(0,messages.scrollHeight-messages.clientHeight));}lastRenderedMessageSignature=signature;lastRenderedMessageConversationId=activeId;}
-function openConversation(id,silent){var conversationChanged=activeId!==id;activeId=id;var requestId=++messageRequestSeq;sessionStorage.setItem(ACTIVE_CONVERSATION_KEY,id);return api("/admin/conversations/"+encodeURIComponent(id)+"/messages?markRead=1").then(function(d){if(activeId!==id||requestId!==messageRequestSeq)return;if(dashboard)dashboard.classList.add("conversation-open");activeStatus=d.conversation.status;customer.textContent=d.conversation.customerName;var hasFirstMessage=!!d.conversation.firstMessageAt;var languageNames={en:"English",es:"Español",fr:"Français",am:"Amharic",om:"Afaan Oromoo",ar:"العربية"};var customerLanguage=languageNames[d.conversation.customerLanguage]||"English";var accountUsername=d.conversation.customerUsername||"Not provided";customerMeta.textContent="Platform username: "+accountUsername+" · Language: "+customerLanguage+" · "+activeStatus.toUpperCase()+(hasFirstMessage?"":" · Waiting for first message");renderMessages(d.messages||[],conversationChanged);var canReply=activeStatus==="open"&&hasFirstMessage;reply.disabled=!canReply;send.disabled=!canReply;reply.placeholder=canReply?"Write a reply…":"Waiting for the customer's first message…";if(deleteButton)deleteButton.classList.remove("hidden");if(!silent){renderList();hideNotice(notice);}}).catch(function(err){if(requestId!==messageRequestSeq||activeId!==id)return;if(err.status===404){clearSelection();showNotice(notice,"This conversation is no longer available. It may have expired or been deleted.",false);return;}handleError(err);});}
+function renderMessages(items,forceBottom,hasFirstMessage){items=Array.isArray(items)?items:[];var signature=JSON.stringify(items.map(function(m){return [m.id||m._id||"",m.senderType||"",m.senderName||"",m.body||"",m.createdAt||"",m.seenAt||""];}));var sameConversation=lastRenderedMessageConversationId===activeId;if(!forceBottom&&sameConversation&&signature===lastRenderedMessageSignature)return;var previousTop=messages.scrollTop;var remaining=messages.scrollHeight-messages.scrollTop-messages.clientHeight;var wasAtBottom=remaining<=24;messages.innerHTML="";if(!items.length){messages.innerHTML=conversationStateMarkup("empty",hasFirstMessage);messages.scrollTop=0;}else{items.forEach(function(m){var bubble=document.createElement("div");bubble.className="bubble"+(m.senderType==="admin"?" admin":"");var sender=document.createElement("div");sender.className="sender";sender.textContent=m.senderName;var body=document.createElement("div");body.className="body";body.textContent=m.body;var time=document.createElement("div");time.className="time";time.textContent=formatTime(m.createdAt);if(m.senderType==="admin"&&m.seenAt){var receipt=document.createElement("span");receipt.className="seen-receipt";receipt.textContent="✓✓ Seen";receipt.title="Customer has seen this message";time.appendChild(receipt);}bubble.append(sender,body,time);messages.appendChild(bubble);});if(forceBottom||!sameConversation||wasAtBottom)messages.scrollTop=messages.scrollHeight;else messages.scrollTop=Math.min(previousTop,Math.max(0,messages.scrollHeight-messages.clientHeight));}lastRenderedMessageSignature=signature;lastRenderedMessageConversationId=activeId;}
+function updateConversationHeader(conversation,hasFirstMessage){customer.textContent=conversation.customerName||"Unknown customer";customerAvatar.textContent=customerInitials(conversation.customerName);var username=conversation.customerUsername?String(conversation.customerUsername):"Not provided";if(username!=="Not provided"&&username.charAt(0)!=="@")username="@"+username;var languages={en:"English",es:"Español",fr:"Français",am:"Amharic",om:"Afaan Oromoo",ar:"العربية"};customerMeta.textContent="Platform username: "+username+" · Language: "+(languages[conversation.customerLanguage]||"English");var closed=conversation.status==="closed";chatStatus.textContent=closed?"Closed":(hasFirstMessage?"Open":"Awaiting customer");chatStatus.className="chat-status-pill "+(closed?"is-closed":(hasFirstMessage?"is-open":"is-waiting"));}function openConversation(id,silent){
+  var conversationChanged=activeId!==id;activeId=id;var requestId=++messageRequestSeq;sessionStorage.setItem(ACTIVE_CONVERSATION_KEY,id);
+  if(conversationChanged){if(dashboard)dashboard.classList.add("conversation-open");var summary=conversations.find(function(c){return c.id===id;});customer.textContent=summary&&summary.customerName?summary.customerName:"Loading conversation…";customerAvatar.textContent=customerInitials(summary&&summary.customerName);customerMeta.textContent="Loading customer details…";chatStatus.textContent="Loading";chatStatus.className="chat-status-pill is-loading";messages.innerHTML=conversationStateMarkup("loading");reply.value="";reply.disabled=true;send.disabled=true;reply.placeholder="Loading conversation…";if(deleteButton)deleteButton.classList.add("hidden");renderList();}
+  return api("/admin/conversations/"+encodeURIComponent(id)+"/messages?markRead=1").then(function(d){if(activeId!==id||requestId!==messageRequestSeq)return;if(dashboard)dashboard.classList.add("conversation-open");activeStatus=d.conversation.status;var hasFirstMessage=!!d.conversation.firstMessageAt;updateConversationHeader(d.conversation,hasFirstMessage);renderMessages(d.messages||[],conversationChanged,hasFirstMessage);var canReply=activeStatus==="open"&&hasFirstMessage;reply.disabled=!canReply;send.disabled=!canReply;reply.placeholder=canReply?"Write a reply…":"Waiting for the customer’s first message…";if(deleteButton)deleteButton.classList.remove("hidden");if(!silent){renderList();hideNotice(notice);}}).catch(function(err){if(requestId!==messageRequestSeq||activeId!==id)return;if(err.status===404){clearSelection();showNotice(notice,"This conversation is no longer available. It may have expired or been deleted.",false);return;}handleError(err);});
+}
 replyForm.addEventListener("submit",function(e){e.preventDefault();var text=reply.value.trim();if(!text||!activeId||activeStatus!=="open")return;send.disabled=true;api("/admin/conversations/"+encodeURIComponent(activeId)+"/messages",{method:"POST",body:JSON.stringify({message:text})}).then(function(){reply.value="";return openConversation(activeId);}).catch(handleError).finally(function(){send.disabled=activeStatus!=="open";});});
 reply.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!send.disabled&&reply.value.trim())replyForm.requestSubmit(send);}});
 mobileBack.addEventListener("click",function(){var previousId=activeId;clearSelection();var items=list.querySelectorAll(".item-main");for(var i=0;i<items.length;i++){if(items[i].getAttribute("data-conversation-id")===previousId){items[i].focus();return;}}if(items[0])items[0].focus();});
-function clearSelection(){messageRequestSeq++;activeId="";lastRenderedMessageSignature="";lastRenderedMessageConversationId="";sessionStorage.removeItem(ACTIVE_CONVERSATION_KEY);activeStatus="open";if(dashboard)dashboard.classList.remove("conversation-open");customer.textContent="Select a conversation";customerMeta.textContent="Customer messages will appear here.";messages.innerHTML='<div class="blank">Choose a conversation from the inbox.</div>';messages.scrollTop=0;reply.value="";reply.disabled=true;send.disabled=true;if(deleteButton)deleteButton.classList.add("hidden");renderList();}
+function clearSelection(){messageRequestSeq++;activeId="";lastRenderedMessageSignature="";lastRenderedMessageConversationId="";sessionStorage.removeItem(ACTIVE_CONVERSATION_KEY);activeStatus="open";if(dashboard)dashboard.classList.remove("conversation-open");customer.textContent="Select a conversation";customerAvatar.textContent="—";customerMeta.textContent="Select a customer from the inbox to view conversation details.";chatStatus.textContent="";chatStatus.className="chat-status-pill hidden";messages.innerHTML=conversationStateMarkup("unselected");messages.scrollTop=0;reply.value="";reply.disabled=true;send.disabled=true;reply.placeholder="Write a reply…";if(deleteButton)deleteButton.classList.add("hidden");renderList();}
 function showDeleteConfirmation(id,returnFocus){
   id=id||activeId;
   if(!id||deletePending||!deleteModal)return;
