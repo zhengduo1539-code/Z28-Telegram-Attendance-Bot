@@ -72,7 +72,11 @@ refreshButton.addEventListener("click",function(){
   });
 });
 document.querySelectorAll("[data-filter]").forEach(function(b){b.addEventListener("click",function(){filter=b.getAttribute("data-filter");document.querySelectorAll("[data-filter]").forEach(function(x){x.classList.toggle("active",x===b);});loadList();});});
-document.getElementById("search").addEventListener("input",renderList);
+var searchInput=document.getElementById("search");
+var clearSearchButton=document.getElementById("clear-search");
+function updateSearchClear(){clearSearchButton.classList.toggle("hidden",!searchInput.value);}
+searchInput.addEventListener("input",function(){updateSearchClear();renderList();});
+clearSearchButton.addEventListener("click",function(){searchInput.value="";updateSearchClear();renderList();searchInput.focus();});
 var unreadFilterButton=document.getElementById("unread-filter");
 var onlineFilterButton=document.getElementById("online-filter");
 var languageFilterSelect=document.getElementById("language-filter");
