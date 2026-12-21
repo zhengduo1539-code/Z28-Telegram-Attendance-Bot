@@ -1167,6 +1167,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     if(!currentAdminUser||currentAdminUser.role!=="owner")return;
     if(["dashboard","inbox","agent-messages","manage-admins"].indexOf(page)<0)page="dashboard";
     ownerCurrentPage=page;
+    document.dispatchEvent(new CustomEvent("support-owner-page-state-sync",{detail:{page:page}}));
     dashboard.classList.add("owner-dashboard");
     ownerOverviewPage.classList.toggle("hidden",page!=="dashboard");
     ownerInboxPage.classList.toggle("hidden",page!=="inbox");
