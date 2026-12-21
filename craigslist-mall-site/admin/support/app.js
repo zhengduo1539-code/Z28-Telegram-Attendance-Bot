@@ -520,8 +520,35 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var toast=document.createElement("div");toast.className="support-toast hidden";toast.setAttribute("role","status");document.body.appendChild(toast);
   var modal=document.createElement("div");modal.className="support-modal hidden";modal.innerHTML='<section class="support-modal-card" role="dialog" aria-modal="true" aria-label="Admin activity history"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Admin activity history</h2><button type="button" class="support-tool-btn" id="extra-activity-close">Close</button></div><div id="extra-activity-list">Loading activity…</div></section>';document.body.appendChild(modal);
   var quickKey="cm-support-quick-replies-v1";
-  var quickDefaults=["Thank you for contacting CM Mall. How can I help you today?","Thank you for your patience. We are checking this for you.","Please share your platform username so we can assist you.","Your request has been received. We will update you shortly."];
-  function getQuick(){try{var a=JSON.parse(localStorage.getItem(quickKey)||"null");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x.trim();}):quickDefaults.slice();}catch(e){return quickDefaults.slice();}}
+  var quickDefaults=[
+    "Thank you for contacting CM Mall. How can I help you today?",
+    "Thank you for your patience. We are checking this for you.",
+    "Please share your platform username so we can assist you.",
+    "Your request has been received. We will update you shortly.",
+    "Could you briefly describe the issue and the steps you took before it occurred?",
+    "Please provide the order or reference number related to your request. Do not include passwords or verification codes.",
+    "Could you send a screenshot of the message or error you are seeing? Please hide any personal or payment details first.",
+    "For your security, never share your password, one-time verification codes, or full card or bank details with anyone.",
+    "Please refresh the page and try again. Let us know whether the same issue still occurs.",
+    "We are reviewing the information you provided and will share an update as soon as we have one.",
+    "We have forwarded your request to the appropriate support team for further review.",
+    "For a transaction-related question, please share the transaction reference and date only. Never send full card or bank account details.",
+    "We apologize for the inconvenience. Thank you for giving us the opportunity to look into this.",
+    "Could you please confirm whether the issue is still happening on your side?",
+    "We are glad to hear that the issue has been resolved. Thank you for confirming.",
+    "Thank you for contacting CM Mall Support. Please message us again if you need any further assistance."
+  ];
+  function getQuick(){
+    var stored=null;
+    try{stored=JSON.parse(localStorage.getItem(quickKey)||"null");}catch(e){}
+    var merged=quickDefaults.slice();
+    if(Array.isArray(stored))stored.forEach(function(value){
+      if(typeof value!=="string"||!value.trim())return;
+      var normalized=value.trim().toLocaleLowerCase();
+      if(!merged.some(function(existing){return existing.toLocaleLowerCase()===normalized;}))merged.push(value);
+    });
+    return merged;
+  }
   function saveQuick(items){try{localStorage.setItem(quickKey,JSON.stringify(items));}catch(e){}}
   var quickSelect=document.getElementById("extra-quick-select");
   var quickSearch=document.getElementById("extra-quick-search");
