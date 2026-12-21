@@ -314,28 +314,48 @@ function hideDeleteConfirmation(){
 deleteButton.addEventListener("click",function(){showDeleteConfirmation(activeId,deleteButton);});
 deleteCancel.addEventListener("click",hideDeleteConfirmation);
 deleteModal.addEventListener("click",function(e){if(e.target===deleteModal)hideDeleteConfirmation();});
-function supportEscapeHandler(e){
+function dispatchOwnerEscape(phase){
+  var ownerEscapeEvent=new CustomEvent("cm-support-dashboard-escape",{detail:{phase:phase},cancelable:true});
+  document.dispatchEvent(ownerEscapeEvent);
+  return ownerEscapeEvent.defaultPrevented;
+}
+function onKeyDown(e){
   if(e.key!=="Escape"||e.isComposing)return;
-  if(deleteModal&&!hasClass(deleteModal,"hidden")){e.preventDefault();hideDeleteConfirmation();return;}
+  e.preventDefault();
+  if(deleteModal&&!hasClass(deleteModal,"hidden")){hideDeleteConfirmation();return;}
+  if(chatMorePanel&&!hasClass(chatMorePanel,"hidden")){chatMorePanel.classList.add("hidden");if(chatMoreTrigger){chatMoreTrigger.setAttribute("aria-expanded","false");chatMoreTrigger.focus();}return;}
+  if(menu&&!hasClass(menu,"hidden")){closeConversationMenu(true);return;}
   var openDialogs=document.querySelectorAll("dialog[open], [role=\"dialog\"]:not(.team-chat-window), [aria-modal=\"true\"]:not(#support-team-chat-overlay), .support-modal:not(.hidden), .modal-backdrop:not(.hidden)");
   for(var dialogIndex=0;dialogIndex<openDialogs.length;dialogIndex++){
     var openDialog=openDialogs[dialogIndex];
     if(openDialog.closest(".hidden")||openDialog.closest("#support-team-chat-overlay"))continue;
     if(window.getComputedStyle(openDialog).display==="none"||window.getComputedStyle(openDialog).visibility==="hidden")continue;
-    if(openDialog.tagName==="DIALOG"&&typeof openDialog.close==="function"){e.preventDefault();openDialog.close();return;}
+    if(openDialog.tagName==="DIALOG"&&typeof openDialog.close==="function"){openDialog.close();return;}
     var close=openDialog.querySelector("[data-modal-close], #extra-activity-close, [aria-label=\"Close\"], .modal-close, .close-button, button.quiet, .support-tool-btn");
-    if(close){e.preventDefault();close.click();return;}
+    if(close){close.click();return;}
   }
-  var detailsDrawer=document.querySelector("#dashboard .support-tools-sidebar:not(.hidden)");
-  if(detailsDrawer){var drawerClose=detailsDrawer.querySelector(".support-sidebar-close");if(drawerClose){e.preventDefault();drawerClose.click();return;}}
-  if(chatMorePanel&&!hasClass(chatMorePanel,"hidden")){e.preventDefault();chatMorePanel.classList.add("hidden");if(chatMoreTrigger)chatMoreTrigger.setAttribute("aria-expanded","false");if(chatMoreTrigger)chatMoreTrigger.focus();return;}
-  if(menu&&!hasClass(menu,"hidden")){e.preventDefault();closeConversationMenu(true);return;}
-  if(!teamChatOverlay.classList.contains("hidden")&&teamSelectedAgentId!==null){e.preventDefault();teamClearSelectedThread(true);return;}
-  if(dashboard&&dashboard.classList.contains("owner-dashboard")&&(window.location.hash==="#agent-messages"||window.location.hash==="#manage-admins"))return;
-  if(activeId){e.preventDefault();var previousId=activeId;clearSelection();var items=list.querySelectorAll(".item-main");var focusTarget=null;for(var i=0;i<items.length;i++){if(items[i].getAttribute("data-conversation-id")===previousId){focusTarget=items[i];break;}}if(!focusTarget)focusTarget=items[0]||null;if(focusTarget)focusTarget.focus();}
+  if(dispatchOwnerEscape("overlay"))return;
+  if(isDetailsOpen){setIsDetailsOpen(false);return;}
+  if(dispatchOwnerEscape("thread"))return;
+  if(!teamChatOverlay.classList.contains("hidden")){
+    var teamClose=teamChatOverlay.querySelector("#team-chat-close, [data-team-chat-close], [aria-label=\"Close\"]");
+    if(teamClose){teamClose.click();return;}
+    if(teamSelectedAgentId!==null){teamClearSelectedThread(true);return;}
+  }
+  if(activeId){
+    var focused=document.activeElement;
+    if(focused&&typeof focused.blur==="function"&&(focused===reply||/^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName)||focused.isContentEditable))focused.blur();
+    var previousId=activeId;
+    clearSelection();
+    var items=list.querySelectorAll(".item-main");
+    var focusTarget=null;
+    for(var i=0;i<items.length;i++){if(items[i].getAttribute("data-conversation-id")===previousId){focusTarget=items[i];break;}}
+    if(!focusTarget)focusTarget=items[0]||null;
+    if(focusTarget)focusTarget.focus();
+  }
 }
-window.addEventListener("keydown",supportEscapeHandler,true);
-window.addEventListener("pagehide",function(){window.removeEventListener("keydown",supportEscapeHandler,true);});
+window.addEventListener("keydown", onKeyDown, true);
+window.addEventListener("pagehide",function(){window.removeEventListener("keydown",onKeyDown,true);});
 deleteConfirm.addEventListener("click",function(){
   if(!deleteTargetId||deletePending)return;
   var id=deleteTargetId;
@@ -1419,6 +1439,10 @@ var isDetailsOpen=false;
     detailsToggle.classList.toggle("active",visible);
     detailsToggle.title=visible?"Hide Quick Replies and Customer details":"Show Quick Replies and Customer details";
   }
+  function setIsDetailsOpen(value){
+    isDetailsOpen=!!value;
+    applyDetailsDrawerState();
+  }
   function updateInboxHeaderControls(){
     var tablet=window.matchMedia?window.matchMedia("(min-width:801px) and (max-width:1200px)").matches:(window.innerWidth>800&&window.innerWidth<=1200);
     inboxToggle.hidden=!tablet;
@@ -1441,12 +1465,10 @@ var isDetailsOpen=false;
   }
   detailsToggle.addEventListener("click",function(){
     if(!activeId)return;
-    isDetailsOpen=!isDetailsOpen;
-    applyDetailsDrawerState();
+    setIsDetailsOpen(!isDetailsOpen);
   });
   if(detailsCloseButton)detailsCloseButton.addEventListener("click",function(){
-    isDetailsOpen=false;
-    applyDetailsDrawerState();
+    setIsDetailsOpen(false);
     detailsToggle.focus();
   });
   chatMoreTrigger.addEventListener("click",function(){
@@ -1477,8 +1499,7 @@ var isDetailsOpen=false;
   var clearSelectionBeforeDrawer=clearSelection;
   clearSelection=function(){
     clearSelectionBeforeDrawer();
-    isDetailsOpen=false;
-    applyDetailsDrawerState();
+    setIsDetailsOpen(false);
     updateChatHeaderActions();
   };
   document.addEventListener("support-admin-authenticated",updateChatHeaderActions);
