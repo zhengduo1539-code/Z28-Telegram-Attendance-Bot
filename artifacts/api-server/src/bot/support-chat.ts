@@ -834,7 +834,8 @@ supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
     : [auth.account];
   const ownerAccount = await adminAccounts.findOne({ role: "owner", active: true });
   const activePresence = await teamPresence.find({ expiresAt: { $gt: now } }).toArray();
-  const presenceByAdmin = new Map(activePresence.map((entry) => [entry.adminId, entry]));
+  const presenceByAdmin = new Map<number, SupportTeamPresence>();
+  for (const entry of activePresence) presenceByAdmin.set(entry.adminId, entry);
   const ownerPresence = ownerAccount ? presenceByAdmin.get(ownerAccount.adminId) : undefined;
 
   const threads = await Promise.all(agents.map(async (agent) => {
