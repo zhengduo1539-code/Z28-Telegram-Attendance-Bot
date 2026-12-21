@@ -482,6 +482,7 @@ function createSupportAdminSession(account: SupportAdminAccount, secret: string)
     v: 1,
     uid: account.adminId,
     aid: account._id.toHexString(),
+    ver: account.updatedAt.getTime(),
     exp: Date.now() + SUPPORT_ADMIN_SESSION_TTL_MS,
     nonce: randomBytes(12).toString("base64url"),
   }), "utf8").toString("base64url");
@@ -489,7 +490,7 @@ function createSupportAdminSession(account: SupportAdminAccount, secret: string)
   return payload + "." + signature;
 }
 
-function readSupportAdminSession(token: string, secret: string): { id: number; accountId: string } | undefined {
+function readSupportAdminSession(token: string, secret: string): { id: number; accountId: string; version: number } | undefined {
   const separator = token.lastIndexOf(".");
   if (separator <= 0 || separator >= token.length - 1) return undefined;
   const payload = token.slice(0, separator);
@@ -500,12 +501,13 @@ function readSupportAdminSession(token: string, secret: string): { id: number; a
   if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) return undefined;
   try {
     const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
-      v?: unknown; uid?: unknown; aid?: unknown; exp?: unknown;
+      v?: unknown; uid?: unknown; aid?: unknown; ver?: unknown; exp?: unknown;
     };
     if (decoded.v !== 1 || typeof decoded.uid !== "number" || !Number.isSafeInteger(decoded.uid) ||
         typeof decoded.aid !== "string" || !ObjectId.isValid(decoded.aid) ||
+        typeof decoded.ver !== "number" || !Number.isFinite(decoded.ver) ||
         typeof decoded.exp !== "number" || decoded.exp <= Date.now()) return undefined;
-    return { id: decoded.uid, accountId: decoded.aid };
+    return { id: decoded.uid, accountId: decoded.aid, version: decoded.ver };
   } catch {
     return undefined;
   }
@@ -544,8 +546,8 @@ async function requireSupportAdmin(req: Request, res: Response) {
     adminId: session.id,
     active: true,
   });
-  if (!account) {
-    res.status(401).json({ error: "This administrator account is disabled or no longer available." });
+  if (!account || account.updatedAt.getTime() !== session.version) {
+    res.status(401).json({ error: "Your administrator account changed. Please sign in again." });
     return undefined;
   }
   const user: SupportAdminUser = {
