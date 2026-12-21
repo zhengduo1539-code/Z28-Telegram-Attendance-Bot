@@ -191,6 +191,10 @@ function requireSupportAdmin(req: Request, res: Response) {
   const sessionToken = req.header("x-admin-session")?.trim() || "";
   const sessionUser = sessionToken ? getAdminSession(sessionToken, context.config.token) : undefined;
   if (sessionUser && isConfiguredAdmin(sessionUser.id, context.config.botOwnerId, context.config.adminIds)) {
+    // Sliding session: renew the signed admin token whenever an authenticated
+    // dashboard request succeeds. The browser stores the replacement token.
+    res.setHeader("x-admin-session-renewed", createAdminSession(sessionUser, context.config.token));
+    res.setHeader("Access-Control-Expose-Headers", "x-admin-session-renewed");
     return { context, user: sessionUser };
   }
   const validated = validateTelegramInitData(getTelegramInitData(req), context.config.token);
@@ -290,7 +294,7 @@ supportChatRouter.post("/admin/login", async (req, res) => {
   }
   const session = createAdminSession({ id: adminId, first_name: "CM Mall Admin" }, context.config.token);
   res.setHeader("Cache-Control", "no-store");
-  res.json({ session, expiresInSeconds: 1800 });
+  res.json({ session, expiresInSeconds: 43200 });
 });
 
 supportChatRouter.post("/conversations", async (req, res) => {
