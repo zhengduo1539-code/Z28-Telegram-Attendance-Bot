@@ -522,12 +522,20 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var workspace=document.querySelector(".workspace");if(workspace)workspace.appendChild(toolsSidebar);
   var toast=document.createElement("div");toast.className="support-toast hidden";toast.setAttribute("role","status");document.body.appendChild(toast);
   var modal=document.createElement("div");modal.className="support-modal hidden";modal.innerHTML='<section class="support-modal-card" role="dialog" aria-modal="true" aria-label="Admin activity history"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Admin activity history</h2><button type="button" class="support-tool-btn" id="extra-activity-close">Close</button></div><div id="extra-activity-list">Loading activity…</div></section>';document.body.appendChild(modal);
-  var adminModal=document.createElement("div");adminModal.className="support-modal hidden";
-  adminModal.innerHTML='<section class="support-modal-card support-admin-modal" role="dialog" aria-modal="true" aria-label="Admin account management"><div class="support-admin-modal-head"><div><h2>Admin accounts</h2><p>Create and manage individual support logins.</p></div><button type="button" class="support-tool-btn" id="support-admin-close">Close</button></div><form id="support-admin-create-form" class="support-admin-create-form"><div class="support-admin-create-grid"><label>Username<input name="username" type="text" minlength="3" maxlength="32" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" placeholder="e.g. agent01" required></label><label>Display name<input name="displayName" type="text" maxlength="80" placeholder="e.g. Support Agent 1" required></label><label class="support-admin-password-field">Temporary password<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required></label></div><div class="support-admin-create-footer"><span id="support-admin-create-status" role="status"></span><button class="primary" type="submit" id="support-admin-create-button">Create admin</button></div></form><div class="support-admin-list-heading"><strong>Existing administrators</strong><span id="support-admin-count">0 accounts</span></div><div id="support-admin-account-list" class="support-admin-account-list">Loading accounts…</div></section>';
+  var adminModal=document.createElement("div");
+  adminModal.className="support-modal hidden";
+  adminModal.innerHTML='<section class="support-modal-card support-admin-modal" role="dialog" aria-modal="true" aria-label="Create administrator account"><div class="support-admin-modal-head"><div><h2>Create admin account</h2><p>Set up a separate login for a support administrator.</p></div><button type="button" class="support-tool-btn" id="support-admin-close">Close</button></div><form id="support-admin-create-form" class="support-admin-create-form"><div class="support-admin-create-grid"><label>Username<input name="username" type="text" minlength="3" maxlength="32" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" placeholder="e.g. agent01" required></label><label>Display name<input name="displayName" type="text" maxlength="80" placeholder="e.g. Support Agent 1" required></label><label class="support-admin-password-field">Temporary password<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required></label></div><div class="support-admin-create-footer"><span id="support-admin-create-status" role="status" aria-live="polite"></span><button class="primary" type="submit" id="support-admin-create-button">Create admin</button></div></form><div class="support-admin-manager-footer"><span>Manage existing administrator access separately.</span><button type="button" class="support-tool-btn" id="support-admin-view-accounts">View administrator accounts</button></div></section>';
   document.body.appendChild(adminModal);
+
+  var adminAccountsModal=document.createElement("div");
+  adminAccountsModal.className="support-modal hidden";
+  adminAccountsModal.innerHTML='<section class="support-modal-card support-admin-modal" role="dialog" aria-modal="true" aria-label="Administrator accounts"><div class="support-admin-modal-head"><div><h2>Administrator accounts</h2><p>Review account access and update administrator passwords.</p></div><div class="support-admin-accounts-toolbar"><span id="support-admin-count">0 accounts</span><button type="button" class="support-tool-btn" id="support-admin-accounts-refresh">Refresh</button><button type="button" class="support-tool-btn" id="support-admin-accounts-close">Close</button></div></div><div id="support-admin-accounts-status" class="support-admin-accounts-status" role="status" aria-live="polite"></div><div id="support-admin-account-list" class="support-admin-account-list" aria-live="polite"><div class="support-admin-empty">Administrator accounts will appear here.</div></div><div class="support-admin-accounts-footer"><button type="button" class="support-tool-btn" id="support-admin-create-another">Create another account</button></div></section>';
+  document.body.appendChild(adminAccountsModal);
   var adminManagerStyle=document.createElement("style");
   adminManagerStyle.textContent='.support-admin-identity{display:inline-flex;align-items:center;max-width:170px;padding:7px 10px;border:1px solid #dce5ef;border-radius:9px;background:#f5f8fc;color:#405773;font-size:10px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.support-admin-modal{max-width:760px}.support-admin-modal-head,.support-admin-create-footer,.support-admin-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.support-admin-modal-head h2{margin:0}.support-admin-modal-head p{margin:5px 0 0;color:#75869b;font-size:11px}.support-admin-create-form{margin:18px 0;padding:14px;border:1px solid #e3eaf3;border-radius:12px;background:#f8fafd}.support-admin-create-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.support-admin-create-grid label{display:flex;flex-direction:column;gap:6px;color:#536780;font-size:10px;font-weight:750}.support-admin-create-grid input,.support-admin-reset-input{width:100%;min-width:0;min-height:36px;padding:8px 10px;border:1px solid #d7e1ed;border-radius:8px;background:#fff;color:#263c55;font:inherit;font-size:11px}.support-admin-password-field{grid-column:1/-1}.support-admin-create-footer{margin-top:12px}.support-admin-create-footer span{color:#708198;font-size:10px}.support-admin-list-heading{margin:18px 0 10px}.support-admin-list-heading strong{font-size:12px}.support-admin-list-heading span{color:#8090a5;font-size:10px}.support-admin-account-list{display:grid;gap:9px}.support-admin-account-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px;border:1px solid #e3eaf3;border-radius:11px;background:#fff}.support-admin-account-primary{display:flex;flex-direction:column;gap:4px;min-width:0}.support-admin-account-primary strong{color:#233b56;font-size:12px}.support-admin-account-primary small{color:#74869c;font-size:10px}.support-admin-account-status{font-size:9px;font-weight:800}.support-admin-account-status.is-active{color:#16845b}.support-admin-account-status.is-disabled{color:#b16a18}.support-admin-account-actions{display:flex;align-items:center;gap:7px}.support-admin-account-actions .support-tool-btn{white-space:nowrap}.support-admin-reset{grid-column:1/-1;display:flex;gap:7px;padding-top:8px;border-top:1px solid #edf1f6}.support-admin-reset-input{flex:1}.support-admin-empty{padding:18px;text-align:center;color:#7c8da3;font-size:11px;border:1px dashed #d5deea;border-radius:10px}:root[data-theme=dark] .support-admin-identity{border-color:#394c64;background:#1a293c;color:#c6d5e8}:root[data-theme=dark] .support-admin-modal-head p,:root[data-theme=dark] .support-admin-list-heading span{color:#94a8c1}:root[data-theme=dark] .support-admin-create-form{border-color:#34475f;background:#182639}:root[data-theme=dark] .support-admin-create-grid label{color:#bac9da}:root[data-theme=dark] .support-admin-create-grid input,:root[data-theme=dark] .support-admin-reset-input{border-color:#3a4e68;background:#101a29;color:#e7eef8}:root[data-theme=dark] .support-admin-account-row{border-color:#34475f;background:#172538}:root[data-theme=dark] .support-admin-account-primary strong{color:#e4edf8}:root[data-theme=dark] .support-admin-account-primary small{color:#9aabc0}:root[data-theme=dark] .support-admin-reset{border-top-color:#304157}:root[data-theme=dark] .support-admin-empty{border-color:#394d67;color:#a4b5c9}@media(max-width:600px){.support-admin-create-grid{grid-template-columns:1fr}.support-admin-password-field{grid-column:auto}.support-admin-account-row{grid-template-columns:1fr}.support-admin-account-actions{flex-wrap:wrap}.support-admin-reset{flex-direction:column}.support-admin-identity{max-width:130px}}';
   document.head.appendChild(adminManagerStyle);
+  adminManagerStyle.textContent += '.support-admin-manager-footer,.support-admin-accounts-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid #e8edf4}.support-admin-manager-footer span{color:#78899f;font-size:10px}.support-admin-accounts-toolbar{display:flex;align-items:center;gap:8px}.support-admin-accounts-toolbar>span{color:#78899f;font-size:10px;white-space:nowrap}.support-admin-accounts-status{min-height:18px;margin:8px 0;color:#6c7f97;font-size:11px}.support-admin-accounts-status:empty{display:none}:root[data-theme=dark] .support-admin-manager-footer,:root[data-theme=dark] .support-admin-accounts-footer{border-top-color:#304157}:root[data-theme=dark] .support-admin-manager-footer span,:root[data-theme=dark] .support-admin-accounts-toolbar>span{color:#9aabc0}:root[data-theme=dark] .support-admin-accounts-status{color:#a9bad0}@media(max-width:600px){.support-admin-manager-footer,.support-admin-accounts-footer,.support-admin-modal-head{align-items:stretch;flex-direction:column}.support-admin-accounts-toolbar{flex-wrap:wrap}.support-admin-accounts-toolbar>span{width:100%}}';
+  
 
   var quickKey="cm-support-quick-replies-v1";
   var quickDefaults=[
@@ -697,86 +705,169 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   function loadAdminAccounts(){
     var target=document.getElementById("support-admin-account-list");
     var listStatus=document.getElementById("support-admin-accounts-status");
-    target.textContent="Loading accounts…";
+    var count=document.getElementById("support-admin-count");
+    var refresh=document.getElementById("support-admin-accounts-refresh");
+    if(!target||!listStatus||!count)return Promise.reject(new Error("Administrator account view is unavailable."));
+    target.textContent="Loading administrator accounts…";
     listStatus.textContent="";
+    if(refresh)refresh.disabled=true;
     return api("/admin/accounts").then(function(d){
+      var accounts=Array.isArray(d.accounts)?d.accounts:[];
+      count.textContent=accounts.length+" account"+(accounts.length===1?"":"s");
       target.textContent="";
-      var accounts=d.accounts||[];
-      document.getElementById("support-admin-count").textContent=accounts.length+" account"+(accounts.length===1?"":"s");
       if(!accounts.length){
-        var empty=document.createElement("div");empty.className="support-admin-empty";empty.textContent="No administrator accounts have been created yet.";target.appendChild(empty);return;
+        var empty=document.createElement("div");
+        empty.className="support-admin-empty";
+        empty.textContent="No administrator accounts have been created yet.";
+        target.appendChild(empty);
+        return;
       }
       accounts.forEach(function(account){
-        var row=document.createElement("div");row.className="support-admin-account-row";
-        var primary=document.createElement("div");primary.className="support-admin-account-primary";
-        var name=document.createElement("strong");name.textContent=account.displayName;
-        var usernameText=document.createElement("small");usernameText.textContent="@"+account.username;
-        var status=document.createElement("span");status.className="support-admin-account-status "+(account.active?"is-active":"is-disabled");status.textContent=account.active?"Active":"Disabled";
+        var row=document.createElement("div");
+        row.className="support-admin-account-row";
+        var primary=document.createElement("div");
+        primary.className="support-admin-account-primary";
+        var name=document.createElement("strong");
+        name.textContent=account.displayName||"Administrator";
+        var usernameText=document.createElement("small");
+        usernameText.textContent="@"+(account.username||"");
+        var status=document.createElement("span");
+        status.className="support-admin-account-status "+(account.active?"is-active":"is-disabled");
+        status.textContent=account.active?"Active":"Disabled";
         primary.append(name,usernameText,status);
-        var actions=document.createElement("div");actions.className="support-admin-account-actions";
-        var toggle=document.createElement("button");toggle.type="button";toggle.className="support-tool-btn";toggle.textContent=account.active?"Disable":"Enable";
+
+        var actions=document.createElement("div");
+        actions.className="support-admin-account-actions";
+        var toggle=document.createElement("button");
+        toggle.type="button";
+        toggle.className="support-tool-btn";
+        toggle.textContent=account.active?"Disable":"Enable";
+        toggle.setAttribute("aria-label",(account.active?"Disable ":"Enable ")+(account.username||"administrator"));
         toggle.addEventListener("click",function(){
           toggle.disabled=true;
-          api("/admin/accounts/"+account.id,{method:"PATCH",body:JSON.stringify({active:!account.active})})
-            .then(function(){return Promise.all([loadAdminAccounts(),loadAdminList()]);})
-            .catch(function(err){listStatus.textContent=err.message;})
-            .finally(function(){toggle.disabled=false;});
+          listStatus.textContent="Updating account status…";
+          api("/admin/accounts/"+encodeURIComponent(account.id),{
+            method:"PATCH",
+            body:JSON.stringify({active:!account.active})
+          }).then(function(){
+            return Promise.all([loadAdminAccounts(),loadAdminList()]);
+          }).then(function(){
+            listStatus.textContent="Account status updated.";
+          }).catch(function(err){
+            listStatus.textContent=err.message||"Could not update this account.";
+          }).finally(function(){
+            toggle.disabled=false;
+          });
         });
         actions.appendChild(toggle);
-        var reset=document.createElement("div");reset.className="support-admin-reset";
-        var newPassword=document.createElement("input");newPassword.type="password";newPassword.className="support-admin-reset-input";newPassword.minLength=6;newPassword.maxLength=128;newPassword.autocomplete="new-password";newPassword.placeholder="New password (6+ characters)";
-        var resetButton=document.createElement("button");resetButton.type="button";resetButton.className="support-tool-btn";resetButton.textContent="Reset password";
+
+        var reset=document.createElement("div");
+        reset.className="support-admin-reset";
+        var newPassword=document.createElement("input");
+        newPassword.type="password";
+        newPassword.className="support-admin-reset-input";
+        newPassword.minLength=6;
+        newPassword.maxLength=128;
+        newPassword.autocomplete="new-password";
+        newPassword.placeholder="New password (6+ characters)";
+        newPassword.setAttribute("aria-label","New password for "+(account.username||"administrator"));
+        var resetButton=document.createElement("button");
+        resetButton.type="button";
+        resetButton.className="support-tool-btn";
+        resetButton.textContent="Reset password";
         resetButton.addEventListener("click",function(){
-          if(newPassword.value.length<6){newPassword.setCustomValidity("Use at least 6 characters.");newPassword.reportValidity();return;}
-          newPassword.setCustomValidity("");resetButton.disabled=true;
-          api("/admin/accounts/"+account.id,{method:"PATCH",body:JSON.stringify({password:newPassword.value})})
-            .then(function(){newPassword.value="";listStatus.textContent="Password reset for @"+account.username+".";})
-            .catch(function(err){listStatus.textContent=err.message;})
-            .finally(function(){resetButton.disabled=false;});
+          if(newPassword.value.length<6){
+            newPassword.setCustomValidity("Use at least 6 characters.");
+            newPassword.reportValidity();
+            return;
+          }
+          newPassword.setCustomValidity("");
+          resetButton.disabled=true;
+          listStatus.textContent="Updating password…";
+          api("/admin/accounts/"+encodeURIComponent(account.id),{
+            method:"PATCH",
+            body:JSON.stringify({password:newPassword.value})
+          }).then(function(){
+            newPassword.value="";
+            listStatus.textContent="Password reset for @"+(account.username||"administrator")+".";
+          }).catch(function(err){
+            listStatus.textContent=err.message||"Could not reset this password.";
+          }).finally(function(){
+            resetButton.disabled=false;
+          });
         });
-        reset.append(newPassword,resetButton);row.append(primary,actions,reset);target.appendChild(row);
+        reset.append(newPassword,resetButton);
+        row.append(primary,actions,reset);
+        target.appendChild(row);
       });
-    }).catch(function(err){target.textContent=err.message;listStatus.textContent="Could not load administrator accounts.";});
+    }).catch(function(err){
+      target.textContent="Administrator accounts could not be loaded.";
+      listStatus.textContent=err.message||"Please refresh and try again.";
+    }).finally(function(){
+      if(refresh)refresh.disabled=false;
+    });
   }
+
+  function openAdminManager(){
+    if(!currentAdminUser||currentAdminUser.role!=="owner")return;
+    adminAccountsModal.classList.add("hidden");
+    adminModal.classList.remove("hidden");
+    document.getElementById("support-admin-create-status").textContent="";
+    var usernameField=adminModal.querySelector('input[name="username"]');
+    if(usernameField)usernameField.focus();
+  }
+
   function openAdminAccounts(){
+    if(!currentAdminUser||currentAdminUser.role!=="owner")return;
     adminModal.classList.add("hidden");
     adminAccountsModal.classList.remove("hidden");
     loadAdminAccounts();
   }
-  adminManageButton.addEventListener("click",function(){
+
+  function closeAdminManager(){
+    adminModal.classList.add("hidden");
     adminAccountsModal.classList.add("hidden");
-    adminModal.classList.remove("hidden");
-    document.getElementById("support-admin-create-status").textContent="";
-  });
+    if(adminManageButton&&!adminManageButton.classList.contains("hidden"))adminManageButton.focus();
+  }
+
+  adminManageButton.addEventListener("click",openAdminManager);
   document.getElementById("support-admin-view-accounts").addEventListener("click",openAdminAccounts);
-  document.getElementById("support-admin-close").addEventListener("click",function(){adminModal.classList.add("hidden");});
-  adminModal.addEventListener("click",function(e){if(e.target===adminModal)adminModal.classList.add("hidden");});
-  document.getElementById("support-admin-accounts-close").addEventListener("click",function(){adminAccountsModal.classList.add("hidden");});
+  document.getElementById("support-admin-close").addEventListener("click",closeAdminManager);
+  adminModal.addEventListener("click",function(e){if(e.target===adminModal)closeAdminManager();});
+  document.getElementById("support-admin-accounts-close").addEventListener("click",closeAdminManager);
   document.getElementById("support-admin-accounts-refresh").addEventListener("click",loadAdminAccounts);
-  document.getElementById("support-admin-create-another").addEventListener("click",function(){
-    adminAccountsModal.classList.add("hidden");
-    adminModal.classList.remove("hidden");
-    document.getElementById("support-admin-create-status").textContent="";
-  });
-  adminAccountsModal.addEventListener("click",function(e){if(e.target===adminAccountsModal)adminAccountsModal.classList.add("hidden");});
+  document.getElementById("support-admin-create-another").addEventListener("click",openAdminManager);
+  adminAccountsModal.addEventListener("click",function(e){if(e.target===adminAccountsModal)closeAdminManager();});
+
   document.getElementById("support-admin-create-form").addEventListener("submit",function(e){
     e.preventDefault();
-    var form=e.currentTarget,data=new FormData(form);
+    if(!currentAdminUser||currentAdminUser.role!=="owner")return;
+    var form=e.currentTarget;
+    var data=new FormData(form);
     var button=document.getElementById("support-admin-create-button");
     var status=document.getElementById("support-admin-create-status");
-    button.disabled=true;status.textContent="Creating account…";
-    api("/admin/accounts",{method:"POST",body:JSON.stringify({
-      username:data.get("username"),displayName:data.get("displayName"),password:data.get("password")
-    })}).then(function(){
-      form.reset();status.textContent="Administrator account created successfully.";
-      return api("/admin/admins").then(function(d){
-        adminList=d.admins||[];renderAssignment();
-        adminModal.classList.add("hidden");
-        adminAccountsModal.classList.remove("hidden");
-        return loadAdminAccounts();
-      });
-    }).catch(function(err){status.textContent=err.message;})
-      .finally(function(){button.disabled=false;});
+    button.disabled=true;
+    status.textContent="Creating account…";
+    api("/admin/accounts",{
+      method:"POST",
+      body:JSON.stringify({
+        username:data.get("username"),
+        displayName:data.get("displayName"),
+        password:data.get("password")
+      })
+    }).then(function(){
+      form.reset();
+      status.textContent="Account created successfully. Updating the account list…";
+      return loadAdminList().catch(function(){});
+    }).then(function(){
+      adminModal.classList.add("hidden");
+      adminAccountsModal.classList.remove("hidden");
+      return loadAdminAccounts();
+    }).catch(function(err){
+      status.textContent=err.message||"Could not create this account. Please try again.";
+    }).finally(function(){
+      button.disabled=false;
+    });
   });
 
   var notificationPreferenceKey="cm-support-desktop-alerts";
