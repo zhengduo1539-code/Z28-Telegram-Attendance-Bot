@@ -56,7 +56,7 @@ function conversationStateMarkup(state,hasFirstMessage){
   if(!hasFirstMessage)return '<div class="conversation-state conversation-state-waiting"><div class="conversation-state-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div><h3>Waiting for the customer’s first message</h3><p>This conversation is ready. You can send a reply after the customer starts the conversation.</p></div>';
   return '<div class="conversation-state conversation-state-no-messages"><div class="conversation-state-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20l1.4-4.8a8.4 8.4 0 1 1 16.6-3.7Z"></path></svg></div><h3>No messages to display</h3><p>There are currently no messages in this conversation.</p></div>';
 }
-function updateAdminIdentity(){var identity=document.getElementById("support-admin-identity");var manageButton=document.getElementById("support-manage-admins");var assignmentSelect=document.querySelector(".support-assignment-select");if(identity){identity.textContent=currentAdminUser?(currentAdminUser.displayName+" · "+(currentAdminUser.role==="owner"?"Owner":"Admin")):"";identity.classList.toggle("hidden",!currentAdminUser);}if(manageButton)manageButton.classList.toggle("hidden",!currentAdminUser||currentAdminUser.role!=="owner");if(assignmentSelect){assignmentSelect.hidden=!currentAdminUser||currentAdminUser.role!=="owner";assignmentSelect.style.display=assignmentSelect.hidden?"none":"";assignmentSelect.disabled=assignmentSelect.hidden||!activeId;}}
+function updateAdminIdentity(){var identity=document.getElementById("support-admin-identity");var manageButton=document.getElementById("support-manage-admins");var assignmentSelect=document.querySelector(".support-assignment-select");var role=currentAdminUser&&currentAdminUser.role?currentAdminUser.role:"";var canAssign=role==="owner"||role==="admin";if(identity){identity.textContent=currentAdminUser?(currentAdminUser.displayName+" · "+(role==="owner"?"Owner":role==="agent"?"Agent":"Admin")):"";identity.classList.toggle("hidden",!currentAdminUser);}if(manageButton)manageButton.classList.toggle("hidden",role!=="owner");if(assignmentSelect){assignmentSelect.hidden=!canAssign;assignmentSelect.style.display=assignmentSelect.hidden?"none":"";assignmentSelect.disabled=assignmentSelect.hidden||!activeId;}if(deleteButton)deleteButton.hidden=role==="agent";dashboard.dataset.supportRole=role||"signed-out";}
 function enter(resumeConversationId){loginView.classList.add("hidden");dashboard.classList.remove("hidden");updateAdminIdentity();loadList();if(resumeConversationId){openConversation(resumeConversationId,true);}if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePollBusy=false;messagePoll=setInterval(function(){if(activeId&&!document.hidden&&!messagePollBusy){var pollingId=activeId;messagePollBusy=true;openConversation(pollingId,true).finally(function(){messagePollBusy=false;});}},1000);listPoll=setInterval(function(){if(!document.hidden)loadList();},5000);}
 function leave(preserveConversation){if(messagePoll)clearInterval(messagePoll);if(listPoll)clearInterval(listPoll);messagePoll=null;listPoll=null;if(!preserveConversation)sessionStorage.removeItem(ACTIVE_CONVERSATION_KEY);setToken("");activeId="";currentAdminUser=null;dashboard.classList.add("hidden");loginView.classList.remove("hidden");if(username)username.value="";password.value="";updateAdminIdentity();}
 loginForm.addEventListener("submit",function(e){e.preventDefault();loginButton.disabled=true;hideNotice(loginNotice);api("/admin/login",{method:"POST",headers:{},body:JSON.stringify({username:username?username.value.trim():"",password:password.value})}).then(function(d){setToken(d.session);currentAdminUser=d.user||null;document.dispatchEvent(new Event("support-admin-authenticated"));var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";password.value="";if(username)username.value="";enter(resumeId);}).catch(function(err){showNotice(loginNotice,err.message,true);}).finally(function(){loginButton.disabled=false;});});
@@ -667,7 +667,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var adminList=[];
   function loadAdminList(){return api("/admin/admins").then(function(d){adminList=d.admins||[];renderAssignment();});}
   document.addEventListener("support-admin-authenticated",function(){loadAdminList().catch(function(){});});
-  function renderAssignment(){var selected=conversations.find(function(c){return c.id===activeId;});assignment.innerHTML='<option value="">Unassigned</option>';adminList.filter(function(a){return a.active!==false;}).forEach(function(a){var o=document.createElement("option");o.value=String(a.id);o.textContent=a.name+(a.role==="owner"?" (Owner)":"");assignment.appendChild(o);});assignment.value=selected&&selected.assignedAdminId?String(selected.assignedAdminId):"";assignment.hidden=!currentAdminUser||currentAdminUser.role!=="owner";assignment.style.display=assignment.hidden?"none":"";assignment.disabled=assignment.hidden||!activeId;}
+  function renderAssignment(){var selected=conversations.find(function(c){return c.id===activeId;});assignment.innerHTML='<option value="">Unassigned</option>';adminList.filter(function(a){return a.active!==false;}).forEach(function(a){var o=document.createElement("option");o.value=String(a.id);o.textContent=a.name+(a.role==="owner"?" (Owner)":"");assignment.appendChild(o);});assignment.value=selected&&selected.assignedAdminId?String(selected.assignedAdminId):"";var canAssign=currentAdminUser&&(currentAdminUser.role==="owner"||currentAdminUser.role==="admin");assignment.hidden=!canAssign;assignment.style.display=assignment.hidden?"none":"";assignment.disabled=assignment.hidden||!activeId;}
   assignment.addEventListener("change",function(){if(!activeId)return;var id=activeId;var val=assignment.value?Number(assignment.value):null;assignment.disabled=true;api("/admin/conversations/"+encodeURIComponent(id)+"/assignment",{method:"PATCH",body:JSON.stringify({adminId:val})}).then(function(d){var c=conversations.find(function(x){return x.id===id;});if(c){c.assignedAdminId=d.assignedAdminId;c.assignedAdminName=d.assignedAdminName;}showToast(d.assignedAdminName?"Conversation assigned to "+d.assignedAdminName+".":"Conversation unassigned.");}).catch(function(e){showToast(e.message);}).finally(function(){assignment.disabled=!activeId;});});
   var profileExpiryAt=null;
   function renderProfileExpiryCountdown(){
@@ -1070,7 +1070,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     teamChatUnread.textContent=unread>99?"99+":String(unread);
     teamChatUnread.style.display=unread===0?"none":"inline-grid";
     teamChatButton.classList.toggle("has-unread",unread>0);
-    teamChatButton.setAttribute("aria-label",(currentAdminUser&&currentAdminUser.role==="owner"?"Agent Messages":"Contact to Owner")+(unread>0?", "+unread+" unread messages":""));
+    teamChatButton.setAttribute("aria-label",(currentAdminUser&&currentAdminUser.role!=="agent"?"Agent Messages":"Contact to Owner")+(unread>0?", "+unread+" unread messages":""));
     teamChatButton.title=unread>0?unread+" unread message"+(unread===1?"":"s"):"Open private messages";
     if(ownerAgentNavBadge){
       ownerAgentNavBadge.textContent=unread>99?"99+":String(unread);
@@ -1126,8 +1126,8 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     teamThreadRequestBusy=true;
     return api("/admin/team-chat/threads").then(function(d){
       teamThreads=d.threads||[];
-      if(currentAdminUser.role!=="owner")teamSelectedAgentId=teamThreads.length?teamThreads[0].agentId:null;
-      else if(currentAdminUser.role==="owner"&&teamSelectedAgentId!==null&&!teamThreads.some(function(t){return Number(t.agentId)===Number(teamSelectedAgentId);}))teamSelectedAgentId=null;
+      if(currentAdminUser.role==="agent")teamSelectedAgentId=teamThreads.length?teamThreads[0].agentId:null;
+      else if(teamSelectedAgentId!==null&&!teamThreads.some(function(t){return Number(t.agentId)===Number(teamSelectedAgentId);}))teamSelectedAgentId=null;
       teamSetUnread(teamThreads);
       teamRenderThreads();
       var selectedExists=teamThreads.some(function(t){return Number(t.agentId)===Number(teamSelectedAgentId);});
@@ -1190,7 +1190,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       if(subtitle)subtitle.textContent="Select an Agent to view messages.";
     }
     teamChatOverlay.classList.toggle("agent-view",!isOwner);
-    document.getElementById("team-chat-title").textContent=isOwner?"Agent Messages":"Contact to Owner";
+    document.getElementById("team-chat-title").textContent=currentAdminUser.role!=="agent"?"Agent Messages":"Contact to Owner";
     var closeControl=document.getElementById("team-chat-close");
     if(closeControl){
       closeControl.textContent=isOwner?"Back to Inbox":"Close";
@@ -1260,7 +1260,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   // Polling only reads thread summaries; it marks messages read only after opening
   // the selected conversation.
   document.addEventListener("support-admin-authenticated",function(){
-    teamChatLabel.textContent=currentAdminUser&&currentAdminUser.role==="owner"?"Agent Messages":"Contact to Owner";
+    teamChatLabel.textContent=currentAdminUser&&currentAdminUser.role!=="agent"?"Agent Messages":"Contact to Owner";
     teamStartPresence();
     teamLoadThreads(false);
     if(!teamPoll){
