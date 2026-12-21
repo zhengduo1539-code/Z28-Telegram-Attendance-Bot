@@ -522,15 +522,16 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var workspace=document.querySelector(".workspace");if(workspace)workspace.appendChild(toolsSidebar);
   var toast=document.createElement("div");toast.className="support-toast hidden";toast.setAttribute("role","status");document.body.appendChild(toast);
   var modal=document.createElement("div");modal.className="support-modal hidden";modal.innerHTML='<section class="support-modal-card" role="dialog" aria-modal="true" aria-label="Admin activity history"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Admin activity history</h2><button type="button" class="support-tool-btn" id="extra-activity-close">Close</button></div><div id="extra-activity-list">Loading activity…</div></section>';document.body.appendChild(modal);
-  var adminModal=document.createElement("div");
-  adminModal.className="support-modal hidden";
-  adminModal.innerHTML='<section class="support-modal-card support-admin-modal" role="dialog" aria-modal="true" aria-label="Create administrator account"><div class="support-admin-modal-head"><div><h2>Create admin account</h2><p>Set up a separate login for a support administrator.</p></div><button type="button" class="support-tool-btn" id="support-admin-close">Close</button></div><form id="support-admin-create-form" class="support-admin-create-form"><div class="support-admin-create-grid"><label>Username<input name="username" type="text" minlength="3" maxlength="32" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" placeholder="e.g. agent01" required></label><label>Display name<input name="displayName" type="text" maxlength="80" placeholder="e.g. Support Agent 1" required></label><label class="support-admin-password-field">Temporary password<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required></label></div><div class="support-admin-create-footer"><span id="support-admin-create-status" role="status" aria-live="polite"></span><button class="primary" type="submit" id="support-admin-create-button">Create admin</button></div></form><div class="support-admin-manager-footer"><span>Manage existing administrator access separately.</span><button type="button" class="support-tool-btn" id="support-admin-view-accounts">View administrator accounts</button></div></section>';
-  document.body.appendChild(adminModal);
+  var adminModal=document.createElement("section");
+  adminModal.id="support-admin-create-panel";
+  adminModal.className="support-admin-page-panel";
+  adminModal.innerHTML='<div class="support-admin-panel-card"><div class="support-admin-modal-head"><div><h2>Create admin account</h2><p>Set up a separate login for a support administrator.</p></div></div><form id="support-admin-create-form" class="support-admin-create-form"><div class="support-admin-create-grid"><label>Username<input name="username" type="text" minlength="3" maxlength="32" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" placeholder="e.g. agent01" required></label><label>Display name<input name="displayName" type="text" maxlength="80" placeholder="e.g. Support Agent 1" required></label><label class="support-admin-password-field">Temporary password<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required></label></div><div class="support-admin-create-footer"><span id="support-admin-create-status" role="status" aria-live="polite"></span><button class="primary" type="submit" id="support-admin-create-button">Create admin</button></div></form></div>';
 
-  var adminAccountsModal=document.createElement("div");
-  adminAccountsModal.className="support-modal hidden";
-  adminAccountsModal.innerHTML='<section class="support-modal-card support-admin-modal" role="dialog" aria-modal="true" aria-label="Administrator accounts"><div class="support-admin-modal-head"><div><h2>Administrator accounts</h2><p>Review account access and update administrator passwords.</p></div><div class="support-admin-accounts-toolbar"><span id="support-admin-count">0 accounts</span><button type="button" class="support-tool-btn" id="support-admin-accounts-refresh">Refresh</button><button type="button" class="support-tool-btn" id="support-admin-accounts-close">Close</button></div></div><div id="support-admin-accounts-status" class="support-admin-accounts-status" role="status" aria-live="polite"></div><div id="support-admin-account-list" class="support-admin-account-list" aria-live="polite"><div class="support-admin-empty">Administrator accounts will appear here.</div></div><div class="support-admin-accounts-footer"><button type="button" class="support-tool-btn" id="support-admin-create-another">Create another account</button></div></section>';
-  document.body.appendChild(adminAccountsModal);
+  var adminAccountsModal=document.createElement("section");
+  adminAccountsModal.id="support-admin-accounts-panel";
+  adminAccountsModal.className="support-admin-page-panel";
+  adminAccountsModal.innerHTML='<div class="support-admin-panel-card"><div class="support-admin-modal-head"><div><h2>Administrator accounts</h2><p>Review account access and update administrator passwords.</p></div><div class="support-admin-accounts-toolbar"><span id="support-admin-count">0 accounts</span><button type="button" class="support-tool-btn" id="support-admin-accounts-refresh">Refresh</button></div></div><div id="support-admin-accounts-status" class="support-admin-accounts-status" role="status" aria-live="polite"></div><div id="support-admin-account-list" class="support-admin-account-list" aria-live="polite"><div class="support-admin-empty">Administrator accounts will appear here.</div></div></div>';
+
   var adminManagerStyle=document.createElement("style");
   adminManagerStyle.textContent='.support-admin-identity{display:inline-flex;align-items:center;max-width:170px;padding:7px 10px;border:1px solid #dce5ef;border-radius:9px;background:#f5f8fc;color:#405773;font-size:10px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.support-admin-modal{max-width:760px}.support-admin-modal-head,.support-admin-create-footer,.support-admin-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.support-admin-modal-head h2{margin:0}.support-admin-modal-head p{margin:5px 0 0;color:#75869b;font-size:11px}.support-admin-create-form{margin:18px 0;padding:14px;border:1px solid #e3eaf3;border-radius:12px;background:#f8fafd}.support-admin-create-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.support-admin-create-grid label{display:flex;flex-direction:column;gap:6px;color:#536780;font-size:10px;font-weight:750}.support-admin-create-grid input,.support-admin-reset-input{width:100%;min-width:0;min-height:36px;padding:8px 10px;border:1px solid #d7e1ed;border-radius:8px;background:#fff;color:#263c55;font:inherit;font-size:11px}.support-admin-password-field{grid-column:1/-1}.support-admin-create-footer{margin-top:12px}.support-admin-create-footer span{color:#708198;font-size:10px}.support-admin-list-heading{margin:18px 0 10px}.support-admin-list-heading strong{font-size:12px}.support-admin-list-heading span{color:#8090a5;font-size:10px}.support-admin-account-list{display:grid;gap:9px}.support-admin-account-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px;border:1px solid #e3eaf3;border-radius:11px;background:#fff}.support-admin-account-primary{display:flex;flex-direction:column;gap:4px;min-width:0}.support-admin-account-primary strong{color:#233b56;font-size:12px}.support-admin-account-primary small{color:#74869c;font-size:10px}.support-admin-account-status{font-size:9px;font-weight:800}.support-admin-account-status.is-active{color:#16845b}.support-admin-account-status.is-disabled{color:#b16a18}.support-admin-account-actions{display:flex;align-items:center;gap:7px}.support-admin-account-actions .support-tool-btn{white-space:nowrap}.support-admin-reset{grid-column:1/-1;display:flex;gap:7px;padding-top:8px;border-top:1px solid #edf1f6}.support-admin-reset-input{flex:1}.support-admin-empty{padding:18px;text-align:center;color:#7c8da3;font-size:11px;border:1px dashed #d5deea;border-radius:10px}:root[data-theme=dark] .support-admin-identity{border-color:#394c64;background:#1a293c;color:#c6d5e8}:root[data-theme=dark] .support-admin-modal-head p,:root[data-theme=dark] .support-admin-list-heading span{color:#94a8c1}:root[data-theme=dark] .support-admin-create-form{border-color:#34475f;background:#182639}:root[data-theme=dark] .support-admin-create-grid label{color:#bac9da}:root[data-theme=dark] .support-admin-create-grid input,:root[data-theme=dark] .support-admin-reset-input{border-color:#3a4e68;background:#101a29;color:#e7eef8}:root[data-theme=dark] .support-admin-account-row{border-color:#34475f;background:#172538}:root[data-theme=dark] .support-admin-account-primary strong{color:#e4edf8}:root[data-theme=dark] .support-admin-account-primary small{color:#9aabc0}:root[data-theme=dark] .support-admin-reset{border-top-color:#304157}:root[data-theme=dark] .support-admin-empty{border-color:#394d67;color:#a4b5c9}@media(max-width:600px){.support-admin-create-grid{grid-template-columns:1fr}.support-admin-password-field{grid-column:auto}.support-admin-account-row{grid-template-columns:1fr}.support-admin-account-actions{flex-wrap:wrap}.support-admin-reset{flex-direction:column}.support-admin-identity{max-width:130px}}';
   document.head.appendChild(adminManagerStyle);
@@ -810,35 +811,28 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
 
   function openAdminManager(){
     if(!currentAdminUser||currentAdminUser.role!=="owner")return;
-    adminAccountsModal.classList.add("hidden");
-    adminModal.classList.remove("hidden");
-    document.getElementById("support-admin-create-status").textContent="";
-    var usernameField=adminModal.querySelector('input[name="username"]');
-    if(usernameField)usernameField.focus();
+    navigateOwnerPage("manage-admins");
+    loadAdminAccounts();
   }
 
   function openAdminAccounts(){
     if(!currentAdminUser||currentAdminUser.role!=="owner")return;
-    adminModal.classList.add("hidden");
-    adminAccountsModal.classList.remove("hidden");
+    navigateOwnerPage("manage-admins");
+    window.requestAnimationFrame(function(){adminAccountsModal.scrollIntoView({block:"start",behavior:"smooth"});});
     loadAdminAccounts();
   }
 
   function closeAdminManager(){
-    adminModal.classList.add("hidden");
-    adminAccountsModal.classList.add("hidden");
-    if(adminManageButton&&!adminManageButton.classList.contains("hidden"))adminManageButton.focus();
+    if(currentAdminUser&&currentAdminUser.role==="owner")navigateOwnerPage("inbox");
   }
 
   adminManageButton.addEventListener("click",openAdminManager);
-  document.getElementById("support-admin-view-accounts").addEventListener("click",openAdminAccounts);
   document.getElementById("support-admin-close").addEventListener("click",closeAdminManager);
-  adminModal.addEventListener("click",function(e){if(e.target===adminModal)closeAdminManager();});
-  document.getElementById("support-admin-accounts-close").addEventListener("click",closeAdminManager);
   document.getElementById("support-admin-accounts-refresh").addEventListener("click",loadAdminAccounts);
-  document.getElementById("support-admin-create-another").addEventListener("click",openAdminManager);
-  adminAccountsModal.addEventListener("click",function(e){if(e.target===adminAccountsModal)closeAdminManager();});
-
+  document.getElementById("support-admin-create-another").addEventListener("click",function(){
+    var usernameField=adminModal.querySelector('input[name="username"]');
+    if(usernameField){usernameField.focus();usernameField.scrollIntoView({block:"center",behavior:"smooth"});}
+  });
   document.getElementById("support-admin-create-form").addEventListener("submit",function(e){
     e.preventDefault();
     if(!currentAdminUser||currentAdminUser.role!=="owner")return;
@@ -857,12 +851,8 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       })
     }).then(function(){
       form.reset();
-      status.textContent="Account created successfully. Updating the account list…";
-      return loadAdminList().catch(function(){});
-    }).then(function(){
-      adminModal.classList.add("hidden");
-      adminAccountsModal.classList.remove("hidden");
-      return loadAdminAccounts();
+      status.textContent="Account created successfully.";
+      return Promise.all([loadAdminAccounts(),loadAdminList().catch(function(){})]);
     }).catch(function(err){
       status.textContent=err.message||"Could not create this account. Please try again.";
     }).finally(function(){
@@ -945,7 +935,107 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var teamChatPresenceStyle=document.createElement("style");
   teamChatPresenceStyle.textContent=".team-chat-peer-status,.team-chat-peerline{display:flex;align-items:center;gap:6px;color:#7c8ba0;font-size:9px;font-weight:650}.team-chat-presence-dot{display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#9aa6b5}.team-chat-presence-dot.online{background:#16a36a;box-shadow:0 0 0 3px rgba(22,163,106,.12)}.team-chat-presence-dot.typing{background:#16a36a;animation:team-chat-pulse 1s ease-in-out infinite}@keyframes team-chat-pulse{50%{opacity:.38;transform:scale(.82)}}.team-chat-peerline{margin-top:2px}.team-chat-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:5px}.team-chat-message-meta time{margin:0}.team-chat-receipt{color:#7f8da2;font-size:8px;font-weight:700}.team-chat-receipt.seen{color:#286ac2}.team-chat-receipt.unseen{color:#8b97a7}:root[data-theme=dark] .team-chat-peer-status,:root[data-theme=dark] .team-chat-peerline{color:#9babc0}:root[data-theme=dark] .team-chat-receipt.seen{color:#91baff}:root[data-theme=dark] .team-chat-receipt.unseen{color:#a6b3c5";
   document.head.appendChild(teamChatPresenceStyle);
+  
   document.body.appendChild(teamChatOverlay);
+
+  // Owner dashboard navigation: Inbox, Agent Messages, and Manage admins are
+  // real in-dashboard pages rather than modal overlays.
+  var ownerNav=document.createElement("nav");
+  ownerNav.id="support-owner-nav";
+  ownerNav.className="support-owner-nav hidden";
+  ownerNav.setAttribute("aria-label","Owner dashboard pages");
+  ownerNav.innerHTML='<button type="button" class="support-owner-nav-item active" data-owner-page="inbox" aria-current="page">Customer Inbox</button><button type="button" class="support-owner-nav-item" data-owner-page="agent-messages">Agent Messages<span class="support-owner-nav-badge" id="support-owner-agent-unread" hidden></span></button><button type="button" class="support-owner-nav-item" data-owner-page="manage-admins">Manage admins</button>';
+
+  var ownerPageDeck=document.createElement("div");
+  ownerPageDeck.id="support-owner-page-deck";
+  var ownerInboxPage=document.createElement("section");
+  ownerInboxPage.id="support-owner-inbox-page";
+  ownerInboxPage.className="support-owner-page";
+  var ownerAgentPage=document.createElement("section");
+  ownerAgentPage.id="support-owner-agent-page";
+  ownerAgentPage.className="support-owner-page hidden";
+  var ownerAdminPage=document.createElement("section");
+  ownerAdminPage.id="support-owner-admin-page";
+  ownerAdminPage.className="support-owner-page hidden";
+  ownerAdminPage.innerHTML='<div class="support-owner-page-heading"><div><h2>Manage administrators</h2><p>Create administrator accounts and manage their access.</p></div><button type="button" class="support-tool-btn" id="support-owner-admin-back">Back to Inbox</button></div><div class="support-admin-page-grid"></div>';
+
+  var dashboardTopbar=dashboard.querySelector(".topbar");
+  var existingDashboardChildren=Array.prototype.slice.call(dashboard.children);
+  if(dashboardTopbar)dashboard.insertBefore(ownerNav,dashboardTopbar.nextSibling);
+  existingDashboardChildren.forEach(function(child){if(child!==dashboardTopbar)ownerInboxPage.appendChild(child);});
+  ownerPageDeck.append(ownerInboxPage,ownerAgentPage,ownerAdminPage);
+  dashboard.appendChild(ownerPageDeck);
+  var ownerAdminGrid=ownerAdminPage.querySelector(".support-admin-page-grid");
+  ownerAdminGrid.append(adminModal,adminAccountsModal);
+  ownerAgentPage.appendChild(teamChatOverlay);
+
+  var ownerAgentNavButton=ownerNav.querySelector('[data-owner-page="agent-messages"]');
+  var ownerAgentNavBadge=document.getElementById("support-owner-agent-unread");
+  var ownerCurrentPage="inbox";
+
+  var ownerPageStyle=document.createElement("style");
+  ownerPageStyle.textContent='#dashboard #support-owner-nav{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin:0 0 12px;padding:5px;border:1px solid var(--line,#dce5ef);border-radius:12px;background:var(--surface,#fff)}#dashboard #support-owner-nav.hidden{display:none!important}.support-owner-nav-item{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:8px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted,#65788f);font:inherit;font-size:11px;font-weight:750;cursor:pointer}.support-owner-nav-item:hover{background:var(--surface-soft,#f4f7fb);color:var(--ink,#233b56)}.support-owner-nav-item.active{border-color:#d7e4f7;background:#edf4ff;color:#214f9d}.support-owner-nav-item:focus-visible{outline:2px solid #6f99de;outline-offset:2px}.support-owner-nav-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#dc2626;color:#fff;font-size:9px;font-weight:850}.support-owner-nav-badge[hidden]{display:none!important}#dashboard #support-owner-page-deck{display:flex;flex:1 1 auto;min-height:0;min-width:0;flex-direction:column;width:100%}#dashboard .support-owner-page{display:flex;flex:1 1 auto;min-height:0;min-width:0;flex-direction:column}#dashboard .support-owner-page.hidden{display:none!important}#dashboard #support-owner-inbox-page{min-height:0}#dashboard #support-owner-inbox-page .workspace{flex:1 1 auto;min-height:0}#dashboard #support-owner-agent-page{overflow:hidden}#dashboard #support-team-chat-overlay.owner-team-chat-page{position:relative;inset:auto;z-index:auto;display:flex;flex:1 1 auto;min-height:0;min-width:0;place-items:stretch;padding:0;background:transparent}#dashboard #support-team-chat-overlay.owner-team-chat-page.hidden{display:none!important}#dashboard #support-team-chat-overlay.owner-team-chat-page .team-chat-window{width:100%;max-width:none;height:100%;max-height:none;border-radius:12px;box-shadow:none}#dashboard #support-team-chat-overlay.owner-team-chat-page .team-chat-header{flex:0 0 auto}#dashboard.owner-dashboard #support-team-chat-button,#dashboard.owner-dashboard #support-manage-admins{display:none!important}#dashboard .support-owner-page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:0 2px 10px;border-bottom:1px solid var(--line,#dce5ef)}#dashboard .support-owner-page-heading h2{margin:0;color:var(--ink,#243950);font-size:17px;font-weight:800}#dashboard .support-owner-page-heading p{margin:5px 0 0;color:var(--muted,#75869c);font-size:11px}#dashboard .support-admin-page-grid{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(360px,1.15fr);align-items:start;gap:14px;min-height:0;overflow:auto;padding:2px 2px 12px}#dashboard .support-admin-page-panel{min-width:0}#dashboard .support-admin-panel-card{width:100%;min-width:0;max-width:none;padding:18px;border:1px solid var(--line,#dce5ef);border-radius:14px;background:var(--surface,#fff);color:var(--ink,#263c55);box-shadow:0 2px 8px rgba(19,39,68,.035)}#dashboard .support-admin-panel-card h2{margin:0 0 5px;font-size:14px}#dashboard .support-admin-panel-card .support-admin-modal-head{align-items:flex-start}#dashboard .support-admin-panel-card .support-admin-modal-head p{margin:0;color:var(--muted,#75869c);font-size:10px}#dashboard .support-admin-page-panel .support-admin-create-form{margin:16px 0 0}#dashboard .support-admin-page-panel .support-admin-account-list{max-height:64vh;overflow:auto;padding-right:2px}#dashboard .support-admin-page-panel .support-admin-account-row{grid-template-columns:minmax(0,1fr) auto}#dashboard .support-admin-accounts-toolbar{flex-wrap:wrap;justify-content:flex-end}#dashboard .support-admin-accounts-toolbar>span{color:var(--muted,#78899f)}#dashboard .support-admin-accounts-status{margin-top:10px;color:var(--muted,#6c7f97);font-size:10px}#dashboard .support-admin-page-panel .support-admin-empty{padding:24px 12px}:root[data-theme=dark] #dashboard #support-owner-nav{border-color:#304157;background:#142133}:root[data-theme=dark] .support-owner-nav-item{color:#a9bad0}:root[data-theme=dark] .support-owner-nav-item.active{border-color:#3a5680;background:#1d3555;color:#dce9ff}:root[data-theme=dark] #dashboard .support-owner-page-heading{border-color:#304157}:root[data-theme=dark] #dashboard .support-owner-page-heading h2{color:#e4edf8}:root[data-theme=dark] #dashboard .support-admin-panel-card{border-color:#34475f;background:#172538;color:#e4edf8}@media(max-width:800px){#dashboard #support-owner-nav{overflow-x:auto}#dashboard .support-owner-nav-item{white-space:nowrap;padding:8px 10px}#dashboard .support-admin-page-grid{grid-template-columns:minmax(0,1fr);overflow:auto}#dashboard .support-admin-page-panel .support-admin-account-list{max-height:none}#dashboard .support-owner-page-heading{align-items:flex-start;flex-wrap:wrap}}';
+  document.head.appendChild(ownerPageStyle);
+
+  function ownerPageFromHash(){
+    var value=String(window.location.hash||"").replace(/^#/,"");
+    return value==="agent-messages"||value==="manage-admins"?value:"inbox";
+  }
+  function navigateOwnerPage(page,writeHistory){
+    if(!currentAdminUser||currentAdminUser.role!=="owner")return;
+    if(["inbox","agent-messages","manage-admins"].indexOf(page)<0)page="inbox";
+    ownerCurrentPage=page;
+    dashboard.classList.add("owner-dashboard");
+    ownerInboxPage.classList.toggle("hidden",page!=="inbox");
+    ownerAgentPage.classList.toggle("hidden",page!=="agent-messages");
+    ownerAdminPage.classList.toggle("hidden",page!=="manage-admins");
+    teamChatOverlay.classList.toggle("hidden",page!=="agent-messages");
+    teamChatOverlay.classList.add("owner-team-chat-page");
+    ownerNav.querySelectorAll("[data-owner-page]").forEach(function(button){
+      var active=button.getAttribute("data-owner-page")===page;
+      button.classList.toggle("active",active);
+      if(active)button.setAttribute("aria-current","page");
+      else button.removeAttribute("aria-current");
+    });
+    if(writeHistory!==false){
+      var hash="#"+page;
+      if(window.location.hash!==hash)window.history.pushState({supportOwnerPage:page},"",hash);
+    }
+    if(page==="agent-messages"&&teamSelectedAgentId===null)teamLoadThreads(false);
+    if(page==="manage-admins")loadAdminAccounts();
+  }
+  ownerNav.addEventListener("click",function(e){
+    var button=e.target.closest("[data-owner-page]");
+    if(!button)return;
+    var page=button.getAttribute("data-owner-page");
+    if(page==="agent-messages")teamOpen();
+    else if(page==="manage-admins")openAdminManager();
+    else navigateOwnerPage("inbox");
+  });
+  document.getElementById("support-owner-admin-back").addEventListener("click",function(){navigateOwnerPage("inbox");});
+  window.addEventListener("popstate",function(){
+    if(currentAdminUser&&currentAdminUser.role==="owner")navigateOwnerPage(ownerPageFromHash(),false);
+  });
+  function syncOwnerNavigation(){
+    var isOwner=!!currentAdminUser&&currentAdminUser.role==="owner";
+    ownerNav.classList.toggle("hidden",!isOwner);
+    dashboard.classList.toggle("owner-dashboard",isOwner);
+    if(isOwner)navigateOwnerPage(ownerPageFromHash(),false);
+    else{
+      ownerInboxPage.classList.remove("hidden");
+      ownerAgentPage.classList.add("hidden");
+      ownerAdminPage.classList.add("hidden");
+      teamChatOverlay.classList.remove("owner-team-chat-page");
+      teamChatOverlay.classList.add("hidden");
+    }
+  }
+  document.addEventListener("support-admin-authenticated",syncOwnerNavigation);
+  document.addEventListener("support-admin-authenticated",function(){
+    if(currentAdminUser&&currentAdminUser.role==="owner")navigateOwnerPage(ownerPageFromHash(),false);
+  });
+  syncOwnerNavigation();
+
+  
   var teamChatTopActions=document.querySelector(".top-actions");
   if(teamChatTopActions)teamChatTopActions.insertBefore(teamChatButton,document.getElementById("logout"));
 
@@ -1000,6 +1090,10 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     teamChatButton.classList.toggle("has-unread",unread>0);
     teamChatButton.setAttribute("aria-label",(currentAdminUser&&currentAdminUser.role==="owner"?"Agent Messages":"Contact to Owner")+(unread>0?", "+unread+" unread messages":""));
     teamChatButton.title=unread>0?unread+" unread message"+(unread===1?"":"s"):"Open private messages";
+    if(ownerAgentNavBadge){
+      ownerAgentNavBadge.textContent=unread>99?"99+":String(unread);
+      ownerAgentNavBadge.hidden=unread===0;
+    }
   }
   function teamRenderThreads(){
     teamThreadNode.textContent="";
@@ -1097,6 +1191,10 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     if(!currentAdminUser)return;
     var isOwner=currentAdminUser.role==="owner";
     if(isOwner){
+      teamChatButton.classList.add("hidden");
+      teamChatLabel.textContent="Agent Messages";
+      teamChatOverlay.classList.add("owner-team-chat-page");
+      navigateOwnerPage("agent-messages");
       // Owner should always land on the Agent list, never an automatically
       // reopened conversation. A conversation opens only after an Agent is
       // explicitly selected from the list.
@@ -1112,6 +1210,15 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     }
     teamChatOverlay.classList.toggle("agent-view",!isOwner);
     document.getElementById("team-chat-title").textContent=isOwner?"Agent Messages":"Contact to Owner";
+    var closeControl=document.getElementById("team-chat-close");
+    if(closeControl){
+      closeControl.textContent=isOwner?"Back to Inbox":"Close";
+      closeControl.setAttribute("aria-label",isOwner?"Back to Inbox":"Close conversation");
+    }
+    if(!isOwner){
+      teamChatOverlay.classList.remove("owner-team-chat-page");
+      document.body.appendChild(teamChatOverlay);
+    }
     teamChatOverlay.classList.remove("hidden");
     teamStatusNode.textContent="";
     teamLoadThreads(true).then(function(){if(teamSelectedAgentId)teamInput.focus();});
@@ -1119,7 +1226,11 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   function teamClose(){
     teamStopTyping();
     teamChatOverlay.classList.add("hidden");
-    teamChatButton.focus();
+    if(currentAdminUser&&currentAdminUser.role==="owner"){
+      navigateOwnerPage("inbox");
+    }else if(teamChatButton&&!teamChatButton.classList.contains("hidden")){
+      teamChatButton.focus();
+    }
   }
   teamChatButton.addEventListener("click",teamOpen);
   document.getElementById("logout").addEventListener("click",function(){teamStopTyping();teamPostPresence(false);if(teamPresenceTimer){clearInterval(teamPresenceTimer);teamPresenceTimer=null;}},{capture:true});
@@ -1181,6 +1292,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   });
   teamLoadThreads(false);
   updateAdminIdentity();
+  syncOwnerNavigation();
   if(typeof renderList==="function"){var baseRenderList=renderList;renderList=function(){baseRenderList();renderAssignment();};}
 })();
 
