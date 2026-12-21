@@ -98,7 +98,8 @@
     return new Date(date.getTime() - offset).toISOString().slice(0, 16);
   }
   function showError(target, error) {
-    var notice = node("div", "cm-tools-note", error && error.message ? error.message : "Unable to load this page.");
+    target.querySelectorAll(".cm-tools-error").forEach(function (item) { item.remove(); });
+    var notice = node("div", "cm-tools-note cm-tools-error", error && error.message ? error.message : "Unable to load this page.");
     notice.style.borderColor = "#edc9ce";
     notice.style.background = "#fff3f3";
     notice.style.color = "#a82e3b";
@@ -132,10 +133,10 @@
   var navItems = [
     ["inbox", "Inbox"],
     ["priority", "Priority & Labels"],
-    ["followups", "Follow-up"],
-    ["analytics", "Analytics"],
-    ["assignments", "Assignments"],
-    ["security", "Security & Activity"]
+    ["followups", "Follow-up Reminders"],
+    ["analytics", "Support Analytics"],
+    ["assignments", "Admin Assignment"],
+    ["security", "Security & Activity Log"]
   ];
   var navButtons = {};
   navItems.forEach(function (entry) {
@@ -187,11 +188,11 @@
     var refresh = button("Refresh", "", function () { load(); });
     toolbar.append(filter, search, refresh);
     pageView.appendChild(toolbar);
-    var note = node("p", "cm-tools-subtle", "Labels are saved with the conversation. Use up to 8 labels per conversation, separated by commas.");
+    var note = node("p", "cm-tools-note", "Priority shows how urgently the team should handle a conversation. Labels group related requests, for example Billing, Account, or Technical. Use up to 8 labels per conversation, with a maximum of 30 characters per label. Select Save changes to store your updates.");
     pageView.appendChild(note);
     var tableCard = node("div", "cm-tools-card cm-tools-table-wrap");
     var table = node("table", "cm-tools-table");
-    table.innerHTML = "<thead><tr><th>Customer</th><th>Status</th><th>Priority</th><th>Labels (comma-separated)</th><th></th></tr></thead><tbody></tbody>";
+    table.innerHTML = "<thead><tr><th>Customer</th><th>Status</th><th>Priority</th><th>Labels</th><th>Action</th></tr></thead><tbody></tbody>";
     tableCard.appendChild(table);
     pageView.appendChild(tableCard);
     var tbody = table.querySelector("tbody");
@@ -215,17 +216,19 @@
         var priority = node("select"); priority.setAttribute("aria-label", "Priority for " + (conversation.customerName || "customer"));
         [["high", "High"], ["medium", "Medium"], ["low", "Low"]].forEach(function (value) { var option = node("option", "", value[1]); option.value = value[0]; priority.appendChild(option); });
         priority.value = conversation.priority || "medium"; priorityCell.appendChild(priority);
-        var labelsCell = node("td"); var labels = node("input"); labels.type = "text"; labels.maxLength = 260; labels.value = (conversation.labels || []).join(", "); labels.placeholder = "Billing, Account, Technical"; labels.setAttribute("aria-label", "Labels for " + (conversation.customerName || "customer")); labelsCell.appendChild(labels);
-        var actionCell = node("td"); var save = button("Save", "primary", function () {
-          var values = labels.value.split(",").map(function (value) { return value.trim().replace(/\s+/g, " ").slice(0, 30); }).filter(Boolean);
+        var labelsCell = node("td"); var labels = node("input"); labels.type = "text"; labels.maxLength = 260; labels.value = (conversation.labels || []).join(", "); labels.placeholder = "Billing, Account, Technical"; labels.title = "Separate labels with commas. Maximum 8 labels, 30 characters each."; labels.setAttribute("aria-label", "Labels for " + (conversation.customerName || "customer")); labelsCell.appendChild(labels);
+        var actionCell = node("td"); var save = button("Save changes", "primary", function () {
+          var rawValues = labels.value.split(",").map(function (value) { return value.trim().replace(/\s+/g, " "); }).filter(Boolean);
+          if (rawValues.length > 8) { showError(pageView, new Error("Use no more than 8 labels for one conversation.")); labels.focus(); return; }
+          if (rawValues.some(function (value) { return value.length > 30; })) { showError(pageView, new Error("Each label must be 30 characters or fewer.")); labels.focus(); return; }
           var unique = [];
-          values.forEach(function (value) { if (!unique.some(function (old) { return old.toLocaleLowerCase() === value.toLocaleLowerCase(); }) && unique.length < 8) unique.push(value); });
-          save.disabled = true;
+          rawValues.forEach(function (value) { if (!unique.some(function (old) { return old.toLocaleLowerCase() === value.toLocaleLowerCase(); })) unique.push(value); });
+          save.disabled = true; save.textContent = "Saving…";
           api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ priority: priority.value, labels: unique }) }).then(function (result) {
-            conversation.priority = result.priority; conversation.labels = result.labels;
-            save.textContent = "Saved";
-            window.setTimeout(function () { save.textContent = "Save"; save.disabled = false; }, 1000);
-          }).catch(function (error) { save.disabled = false; showError(pageView, error); });
+            conversation.priority = result.priority; conversation.labels = result.labels; labels.value = result.labels.join(", ");
+            save.textContent = "Saved"; save.classList.add("cm-tools-success");
+            window.setTimeout(function () { save.textContent = "Save changes"; save.disabled = false; save.classList.remove("cm-tools-success"); }, 1400);
+          }).catch(function (error) { save.textContent = "Save changes"; save.disabled = false; showError(pageView, error); });
         });
         actionCell.appendChild(save);
         row.append(nameCell, statusCell, priorityCell, labelsCell, actionCell);
@@ -239,19 +242,22 @@
 
   function renderFollowUps() {
     pageView.appendChild(makePageHeader("Follow-up Reminders", "Schedule a reminder for an open customer conversation and keep upcoming actions visible."));
-    pageView.appendChild(node("p", "cm-tools-note", "Reminders are stored with their conversation and are automatically removed when the conversation reaches its existing 24-hour expiry. Choose a reminder time before that expiry."));
+    pageView.appendChild(node("p", "cm-tools-note", "Choose an open conversation and schedule a future reminder before its 24-hour expiry. Times use your browser’s local time zone. A new reminder replaces the existing reminder for that conversation. Due reminders are checked while this Dashboard is open; browser notifications also require permission in your browser settings."));
     var form = node("form", "cm-tools-card cm-tools-form");
     var conversationField = node("div", "cm-tools-field"); conversationField.appendChild(node("label", "", "Conversation"));
     var conversationSelect = node("select"); conversationSelect.required = true; conversationSelect.setAttribute("aria-label", "Choose a conversation");
     var dateField = node("div", "cm-tools-field"); dateField.appendChild(node("label", "", "Reminder time"));
     var dateInput = node("input"); dateInput.type = "datetime-local"; dateInput.required = true; dateField.appendChild(dateInput);
+    var timeZone = "your browser time zone";
+    try { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || timeZone; } catch (_) {}
+    dateField.appendChild(node("small", "cm-tools-field-help", "Local time · " + timeZone + " · Must be before conversation expiry."));
     var noteField = node("div", "cm-tools-field"); noteField.appendChild(node("label", "", "Note (optional)"));
     var noteInput = node("input"); noteInput.type = "text"; noteInput.maxLength = 200; noteInput.placeholder = "What should be followed up?"; noteField.appendChild(noteInput);
     var saveButton = button("Schedule reminder", "primary");
     saveButton.type = "submit";
     conversationField.appendChild(conversationSelect); form.append(conversationField, dateField, noteField, saveButton); pageView.appendChild(form);
     var listCard = node("div", "cm-tools-card"); var listHeading = node("div", "cm-tools-row");
-    listHeading.append(node("strong", "", "Scheduled reminders"), node("span", "cm-tools-subtle", "Due and upcoming"));
+    listHeading.append(node("strong", "", "Scheduled reminders"), node("span", "cm-tools-subtle", "Due and upcoming · One per conversation"));
     listCard.appendChild(listHeading); var list = node("div", "cm-tools-list"); listCard.appendChild(list); pageView.appendChild(listCard);
     var conversations = [];
     function updateDateLimits() {
@@ -266,20 +272,20 @@
     function load() {
       saveButton.disabled = true;
       Promise.all([getAllConversations(), api("/admin/follow-ups")]).then(function (results) {
-        conversations = (results[0] || []).filter(function (item) { return item.status === "open" && item.firstMessageAt; });
+        conversations = (results[0] || []).filter(function (item) { return item.status === "open" && item.firstMessageAt && (!item.expiresAt || new Date(item.expiresAt).getTime() > Date.now() + 120000); });
         conversationSelect.innerHTML = "";
         var placeholder = node("option", "", "Choose an open conversation…"); placeholder.value = ""; conversationSelect.appendChild(placeholder);
-        conversations.forEach(function (item) { var option = node("option", "", (item.customerName || "Customer") + (item.customerUsername ? " · @" + String(item.customerUsername).replace(/^@+/, "") : "") + " · " + (item.customerId || item.id.slice(-6))); option.value = item.id; conversationSelect.appendChild(option); });
+        conversations.forEach(function (item) { var optionLabel = (item.customerName || "Customer") + (item.customerUsername ? " · @" + String(item.customerUsername).replace(/^@+/, "") : "") + " · " + (item.customerId || item.id.slice(-6)); if (item.followUpAt) optionLabel += " · Reminder scheduled"; var option = node("option", "", optionLabel); option.value = item.id; conversationSelect.appendChild(option); });
         var items = results[1].followUps || [];
         clear(list);
         if (!items.length) list.appendChild(node("div", "cm-tools-empty", "There are no scheduled follow-up reminders."));
         items.forEach(function (item) {
           var row = node("div", "cm-tools-row"); var main = node("div", "cm-tools-row-main");
           var due = new Date(item.followUpAt).getTime() <= Date.now();
-          main.append(node("strong", "", item.customerName || "Customer"), node("small", "", localDate(item.followUpAt) + (item.followUpNote ? " · " + item.followUpNote : "")));
+          main.append(node("strong", "", item.customerName || "Customer"), node("small", "", "Reminder: " + localDate(item.followUpAt) + (item.followUpNote ? " · " + item.followUpNote : "") + (item.expiresAt ? " · Conversation expires: " + localDate(item.expiresAt) : "")));
           var controls = node("div", "cm-tools-row-controls");
           controls.appendChild(pill(due ? "Due now" : "Upcoming", due ? "due" : "open"));
-          controls.appendChild(button("Complete", "", function () {
+          controls.appendChild(button("Mark completed", "", function () {
             var action = this; action.disabled = true;
             api("/admin/conversations/" + encodeURIComponent(item.id) + "/follow-up", { method: "PATCH", body: JSON.stringify({ followUpAt: null }) }).then(load).catch(function (error) { action.disabled = false; showError(pageView, error); });
           }));
@@ -296,6 +302,8 @@
           updateDateLimits();
         } else {
           dateInput.value = ""; dateInput.min = toLocalInput(new Date(Date.now() + 60000));
+          conversationSelect.disabled = true;
+          pageView.appendChild(node("p", "cm-tools-subtle", "No eligible open conversations are available. A reminder must be scheduled before the conversation’s 24-hour expiry."));
         }
       }).catch(function (error) { showError(pageView, error); }).finally(function () { saveButton.disabled = !conversations.length; });
     }
