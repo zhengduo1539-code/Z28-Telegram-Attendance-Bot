@@ -491,8 +491,14 @@ supportChatRouter.post("/conversations", async (req, res) => {
     }
   }
   if (!customerProfile) throw new Error("Unable to create or retrieve the customer profile.");
-  const previousCustomerName = customerProfile.customerName !== customerName ? customerProfile.customerName : undefined;
-  const previousCustomerUsername = customerProfile.customerUsername !== customerUsername ? customerProfile.customerUsername : undefined;
+  const normalizeIdentityName = (value: string) => value.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+  const normalizeIdentityUsername = (value: string) => value.trim().replace(/^@+/, "").toLocaleLowerCase();
+  const previousCustomerName = normalizeIdentityName(customerProfile.customerName) !== normalizeIdentityName(customerName)
+    ? customerProfile.customerName
+    : undefined;
+  const previousCustomerUsername = normalizeIdentityUsername(customerProfile.customerUsername) !== normalizeIdentityUsername(customerUsername)
+    ? customerProfile.customerUsername
+    : undefined;
   const customerIdentityChanged = !!(previousCustomerName || previousCustomerUsername);
   if (customerIdentityChanged) {
     await customers.updateOne(
