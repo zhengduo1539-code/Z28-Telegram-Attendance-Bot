@@ -595,10 +595,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .notification-button .notification-icon{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .notification-button.is-enabled{border-color:#cce7d9;background:#f1faf5;color:#18734f}
 .notification-button.is-enabled:hover:not(:disabled){border-color:#a8d8bf;background:#e7f6ed;color:#126440}
+.notification-button.is-disabled{border-color:#dce5ef;background:#fff;color:#64748b}
+.notification-button.is-disabled:hover:not(:disabled){border-color:#c2cfdf;background:#f4f7fb;color:#344a63}
 .notification-button.is-blocked{border-color:#eadfca;background:#fffaf0;color:#876526}
 .notification-button:disabled{opacity:.65;cursor:not-allowed;transform:none;box-shadow:none}
 :root[data-theme="dark"] .notification-button.is-enabled{border-color:#315d49;background:#193629;color:#8ed9b2}
 :root[data-theme="dark"] .notification-button.is-enabled:hover:not(:disabled){border-color:#42785d;background:#204634;color:#b0e9c8}
+:root[data-theme="dark"] .notification-button.is-disabled{border-color:#394b62;background:#1a2738;color:#aebdd0}
+:root[data-theme="dark"] .notification-button.is-disabled:hover:not(:disabled){border-color:#506783;background:#25354a;color:#d7e3f3}
 :root[data-theme="dark"] .notification-button.is-blocked{border-color:#66563a;background:#342b1b;color:#e5c27b}
 @media(max-width:800px){.top-actions .notification-button{min-height:33px;padding:7px 9px;font-size:10px}}
 @media(max-width:480px){.top-actions .notification-button{gap:6px;padding:7px 9px}}
@@ -704,5 +708,5 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     </section>
   </section>
 </main>
-<script src="app.js?v=notifications-control-20261221" defer></script>
+<script src="app.js?v=notification-toggle-20261221" defer></script>
 </body></html>
