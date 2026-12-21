@@ -1808,6 +1808,9 @@ inboxLayoutPolish.textContent=`
   }
   @media(max-width:800px){
     #dashboard .workspace{position:relative;display:block!important}
+    #dashboard .chat{min-width:0;width:100%;max-width:100%}
+    #dashboard .chat-identity{min-width:0;max-width:100%}
+    #dashboard .chat-customer-details{min-width:0;max-width:100%}
     #dashboard .inbox-pane-toggle{display:none!important}
     #dashboard .chat-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
     #dashboard .chat-identity{flex:1 1 160px;min-width:0}
