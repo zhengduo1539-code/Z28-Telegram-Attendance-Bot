@@ -268,7 +268,7 @@ function supportEscapeHandler(e){
     if(close){e.preventDefault();close.click();return;}
   }
   if(!teamChatOverlay.classList.contains("hidden")&&teamSelectedAgentId!==null){e.preventDefault();teamClearSelectedThread(true);return;}
-  if(dashboard&&dashboard.classList.contains("owner-dashboard")&&window.location.hash==="#agent-messages")return;
+  if(dashboard&&dashboard.classList.contains("owner-dashboard")&&(window.location.hash==="#agent-messages"||window.location.hash==="#manage-admins"))return;
   if(activeId){e.preventDefault();var previousId=activeId;clearSelection();var items=list.querySelectorAll(".item-main");var focusTarget=null;for(var i=0;i<items.length;i++){if(items[i].getAttribute("data-conversation-id")===previousId){focusTarget=items[i];break;}}if(!focusTarget)focusTarget=items[0]||null;if(focusTarget)focusTarget.focus();}
 }
 window.addEventListener("keydown",supportEscapeHandler,true);
