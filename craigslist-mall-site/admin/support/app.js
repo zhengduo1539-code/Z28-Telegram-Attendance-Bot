@@ -39,8 +39,9 @@ themeToggleButtons.forEach(function(button){
     applyTheme(current==="dark"?"light":"dark",true);
   });
 });
-function showNotice(node,message,error){node.textContent=message;node.classList.remove("hidden","error");if(error)node.classList.add("error");}
-function hideNotice(node){node.classList.add("hidden");}
+function hasClass(node,name){return !!(node&&node.classList&&node.classList.contains(name));}
+function showNotice(node,message,error){if(!node)return;node.textContent=message;node.classList.remove("hidden","error");if(error)node.classList.add("error");}
+function hideNotice(node){if(node)node.classList.add("hidden");}
 function setToken(value){token=value;if(value)sessionStorage.setItem(KEY,value);else sessionStorage.removeItem(KEY);}
 function api(path,options){options=options||{};options.headers=Object.assign({"Content-Type":"application/json"},options.headers||{});if(token)options.headers["x-admin-session"]=token;return fetch(API+path,options).then(function(r){return r.json().then(function(d){if(!r.ok){var e=new Error(d.error||"Request failed.");e.status=r.status;throw e;}return d;});});}
 function formatTime(value){var d=new Date(value);return isNaN(d.getTime())?"":d.toLocaleString();}
@@ -73,7 +74,7 @@ document.getElementById("search").addEventListener("input",renderList);
 function savePinnedIds(){try{localStorage.setItem(PIN_KEY,JSON.stringify(pinnedIds));}catch(_){}}
 function isPinned(id){return pinnedIds.indexOf(id)!==-1;}
 function closeConversationMenu(restoreFocus){
-  if(!menu||menu.classList.contains("hidden"))return;
+  if(!menu||hasClass(menu,"hidden"))return;
   menu.classList.add("hidden");
   if(menuTrigger)menuTrigger.setAttribute("aria-expanded","false");
   var previousTrigger=menuTrigger;
@@ -83,8 +84,8 @@ function closeConversationMenu(restoreFocus){
 }
 function openConversationMenu(id,trigger,focusFirst){
   var selected=conversations.find(function(c){return c.id===id;});
-  if(!selected||!trigger)return;
-  if(!menu.classList.contains("hidden")&&menuConversationId===id){closeConversationMenu(true);return;}
+  if(!selected||!trigger||!menu)return;
+  if(!hasClass(menu,"hidden")&&menuConversationId===id){closeConversationMenu(true);return;}
   closeConversationMenu(false);
   menuConversationId=id;
   menuTrigger=trigger;
@@ -131,7 +132,7 @@ menu.addEventListener("click",function(e){
   else if(action==="delete")showDeleteConfirmation(id,trigger);
 });
 document.addEventListener("click",function(e){
-  if(!menu.classList.contains("hidden")&&!menu.contains(e.target)&&!(e.target.closest&&e.target.closest(".item-menu-trigger")))closeConversationMenu(false);
+  if(menu&&!hasClass(menu,"hidden")&&!menu.contains(e.target)&&!(e.target.closest&&e.target.closest(".item-menu-trigger")))closeConversationMenu(false);
 });
 menu.addEventListener("keydown",function(e){
   if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;
@@ -153,7 +154,7 @@ function renderList(){
     return 0;
   });
   document.getElementById("list-count").textContent=items.length+" shown · "+pinnedIds.length+"/5 pinned";
-  var preserveId=!menu.classList.contains("hidden")?menuConversationId:"";
+  var preserveId=menu&&!hasClass(menu,"hidden")?menuConversationId:"";
   if(preserveId)closeConversationMenu(false);
   if(!items.length){list.innerHTML='<div class="blank empty-state"><div class="empty-state-card"><strong>No conversations to display</strong><p>Conversations and all related messages are automatically deleted after 24 hours. Selecting <b>Delete conversation</b> immediately and permanently deletes that conversation and every related message.</p></div></div>';return;}
   list.innerHTML="";
@@ -232,14 +233,14 @@ function renderList(){
 }
 function loadList(){return api("/admin/conversations?status="+encodeURIComponent(filter)).then(function(d){conversations=d.conversations||[];renderList();document.getElementById("connection").textContent="Secure session";return api("/admin/conversations?status=all&limit=100");}).then(function(d){var all=d.conversations||[];if(all.length<100){var validIds=all.map(function(c){return c.id;});var cleaned=pinnedIds.filter(function(id){return validIds.indexOf(id)!==-1;});if(cleaned.length!==pinnedIds.length){pinnedIds=cleaned;savePinnedIds();renderList();}}document.getElementById("stat-all").textContent=all.length;document.getElementById("stat-open").textContent=all.filter(function(c){return c.status==="open";}).length;document.getElementById("stat-closed").textContent=all.filter(function(c){return c.status==="closed";}).length;hideNotice(notice);}).catch(handleError);}
 function renderMessages(items){messages.innerHTML="";if(!items.length){messages.innerHTML='<div class="blank">No messages in this conversation yet.</div>';return;}items.forEach(function(m){var bubble=document.createElement("div");bubble.className="bubble"+(m.senderType==="admin"?" admin":"");var sender=document.createElement("div");sender.className="sender";sender.textContent=m.senderName;var body=document.createElement("div");body.className="body";body.textContent=m.body;var time=document.createElement("div");time.className="time";time.textContent=formatTime(m.createdAt);if(m.senderType==="admin"&&m.seenAt){var receipt=document.createElement("span");receipt.className="seen-receipt";receipt.textContent="✓✓ Seen";receipt.title="Customer has seen this message";time.appendChild(receipt);}bubble.append(sender,body,time);messages.appendChild(bubble);});messages.scrollTop=messages.scrollHeight;}
-function openConversation(id,silent){activeId=id;return api("/admin/conversations/"+encodeURIComponent(id)+"/messages").then(function(d){dashboard.classList.add("conversation-open");activeStatus=d.conversation.status;customer.textContent=d.conversation.customerName;var hasFirstMessage=!!d.conversation.firstMessageAt;var languageNames={en:"English",es:"Español",fr:"Français",am:"Amharic",om:"Afaan Oromoo",ar:"العربية"};var customerLanguage=languageNames[d.conversation.customerLanguage]||"English";var accountUsername=d.conversation.customerUsername||"Not provided";customerMeta.textContent="Platform username: "+accountUsername+" · Language: "+customerLanguage+" · "+activeStatus.toUpperCase()+(hasFirstMessage?"":" · Waiting for first message");renderMessages(d.messages||[]);var canReply=activeStatus==="open"&&hasFirstMessage;reply.disabled=!canReply;send.disabled=!canReply;reply.placeholder=canReply?"Write a reply…":"Waiting for the customer's first message…";deleteButton.classList.remove("hidden");if(!silent){renderList();hideNotice(notice);}}).catch(handleError);}
+function openConversation(id,silent){activeId=id;return api("/admin/conversations/"+encodeURIComponent(id)+"/messages").then(function(d){if(dashboard)dashboard.classList.add("conversation-open");activeStatus=d.conversation.status;customer.textContent=d.conversation.customerName;var hasFirstMessage=!!d.conversation.firstMessageAt;var languageNames={en:"English",es:"Español",fr:"Français",am:"Amharic",om:"Afaan Oromoo",ar:"العربية"};var customerLanguage=languageNames[d.conversation.customerLanguage]||"English";var accountUsername=d.conversation.customerUsername||"Not provided";customerMeta.textContent="Platform username: "+accountUsername+" · Language: "+customerLanguage+" · "+activeStatus.toUpperCase()+(hasFirstMessage?"":" · Waiting for first message");renderMessages(d.messages||[]);var canReply=activeStatus==="open"&&hasFirstMessage;reply.disabled=!canReply;send.disabled=!canReply;reply.placeholder=canReply?"Write a reply…":"Waiting for the customer's first message…";if(deleteButton)deleteButton.classList.remove("hidden");if(!silent){renderList();hideNotice(notice);}}).catch(handleError);}
 replyForm.addEventListener("submit",function(e){e.preventDefault();var text=reply.value.trim();if(!text||!activeId||activeStatus!=="open")return;send.disabled=true;api("/admin/conversations/"+encodeURIComponent(activeId)+"/messages",{method:"POST",body:JSON.stringify({message:text})}).then(function(){reply.value="";return openConversation(activeId);}).catch(handleError).finally(function(){send.disabled=activeStatus!=="open";});});
 reply.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!send.disabled&&reply.value.trim())replyForm.requestSubmit(send);}});
 mobileBack.addEventListener("click",function(){var previousId=activeId;clearSelection();var items=list.querySelectorAll(".item-main");for(var i=0;i<items.length;i++){if(items[i].getAttribute("data-conversation-id")===previousId){items[i].focus();return;}}if(items[0])items[0].focus();});
-function clearSelection(){activeId="";activeStatus="open";dashboard.classList.remove("conversation-open");customer.textContent="Select a conversation";customerMeta.textContent="Customer messages will appear here.";messages.innerHTML='<div class="blank">Choose a conversation from the inbox.</div>';reply.value="";reply.disabled=true;send.disabled=true;deleteButton.classList.add("hidden");renderList();}
+function clearSelection(){activeId="";activeStatus="open";if(dashboard)dashboard.classList.remove("conversation-open");customer.textContent="Select a conversation";customerMeta.textContent="Customer messages will appear here.";messages.innerHTML='<div class="blank">Choose a conversation from the inbox.</div>';reply.value="";reply.disabled=true;send.disabled=true;if(deleteButton)deleteButton.classList.add("hidden");renderList();}
 function showDeleteConfirmation(id,returnFocus){
   id=id||activeId;
-  if(!id||deletePending)return;
+  if(!id||deletePending||!deleteModal)return;
   var selected=conversations.find(function(c){return c.id===id;});
   deleteTargetId=id;
   deleteReturnFocus=returnFocus||deleteButton;
@@ -248,21 +249,21 @@ function showDeleteConfirmation(id,returnFocus){
   deleteCancel.focus();
 }
 function hideDeleteConfirmation(){
-  if(deletePending)return;
+  if(deletePending||!deleteModal)return;
   deleteModal.classList.add("hidden");
   deleteTargetId="";
   var target=deleteReturnFocus;
   deleteReturnFocus=null;
   if(target&&document.contains(target))target.focus();
-  else if(!deleteButton.classList.contains("hidden"))deleteButton.focus();
+  else if(deleteButton&&!hasClass(deleteButton,"hidden"))deleteButton.focus();
 }
 deleteButton.addEventListener("click",function(){showDeleteConfirmation(activeId,deleteButton);});
 deleteCancel.addEventListener("click",hideDeleteConfirmation);
 deleteModal.addEventListener("click",function(e){if(e.target===deleteModal)hideDeleteConfirmation();});
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"&&!menu.classList.contains("hidden")){e.preventDefault();closeConversationMenu(true);return;}
+  if(e.key==="Escape"&&menu&&!hasClass(menu,"hidden")){e.preventDefault();closeConversationMenu(true);return;}
   if(e.key!=="Escape")return;
-  if(!deleteModal.classList.contains("hidden")){e.preventDefault();hideDeleteConfirmation();return;}
+  if(deleteModal&&!hasClass(deleteModal,"hidden")){e.preventDefault();hideDeleteConfirmation();return;}
   if(activeId){
     e.preventDefault();
     var previousId=activeId;
