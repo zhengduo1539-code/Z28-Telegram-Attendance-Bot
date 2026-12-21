@@ -1304,10 +1304,10 @@ supportChatRouter.patch("/admin/accounts/:id", async (req, res) => {
   if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
   const adminId = Number(req.params.id);
   if (!Number.isSafeInteger(adminId) || adminId <= 0) { res.status(400).json({ error: "Invalid administrator ID." }); return; }
-  const { adminAccounts, conversations, activities } = await getCollections();
+  const { adminAccounts, conversations, customers, activities } = await getCollections();
   const account = await adminAccounts.findOne({ adminId, role: "admin" });
   if (!account) { res.status(404).json({ error: "Administrator account not found." }); return; }
-  const set: Partial<SupportAdminAccount> = { updatedAt: new Date() };
+  const set: Partial<SupportAdminAccount> = { updatedAt: new Date(Math.max(Date.now(), account.updatedAt.getTime() + 1)) };
   let changed = false;
   if (Object.prototype.hasOwnProperty.call(req.body || {}, "active")) {
     if (typeof req.body.active !== "boolean") { res.status(400).json({ error: "Invalid account status." }); return; }
@@ -1328,8 +1328,17 @@ supportChatRouter.patch("/admin/accounts/:id", async (req, res) => {
   }
   if (!changed) { res.status(400).json({ error: "Choose an account change to save." }); return; }
   await adminAccounts.updateOne({ _id: account._id }, { $set: set });
+  if (set.active === false) {
+    const owner = await adminAccounts.findOne({ role: "owner", active: true });
+    if (owner) {
+      const reassignedAt = new Date();
+      await conversations.updateMany({ assignedAdminId: adminId }, { $set: { assignedAdminId: owner.adminId, assignedAdminName: owner.displayName, updatedAt: reassignedAt } });
+      await customers.updateMany({ assignedAdminId: adminId }, { $set: { assignedAdminId: owner.adminId, assignedAdminName: owner.displayName, updatedAt: reassignedAt } });
+    }
+  }
   if (typeof set.displayName === "string") {
     await conversations.updateMany({ assignedAdminId: adminId }, { $set: { assignedAdminName: set.displayName } });
+    await customers.updateMany({ assignedAdminId: adminId }, { $set: { assignedAdminName: set.displayName, updatedAt: new Date() } });
   }
   await recordSupportActivity(activities, auth.user, "Updated admin account", undefined, undefined, account.username);
   const updated = await adminAccounts.findOne({ _id: account._id });
