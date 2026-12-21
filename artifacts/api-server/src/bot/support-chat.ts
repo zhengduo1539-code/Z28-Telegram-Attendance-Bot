@@ -377,6 +377,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         customers.createIndex({ customerKeyHash: 1 }, { name: "cm_support_customer_key_unique", unique: true }),
         conversations.createIndex({ customerId: 1, updatedAt: -1 }, { name: "cm_support_customer_conversations" }),
         conversations.createIndex({ status: 1, updatedAt: -1 }, { name: "cm_support_status_updated" }),
+        conversations.createIndex({ assignedAdminId: 1, status: 1, updatedAt: -1 }, { name: "cm_support_assigned_admin_status_updated" }),
         conversations.createIndex({ priority: 1, updatedAt: -1 }, { name: "cm_support_priority_updated" }),
         conversations.createIndex({ followUpAt: 1 }, { name: "cm_support_follow_up_at" }),
         conversations.createIndex({ expiresAt: 1 }, { name: "cm_support_conversation_expiry", expireAfterSeconds: 0 }),
