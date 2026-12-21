@@ -514,7 +514,7 @@
   function ownerAgentEscapeHandler(event){
     if(event.key!=="Escape"||event.isComposing)return;
     if(currentPage==="agent-messages"&&!composePanel.classList.contains("hidden")){event.preventDefault();composePanel.classList.add("hidden");agentNewButton.focus();return;}
-    if(currentPage==="manage-admins"&&activeRowId!==null){var inlineEditor=adminPage.querySelector(".owner-admin-inline");var cancel=inlineEditor&&inlineEditor.querySelector("button");if(cancel){event.preventDefault();cancel.click();return;}}
+    if(currentPage==="manage-admins"&&activeRowId!==null){var inlineEditor=adminPage.querySelector(".owner-admin-inline");var inlineButtons=inlineEditor?inlineEditor.querySelectorAll("button"):[];for(var inlineIndex=0;inlineIndex<inlineButtons.length;inlineIndex++){if(inlineButtons[inlineIndex].textContent.trim()==="Cancel"){event.preventDefault();inlineButtons[inlineIndex].click();return;}}}
     if(currentPage==="agent-messages"&&selectedAgentId!==null){event.preventDefault();clearAgentSelection(true);}
   }
   window.addEventListener("keydown",ownerAgentEscapeHandler,true);
