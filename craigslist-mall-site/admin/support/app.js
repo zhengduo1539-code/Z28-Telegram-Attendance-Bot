@@ -374,6 +374,39 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   :root[data-theme="dark"] .support-toast,:root[data-theme="dark"] .support-modal-card{background:#151f2e;border-color:#35465d;color:#e7eef8}
   @media(max-width:800px){.support-profile{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 13px}.support-notes{padding:10px}.support-quick-replies{padding:8px 10px 0}.support-health{font-size:9px}}
   `;
+  style.textContent += `
+  @media(min-width:801px){
+    .workspace{grid-template-columns:320px minmax(0,1fr) 310px!important}
+    .support-tools-sidebar{display:flex;flex-direction:column;min-width:0;max-height:calc(100vh - 205px);overflow:auto;border-left:1px solid #e7edf4;background:#fbfcfe}
+    .support-tools-sidebar>.support-sidebar-heading{position:sticky;top:0;z-index:2;padding:18px 16px;border-bottom:1px solid #e7edf4;background:#fbfcfe;color:#314760;font-size:12px;font-weight:800;letter-spacing:.15px}
+    .support-tools-sidebar .support-notes{border-top:0;border-bottom:1px solid #e7edf4;padding:15px 13px;background:transparent}
+    .support-tools-sidebar .support-notes-head{display:block}
+    .support-tools-sidebar .support-notes-head strong{display:block;margin-bottom:4px}
+    .support-tools-sidebar .support-notes-head span{display:block!important;font-size:9px!important}
+    .support-tools-sidebar .support-notes-list{max-height:250px;min-height:55px}
+    .support-tools-sidebar .support-notes-compose{display:flex;flex-direction:column}
+    .support-tools-sidebar .support-notes textarea{width:100%;min-height:75px}
+    .support-tools-sidebar .support-notes-compose button{align-self:flex-end}
+    .support-tools-sidebar .support-quick-replies{display:flex;flex-direction:column;align-items:stretch;padding:15px 13px 18px;background:transparent}
+    .support-tools-sidebar .support-quick-replies:before{content:"Quick replies";display:block;color:#425873;font-size:11px;font-weight:800;margin-bottom:2px}
+    .support-tools-sidebar .support-quick-replies select{width:100%;min-height:38px;flex:none}
+    .support-tools-sidebar .support-quick-replies button{width:100%;min-height:36px}
+    .support-tools-sidebar .support-quick-replies input{width:100%;max-width:none!important;min-height:36px;flex:none!important}
+    :root[data-theme="dark"] .support-tools-sidebar{background:#101a29;border-left-color:#29384c}
+    :root[data-theme="dark"] .support-tools-sidebar>.support-sidebar-heading{background:#101a29;border-bottom-color:#29384c;color:#dce7f5}
+    :root[data-theme="dark"] .support-tools-sidebar .support-notes{border-bottom-color:#29384c}
+    :root[data-theme="dark"] .support-tools-sidebar .support-quick-replies{background:transparent}
+    :root[data-theme="dark"] .support-tools-sidebar .support-quick-replies:before{color:#dce7f5}
+  }
+  @media(max-width:800px){
+    .support-tools-sidebar{display:flex;flex-direction:column;border-top:1px solid #e7edf4;background:#fbfcfe}
+    .support-tools-sidebar>.support-sidebar-heading{padding:12px 13px;border-bottom:1px solid #e7edf4;font-size:11px;font-weight:800}
+    .support-tools-sidebar .support-notes{border-top:0;border-bottom:1px solid #e7edf4}
+    .support-tools-sidebar .support-quick-replies{display:flex;flex-wrap:wrap;align-items:center;padding:10px}
+    .support-tools-sidebar .support-quick-replies select{flex:1 1 100%}
+    .support-tools-sidebar .support-quick-replies input{flex:1 1 100%!important;max-width:none!important}
+  }
+  `;
   document.head.appendChild(style);
   var topActions=document.querySelector(".top-actions");
   var chatActions=document.querySelector(".chat-actions");
@@ -389,7 +422,9 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var notes=document.createElement("section");notes.className="support-notes";notes.innerHTML='<div class="support-notes-head"><strong>Internal notes · Admin only</strong><span style="font-size:9px;color:#8a98aa">Not visible to customers</span></div><div class="support-notes-list" id="extra-notes-list"><div style="font-size:10px;color:#8795a8">Select a conversation to view notes.</div></div><form class="support-notes-compose" id="extra-note-form"><textarea id="extra-note-input" maxlength="2000" placeholder="Add a private note…" required></textarea><button class="support-tool-btn" type="submit">Add note</button></form>';
   composer.parentNode.insertBefore(notes,composer);
   var quick=document.createElement("div");quick.className="support-quick-replies";quick.innerHTML='<select id="extra-quick-select" aria-label="Choose a quick reply"><option value="">Quick replies</option></select><button type="button" class="support-tool-btn" id="extra-quick-insert">Insert</button><input id="extra-quick-new" maxlength="300" placeholder="Save a new quick reply…" aria-label="New quick reply" style="flex:1;max-width:220px"><button type="button" class="support-tool-btn" id="extra-quick-save">Save</button>';
-  composer.parentNode.insertBefore(quick,composer);
+  var toolsSidebar=document.createElement("aside");toolsSidebar.className="support-tools-sidebar";toolsSidebar.setAttribute("aria-label","Conversation tools");toolsSidebar.innerHTML='<div class="support-sidebar-heading">Conversation tools</div>';
+  toolsSidebar.appendChild(notes);toolsSidebar.appendChild(quick);
+  var workspace=document.querySelector(".workspace");if(workspace)workspace.appendChild(toolsSidebar);
   var toast=document.createElement("div");toast.className="support-toast hidden";toast.setAttribute("role","status");document.body.appendChild(toast);
   var modal=document.createElement("div");modal.className="support-modal hidden";modal.innerHTML='<section class="support-modal-card" role="dialog" aria-modal="true" aria-label="Admin activity history"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Admin activity history</h2><button type="button" class="support-tool-btn" id="extra-activity-close">Close</button></div><div id="extra-activity-list">Loading activity…</div></section>';document.body.appendChild(modal);
   var quickKey="cm-support-quick-replies-v1";
