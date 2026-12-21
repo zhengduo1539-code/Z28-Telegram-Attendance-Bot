@@ -124,6 +124,8 @@ function openConversationMenu(id,trigger,focusFirst){
   menuTrigger=trigger;
   var readStateAction=menu.querySelector('[data-action="read-state"]');
   if(readStateAction)readStateAction.textContent=Number(selected.unreadForAdmin||0)>0?"Mark as read":"Mark as unread";
+  var deleteAction=menu.querySelector('[data-action="delete"]');
+  if(deleteAction)deleteAction.hidden=!!currentAdminUser&&currentAdminUser.role==="agent";
   var pinAction=menu.querySelector('[data-action="pin"]');
     var pinned=isPinned(id);
   pinAction.textContent=pinned?"Unpin conversation":(pinnedIds.length>=5?"Pin limit reached (5/5)":"Pin conversation");
