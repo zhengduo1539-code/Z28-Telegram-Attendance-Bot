@@ -14,6 +14,10 @@ type SupportStatus = "open" | "closed";
 type SupportConversation = {
   _id: ObjectId;
   visitorTokenHash: string;
+  customerId?: ObjectId;
+  customerIdentityChanged?: boolean;
+  previousCustomerName?: string;
+  previousCustomerUsername?: string;
   customerName: string;
   customerUsername?: string;
   customerLanguage?: string;
@@ -30,6 +34,20 @@ type SupportConversation = {
   unreadForCustomer: number;
   assignedAdminId?: number | null;
   assignedAdminName?: string | null;
+};
+type SupportCustomer = {
+  _id: ObjectId;
+  customerKeyHash: string;
+  customerName: string;
+  customerUsername: string;
+  identityHistory: Array<{
+    name: string;
+    username: string;
+    changedAt: Date;
+  }>;
+  createdAt: Date;
+  updatedAt: Date;
+  lastSeenAt: Date;
 };
 type SupportPresence = {
   sessionKey: string;
@@ -60,12 +78,15 @@ type SupportMessage = {
 };
 
 const CONVERSATIONS = "cm_support_conversations";
+const CUSTOMERS = "cm_support_customers";
 const MESSAGES = "cm_support_messages";
 const PRESENCE = "cm_support_presence";
 const ACTIVITIES = "cm_support_admin_activity";
 const PRESENCE_TTL_MS = 45 * 1000;
 const SUPPORT_TTL_MS = 24 * 60 * 60 * 1000;
 const visitorHeader = "x-support-visitor-token";
+const customerKeyHeader = "x-support-customer-key";
+const CUSTOMER_KEY_PATTERN = /^[a-f0-9]{64}$/i;
 let mongoClient: MongoClient | undefined;
 let mongoUri = "";
 let databasePromise: Promise<Db> | undefined;
@@ -131,7 +152,7 @@ async function migrateLegacySupportExpiry(
   if (pending.length) await messages.bulkWrite(pending, { ordered: false });
 }
 
-async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity> }> {
+async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity> }> {
   const context = getAdminApiContext();
   const uri = context?.config.mongodbUri;
   if (!uri) throw new Error("Customer Support is not configured because MONGODB_URI is unavailable.");
@@ -154,6 +175,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   }
   const db = await databasePromise;
   const conversations = db.collection<SupportConversation>(CONVERSATIONS);
+  const customers = db.collection<SupportCustomer>(CUSTOMERS);
   const messages = db.collection<SupportMessage>(MESSAGES);
   const presence = db.collection<SupportPresence>(PRESENCE);
   const activities = db.collection<SupportActivity>(ACTIVITIES);
@@ -161,6 +183,8 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
     indexesPromise = (async () => {
       await migrateLegacySupportExpiry(conversations, messages);
       await Promise.all([
+        customers.createIndex({ customerKeyHash: 1 }, { name: "cm_support_customer_key_unique", unique: true }),
+        conversations.createIndex({ customerId: 1, updatedAt: -1 }, { name: "cm_support_customer_conversations" }),
         conversations.createIndex({ status: 1, updatedAt: -1 }, { name: "cm_support_status_updated" }),
         conversations.createIndex({ expiresAt: 1 }, { name: "cm_support_conversation_expiry", expireAfterSeconds: 0 }),
         conversations.createIndex({ draftExpiresAt: 1 }, { name: "cm_support_draft_expiry", expireAfterSeconds: 0 }),
@@ -176,7 +200,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
     });
   }
   await indexesPromise;
-  return { conversations, messages, presence, activities };
+  return { conversations, customers, messages, presence, activities };
 }
 
 function hashToken(token: string): string {
@@ -238,6 +262,10 @@ function serializeMessage(message: SupportMessage) {
 function serializeConversation(conversation: SupportConversation) {
   return {
     id: conversation._id.toHexString(),
+    customerId: conversation.customerId ? "CM-" + conversation.customerId.toHexString().toUpperCase() : null,
+    customerIdentityChanged: conversation.customerIdentityChanged === true,
+    previousCustomerName: conversation.previousCustomerName || null,
+    previousCustomerUsername: conversation.previousCustomerUsername || null,
     customerName: conversation.customerName,
     customerUsername: conversation.customerUsername || null,
     customerLanguage: conversation.customerLanguage || "en",
@@ -268,7 +296,7 @@ async function getVisitorConversation(req: Request, res: Response) {
     res.status(401).json({ error: "This chat session is invalid. Please start a new chat." });
     return undefined;
   }
-  const { conversations, messages } = await getCollections();
+  const { conversations, customers, messages } = await getCollections();
   const conversation = await conversations.findOne({ _id: id });
   if (!conversation || !safeHashMatches(conversation.visitorTokenHash, token)) {
     res.status(403).json({ error: "You do not have access to this conversation." });
@@ -280,7 +308,41 @@ async function getVisitorConversation(req: Request, res: Response) {
     res.status(410).json({ error: "This chat session has expired. Please start a new chat." });
     return undefined;
   }
-  return { conversations, messages, conversation };
+  // Link legacy conversations to a persistent browser identity once. Existing
+  // customer records are never overwritten by an older conversation snapshot.
+  const customerKey = req.header(customerKeyHeader)?.trim() || "";
+  if (!conversation.customerId && CUSTOMER_KEY_PATTERN.test(customerKey)) {
+    const customerKeyHash = hashToken(customerKey.toLowerCase());
+    let profile = await customers.findOne({ customerKeyHash });
+    if (!profile) {
+      const now = new Date();
+      const candidate: SupportCustomer = {
+        _id: new ObjectId(),
+        customerKeyHash,
+        customerName: conversation.customerName,
+        customerUsername: conversation.customerUsername || "",
+        identityHistory: [],
+        createdAt: now,
+        updatedAt: now,
+        lastSeenAt: now,
+      };
+      try {
+        await customers.insertOne(candidate);
+        profile = candidate;
+      } catch (error: unknown) {
+        if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === 11000)) throw error;
+        profile = await customers.findOne({ customerKeyHash });
+      }
+    }
+    if (profile) {
+      await conversations.updateOne(
+        { _id: id, customerId: { $exists: false } },
+        { $set: { customerId: profile._id } },
+      );
+      conversation.customerId = profile._id;
+    }
+  }
+  return { conversations, customers, messages, conversation };
 }
 
 export const supportChatRouter = Router();
@@ -336,8 +398,60 @@ supportChatRouter.post("/conversations", async (req, res) => {
     res.status(400).json({ error: "Please enter a valid email address." });
     return;
   }
-  const { conversations, messages } = await getCollections();
+  const { conversations, customers, messages } = await getCollections();
   const now = new Date();
+  const suppliedCustomerKey = req.header(customerKeyHeader)?.trim() || "";
+  const customerKey = CUSTOMER_KEY_PATTERN.test(suppliedCustomerKey)
+    ? suppliedCustomerKey.toLowerCase()
+    : randomBytes(32).toString("hex");
+  const customerKeyHash = hashToken(customerKey);
+  let customerProfile = await customers.findOne({ customerKeyHash });
+  if (!customerProfile) {
+    const candidate: SupportCustomer = {
+      _id: new ObjectId(),
+      customerKeyHash,
+      customerName,
+      customerUsername,
+      identityHistory: [],
+      createdAt: now,
+      updatedAt: now,
+      lastSeenAt: now,
+    };
+    try {
+      await customers.insertOne(candidate);
+      customerProfile = candidate;
+    } catch (error: unknown) {
+      if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === 11000)) throw error;
+      customerProfile = await customers.findOne({ customerKeyHash });
+    }
+  }
+  if (!customerProfile) throw new Error("Unable to create or retrieve the customer profile.");
+  const previousCustomerName = customerProfile.customerName !== customerName ? customerProfile.customerName : undefined;
+  const previousCustomerUsername = customerProfile.customerUsername !== customerUsername ? customerProfile.customerUsername : undefined;
+  const customerIdentityChanged = !!(previousCustomerName || previousCustomerUsername);
+  if (customerIdentityChanged) {
+    await customers.updateOne(
+      { _id: customerProfile._id },
+      {
+        $set: { customerName, customerUsername, updatedAt: now, lastSeenAt: now },
+        $push: {
+          identityHistory: {
+            $each: [{
+              name: customerProfile.customerName,
+              username: customerProfile.customerUsername,
+              changedAt: now,
+            }],
+            $slice: -20,
+          },
+        },
+      },
+    );
+  } else {
+    await customers.updateOne(
+      { _id: customerProfile._id },
+      { $set: { customerName, customerUsername, updatedAt: now, lastSeenAt: now } },
+    );
+  }
   const expiresAt = body ? new Date(now.getTime() + SUPPORT_TTL_MS) : undefined;
   const draftExpiresAt = body ? undefined : new Date(now.getTime() + SUPPORT_TTL_MS);
   const visitorToken = randomBytes(32).toString("base64url");
@@ -345,6 +459,10 @@ supportChatRouter.post("/conversations", async (req, res) => {
   const conversation: SupportConversation = {
     _id: conversationId,
     visitorTokenHash: hashToken(visitorToken),
+    customerId: customerProfile._id,
+    customerIdentityChanged,
+    ...(previousCustomerName ? { previousCustomerName } : {}),
+    ...(previousCustomerUsername ? { previousCustomerUsername } : {}),
     customerName,
     customerUsername,
     customerLanguage,
@@ -378,6 +496,7 @@ supportChatRouter.post("/conversations", async (req, res) => {
   res.status(201).json({
     conversationId: conversationId.toHexString(),
     visitorToken,
+    customerKey,
     conversation: serializeConversation(conversation),
     messages: createdMessages.map(serializeMessage),
   });
