@@ -954,9 +954,14 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       .finally(function(){teamThreadRequestBusy=false;});
   }
   function teamLoadMessages(){
-    if(!teamSelectedAgentId||!currentAdminUser)return Promise.resolve();
-    // Keep the composer enabled during background polling. Disabling a focused
-    // textarea drops keyboard focus and makes the typing cursor disappear.
+    if(!teamSelectedAgentId||!currentAdminUser){
+      teamInput.disabled=true;
+      teamSend.disabled=true;
+      return Promise.resolve();
+    }
+    // Enable the composer as soon as an Agent is selected. The send button
+    // remains disabled only while the message request is in flight.
+    teamInput.disabled=false;
     teamSend.disabled=true;
     return api("/admin/team-chat/messages?agentId="+encodeURIComponent(teamSelectedAgentId)).then(function(d){
       var subtitle=document.getElementById("team-chat-subtitle");
@@ -973,7 +978,10 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
         teamThreads=next.threads||[];teamSetUnread(teamThreads);teamRenderThreads();
       });
     }).catch(function(e){teamStatusNode.textContent=e.message;})
-      .finally(function(){teamSend.disabled=!teamSelectedAgentId;});
+      .finally(function(){
+        teamInput.disabled=!teamSelectedAgentId;
+        teamSend.disabled=!teamSelectedAgentId;
+      });
   }
   function teamOpen(){
     if(!currentAdminUser)return;
@@ -1024,8 +1032,16 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   teamInput.addEventListener("keydown",function(e){
     if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();teamForm.requestSubmit();}
   });
+  // Capture Escape at document level so it closes the dialog even when
+  // focus is inside the message composer or another nested control.
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&!e.isComposing&&!teamChatOverlay.classList.contains("hidden")){
+      e.preventDefault();
+      e.stopPropagation();
+      teamClose();
+    }
+  },true);
   teamChatOverlay.addEventListener("keydown",function(e){
-    if(e.key==="Escape"&&!e.isComposing){e.preventDefault();teamClose();return;}
     if((e.key==="ArrowDown"||e.key==="ArrowUp")&&currentAdminUser&&currentAdminUser.role==="owner"&&e.target.closest(".team-chat-threads")){
       var buttons=Array.prototype.slice.call(teamThreadNode.querySelectorAll("button:not(:disabled)"));
       if(!buttons.length)return;
