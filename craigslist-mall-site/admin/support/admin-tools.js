@@ -245,6 +245,7 @@
     var noteField = node("div", "cm-tools-field"); noteField.appendChild(node("label", "", "Note (optional)"));
     var noteInput = node("input"); noteInput.type = "text"; noteInput.maxLength = 200; noteInput.placeholder = "What should be followed up?"; noteField.appendChild(noteInput);
     var saveButton = button("Schedule reminder", "primary");
+    saveButton.type = "submit";
     conversationField.appendChild(conversationSelect); form.append(conversationField, dateField, noteField, saveButton); pageView.appendChild(form);
     var listCard = node("div", "cm-tools-card"); var listHeading = node("div", "cm-tools-row");
     listHeading.append(node("strong", "", "Scheduled reminders"), node("span", "cm-tools-subtle", "Due and upcoming"));
