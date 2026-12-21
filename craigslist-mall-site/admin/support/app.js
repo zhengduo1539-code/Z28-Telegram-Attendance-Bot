@@ -818,7 +818,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var teamChatButton=document.createElement("button");
   teamChatButton.type="button";teamChatButton.className="quiet";teamChatButton.id="support-team-chat-button";
   teamChatButton.textContent="Team Chat";
-  var teamChatUnread=document.createElement("span");teamChatUnread.className="team-chat-unread hidden";teamChatUnread.style.cssText="display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:5px;padding:0 4px;border-radius:99px;background:#245bd6;color:#fff;font-size:9px;font-weight:800";
+  var teamChatUnread=document.createElement("span");teamChatUnread.className="team-chat-unread hidden";teamChatUnread.style.cssText="place-items:center;min-width:17px;height:17px;margin-left:5px;padding:0 4px;border-radius:99px;background:#245bd6;color:#fff;font-size:9px;font-weight:800";
   teamChatButton.appendChild(teamChatUnread);
   var teamChatOverlay=document.createElement("div");teamChatOverlay.id="support-team-chat-overlay";teamChatOverlay.className="hidden";
   teamChatOverlay.innerHTML='<section class="team-chat-window" role="dialog" aria-modal="true" aria-label="Internal team chat"><header class="team-chat-header"><div><strong>Team Chat</strong><small id="team-chat-subtitle">Private messages between Owner and Agent</small></div><button type="button" id="team-chat-close" class="quiet">Close</button></header><div class="team-chat-layout"><aside id="team-chat-threads" class="team-chat-threads"></aside><section class="team-chat-conversation"><div id="team-chat-messages" class="team-chat-messages"><div class="team-chat-empty">Select a conversation.</div></div><form id="team-chat-form" class="team-chat-composer"><textarea id="team-chat-input" maxlength="3000" placeholder="Write a message…" required></textarea><button class="primary" id="team-chat-send" type="submit">Send</button></form></section></div><div id="team-chat-status" class="team-chat-status" role="status"></div></section>';
@@ -862,7 +862,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       if(currentAdminUser.role==="admin")teamSelectedAgentId=currentAdminUser.id;
       else if(teamSelectedAgentId===null&&teamThreads.length)teamSelectedAgentId=teamThreads[0].agentId;
       var unread=teamThreads.reduce(function(sum,t){return sum+Number(t.unread||0);},0);
-      teamChatUnread.textContent=unread>99?"99+":String(unread);teamChatUnread.classList.toggle("hidden",unread===0);
+      teamChatUnread.textContent=unread>99?"99+":String(unread);teamChatUnread.style.display=unread===0?"none":"inline-grid";
       teamRenderThreads();
       if(teamSelectedAgentId&&teamThreads.some(function(t){return Number(t.agentId)===Number(teamSelectedAgentId);}))return teamLoadMessages();
       teamMessagesNode.innerHTML='<div class="team-chat-empty">Select an Agent to view messages.</div>';
