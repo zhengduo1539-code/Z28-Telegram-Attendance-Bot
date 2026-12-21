@@ -33,7 +33,7 @@ function applyTheme(theme,persist){
   if(themeColorMeta)themeColorMeta.setAttribute("content",selected==="dark"?"#0d1523":"#0b2340");
   if(persist){try{localStorage.setItem("cm-support-theme",selected);}catch(_){}}
 }
-var savedTheme="light";
+var savedTheme="dark";
 try{savedTheme=localStorage.getItem("cm-support-theme")==="dark"?"dark":"light";}catch(_){}
 applyTheme(document.documentElement.getAttribute("data-theme")||savedTheme,false);
 themeToggleButtons.forEach(function(button){
@@ -1535,6 +1535,7 @@ inboxPolishStyle.textContent=`
 document.head.appendChild(inboxPolishStyle);
 
 inboxPolishStyle.textContent += `
+  :root[data-theme=dark]{color-scheme:dark}
   #dashboard .retention-notice{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   :root:not([data-theme=dark]) body{background:#f4f7fb!important;color:#17283f}
   :root:not([data-theme=dark]) #dashboard .topbar{border-bottom-color:#e4eaf2}
