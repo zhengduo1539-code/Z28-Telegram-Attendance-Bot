@@ -589,6 +589,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 :root[data-theme="dark"] #dashboard>.stats .stat-closed .stat-icon{border-color:#405064;background:#202d3e;color:#aab9cc}
 @media(max-width:800px){#dashboard>.stats{gap:7px;margin-bottom:9px}#dashboard>.stats .stat{min-height:49px;padding:7px 9px;gap:7px}#dashboard>.stats .stat-icon{flex-basis:27px;width:27px;height:27px;border-radius:8px}#dashboard>.stats .stat-icon svg{width:14px;height:14px}#dashboard>.stats .stat strong{font-size:17px}}
 @media(max-width:480px){#dashboard>.stats{display:grid;grid-template-columns:repeat(5,minmax(112px,1fr));overflow-x:auto;overflow-y:hidden;padding-bottom:2px;scrollbar-width:none;overscroll-behavior-x:contain}#dashboard>.stats::-webkit-scrollbar{display:none}#dashboard>.stats .stat{min-height:47px;padding:6px 8px;gap:6px}#dashboard>.stats .stat-icon{flex-basis:25px;width:25px;height:25px}#dashboard>.stats .stat-label{font-size:8px}#dashboard>.stats .stat strong{font-size:16px}}
+
+/* Compact, permission-aware desktop notification control */
+.top-actions .notification-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 10px;border-radius:9px;font-size:10px;font-weight:750;line-height:1;white-space:nowrap}
+.notification-button .notification-icon{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.notification-button.is-enabled{border-color:#cce7d9;background:#f1faf5;color:#18734f}
+.notification-button.is-enabled:hover:not(:disabled){border-color:#a8d8bf;background:#e7f6ed;color:#126440}
+.notification-button.is-blocked{border-color:#eadfca;background:#fffaf0;color:#876526}
+.notification-button:disabled{opacity:.65;cursor:not-allowed;transform:none;box-shadow:none}
+:root[data-theme="dark"] .notification-button.is-enabled{border-color:#315d49;background:#193629;color:#8ed9b2}
+:root[data-theme="dark"] .notification-button.is-enabled:hover:not(:disabled){border-color:#42785d;background:#204634;color:#b0e9c8}
+:root[data-theme="dark"] .notification-button.is-blocked{border-color:#66563a;background:#342b1b;color:#e5c27b}
+@media(max-width:800px){.top-actions .notification-button{min-height:33px;padding:7px 9px;font-size:10px}}
+@media(max-width:480px){.top-actions .notification-button{gap:6px;padding:7px 9px}}
 </style>
 </head>
 <body>
@@ -691,5 +704,5 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     </section>
   </section>
 </main>
-<script src="app.js?v=inbox-conversation-polish-20261221" defer></script>
+<script src="app.js?v=notifications-control-20261221" defer></script>
 </body></html>
