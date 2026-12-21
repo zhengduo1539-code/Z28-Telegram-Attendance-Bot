@@ -562,11 +562,35 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var adminIdentity=document.createElement("span");adminIdentity.id="support-admin-identity";adminIdentity.className="support-admin-identity hidden";
   var adminManageButton=document.createElement("button");adminManageButton.id="support-manage-admins";adminManageButton.type="button";adminManageButton.className="quiet hidden";adminManageButton.textContent="Manage admins";adminManageButton.setAttribute("aria-label","Manage administrator accounts");
   var logoutButton=document.getElementById("logout");if(logoutButton){topActions.insertBefore(adminIdentity,logoutButton);}else{topActions.appendChild(adminIdentity);}
-  var profile=document.createElement("section");profile.className="support-profile support-customer-card";profile.setAttribute("aria-label","Customer details");profile.innerHTML='<div class="support-profile-heading">Customer details</div><div><span>Customer ID</span><strong id="extra-profile-id">—</strong></div><div><span>Customer</span><strong id="extra-profile-name">—</strong></div><div><span>Platform username</span><strong id="extra-profile-username">—</strong></div><div><span>Language</span><strong id="extra-profile-language">—</strong></div><div><span>Started</span><strong id="extra-profile-created">—</strong></div><div class="support-profile-expiry" role="timer" aria-live="off"><span>Database cleanup · conversation &amp; messages</span><strong id="extra-profile-countdown">—</strong><small id="extra-profile-expiry-note">Customer identity profile is retained separately.</small></div><div class="support-profile-identity hidden" id="extra-profile-identity"><span>Previous identity · changed</span><strong id="extra-profile-previous">—</strong></div>';
+  var profile=document.createElement("section");profile.className="support-profile support-customer-card";profile.setAttribute("aria-label","Customer details");profile.innerHTML='<div class="support-profile-heading">Customer details</div><div class="support-profile-id-field"><span>Customer ID</span><div class="support-profile-id-value"><strong id="extra-profile-id">—</strong><button type="button" class="support-customer-id-copy" id="extra-profile-id-copy" aria-label="Copy customer ID" title="Copy customer ID"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1.5 1.5 0 0 0-1.5-1.5h-9A1.5 1.5 0 0 0 4 5v9A1.5 1.5 0 0 0 5.5 15.5H8"></path></svg></button></div></div><div><span>Customer</span><strong id="extra-profile-name">—</strong></div><div><span>Platform username</span><strong id="extra-profile-username">—</strong></div><div><span>Language</span><strong id="extra-profile-language">—</strong></div><div><span>Started</span><strong id="extra-profile-created">—</strong></div><div class="support-profile-expiry" role="timer" aria-live="off"><span>Database cleanup · conversation &amp; messages</span><strong id="extra-profile-countdown">—</strong><small id="extra-profile-expiry-note">Customer identity profile is retained separately.</small></div><div class="support-profile-identity hidden" id="extra-profile-identity"><span>Previous identity · changed</span><strong id="extra-profile-previous">—</strong></div>';
   profile.classList.add("hidden");
   var expiryStyle=document.createElement("style");
   expiryStyle.textContent=".support-profile-expiry{grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;margin-top:2px;padding:10px 11px;border:1px solid #dbe6f5;border-radius:9px;background:#f4f8ff}.support-profile-expiry>span{color:#526780!important;font-size:9px!important;text-transform:none!important;letter-spacing:.1px!important}.support-profile-expiry>strong{margin:0!important;color:#1f4fae!important;font-size:13px!important;font-variant-numeric:tabular-nums}.support-profile-expiry>small{grid-column:1/-1;color:#6f8198;font-size:9px;line-height:1.45}:root[data-theme=\"dark\"] .support-profile-expiry{border-color:#405675;background:#1b2b40}:root[data-theme=\"dark\"] .support-profile-expiry>span{color:#b2c2d7!important}:root[data-theme=\"dark\"] .support-profile-expiry>strong{color:#c7dcff!important}:root[data-theme=\"dark\"] .support-profile-expiry>small{color:#9aabc0}";
   document.head.appendChild(expiryStyle);
+   var profileIdNode=profile.querySelector("#extra-profile-id");
+   var profileIdCopy=profile.querySelector("#extra-profile-id-copy");
+   function fallbackCopyCustomerId(value){
+     var field=document.createElement("textarea");
+     field.value=value;
+     field.setAttribute("readonly","");
+     field.style.position="fixed";
+     field.style.left="-9999px";
+     field.style.opacity="0";
+     document.body.appendChild(field);
+     field.select();
+     var copied=false;
+     try{copied=document.execCommand("copy");}catch(_){}
+     field.remove();
+     if(copied)showToast("Customer ID copied.");
+     else showToast("Could not copy the Customer ID. Please select it manually.");
+   }
+   if(profileIdCopy)profileIdCopy.addEventListener("click",function(){
+     var value=profileIdNode?profileIdNode.textContent.trim():"";
+     if(!value||value==="—"||value==="Awaiting customer refresh")return;
+     if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){
+       navigator.clipboard.writeText(value).then(function(){showToast("Customer ID copied.");}).catch(function(){fallbackCopyCustomerId(value);});
+     }else fallbackCopyCustomerId(value);
+   });
   var assignment=document.createElement("select");assignment.className="support-assignment-select";assignment.setAttribute("aria-label","Assign conversation to Agent");assignment.style.maxWidth="170px";assignment.innerHTML='<option value="">Unassigned</option>';chatActions.insertBefore(assignment,chatActions.firstChild);
   var quick=document.createElement("div");quick.className="support-quick-replies";quick.innerHTML='<div class="support-quick-heading"><span>Saved replies</span><span id="extra-quick-count">0 / 30 saved</span></div><input type="search" id="extra-quick-search" maxlength="80" placeholder="Search saved replies…" aria-label="Search saved replies"><select id="extra-quick-select" aria-label="Choose a quick reply"><option value="">Choose a saved reply…</option></select><div class="support-quick-actions"><button type="button" class="support-tool-btn" id="extra-quick-edit" disabled>Edit selected</button><button type="button" class="support-tool-btn" id="extra-quick-delete" disabled>Delete selected</button></div><div class="support-quick-editor"><input id="extra-quick-new" maxlength="300" placeholder="Save a new quick reply…" aria-label="New quick reply"><div class="support-quick-editor-footer"><span id="extra-quick-length">0 / 300</span><div><button type="button" class="support-tool-btn hidden" id="extra-quick-cancel">Cancel</button><button type="button" class="support-tool-btn" id="extra-quick-save">Save reply</button></div></div><p class="support-quick-hint">Built-in replies are protected. Your custom replies can be edited or deleted.</p></div>';
    var toolsSidebar=document.createElement("aside");toolsSidebar.className="support-tools-sidebar hidden";toolsSidebar.setAttribute("aria-label","Conversation tools");toolsSidebar.innerHTML='<div class="support-sidebar-heading"><span>Quick Replies &amp; Details</span><button type="button" class="support-sidebar-close" aria-label="Close details and replies">×</button></div>';
@@ -1333,12 +1357,11 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   updateAdminIdentity();
   syncOwnerNavigation();
   if(typeof renderList==="function"){var baseRenderList=renderList;renderList=function(){baseRenderList();renderAssignment();};}
-var detailsDrawerDefault=window.matchMedia?window.matchMedia("(min-width:1500px)").matches:false;
-  var detailsDrawerOpen=detailsDrawerDefault;
+var isDetailsOpen=false;
   var detailsToggle=document.createElement("button");
   detailsToggle.type="button";
   detailsToggle.className="chat-header-tool details-toggle";
-  detailsToggle.textContent="Details";
+  detailsToggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4" width="17" height="16" rx="2"></rect><path d="M15 4v16M17.5 9h1.5M17.5 12h1.5M17.5 15h1.5"></path></svg><span>Details</span>';
   detailsToggle.title="Details / Replies";
   detailsToggle.setAttribute("aria-label","Toggle Details and Replies panel");
   detailsToggle.setAttribute("aria-expanded","false");
@@ -1370,10 +1393,10 @@ var detailsDrawerDefault=window.matchMedia?window.matchMedia("(min-width:1500px)
   }
   chatMoreWrap.append(chatMoreTrigger,chatMorePanel);
   chatActions.insertBefore(inboxToggle,assignment);
-  chatActions.append(detailsToggle,chatMoreWrap);
+  chatActions.append(chatMoreWrap,detailsToggle);
   var detailsCloseButton=toolsSidebar.querySelector(".support-sidebar-close");
   function applyDetailsDrawerState(){
-    var visible=!!activeId&&detailsDrawerOpen;
+    var visible=!!activeId&&isDetailsOpen;
     toolsSidebar.classList.toggle("hidden",!visible);
     dashboard.classList.toggle("details-open",visible);
     detailsToggle.setAttribute("aria-expanded",String(visible));
@@ -1402,11 +1425,11 @@ var detailsDrawerDefault=window.matchMedia?window.matchMedia("(min-width:1500px)
   }
   detailsToggle.addEventListener("click",function(){
     if(!activeId)return;
-    detailsDrawerOpen=!detailsDrawerOpen;
+    isDetailsOpen=!isDetailsOpen;
     applyDetailsDrawerState();
   });
   if(detailsCloseButton)detailsCloseButton.addEventListener("click",function(){
-    detailsDrawerOpen=false;
+    isDetailsOpen=false;
     applyDetailsDrawerState();
     detailsToggle.focus();
   });
@@ -1438,6 +1461,7 @@ var detailsDrawerDefault=window.matchMedia?window.matchMedia("(min-width:1500px)
   var clearSelectionBeforeDrawer=clearSelection;
   clearSelection=function(){
     clearSelectionBeforeDrawer();
+    isDetailsOpen=false;
     applyDetailsDrawerState();
     updateChatHeaderActions();
   };
@@ -1489,6 +1513,8 @@ inboxPolishStyle.textContent=`
   #dashboard .inbox-head{padding:13px 14px 12px;background:#111d2c;border-bottom:1px solid #28384c}
   #dashboard .inbox-title h2{color:#e5edf8;font-size:12px;font-weight:800}
   #dashboard .inbox-title .muted{color:#8295ad;font-size:9px}
+  #dashboard .inbox-title>.inbox-activity-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:28px;height:28px;margin-left:auto;padding:0 9px;border:1px solid #34465b!important;border-radius:7px;background:transparent!important;color:#9aabc1!important;font:inherit;font-size:9px;font-weight:700;white-space:nowrap;box-shadow:none!important}
+  #dashboard .inbox-title>.inbox-activity-button:hover{border-color:#58769f!important;background:#1b2d44!important;color:#e3edf9!important}
   #dashboard .search-section{margin-top:10px}
   #dashboard .search-label{margin-bottom:5px;color:#899cb5;font-size:9px;font-weight:700}
   #dashboard .search-control{min-height:36px;border:1px solid #34465d;border-radius:9px;background:#0d1827;box-shadow:none}
@@ -1830,6 +1856,93 @@ inboxLayoutPolish.textContent=`
     #dashboard .chat-actions{gap:4px}
     #dashboard .support-assignment-select{min-width:78px;width:92px}
     #dashboard .details-toggle{padding:0 7px}
+  }
+  /* CM Mall inbox: clean two-column workspace and slide-over details drawer */
+  #dashboard .workspace{position:relative!important;display:grid!important;grid-template-columns:280px minmax(360px,1fr)!important;gap:0!important;min-width:0;overflow:hidden}
+  #dashboard .inbox{width:280px!important;min-width:280px!important;max-width:280px!important}
+  #dashboard .chat{grid-column:2;min-width:360px;width:100%;max-width:none}
+  #dashboard .chat-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:nowrap!important;min-width:0}
+  #dashboard .chat-identity{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;flex:1 1 auto!important}
+  #dashboard .chat-customer-details{flex:1 1 auto;min-width:0}
+  #dashboard .chat-customer-heading{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+  #dashboard .chat-customer-heading .customer{display:block;flex:1 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+  #dashboard .chat-status-pill{flex:0 0 auto;white-space:nowrap}
+  #dashboard .chat-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;flex:0 0 auto!important;flex-shrink:0!important;flex-wrap:nowrap!important;min-width:0}
+  #dashboard .support-assignment-select{flex:0 1 112px;width:112px;min-width:92px;max-width:116px;height:34px;min-height:34px;padding:6px 25px 6px 9px;font-size:9px}
+  #dashboard .chat-header-tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-width:32px;height:34px;min-height:34px;padding:0 9px;border:1px solid #354a64;border-radius:8px;background:#182a41;color:#bdcde1;font:inherit;font-size:9px;font-weight:750;white-space:nowrap;cursor:pointer}
+  #dashboard .chat-header-tool svg{display:block;flex:0 0 15px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  #dashboard .details-toggle{padding:0 10px}
+  #dashboard .chat-more-trigger{width:32px;min-width:32px;padding:0;font-size:20px;line-height:1}
+  #dashboard .support-tools-sidebar:not(.hidden){position:absolute!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;z-index:30!important;display:flex!important;flex-direction:column;box-sizing:border-box;width:320px!important;min-width:0!important;max-width:320px!important;height:100%!important;max-height:none!important;margin:0;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable;padding-bottom:calc(16px + env(safe-area-inset-bottom));border-left:1px solid #2c3e55;background:#111d2c;box-shadow:-8px 0 24px rgba(0,0,0,.4)}
+  #dashboard .support-tools-sidebar.hidden{display:none!important}
+  #dashboard .support-tools-sidebar>.support-sidebar-heading{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;min-height:48px;padding:0 13px;border-bottom:1px solid #2c3e55;background:#111d2c;color:#d9e4f2}
+  #dashboard .support-sidebar-close{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:auto;min-width:28px;height:28px;min-height:28px;padding:4px 8px;border:1px solid transparent;border-radius:6px;background:transparent!important;color:#94a3b8!important;font-size:19px;line-height:1;cursor:pointer;box-shadow:none!important}
+  #dashboard .support-sidebar-close:hover{border-color:#34465b;background:#1b2d44!important;color:#e2e8f0!important}
+  #dashboard .support-profile.support-customer-card{margin-bottom:0;padding-bottom:10px}
+  #dashboard .support-customer-card .support-profile-id-value{display:flex;align-items:center;gap:6px;min-width:0}
+  #dashboard .support-customer-card .support-profile-id-value>strong{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+  #dashboard .support-customer-id-copy{display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px;width:26px;height:26px;padding:5px;border:1px solid #354a64;border-radius:7px;background:transparent;color:#9aabc1;cursor:pointer}
+  #dashboard .support-customer-id-copy:hover{border-color:#58769f;background:#203550;color:#e4edf9}
+  #dashboard .support-customer-id-copy svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  #dashboard .support-profile-expiry{grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;margin-top:7px;padding:8px 0 1px!important;border:0!important;border-top:1px solid #30435c!important;border-radius:0!important;background:transparent!important}
+  #dashboard .support-profile-expiry>span{color:#8ea2bc!important;font-size:8px!important;font-weight:650!important;white-space:nowrap}
+  #dashboard .support-profile-expiry>strong{margin:0!important;color:#aabbd1!important;font-size:10px!important;font-weight:700!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #dashboard .support-profile-expiry>small{display:none!important}
+  #dashboard .inbox-head .filters{margin-top:7px;padding:3px;gap:3px}
+  #dashboard .inbox-head .filters .filter{min-height:27px;padding:4px 6px}
+  #dashboard .inbox-head .quick-filters{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin-top:7px}
+  #dashboard .inbox-head .quick-filter-pills{display:flex;align-items:center;gap:6px;min-width:0}
+  #dashboard .inbox-head .quick-filter-pills .quick-filter{flex:0 0 auto;min-width:64px;height:28px;min-height:28px;padding:4px 9px}
+  #dashboard .inbox-head .language-filter{display:block;width:100%;height:34px!important;min-height:34px!important;grid-column:1!important;padding:0 9px;font-size:9px}
+  #dashboard .details-toggle.active{border-color:#4e70a0;background:#203958;color:#dceaff}
+  #dashboard .chat-header-tool:hover:not(:disabled){border-color:#58769f;background:#223a58;color:#f0f6ff}
+  :root[data-theme=dark] #dashboard .chat-header-tool{border-color:#354a64;background:#182a41;color:#bdcde1}
+  :root[data-theme=dark] #dashboard .chat-header-tool:hover:not(:disabled){border-color:#58769f;background:#223a58;color:#f0f6ff}
+  :root[data-theme=dark] #dashboard .support-tools-sidebar:not(.hidden){border-left-color:#2c3e55;background:#111d2c}
+  :root[data-theme=dark] #dashboard .support-sidebar-close:hover{border-color:#34465b;background:#1b2d44!important;color:#e2e8f0!important}
+  :root[data-theme=dark] #dashboard .support-customer-id-copy{border-color:#354a64;color:#9aabc1}
+  :root:not([data-theme=dark]) #dashboard .chat-header-tool{border-color:#dce5ef;background:#fff;color:#51647c}
+  :root:not([data-theme=dark]) #dashboard .chat-header-tool:hover:not(:disabled){border-color:#b9cbed;background:#edf4ff;color:#214fb6}
+  :root:not([data-theme=dark]) #dashboard .details-toggle.active{border-color:#b9cbed;background:#edf4ff;color:#214fb6}
+  :root:not([data-theme=dark]) #dashboard .support-tools-sidebar:not(.hidden){border-left-color:#e3eaf2;background:#fbfcfe;box-shadow:-8px 0 24px rgba(20,42,73,.17)}
+  :root:not([data-theme=dark]) #dashboard .support-tools-sidebar>.support-sidebar-heading{border-bottom-color:#e3eaf2;background:#fbfcfe;color:#314760}
+  :root:not([data-theme=dark]) #dashboard .support-sidebar-close{color:#64748b!important}
+  :root:not([data-theme=dark]) #dashboard .support-sidebar-close:hover{border-color:#dce5ef;background:#f1f5f9!important;color:#334155!important}
+  :root:not([data-theme=dark]) #dashboard .support-customer-id-copy{border-color:#dce5ef;color:#64758c}
+  :root:not([data-theme=dark]) #dashboard .support-profile-expiry{border-top-color:#e2eaf3!important}
+  :root:not([data-theme=dark]) #dashboard .support-profile-expiry>span{color:#7a8ca3!important}
+  :root:not([data-theme=dark]) #dashboard .support-profile-expiry>strong{color:#64758c!important}
+  #dashboard .workspace.inbox-collapsed{grid-template-columns:minmax(360px,1fr)!important}
+  #dashboard .workspace.inbox-collapsed>.inbox{display:none!important}
+  #dashboard .workspace.inbox-collapsed>.chat{grid-column:1;min-width:0}
+  #dashboard.details-open .workspace.inbox-collapsed{grid-template-columns:minmax(360px,1fr)!important}
+  #dashboard.details-open .workspace:not(.inbox-collapsed){grid-template-columns:280px minmax(360px,1fr)!important}
+  @media(min-width:801px){#dashboard .workspace{grid-template-columns:280px minmax(360px,1fr)!important}#dashboard .support-tools-sidebar:not(.hidden){position:absolute!important;top:0!important;right:0!important;height:100%!important}}
+  @media(max-width:800px){
+    #dashboard .workspace{position:relative!important;display:block!important;grid-template-columns:minmax(0,1fr)!important}
+    #dashboard .chat{grid-column:auto;min-width:0!important;width:100%;max-width:100%}
+    #dashboard .chat-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;flex-wrap:nowrap!important}
+    #dashboard .chat-identity{flex:1 1 auto!important;min-width:0!important;gap:7px!important}
+    #dashboard .chat-actions{display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;justify-content:flex-end!important;flex-wrap:nowrap!important;gap:4px!important}
+    #dashboard .support-assignment-select{flex:0 1 96px;width:96px;min-width:78px;max-width:100px;height:32px;min-height:32px;padding:5px 21px 5px 7px;font-size:8px}
+    #dashboard .chat-header-tool{height:32px;min-height:32px;padding:0 7px}
+    #dashboard .chat-header-tool svg{width:14px;height:14px;flex-basis:14px}
+    #dashboard .details-toggle{gap:4px;padding:0 7px}
+    #dashboard .support-tools-sidebar:not(.hidden){position:absolute!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;z-index:30!important;display:flex!important;width:min(320px,92vw)!important;min-width:0!important;max-width:min(320px,92vw)!important;height:100%!important;max-height:none!important;border-radius:0 10px 10px 0}
+    #dashboard .support-tools-sidebar.hidden{display:none!important}
+    #dashboard .support-profile.support-customer-card{margin-bottom:0;padding-bottom:10px}
+  }
+  @media(max-width:480px){
+    #dashboard .chat-head{gap:5px!important;padding:9px 8px}
+    #dashboard .chat-identity{gap:5px!important}
+    #dashboard .chat-customer-avatar{flex-basis:30px;width:30px;height:30px}
+    #dashboard .chat-customer-heading{gap:4px}
+    #dashboard .chat-customer-heading .customer{font-size:11px}
+    #dashboard .chat-status-pill{min-height:18px;padding:2px 5px;font-size:8px}
+    #dashboard .support-assignment-select{min-width:70px;width:82px;flex-basis:82px}
+    #dashboard .chat-header-tool{min-width:28px;padding:0 6px}
+    #dashboard .details-toggle{gap:3px;padding:0 6px}
+    #dashboard .chat-more-trigger{width:28px;min-width:28px}
   }
 `;
 document.head.appendChild(inboxLayoutPolish);
