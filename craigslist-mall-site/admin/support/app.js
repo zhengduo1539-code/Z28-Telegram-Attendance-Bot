@@ -303,7 +303,7 @@ deleteConfirm.addEventListener("click",function(){
       if(deletingActive){deleteButton.disabled=false;}
     });
 });
-function handleError(err){if(err.status===401||err.status===403){leave(true);showNotice(loginNotice,"Your admin session has expired. Please sign in again.",true);return;}showNotice(notice,err.message,true);}
+function handleError(err){if(err.status===401){leave(true);showNotice(loginNotice,"Your admin session has expired. Please sign in again.",true);return;}if(err.status===403){showNotice(notice,"Access denied: "+(err.message||"You do not have permission to perform this action."),true);console.warn("[CM Mall Admin API] HTTP 403:",err.responseBody||err.message);return;}showNotice(notice,err.message,true);}
 if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("/admin/me").then(function(d){currentAdminUser=d.user||null;document.dispatchEvent(new Event("support-admin-authenticated"));enter(resumeId);}).catch(function(err){leave(true);showNotice(loginNotice,err.message||"Your admin session has expired. Please sign in again.",true);});}
 
 /* CM Mall support productivity tools */
