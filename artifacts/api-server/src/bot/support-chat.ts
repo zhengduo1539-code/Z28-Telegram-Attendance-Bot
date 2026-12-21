@@ -528,7 +528,7 @@ function normalizeAdminEmail(value: unknown): string {
 }
 
 function validAdminEmail(value: string): boolean {
-  return !value || (/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value) && value.length <= 254);
+  return !value || (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254);
 }
 
 function hashAdminPassword(password: string): string {
