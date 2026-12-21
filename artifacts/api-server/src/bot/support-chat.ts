@@ -499,12 +499,42 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
       .map((item) => item.conversationId?.toHexString())
       .filter((id): id is string => !!id),
   );
+
+  // Return exact overview totals independently of the paginated inbox list.
+  let stats: { all: number; open: number; closed: number; unread: number; online: number } | undefined;
+  if (!status) {
+    const [allCount, openCount, closedCount, unreadRows, onlineIds] = await Promise.all([
+      conversations.countDocuments(filter),
+      conversations.countDocuments({ ...filter, status: "open" }),
+      conversations.countDocuments({ ...filter, status: "closed" }),
+      conversations.aggregate<{ _id: null; unread: number }>([
+        { $match: filter },
+        { $group: { _id: null, unread: { $sum: { $ifNull: ["$unreadForAdmin", 0] } } } },
+      ]).toArray(),
+      presence.distinct("conversationId", {
+        presenceType: "customer",
+        expiresAt: { $gt: now },
+      }),
+    ]);
+    const onlineCount = onlineIds.length
+      ? await conversations.countDocuments({ ...filter, _id: { $in: onlineIds } })
+      : 0;
+    stats = {
+      all: allCount,
+      open: openCount,
+      closed: closedCount,
+      unread: unreadRows[0]?.unread || 0,
+      online: onlineCount,
+    };
+  }
+
   res.setHeader("Cache-Control", "no-store");
   res.json({
     conversations: items.map((item) => ({
       ...serializeConversation(item),
       customerOnline: onlineConversationIds.has(item._id.toHexString()),
     })),
+    ...(stats ? { stats } : {}),
   });
 });
 
