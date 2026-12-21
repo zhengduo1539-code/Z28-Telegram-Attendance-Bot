@@ -912,8 +912,11 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       var preview=document.createElement("small");preview.textContent=t.latestMessage||"No messages yet";button.appendChild(preview);
       button.addEventListener("click",function(){
         if(Number(teamSelectedAgentId)!==Number(t.agentId))teamStopTyping();
-        teamSelectedAgentId=Number(t.agentId);teamRenderThreads();
-        teamLoadMessages().then(function(){teamInput.focus();});
+        teamSelectedAgentId=Number(t.agentId);
+        teamInput.disabled=false;
+        teamSend.disabled=!!teamBusy;
+        teamRenderThreads();
+        teamLoadMessages().then(function(){if(teamSelectedAgentId)teamInput.focus();});
       });
       teamThreadNode.appendChild(button);
     });
@@ -959,10 +962,9 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       teamSend.disabled=true;
       return Promise.resolve();
     }
-    // Enable the composer as soon as an Agent is selected. The send button
-    // remains disabled only while the message request is in flight.
+    // Keep the composer and Send button stable during background polling.
+    // Only the submit handler disables Send while a message is being sent.
     teamInput.disabled=false;
-    teamSend.disabled=true;
     return api("/admin/team-chat/messages?agentId="+encodeURIComponent(teamSelectedAgentId)).then(function(d){
       var subtitle=document.getElementById("team-chat-subtitle");
       if(subtitle){
@@ -973,14 +975,13 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       }
       teamSetPeerStatus(d.peerStatus);
       teamRenderMessages(d.messages||[]);
-      teamSend.disabled=false;
       return api("/admin/team-chat/threads").then(function(next){
         teamThreads=next.threads||[];teamSetUnread(teamThreads);teamRenderThreads();
       });
     }).catch(function(e){teamStatusNode.textContent=e.message;})
       .finally(function(){
         teamInput.disabled=!teamSelectedAgentId;
-        teamSend.disabled=!teamSelectedAgentId;
+        teamSend.disabled=!teamSelectedAgentId||teamBusy;
       });
   }
   function teamOpen(){
