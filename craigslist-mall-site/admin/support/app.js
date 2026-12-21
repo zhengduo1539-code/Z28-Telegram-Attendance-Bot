@@ -1538,6 +1538,16 @@ inboxPolishStyle.textContent += `
   #dashboard .retention-notice{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   :root:not([data-theme=dark]) body{background:#f4f7fb!important;color:#17283f}
   :root:not([data-theme=dark]) #dashboard .topbar{border-bottom-color:#e4eaf2}
+  :root:not([data-theme=dark]) #dashboard .stats .stat{border-color:#e4eaf2;background:linear-gradient(180deg,#fff,#fbfcfe);color:#203751;box-shadow:0 2px 7px rgba(19,39,68,.035)}
+  :root:not([data-theme=dark]) #dashboard .stats .stat:hover{border-color:#d2def0;background:#fff;box-shadow:0 7px 16px rgba(24,47,79,.08)}
+  :root:not([data-theme=dark]) #dashboard .stats .stat.is-selected,:root:not([data-theme=dark]) #dashboard .stats .stat[aria-pressed=true]{border-color:#9db9ec;background:#edf3ff;box-shadow:inset 0 0 0 1px rgba(36,91,214,.08),0 3px 12px rgba(36,91,214,.07)}
+  :root:not([data-theme=dark]) #dashboard .stats .stat-icon{border-color:#e0e8f5;background:#f1f5fc;color:#607da9}
+  :root:not([data-theme=dark]) #dashboard .stats .stat-label{color:#728198}
+  :root:not([data-theme=dark]) #dashboard .stats .stat strong{color:#203751}
+  :root:not([data-theme=dark]) #dashboard .stats .stat-unread .stat-icon{border-color:#dce7fb;background:#eff4ff;color:#3567c2}
+  :root:not([data-theme=dark]) #dashboard .stats .stat-open .stat-icon,:root:not([data-theme=dark]) #dashboard .stats .stat-online .stat-icon{border-color:#dcebe4;background:#eff8f3;color:#25815c}
+  :root:not([data-theme=dark]) #dashboard .stats .stat-closed .stat-icon{border-color:#e7e9ef;background:#f4f5f8;color:#77869a}
+
   :root:not([data-theme=dark]) #dashboard .top-actions .quiet,:root:not([data-theme=dark]) #dashboard .top-actions .theme-toggle{border-color:#dce5ef;background:#fff;color:#51647c;box-shadow:none}
   :root:not([data-theme=dark]) #dashboard .top-actions .quiet:hover,:root:not([data-theme=dark]) #dashboard .top-actions .theme-toggle:hover{border-color:#b9cbed;background:#edf4ff;color:#214fb6;transform:none;box-shadow:none}
   :root:not([data-theme=dark]) #dashboard .support-health{border-color:#d5e8dc;background:#f0faf5;color:#16794a}
