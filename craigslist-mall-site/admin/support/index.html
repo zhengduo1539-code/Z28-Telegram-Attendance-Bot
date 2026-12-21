@@ -370,6 +370,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   .conversation-menu{min-width:190px}
 }
 
+
+/* Dashboard overview and advanced inbox filters */
+.stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stat{min-width:0;position:relative;overflow:hidden}
+.stat strong{font-variant-numeric:tabular-nums}
+.stat-unread strong{color:#245bd6}
+.stat-online strong{color:#13845a}
+.quick-filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.quick-filter,.language-filter{min-width:0;min-height:34px;border:1px solid #dfe7f1;border-radius:8px;background:#fff;color:#64758c;font-size:10px;font-weight:700}
+.quick-filter{padding:7px 9px}
+.quick-filter:hover{border-color:#bfd0ec;background:#f5f8fd;color:#315b9a}
+.quick-filter.active{border-color:#b8cef7;background:#eaf1ff;color:#214fb6;box-shadow:inset 0 0 0 1px rgba(36,91,214,.05)}
+.language-filter{grid-column:1/-1;width:100%;padding:0 10px;font-weight:600;outline:none}
+.language-filter:focus{border-color:#7da2ef;box-shadow:0 0 0 3px rgba(48,104,224,.1)}
+:root[data-theme="dark"] .stat-unread strong{color:#8eb2ff}
+:root[data-theme="dark"] .stat-online strong{color:#57cb9b}
+:root[data-theme="dark"] .quick-filter,
+:root[data-theme="dark"] .language-filter{border-color:#33445b;background:#192638;color:#aab9cc}
+:root[data-theme="dark"] .quick-filter:hover{border-color:#526f9b;background:#253a58;color:#e3edff}
+:root[data-theme="dark"] .quick-filter.active{border-color:#42659c;background:#20385e;color:#c8dcff}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.quick-filters{gap:6px}}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px}.stat span{font-size:9px}.stat strong{font-size:19px}}
+
 </style>
 </head>
 <body>
@@ -388,11 +412,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="topbrand"><div class="mark">CM</div><div><h1>Customer Support</h1><p>CM Mall · Admin Dashboard</p></div></div>
     <div class="top-actions"><span class="muted" id="connection">Secure session</span><button class="quiet theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button><button class="quiet refresh-button" id="refresh" type="button" aria-label="Refresh conversations" title="Refresh conversations" aria-busy="false"><svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2"/></svg><span id="refresh-label">Refresh</span></button><button class="quiet" id="logout">Sign out</button></div>
   </header>
-  <div class="stats">
+  <section class="stats" aria-label="Support overview">
     <div class="stat"><span>All conversations</span><strong id="stat-all">—</strong></div>
+    <div class="stat stat-unread"><span>Unread messages</span><strong id="stat-unread">—</strong></div>
     <div class="stat"><span>Open conversations</span><strong id="stat-open">—</strong></div>
+    <div class="stat stat-online"><span>Online customers</span><strong id="stat-online">—</strong></div>
     <div class="stat"><span>Closed conversations</span><strong id="stat-closed">—</strong></div>
-  </div>
+  </section>
   <div class="notice hidden" id="app-notice" role="status"></div>
   <div class="confirm-overlay hidden" id="delete-confirm-modal">
     <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-confirm-title" aria-describedby="delete-confirm-description" tabindex="-1">
@@ -415,7 +441,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <div class="inbox-head">
         <div class="inbox-title"><h2>Conversations</h2><span class="muted" id="list-count"></span></div>
         <div class="filters"><button class="filter active" data-filter="open">Open</button><button class="filter" data-filter="closed">Closed</button><button class="filter" data-filter="all">All</button></div>
-        <input class="search" id="search" type="search" placeholder="Search customers or messages">
+        <input class="search" id="search" type="search" placeholder="Search customers or messages" aria-label="Search customers or messages">
+        <div class="quick-filters" aria-label="Additional inbox filters">
+          <button class="quick-filter" id="unread-filter" type="button" aria-pressed="false">Unread only</button>
+          <button class="quick-filter" id="online-filter" type="button" aria-pressed="false">Online only</button>
+          <select class="language-filter" id="language-filter" aria-label="Filter by customer language">
+            <option value="all">All languages</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="am">Amharic</option>
+            <option value="om">Afaan Oromoo</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
       </div>
       <div class="list" id="list"><div class="blank">Loading conversations…</div></div>
     </aside>
@@ -433,5 +472,5 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     </section>
   </section>
 </main>
-<script src="app.js?v=read-state-actions-20261221" defer></script>
+<script src="app.js?v=overview-inbox-filters-20261221" defer></script>
 </body></html>
