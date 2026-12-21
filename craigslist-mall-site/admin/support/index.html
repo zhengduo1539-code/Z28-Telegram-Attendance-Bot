@@ -948,6 +948,11 @@ body{background:var(--admin-canvas);color:var(--admin-text)}
   #dashboard .admin-layout *{transition:none!important;animation:none!important}
 }
 
+
+/* Keep authentication visibility stronger than the workspace layout display rule. */
+#dashboard.app.hidden{display:none!important}
+#dashboard.app:not(.hidden){display:block!important}
+
 </style>
 </head>
 <body>
