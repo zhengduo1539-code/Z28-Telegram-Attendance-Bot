@@ -24,6 +24,10 @@
   var sendBusy = false;
   var accounts = [];
   var accountsBusy = false;
+  var accountsLoaded = false;
+  var accountsRequestSeq = 0;
+  var activeRowId = null;
+  var isSubmittingAction = false;
   var pagePoll = null;
 
   function sessionToken() {
@@ -35,15 +39,20 @@
     var token = sessionToken();
     var headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
     if (token) headers["x-admin-session"] = token;
+    var method = String(options.method || "GET").toUpperCase();
     return fetch(API + path, Object.assign({}, options, { headers: headers, cache: "no-store" })).then(function (response) {
       var renewed = response.headers.get("x-admin-session-renewed");
-      if (renewed) {
+      if (renewed && sessionToken() === token) {
         try { window.sessionStorage.setItem(SESSION_KEY, renewed); } catch (_) {}
       }
-      return response.json().catch(function () { return {}; }).then(function (data) {
+      return response.text().then(function (raw) {
+        var data = {};
+        try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = { error: raw || "Non-JSON response." }; }
         if (!response.ok) {
+          if (path.indexOf("/admin/accounts") === 0) console.error("[CM Mall Admin API]", method, path, "HTTP", response.status, "Response:", raw);
           var error = new Error(data.error || "The request could not be completed.");
           error.status = response.status;
+          error.responseBody = raw;
           throw error;
         }
         return data;
@@ -529,7 +538,9 @@
       } else {
         var editRole = make("button", "owner-ui-quiet", "Edit Role");
         editRole.type = "button";
-        editRole.addEventListener("click", function () {
+        editRole.addEventListener("click", function (event) {
+          event.preventDefault(); event.stopPropagation();
+          activeRowId = String(account.id);
           actionsCell.textContent = "";
           var container = make("div", "owner-admin-inline");
           var roleSelect = make("select");
@@ -541,18 +552,22 @@
           save.type = "button";
           var cancel = make("button", "owner-ui-quiet", "Cancel");
           cancel.type = "button";
-          cancel.addEventListener("click", renderAdminRows);
-          save.addEventListener("click", function () {
+          cancel.addEventListener("click", function (event) { event.preventDefault(); event.stopPropagation(); activeRowId = null; renderAdminRows(); });
+          save.addEventListener("click", function (event) {
+            event.preventDefault(); event.stopPropagation();
+            if (isSubmittingAction) return;
+            isSubmittingAction = true;
             save.disabled = true;
             request("/admin/accounts/" + encodeURIComponent(account.id), {
               method: "PATCH", body: JSON.stringify({ role: roleSelect.value })
             }).then(function () {
+              activeRowId = null;
               adminStatus("Role updated for " + account.username + ".");
-              return loadAccounts();
+              return loadAccounts(true);
             }).catch(function (error) {
-              adminStatus(error.message, true);
+              adminStatus("Could not update role (HTTP " + (error.status || "network") + "): " + error.message, true);
               save.disabled = false;
-            });
+            }).finally(function () { isSubmittingAction = false; });
           });
           container.append(roleSelect, save, cancel);
           actionsCell.appendChild(container);
@@ -561,7 +576,9 @@
 
         var reset = make("button", "owner-ui-quiet", "Reset Password");
         reset.type = "button";
-        reset.addEventListener("click", function () {
+        reset.addEventListener("click", function (event) {
+          event.preventDefault(); event.stopPropagation();
+          activeRowId = String(account.id);
           actionsCell.textContent = "";
           var container = make("div", "owner-admin-inline");
           var input = make("input");
@@ -575,23 +592,28 @@
           save.type = "button";
           var cancel = make("button", "owner-ui-quiet", "Cancel");
           cancel.type = "button";
-          cancel.addEventListener("click", renderAdminRows);
-          save.addEventListener("click", function () {
+          cancel.addEventListener("click", function (event) { event.preventDefault(); event.stopPropagation(); activeRowId = null; renderAdminRows(); });
+          save.addEventListener("click", function (event) {
+            event.preventDefault(); event.stopPropagation();
+            if (isSubmittingAction) return;
             if (input.value.length < 6) {
               input.setCustomValidity("Use at least 6 characters.");
               input.reportValidity();
               return;
             }
+            isSubmittingAction = true;
             save.disabled = true;
             request("/admin/accounts/" + encodeURIComponent(account.id), {
               method: "PATCH", body: JSON.stringify({ password: input.value })
             }).then(function () {
+              activeRowId = null;
               adminStatus("Password reset for " + account.username + ".");
-              return loadAccounts();
+              return loadAccounts(true);
             }).catch(function (error) {
-              adminStatus(error.message, true);
+              adminStatus("Could not reset password (HTTP " + (error.status || "network") + "): " + error.message, true);
               save.disabled = false;
-            });
+              input.focus();
+            }).finally(function () { isSubmittingAction = false; });
           });
           container.append(input, save, cancel);
           actionsCell.appendChild(container);
@@ -601,17 +623,21 @@
 
         var toggle = make("button", account.active ? "owner-ui-danger" : "owner-ui-quiet", account.active ? "Disable" : "Enable");
         toggle.type = "button";
-        toggle.addEventListener("click", function () {
+        toggle.addEventListener("click", function (event) {
+          event.preventDefault(); event.stopPropagation();
+          if (isSubmittingAction) return;
+          isSubmittingAction = true;
           toggle.disabled = true;
           request("/admin/accounts/" + encodeURIComponent(account.id), {
             method: "PATCH", body: JSON.stringify({ active: !account.active })
           }).then(function () {
+            activeRowId = null;
             adminStatus(account.username + (account.active ? " disabled." : " enabled."));
-            return loadAccounts();
+            return loadAccounts(true);
           }).catch(function (error) {
-            adminStatus(error.message, true);
+            adminStatus("Account status update failed (HTTP " + (error.status || "network") + "): " + error.message, true);
             toggle.disabled = false;
-          });
+          }).finally(function () { isSubmittingAction = false; });
         });
         actions.appendChild(toggle);
 
@@ -627,40 +653,45 @@
     });
   }
 
-  function loadAccounts() {
+  function loadAccounts(force) {
     if (!currentUser || currentUser.role !== "owner" || accountsBusy) return Promise.resolve();
     accountsBusy = true;
-    adminStatus("Loading administrator accounts…");
+    var requestId = ++accountsRequestSeq;
+    if (!accountsLoaded) adminStatus("Loading administrator accounts…");
+    else if (force) adminStatus("Refreshing administrator accounts…");
     return request("/admin/accounts").then(function (data) {
+      if (requestId !== accountsRequestSeq || !currentUser || currentUser.role !== "owner") return;
       accounts = Array.isArray(data.accounts) ? data.accounts : [];
+      accountsLoaded = true;
       var active = accounts.filter(function (account) { return account.active; }).length;
       adminCount.textContent = active + " active · " + accounts.length + " total";
-      renderAdminRows();
+      if (activeRowId === null && !isSubmittingAction) renderAdminRows();
       adminStatus("");
     }).catch(function (error) {
-      accounts = [];
-      adminCount.textContent = "Unavailable";
-      adminTableBody.textContent = "";
-      var row = make("tr");
-      var cell = make("td");
-      cell.colSpan = 6;
-      var empty = make("div", "owner-admin-empty");
-      empty.appendChild(make("strong", "", "Administrator list unavailable"));
-      empty.appendChild(make("span", "", error.message || "Refresh to try again."));
-      var retry = make("button", "owner-ui-quiet", "Try again");
-      retry.type = "button";
-      retry.addEventListener("click", loadAccounts);
-      empty.appendChild(retry);
-      cell.appendChild(empty);
-      row.appendChild(cell);
-      adminTableBody.appendChild(row);
-      adminStatus(error.message || "Administrator accounts could not be loaded.", true);
-    }).finally(function () {
-      accountsBusy = false;
-    });
+      if (requestId !== accountsRequestSeq) return;
+      adminStatus("Administrator accounts could not be refreshed (HTTP " + (error.status || "network") + "): " + error.message, true);
+      if (!accountsLoaded) {
+        adminCount.textContent = "Unavailable";
+        adminTableBody.textContent = "";
+        var row = make("tr");
+        var cell = make("td");
+        cell.colSpan = 6;
+        var empty = make("div", "owner-admin-empty");
+        empty.appendChild(make("strong", "", "Administrator list unavailable"));
+        empty.appendChild(make("span", "", error.message || "Refresh to try again."));
+        var retry = make("button", "owner-ui-quiet", "Try again");
+        retry.type = "button";
+        retry.addEventListener("click", function (event) { event.preventDefault(); event.stopPropagation(); loadAccounts(true); });
+        empty.appendChild(retry);
+        cell.appendChild(empty);
+        row.appendChild(cell);
+        adminTableBody.appendChild(row);
+      }
+    }).finally(function () { if (requestId === accountsRequestSeq) accountsBusy = false; });
   }
 
-  adminRefreshButton.addEventListener("click", loadAccounts);
+  adminRefreshButton.type = "button";
+  adminRefreshButton.addEventListener("click", function (event) { event.preventDefault(); event.stopPropagation(); loadAccounts(true); });
   adminForm.addEventListener("submit", function (event) {
     event.preventDefault();
     if (!currentUser || currentUser.role !== "owner") return;
@@ -678,9 +709,9 @@
       adminForm.reset();
       adminForm.querySelector('select[name="role"]').value = "agent";
       adminCreateStatus.textContent = "Account created successfully.";
-      return loadAccounts();
+      return loadAccounts(true);
     }).catch(function (error) {
-      adminCreateStatus.textContent = error.message || "Could not create this account.";
+      adminCreateStatus.textContent = "Could not create this account (HTTP " + (error.status || "network") + "): " + (error.message || "Request failed.");
       adminCreateStatus.style.color = "#f0a2aa";
     }).finally(function () {
       adminCreateButton.disabled = false;
@@ -708,7 +739,7 @@
     if (page === "agent-messages") {
       loadThreads(selectedAgentId !== null);
     } else if (page === "manage-admins") {
-      loadAccounts();
+      if (!accountsLoaded) loadAccounts(false);
     }
   }
 
@@ -746,8 +777,8 @@
     request("/admin/me").then(function (data) {
       applyRole(data.user || null);
     }).catch(function (error) {
-      if (error.status === 401 || error.status === 403) applyRole(null);
-      else console.error("CM Mall dashboard account check failed:", error);
+      if (error.status === 401) applyRole(null);
+      else console.error("CM Mall dashboard account check failed (HTTP " + (error.status || "network") + "):", error.responseBody || error);
     }).finally(function () {
       authCheckBusy = false;
     });
@@ -777,9 +808,8 @@
     if (currentPage === "agent-messages") {
       loadThreads(false);
       if (selectedAgentId !== null) loadMessages(false);
-    } else if (currentPage === "manage-admins") {
-      loadAccounts();
     }
+    // Admin accounts refresh only on first tab entry, explicit Refresh, or a successful mutation.
   }, 5000);
 
   syncRoleFromServer();
