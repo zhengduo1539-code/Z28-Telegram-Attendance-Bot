@@ -334,6 +334,9 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   .support-quick-hint{margin:0;color:#8492a5;font-size:9px;line-height:1.5}
 
   .support-toast{position:fixed;right:22px;bottom:22px;z-index:1200;max-width:min(380px,calc(100vw - 32px));padding:13px 16px;border:1px solid #cbdcf7;border-radius:12px;background:#fff;color:#1e3d69;box-shadow:0 12px 35px rgba(20,42,73,.18);font-size:12px;line-height:1.5}
+  .support-toast.is-top-notice{top:18px;right:22px;bottom:auto;transform:translateY(-18px);opacity:0;transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .28s ease}
+  .support-toast.is-top-notice.is-visible{transform:translateY(0);opacity:1}
+  @media(max-width:480px){.support-toast.is-top-notice{top:12px;right:12px;left:12px;max-width:none}}
   .support-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:rgba(11,27,47,.55)}.support-modal-card{width:min(650px,100%);max-height:80vh;overflow:auto;padding:22px;border-radius:16px;background:#fff;color:#263c55;box-shadow:0 25px 80px rgba(0,0,0,.25)}.support-modal-card h2{margin:0 0 14px;font-size:17px}.support-activity-row{padding:10px 0;border-bottom:1px solid #edf1f6;font-size:11px}.support-activity-row small{display:block;margin-top:4px;color:#8492a5;font-size:9px}
   :root[data-theme="dark"] .support-profile,:root[data-theme="dark"] .support-quick-replies{background:#151f2e;border-color:#29384c}
   :root[data-theme="dark"] .support-quick-heading{color:#dce7f5}
@@ -615,7 +618,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   quickSave.addEventListener("click",saveQuickReply);
   quickInput.addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();saveQuickReply();}});
 
-  function showToast(message){toast.textContent=message;toast.classList.remove("hidden");window.clearTimeout(showToast.timer);showToast.timer=window.setTimeout(function(){toast.classList.add("hidden");},5500);}
+  function showToast(message,placement){toast.textContent=message;var fromTop=placement==="top";toast.classList.toggle("is-top-notice",fromTop);toast.classList.remove("is-visible","hidden");window.clearTimeout(showToast.timer);window.clearTimeout(showToast.hideTimer);if(fromTop)window.requestAnimationFrame(function(){toast.classList.add("is-visible");});showToast.timer=window.setTimeout(function(){if(fromTop){toast.classList.remove("is-visible");showToast.hideTimer=window.setTimeout(function(){toast.classList.add("hidden");},300);}else{toast.classList.add("hidden");}},5500);}
   function langName(code){return ({en:"English",es:"Español",fr:"Français",am:"Amharic",om:"Afaan Oromoo",ar:"العربية"})[code]||"English";}
   var adminList=[];
   api("/admin/admins").then(function(d){adminList=d.admins||[];renderAssignment();}).catch(function(){});
@@ -688,13 +691,13 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   }
   updateNotificationButton("Notification" in window?Notification.permission:"unsupported");
   notifyButton.addEventListener("click",function(){
-    if(!("Notification" in window)){showToast("Desktop notifications are not supported in this browser.");return;}
-    if(Notification.permission==="denied"){updateNotificationButton("denied");showToast("Notifications are blocked in your browser settings. Allow notifications for this site, then reload the dashboard.");return;}
+    if(!("Notification" in window)){showToast("Desktop notifications are not supported in this browser.","top");return;}
+    if(Notification.permission==="denied"){updateNotificationButton("denied");showToast("Notifications are blocked in your browser settings. Allow notifications for this site, then reload the dashboard.","top");return;}
     if(Notification.permission==="granted"){
       desktopAlertsEnabled=!desktopAlertsEnabled;
       saveDesktopAlertsPreference(desktopAlertsEnabled);
       updateNotificationButton("granted");
-      showToast(desktopAlertsEnabled?"Desktop alerts enabled.":"Desktop alerts paused.");
+      showToast(desktopAlertsEnabled?"Desktop alerts enabled.":"Desktop alerts paused.","top");
       return;
     }
     notifyButton.disabled=true;
@@ -702,8 +705,8 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       if(permission==="granted"){desktopAlertsEnabled=true;saveDesktopAlertsPreference(true);}
       else{desktopAlertsEnabled=false;saveDesktopAlertsPreference(false);}
       updateNotificationButton(permission);
-      showToast(permission==="granted"?"Desktop notifications enabled.":"Notification permission was not granted.");
-    }).catch(function(){updateNotificationButton(Notification.permission);showToast("Unable to update notification permission. Please check your browser settings.");});
+      showToast(permission==="granted"?"Desktop notifications enabled.":"Notification permission was not granted.","top");
+    }).catch(function(){updateNotificationButton(Notification.permission);showToast("Unable to update notification permission. Please check your browser settings.","top");});
   });
   window.addEventListener("focus",function(){if("Notification" in window)updateNotificationButton(Notification.permission);});
   if(typeof renderList==="function"){var baseRenderList=renderList;renderList=function(){baseRenderList();renderAssignment();};}
