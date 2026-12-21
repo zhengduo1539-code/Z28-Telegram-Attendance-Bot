@@ -1112,7 +1112,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     if(!items.length){var empty=document.createElement("div");empty.className="team-chat-empty";empty.textContent="No messages yet. Start the conversation.";teamMessagesNode.appendChild(empty);return;}
     items.forEach(function(m){
       var bubble=document.createElement("article");bubble.className="team-chat-bubble"+(m.isMine?" mine":"");
-      var sender=document.createElement("strong");sender.textContent=m.senderName+(m.senderRole==="owner"?" · Owner":" · Agent");
+      var sender=document.createElement("strong");sender.textContent=m.senderName+(m.senderRole==="owner"?" · Owner":m.senderRole==="agent"?" · Agent":" · Admin");
       var body=document.createElement("p");body.textContent=m.body;
       var meta=document.createElement("div");meta.className="team-chat-message-meta";
       var time=document.createElement("time");time.textContent=formatTime(m.createdAt);meta.appendChild(time);
@@ -1153,7 +1153,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     return api("/admin/team-chat/messages?agentId="+encodeURIComponent(teamSelectedAgentId)).then(function(d){
       var subtitle=document.getElementById("team-chat-subtitle");
       if(subtitle){
-        if(currentAdminUser.role==="owner"){
+        if(currentAdminUser.role!=="agent"){
           var index=teamThreads.findIndex(function(t){return Number(t.agentId)===Number(teamSelectedAgentId);});
           subtitle.textContent="Private conversation with Agent "+(index+1)+" · "+d.agent.displayName;
         }else subtitle.textContent="Private conversation with Owner";
@@ -1189,7 +1189,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       var subtitle=document.getElementById("team-chat-subtitle");
       if(subtitle)subtitle.textContent="Select an Agent to view messages.";
     }
-    teamChatOverlay.classList.toggle("agent-view",!isOwner);
+    teamChatOverlay.classList.toggle("agent-view",currentAdminUser.role==="agent");
     document.getElementById("team-chat-title").textContent=currentAdminUser.role!=="agent"?"Agent Messages":"Contact to Owner";
     var closeControl=document.getElementById("team-chat-close");
     if(closeControl){
@@ -1244,7 +1244,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     }
   },true);
   teamChatOverlay.addEventListener("keydown",function(e){
-    if((e.key==="ArrowDown"||e.key==="ArrowUp")&&currentAdminUser&&currentAdminUser.role==="owner"&&e.target.closest(".team-chat-threads")){
+    if((e.key==="ArrowDown"||e.key==="ArrowUp")&&currentAdminUser&&currentAdminUser.role!=="agent"&&e.target.closest(".team-chat-threads")){
       var buttons=Array.prototype.slice.call(teamThreadNode.querySelectorAll("button:not(:disabled)"));
       if(!buttons.length)return;
       e.preventDefault();
