@@ -526,8 +526,18 @@
 
   function ownerAgentEscapeHandler(event){
     if(event.key!=="Escape"||event.isComposing)return;
+    if(currentPage==="manage-admins"){
+      var visibleModal=adminPage.querySelector(".owner-admin-modal:not(.hidden)");
+      if(visibleModal){event.preventDefault();closeAdminModal(visibleModal);return;}
+      if(activeRowId!==null){
+        var inlineEditor=adminPage.querySelector(".owner-admin-inline");
+        var inlineButtons=inlineEditor?inlineEditor.querySelectorAll("button"):[];
+        for(var inlineIndex=0;inlineIndex<inlineButtons.length;inlineIndex++){
+          if(inlineButtons[inlineIndex].textContent.trim()==="Cancel"){event.preventDefault();inlineButtons[inlineIndex].click();return;}
+        }
+      }
+    }
     if(currentPage==="agent-messages"&&!composePanel.classList.contains("hidden")){event.preventDefault();composePanel.classList.add("hidden");agentNewButton.focus();return;}
-    if(currentPage==="manage-admins"){var visibleModal=adminPage.querySelector(".owner-admin-modal:not(.hidden)");if(visibleModal){event.preventDefault();closeAdminModal(visibleModal);return;}if(activeRowId!==null){var inlineEditor=adminPage.querySelector(".owner-admin-inline");var inlineButtons=inlineEditor?inlineEditor.querySelectorAll("button"):[];for(var inlineIndex=0;inlineIndex<inlineButtons.length;inlineIndex++){if(inlineButtons[inlineIndex].textContent.trim()==="Cancel"){event.preventDefault();inlineButtons[inlineIndex].click();return;}}}}
     if(currentPage==="agent-messages"&&selectedAgentId!==null){event.preventDefault();clearAgentSelection(true);}
   }
   window.addEventListener("keydown",ownerAgentEscapeHandler,true);
@@ -902,4 +912,57 @@
   }, 5000);
 
   syncRoleFromServer();
+  /* Final theme-token and scroll overrides for Owner-only pages. Tokens live in index.html. */
+  var cmOwnerThemeStyle=document.createElement("style");
+  cmOwnerThemeStyle.id="cm-owner-theme-scroll-overrides";
+  cmOwnerThemeStyle.textContent=[
+    "#dashboard.owner-dashboard{background:var(--bg-app)!important;color:var(--text-primary)!important;height:100dvh;min-height:100dvh;max-height:none;overflow:hidden}",
+    "#dashboard.owner-dashboard>#support-owner-shell{flex:1 1 auto;min-width:0;min-height:0;height:auto!important;overflow:hidden}",
+    "#dashboard.owner-dashboard #support-owner-nav{border-color:var(--border-subtle)!important;background:var(--bg-panel)!important;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .support-owner-nav-heading{color:var(--text-muted)!important}",
+    "#dashboard.owner-dashboard .support-owner-nav-item{border-color:transparent!important;background:transparent!important;color:var(--text-muted)!important}",
+    "#dashboard.owner-dashboard .support-owner-nav-item:hover,#dashboard.owner-dashboard .support-owner-nav-item.active{border-color:var(--accent)!important;background:var(--accent-soft)!important;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard #support-owner-page-deck{display:flex!important;flex-direction:column;min-width:0;min-height:0;height:100%;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable}",
+    "#dashboard.owner-dashboard .support-owner-page{display:flex;flex:1 0 auto;flex-direction:column;min-width:0;min-height:0;overflow:visible!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page{min-height:100%;overflow:visible!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .workspace{flex:1 1 auto;min-width:0;min-height:320px;height:auto!important;overflow:hidden}",
+    "#dashboard.owner-dashboard #support-owner-agent-page,#dashboard.owner-dashboard #support-owner-admin-page{min-height:0;height:auto!important;overflow:visible!important}",
+    "#dashboard.owner-dashboard #support-owner-admin-page .support-admin-page-grid{display:flex;flex:1 1 auto;flex-direction:column;gap:16px;min-width:0;min-height:0;height:auto!important;max-height:none;overflow:visible!important;padding:0 4px calc(28px + env(safe-area-inset-bottom))}",
+    "#dashboard.owner-dashboard #support-owner-admin-page .owner-admin-accounts-card{flex:0 0 auto;min-width:0}",
+    "#dashboard.owner-dashboard #support-owner-admin-page .owner-admin-table-wrap{width:100%;max-width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain}",
+    "#dashboard.owner-dashboard #support-owner-admin-page .owner-admin-table{min-width:760px}",
+    "#dashboard.owner-dashboard .owner-agent-view,#dashboard.owner-dashboard .owner-admin-view{min-width:0;min-height:0;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-agent-toolbar,#dashboard.owner-dashboard .owner-admin-heading,#dashboard.owner-dashboard .owner-admin-toolbar{border-color:var(--border-subtle)!important}",
+    "#dashboard.owner-dashboard .owner-agent-heading h2,#dashboard.owner-dashboard .owner-admin-heading h2,#dashboard.owner-dashboard .owner-admin-card h3{color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-agent-heading p,#dashboard.owner-dashboard .owner-admin-heading p,#dashboard.owner-dashboard .owner-admin-card-description,#dashboard.owner-dashboard .owner-admin-hint{color:var(--text-muted)!important}",
+    "#dashboard.owner-dashboard .owner-ui-primary{border-color:var(--accent)!important;background:var(--accent)!important;color:#fff!important}",
+    "#dashboard.owner-dashboard .owner-ui-primary:hover:not(:disabled){border-color:var(--accent-hover)!important;background:var(--accent-hover)!important;color:#fff!important}",
+    "#dashboard.owner-dashboard .owner-ui-quiet{border-color:var(--border-control)!important;background:var(--bg-elevated)!important;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-ui-quiet:hover:not(:disabled){border-color:var(--accent)!important;background:var(--accent-soft)!important;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-ui-danger{border-color:var(--accent)!important;background:var(--accent-soft)!important;color:var(--accent-hover)!important}",
+    "#dashboard.owner-dashboard .owner-ui-danger:hover:not(:disabled){background:var(--accent)!important;color:#fff!important}",
+    "#dashboard.owner-dashboard .owner-agent-search,#dashboard.owner-dashboard .owner-compose-panel select,#dashboard.owner-dashboard .owner-admin-form input,#dashboard.owner-dashboard .owner-admin-form select,#dashboard.owner-dashboard .owner-admin-inline input,#dashboard.owner-dashboard .owner-admin-inline select,#dashboard.owner-dashboard .owner-admin-search{border-color:var(--border-control)!important;background:var(--bg-input)!important;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-agent-search:focus,#dashboard.owner-dashboard .owner-compose-panel select:focus,#dashboard.owner-dashboard .owner-admin-form input:focus,#dashboard.owner-dashboard .owner-admin-form select:focus,#dashboard.owner-dashboard .owner-admin-inline input:focus,#dashboard.owner-dashboard .owner-admin-inline select:focus,#dashboard.owner-dashboard .owner-admin-search:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-ring)!important;outline:0}",
+    "#dashboard.owner-dashboard .owner-agent-layout,#dashboard.owner-dashboard .owner-admin-card,#dashboard.owner-dashboard .owner-admin-table-wrap{border-color:var(--border-subtle)!important;background:var(--bg-panel)!important}",
+    "#dashboard.owner-dashboard .owner-agent-list-pane,#dashboard.owner-dashboard .owner-agent-conversation,#dashboard.owner-dashboard .owner-agent-messages{background:var(--bg-panel)!important}",
+    "#dashboard.owner-dashboard .owner-agent-chat-header,#dashboard.owner-dashboard .owner-agent-compose{border-color:var(--border-subtle)!important;background:var(--bg-panel)!important}",
+    "#dashboard.owner-dashboard .owner-agent-thread.active,#dashboard.owner-dashboard .owner-admin-role:not(.agent),#dashboard.owner-dashboard .owner-admin-status-badge:not(.active):not(.disabled){border-color:var(--accent)!important;background:var(--accent-soft)!important;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-agent-thread:hover{background:var(--bg-hover)!important}",
+    "#dashboard.owner-dashboard .owner-agent-unread{background:var(--accent)!important;color:#fff!important}",
+    "#dashboard.owner-dashboard .owner-admin-table th{border-color:var(--border-subtle)!important;background:var(--bg-elevated)!important;color:var(--text-muted)!important}",
+    "#dashboard.owner-dashboard .owner-admin-table td{border-color:var(--border-control)!important;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-admin-name,#dashboard.owner-dashboard .owner-admin-empty strong{color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-admin-sub,#dashboard.owner-dashboard .owner-admin-count,#dashboard.owner-dashboard .owner-admin-empty{color:var(--text-muted)!important}",
+    "#dashboard.owner-dashboard .support-owner-nav-item:focus-visible,#dashboard.owner-dashboard button:focus-visible,#dashboard.owner-dashboard input:focus-visible,#dashboard.owner-dashboard textarea:focus-visible,#dashboard.owner-dashboard select:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px;box-shadow:0 0 0 3px var(--accent-ring)!important}",
+    "#dashboard.owner-dashboard .stat.is-selected,#dashboard.owner-dashboard .stat[aria-pressed=true]{border-color:var(--accent)!important;background:var(--accent-soft)!important}",
+    "#dashboard.owner-dashboard .stats .stat-icon{border-color:var(--border-subtle)!important;background:var(--accent-soft)!important;color:var(--accent-hover)!important}",
+    "#dashboard.owner-dashboard .owner-admin-modal-panel{border-color:var(--border-subtle)!important;background:var(--bg-panel)!important;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-admin-modal-close{border-color:var(--border-control)!important;background:var(--bg-elevated)!important;color:var(--text-muted)!important}",
+    "#dashboard.owner-dashboard .owner-admin-modal-close:hover{border-color:var(--accent)!important;background:var(--accent-soft)!important;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-agent-back{border-color:var(--border-control)!important;background:var(--bg-elevated)!important;color:var(--text-primary)!important}",
+    "#dashboard.owner-dashboard .owner-agent-back:hover{border-color:var(--accent)!important;background:var(--accent-soft)!important}",
+    "#dashboard.owner-dashboard .owner-admin-table-wrap,#dashboard.owner-dashboard .owner-agent-thread-list,#dashboard.owner-dashboard .owner-agent-messages{scrollbar-color:var(--scroll-thumb) transparent}",
+    "@media(max-width:767px){#dashboard.owner-dashboard{height:100dvh;min-height:100dvh;max-height:100dvh;overflow:hidden}#dashboard.owner-dashboard>#support-owner-shell{height:auto!important;min-height:0;overflow:hidden}#dashboard.owner-dashboard #support-owner-page-deck{height:100%;min-height:0;overflow-x:hidden!important;overflow-y:auto!important}#dashboard.owner-dashboard #support-owner-admin-page{height:auto!important;min-height:100%;overflow:visible!important}#dashboard.owner-dashboard #support-owner-admin-page .support-admin-page-grid{height:auto!important;min-height:0;overflow:visible!important;padding-bottom:calc(40px + env(safe-area-inset-bottom))}#dashboard.owner-dashboard #support-owner-admin-page .owner-admin-table-wrap{max-width:100%;overflow-x:auto;overflow-y:visible}.owner-agent-view{height:100%;min-height:0;overflow:hidden}.owner-agent-layout{flex:1 1 auto;min-height:0;overflow:hidden}.owner-agent-thread-list,.owner-agent-messages{min-height:0;overflow-y:auto;overflow-x:hidden}.owner-agent-compose{position:sticky;bottom:0;z-index:3;flex:0 0 auto;padding-bottom:calc(10px + env(safe-area-inset-bottom))}}",
+  ].join("\n");
+  document.head.appendChild(cmOwnerThemeStyle);
 })();
