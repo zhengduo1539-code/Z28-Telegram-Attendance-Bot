@@ -939,7 +939,8 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   // real in-dashboard pages rather than modal overlays.
   var ownerNav=document.createElement("nav");
   ownerNav.id="support-owner-nav";
-  ownerNav.className="support-owner-nav hidden";
+  ownerNav.className="support-owner-nav";
+  ownerNav.style.display="none";
   ownerNav.setAttribute("aria-label","Owner dashboard pages");
   ownerNav.innerHTML='<button type="button" class="support-owner-nav-item active" data-owner-page="inbox" aria-current="page">Customer Inbox</button><button type="button" class="support-owner-nav-item" data-owner-page="agent-messages">Agent Messages<span class="support-owner-nav-badge" id="support-owner-agent-unread" hidden></span></button><button type="button" class="support-owner-nav-item" data-owner-page="manage-admins">Manage admins</button>';
 
@@ -1019,7 +1020,9 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   });
   function syncOwnerNavigation(){
     var isOwner=!!currentAdminUser&&currentAdminUser.role==="owner";
-    ownerNav.classList.toggle("hidden",!isOwner);
+    ownerNav.classList.remove("hidden");
+    ownerNav.style.display=isOwner?"flex":"none";
+    ownerShell.style.display=isOwner?"grid":"none";
     dashboard.classList.toggle("owner-dashboard",isOwner);
     if(isOwner)navigateOwnerPage(ownerPageFromHash(),false);
     else{
@@ -1031,6 +1034,11 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     }
   }
   document.addEventListener("support-admin-authenticated",syncOwnerNavigation);
+  var baseUpdateAdminIdentity=updateAdminIdentity;
+  updateAdminIdentity=function(){
+    baseUpdateAdminIdentity();
+    syncOwnerNavigation();
+  };
   document.addEventListener("support-admin-authenticated",function(){
     if(currentAdminUser&&currentAdminUser.role==="owner")navigateOwnerPage(ownerPageFromHash(),false);
   });
