@@ -527,9 +527,36 @@ supportChatRouter.get("/admin/conversations/:id/messages", async (req, res) => {
     return;
   }
   const items = await messages.find({ conversationId: id }).sort({ createdAt: 1 }).limit(300).toArray();
-  await conversations.updateOne({ _id: id }, { $set: { unreadForAdmin: 0 } });
+  if (req.query.markRead === "1") {
+    await conversations.updateOne({ _id: id }, { $set: { unreadForAdmin: 0 } });
+  }
   res.setHeader("Cache-Control", "no-store");
   res.json({ conversation: serializeConversation(conversation), messages: items.map(serializeMessage) });
+});
+
+supportChatRouter.patch("/admin/conversations/:id/read-state", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const id = validId(req.params.id);
+  const isRead = req.body?.isRead;
+  if (!id || typeof isRead !== "boolean") {
+    res.status(400).json({ error: "Invalid conversation read state." });
+    return;
+  }
+  const { conversations, messages } = await getCollections();
+  const conversation = await conversations.findOne({ _id: id });
+  if (!conversation || isConversationExpired(conversation)) {
+    if (conversation) {
+      await messages.deleteMany({ conversationId: id });
+      await conversations.deleteOne({ _id: id });
+    }
+    res.status(404).json({ error: "Conversation not found or expired." });
+    return;
+  }
+  const unreadForAdmin = isRead ? 0 : 1;
+  await conversations.updateOne({ _id: id }, { $set: { unreadForAdmin } });
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, isRead, unreadForAdmin });
 });
 
 supportChatRouter.post("/admin/conversations/:id/messages", async (req, res) => {
