@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { MongoClient, ObjectId, type Collection, type Db } from "mongodb";
+import { MongoClient, ObjectId, type Collection, type Db, type Filter } from "mongodb";
 import { Router, type Request, type Response } from "express";
 import { getAdminApiContext } from "./admin-runtime";
 type SupportStatus = "open" | "closed";
@@ -471,8 +471,8 @@ function safeHashMatches(expectedHex: string, suppliedToken: string): boolean {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-function validId(value: string): ObjectId | undefined {
-  return ObjectId.isValid(value) ? new ObjectId(value) : undefined;
+function validId(value: unknown): ObjectId | undefined {
+  return typeof value === "string" && ObjectId.isValid(value) ? new ObjectId(value) : undefined;
 }
 
 async function ensureLegacyConversationCustomerId(
@@ -1315,7 +1315,7 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
   const limit = Number.isInteger(limitValue) && limitValue > 0 ? Math.min(limitValue, 100) : 50;
   const { conversations, customers, presence } = await getCollections();
   const now = new Date();
-  const filter = {
+  const filter: Filter<SupportConversation> = {
     ...(status ? { status } : {}),
     ...conversationScope(auth.user),
     $or: [
@@ -1354,8 +1354,9 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
         expiresAt: { $gt: now },
       }),
     ]);
-    const onlineCount = onlineIds.length
-      ? await conversations.countDocuments({ ...filter, _id: { $in: onlineIds } })
+    const validOnlineIds = onlineIds.filter((id): id is ObjectId => id instanceof ObjectId);
+    const onlineCount = validOnlineIds.length
+      ? await conversations.countDocuments({ ...filter, _id: { $in: validOnlineIds } })
       : 0;
     stats = {
       all: allCount,
@@ -1686,7 +1687,7 @@ supportChatRouter.patch("/admin/conversations/:id/assignment", async (req, res) 
   }
   const { adminAccounts, conversations, activities, customers } = await getCollections();
   if (assignedAdminId !== null) {
-    const targetFilter = auth.user.role === "owner"
+    const targetFilter: Filter<SupportAdminAccount> = auth.user.role === "owner"
       ? { adminId: assignedAdminId, active: true }
       : { adminId: assignedAdminId, role: "admin", staffType: "agent", active: true };
     if (!(await adminAccounts.findOne(targetFilter))) { res.status(400).json({ error: "Choose an active Agent account." }); return; }
@@ -1767,7 +1768,7 @@ supportChatRouter.get("/admin/follow-ups", async (req, res) => {
   if (!auth) return;
   const { conversations } = await getCollections();
   const now = new Date();
-  const filter = {
+  const filter: Filter<SupportConversation> = {
     followUpAt: { $type: "date" },
     $or: [
       { expiresAt: { $gt: now } },
