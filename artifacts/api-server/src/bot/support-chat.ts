@@ -1119,7 +1119,7 @@ supportChatRouter.patch("/admin/conversations/:id/metadata", async (req, res) =>
     res.status(404).json({ error: "Conversation not found or expired." });
     return;
   }
-  const set: Record<string, unknown> = { updatedAt: new Date() };
+  const set: Partial<SupportConversation> = { updatedAt: new Date() };
   if (hasPriority) set.priority = priority;
   if (hasLabels) set.labels = cleanSupportLabels(req.body.labels);
   await conversations.updateOne({ _id: id }, { $set: set });
@@ -1217,7 +1217,7 @@ supportChatRouter.get("/admin/analytics", async (req, res) => {
       { $group: { _id: null, unread: { $sum: { $ifNull: ["$unreadForAdmin", 0] } } } },
     ]).toArray(),
     conversations.countDocuments({ ...retainedFilter, priority: "high" }),
-    conversations.countDocuments({ ...retainedFilter, $or: [{ assignedAdminId: { $exists: false } }, { assignedAdminId: null }] }),
+    conversations.countDocuments({ $and: [retainedFilter, { $or: [{ assignedAdminId: { $exists: false } }, { assignedAdminId: null }] }] }),
     conversations.countDocuments({ ...retainedFilter, followUpAt: { $lte: now } }),
     conversations.countDocuments({ ...retainedFilter, followUpAt: { $gt: now } }),
     conversations.aggregate<{ _id: string; count: number }>([
