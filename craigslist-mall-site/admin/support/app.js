@@ -696,13 +696,15 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   document.getElementById("extra-activity-close").addEventListener("click",function(){modal.classList.add("hidden");});modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.add("hidden");});
   function loadAdminAccounts(){
     var target=document.getElementById("support-admin-account-list");
+    var listStatus=document.getElementById("support-admin-accounts-status");
     target.textContent="Loading accounts…";
+    listStatus.textContent="";
     return api("/admin/accounts").then(function(d){
       target.textContent="";
       var accounts=d.accounts||[];
       document.getElementById("support-admin-count").textContent=accounts.length+" account"+(accounts.length===1?"":"s");
       if(!accounts.length){
-        var empty=document.createElement("div");empty.className="support-admin-empty";empty.textContent="No additional administrator accounts have been created.";target.appendChild(empty);return;
+        var empty=document.createElement("div");empty.className="support-admin-empty";empty.textContent="No administrator accounts have been created yet.";target.appendChild(empty);return;
       }
       accounts.forEach(function(account){
         var row=document.createElement("div");row.className="support-admin-account-row";
@@ -717,7 +719,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
           toggle.disabled=true;
           api("/admin/accounts/"+account.id,{method:"PATCH",body:JSON.stringify({active:!account.active})})
             .then(function(){return Promise.all([loadAdminAccounts(),loadAdminList()]);})
-            .catch(function(err){document.getElementById("support-admin-create-status").textContent=err.message;})
+            .catch(function(err){listStatus.textContent=err.message;})
             .finally(function(){toggle.disabled=false;});
         });
         actions.appendChild(toggle);
@@ -728,21 +730,35 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
           if(newPassword.value.length<6){newPassword.setCustomValidity("Use at least 6 characters.");newPassword.reportValidity();return;}
           newPassword.setCustomValidity("");resetButton.disabled=true;
           api("/admin/accounts/"+account.id,{method:"PATCH",body:JSON.stringify({password:newPassword.value})})
-            .then(function(){newPassword.value="";document.getElementById("support-admin-create-status").textContent="Password reset for @"+account.username+".";})
-            .catch(function(err){document.getElementById("support-admin-create-status").textContent=err.message;})
+            .then(function(){newPassword.value="";listStatus.textContent="Password reset for @"+account.username+".";})
+            .catch(function(err){listStatus.textContent=err.message;})
             .finally(function(){resetButton.disabled=false;});
         });
         reset.append(newPassword,resetButton);row.append(primary,actions,reset);target.appendChild(row);
       });
-    }).catch(function(err){target.textContent=err.message;});
+    }).catch(function(err){target.textContent=err.message;listStatus.textContent="Could not load administrator accounts.";});
+  }
+  function openAdminAccounts(){
+    adminModal.classList.add("hidden");
+    adminAccountsModal.classList.remove("hidden");
+    loadAdminAccounts();
   }
   adminManageButton.addEventListener("click",function(){
+    adminAccountsModal.classList.add("hidden");
     adminModal.classList.remove("hidden");
     document.getElementById("support-admin-create-status").textContent="";
-    loadAdminAccounts();
   });
+  document.getElementById("support-admin-view-accounts").addEventListener("click",openAdminAccounts);
   document.getElementById("support-admin-close").addEventListener("click",function(){adminModal.classList.add("hidden");});
   adminModal.addEventListener("click",function(e){if(e.target===adminModal)adminModal.classList.add("hidden");});
+  document.getElementById("support-admin-accounts-close").addEventListener("click",function(){adminAccountsModal.classList.add("hidden");});
+  document.getElementById("support-admin-accounts-refresh").addEventListener("click",loadAdminAccounts);
+  document.getElementById("support-admin-create-another").addEventListener("click",function(){
+    adminAccountsModal.classList.add("hidden");
+    adminModal.classList.remove("hidden");
+    document.getElementById("support-admin-create-status").textContent="";
+  });
+  adminAccountsModal.addEventListener("click",function(e){if(e.target===adminAccountsModal)adminAccountsModal.classList.add("hidden");});
   document.getElementById("support-admin-create-form").addEventListener("submit",function(e){
     e.preventDefault();
     var form=e.currentTarget,data=new FormData(form);
@@ -752,11 +768,13 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     api("/admin/accounts",{method:"POST",body:JSON.stringify({
       username:data.get("username"),displayName:data.get("displayName"),password:data.get("password")
     })}).then(function(){
-      form.reset();status.textContent="Administrator account created.";
-      return Promise.all([
-        loadAdminAccounts(),
-        api("/admin/admins").then(function(d){adminList=d.admins||[];renderAssignment();})
-      ]);
+      form.reset();status.textContent="Administrator account created successfully.";
+      return api("/admin/admins").then(function(d){
+        adminList=d.admins||[];renderAssignment();
+        adminModal.classList.add("hidden");
+        adminAccountsModal.classList.remove("hidden");
+        return loadAdminAccounts();
+      });
     }).catch(function(err){status.textContent=err.message;})
       .finally(function(){button.disabled=false;});
   });
