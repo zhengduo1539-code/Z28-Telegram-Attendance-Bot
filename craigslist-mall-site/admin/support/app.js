@@ -1859,6 +1859,7 @@ inboxLayoutPolish.textContent=`
   }
   /* CM Mall inbox: clean two-column workspace and slide-over details drawer */
   #dashboard .workspace{position:relative!important;display:grid!important;grid-template-columns:280px minmax(360px,1fr)!important;gap:0!important;min-width:0;overflow:hidden}
+  #dashboard:not(.conversation-open) .workspace{grid-template-columns:280px minmax(360px,1fr)!important}
   #dashboard .inbox{width:280px!important;min-width:280px!important;max-width:280px!important}
   #dashboard .chat{grid-column:2;min-width:360px;width:100%;max-width:none}
   #dashboard .chat-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:nowrap!important;min-width:0}
@@ -1920,6 +1921,8 @@ inboxLayoutPolish.textContent=`
   @media(min-width:801px){#dashboard .workspace{grid-template-columns:280px minmax(360px,1fr)!important}#dashboard .support-tools-sidebar:not(.hidden){position:absolute!important;top:0!important;right:0!important;height:100%!important}}
   @media(max-width:800px){
     #dashboard .workspace{position:relative!important;display:block!important;grid-template-columns:minmax(0,1fr)!important}
+    #dashboard .mobile-back{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;overflow:hidden;font-size:0}
+    #dashboard .mobile-back:before{content:"←";font-size:19px;line-height:1}
     #dashboard .chat{grid-column:auto;min-width:0!important;width:100%;max-width:100%}
     #dashboard .chat-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;flex-wrap:nowrap!important}
     #dashboard .chat-identity{flex:1 1 auto!important;min-width:0!important;gap:7px!important}
