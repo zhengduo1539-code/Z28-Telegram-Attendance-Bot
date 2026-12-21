@@ -34,6 +34,10 @@ type SupportConversation = {
   unreadForCustomer: number;
   assignedAdminId?: number | null;
   assignedAdminName?: string | null;
+  priority?: "low" | "medium" | "high";
+  labels?: string[];
+  followUpAt?: Date;
+  followUpNote?: string;
 };
 type SupportCustomer = {
   _id: ObjectId;
@@ -192,6 +196,10 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
           unreadForCustomer: { bsonType: ["int", "long", "double"], minimum: 0 },
           assignedAdminId: { bsonType: ["int", "long", "double", "null"] },
           assignedAdminName: { bsonType: ["string", "null"], maxLength: 100 },
+          priority: { enum: ["low", "medium", "high"] },
+          labels: { bsonType: "array", maxItems: 8, items: { bsonType: "string", maxLength: 30 } },
+          followUpAt: { bsonType: "date" },
+          followUpNote: { bsonType: "string", maxLength: 200 },
         },
       },
     },
@@ -334,6 +342,8 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         customers.createIndex({ customerKeyHash: 1 }, { name: "cm_support_customer_key_unique", unique: true }),
         conversations.createIndex({ customerId: 1, updatedAt: -1 }, { name: "cm_support_customer_conversations" }),
         conversations.createIndex({ status: 1, updatedAt: -1 }, { name: "cm_support_status_updated" }),
+        conversations.createIndex({ priority: 1, updatedAt: -1 }, { name: "cm_support_priority_updated" }),
+        conversations.createIndex({ followUpAt: 1 }, { name: "cm_support_follow_up_at" }),
         conversations.createIndex({ expiresAt: 1 }, { name: "cm_support_conversation_expiry", expireAfterSeconds: 0 }),
         conversations.createIndex({ draftExpiresAt: 1 }, { name: "cm_support_draft_expiry", expireAfterSeconds: 0 }),
         messages.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_conversation_created" }),
@@ -466,6 +476,11 @@ function serializeConversation(conversation: SupportConversation) {
     unreadForCustomer: conversation.unreadForCustomer,
     assignedAdminId: conversation.assignedAdminId ?? null,
     assignedAdminName: conversation.assignedAdminName || null,
+    priority: conversation.priority || "medium",
+    labels: Array.isArray(conversation.labels) ? conversation.labels : [],
+    followUpAt: conversation.followUpAt ? conversation.followUpAt.toISOString() : null,
+    followUpNote: conversation.followUpNote || null,
+    expiresAt: (conversation.expiresAt || conversation.draftExpiresAt)?.toISOString() || null,
   };
 }
 
@@ -1070,6 +1085,220 @@ supportChatRouter.patch("/admin/conversations/:id/assignment", async (req, res) 
   res.json({ ok: true, assignedAdminId, assignedAdminName: adminName });
 });
 
+
+function cleanSupportLabels(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const labels: string[] = [];
+  const seen = new Set<string>();
+  for (const entry of value) {
+    if (typeof entry !== "string") continue;
+    const label = entry.trim().replace(/\\s+/g, " ").slice(0, 30);
+    const key = label.toLocaleLowerCase();
+    if (!label || seen.has(key)) continue;
+    seen.add(key);
+    labels.push(label);
+    if (labels.length >= 8) break;
+  }
+  return labels;
+}
+
+supportChatRouter.patch("/admin/conversations/:id/metadata", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const id = validId(req.params.id);
+  const hasPriority = Object.prototype.hasOwnProperty.call(req.body || {}, "priority");
+  const hasLabels = Object.prototype.hasOwnProperty.call(req.body || {}, "labels");
+  const priority = req.body?.priority;
+  if (!id || (!hasPriority && !hasLabels) || (hasPriority && !["low", "medium", "high"].includes(priority)) || (hasLabels && !Array.isArray(req.body?.labels))) {
+    res.status(400).json({ error: "Choose a valid priority and label list." });
+    return;
+  }
+  const { conversations, activities } = await getCollections();
+  const conversation = await conversations.findOne({ _id: id });
+  if (!conversation || isConversationExpired(conversation)) {
+    res.status(404).json({ error: "Conversation not found or expired." });
+    return;
+  }
+  const set: Record<string, unknown> = { updatedAt: new Date() };
+  if (hasPriority) set.priority = priority;
+  if (hasLabels) set.labels = cleanSupportLabels(req.body.labels);
+  await conversations.updateOne({ _id: id }, { $set: set });
+  const nextPriority = hasPriority ? priority : (conversation.priority || "medium");
+  const nextLabels = hasLabels ? cleanSupportLabels(req.body.labels) : (conversation.labels || []);
+  const details = [
+    hasPriority ? "Priority: " + nextPriority : "",
+    hasLabels ? "Labels: " + (nextLabels.length ? nextLabels.join(", ") : "None") : "",
+  ].filter(Boolean).join(" · ");
+  await recordSupportActivity(activities, auth.user, "Updated conversation details", id, conversation.customerName, details);
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, priority: nextPriority, labels: nextLabels });
+});
+
+supportChatRouter.get("/admin/follow-ups", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const { conversations } = await getCollections();
+  const now = new Date();
+  const filter = {
+    followUpAt: { $type: "date" },
+    $or: [
+      { expiresAt: { $gt: now } },
+      { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
+    ],
+  };
+  const rows = await conversations.find(filter).sort({ followUpAt: 1 }).limit(200).toArray();
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    followUps: rows.map((item) => ({
+      id: item._id.toHexString(),
+      customerName: item.customerName,
+      customerUsername: item.customerUsername || null,
+      status: item.status,
+      followUpAt: item.followUpAt!.toISOString(),
+      followUpNote: item.followUpNote || null,
+      expiresAt: (item.expiresAt || item.draftExpiresAt)?.toISOString() || null,
+    })),
+  });
+});
+
+supportChatRouter.patch("/admin/conversations/:id/follow-up", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const id = validId(req.params.id);
+  const rawAt = req.body?.followUpAt;
+  const hasNote = Object.prototype.hasOwnProperty.call(req.body || {}, "note");
+  if (!id || !(rawAt === null || typeof rawAt === "string") || (hasNote && typeof req.body?.note !== "string")) {
+    res.status(400).json({ error: "Provide a valid follow-up date and note." });
+    return;
+  }
+  const { conversations, activities } = await getCollections();
+  const conversation = await conversations.findOne({ _id: id });
+  if (!conversation || isConversationExpired(conversation)) {
+    res.status(404).json({ error: "Conversation not found or expired." });
+    return;
+  }
+  if (rawAt === null) {
+    await conversations.updateOne({ _id: id }, { $unset: { followUpAt: "", followUpNote: "" }, $set: { updatedAt: new Date() } });
+    await recordSupportActivity(activities, auth.user, "Completed follow-up reminder", id, conversation.customerName);
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ ok: true, followUpAt: null });
+    return;
+  }
+  const followUpAt = new Date(rawAt);
+  const expiry = conversation.expiresAt || conversation.draftExpiresAt;
+  if (!Number.isFinite(followUpAt.getTime()) || followUpAt.getTime() <= Date.now() || !expiry || followUpAt.getTime() >= expiry.getTime()) {
+    res.status(400).json({ error: "Set a future reminder before this conversation's 24-hour expiry." });
+    return;
+  }
+  const followUpNote = cleanText(req.body?.note, 200);
+  await conversations.updateOne({ _id: id }, { $set: { followUpAt, followUpNote, updatedAt: new Date() } });
+  await recordSupportActivity(activities, auth.user, "Scheduled follow-up reminder", id, conversation.customerName, followUpAt.toISOString());
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, followUpAt: followUpAt.toISOString(), followUpNote });
+});
+
+supportChatRouter.get("/admin/analytics", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const { conversations, messages } = await getCollections();
+  const now = new Date();
+  const retainedFilter = {
+    $or: [
+      { expiresAt: { $gt: now } },
+      { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
+    ],
+  };
+  const [total, open, closed, unreadRows, highPriority, unassigned, dueFollowUps, upcomingFollowUps, priorityRows, activeIds] = await Promise.all([
+    conversations.countDocuments(retainedFilter),
+    conversations.countDocuments({ ...retainedFilter, status: "open" }),
+    conversations.countDocuments({ ...retainedFilter, status: "closed" }),
+    conversations.aggregate<{ _id: null; unread: number }>([
+      { $match: retainedFilter },
+      { $group: { _id: null, unread: { $sum: { $ifNull: ["$unreadForAdmin", 0] } } } },
+    ]).toArray(),
+    conversations.countDocuments({ ...retainedFilter, priority: "high" }),
+    conversations.countDocuments({ ...retainedFilter, $or: [{ assignedAdminId: { $exists: false } }, { assignedAdminId: null }] }),
+    conversations.countDocuments({ ...retainedFilter, followUpAt: { $lte: now } }),
+    conversations.countDocuments({ ...retainedFilter, followUpAt: { $gt: now } }),
+    conversations.aggregate<{ _id: string; count: number }>([
+      { $match: retainedFilter },
+      { $group: { _id: { $ifNull: ["$priority", "medium"] }, count: { $sum: 1 } } },
+    ]).toArray(),
+    conversations.distinct("_id", retainedFilter),
+  ]);
+  let averageFirstReplyMinutes: number | null = null;
+  let firstReplyCount = 0;
+  if (activeIds.length) {
+    const replyRows = await messages.aggregate<{ averageMs: number; count: number }>([
+      { $match: { conversationId: { $in: activeIds } } },
+      { $sort: { createdAt: 1 } },
+      { $group: { _id: { conversationId: "$conversationId", senderType: "$senderType" }, firstAt: { $first: "$createdAt" } } },
+      { $group: {
+        _id: "$_id.conversationId",
+        firstCustomer: { $max: { $cond: [{ $eq: ["$_id.senderType", "customer"] }, "$firstAt", null] } },
+        firstAdmin: { $max: { $cond: [{ $eq: ["$_id.senderType", "admin"] }, "$firstAt", null] } },
+      } },
+      { $match: { $expr: { $and: [
+        { $ne: ["$firstCustomer", null] },
+        { $ne: ["$firstAdmin", null] },
+        { $gte: ["$firstAdmin", "$firstCustomer"] },
+      ] } } },
+      { $group: { _id: null, averageMs: { $avg: { $subtract: ["$firstAdmin", "$firstCustomer"] } }, count: { $sum: 1 } } },
+    ]).toArray();
+    if (replyRows[0]) {
+      averageFirstReplyMinutes = Math.round(replyRows[0].averageMs / 60000 * 10) / 10;
+      firstReplyCount = replyRows[0].count;
+    }
+  }
+  const byPriority = { low: 0, medium: 0, high: 0 };
+  for (const row of priorityRows) {
+    if (row._id === "low" || row._id === "medium" || row._id === "high") byPriority[row._id] = row.count;
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    window: "Current retained conversations (up to 24 hours)",
+    total, open, closed, unread: unreadRows[0]?.unread || 0,
+    highPriority, unassigned, dueFollowUps, upcomingFollowUps,
+    averageFirstReplyMinutes, firstReplyCount, byPriority,
+    generatedAt: now.toISOString(),
+  });
+});
+
+supportChatRouter.get("/admin/assignments", async (req, res) => {
+  const auth = requireSupportAdmin(req, res);
+  if (!auth) return;
+  const { conversations } = await getCollections();
+  const now = new Date();
+  const retainedFilter = {
+    $or: [
+      { expiresAt: { $gt: now } },
+      { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
+    ],
+  };
+  const rows = await conversations.find(retainedFilter).sort({ updatedAt: -1 }).limit(100).toArray();
+  const ids = Array.from(new Set([auth.context.config.botOwnerId, ...auth.context.config.adminIds].filter((value): value is number => typeof value === "number" && value > 0)));
+  const counts = new Map<number, number>();
+  for (const row of rows) {
+    if (typeof row.assignedAdminId === "number") counts.set(row.assignedAdminId, (counts.get(row.assignedAdminId) || 0) + 1);
+  }
+  const admins = ids.map((id) => ({
+    id,
+    name: id === auth.user.id ? (auth.user.username ? "@" + auth.user.username : auth.user.first_name || "You") : "Admin " + id,
+    assignedCount: counts.get(id) || 0,
+  }));
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    admins,
+    unassignedCount: rows.filter((row) => !row.assignedAdminId).length,
+    conversations: rows.map((row) => ({
+      id: row._id.toHexString(), customerName: row.customerName,
+      customerUsername: row.customerUsername || null, status: row.status,
+      assignedAdminId: row.assignedAdminId ?? null, assignedAdminName: row.assignedAdminName || null,
+      priority: row.priority || "medium", lastMessageAt: row.lastMessageAt.toISOString(),
+    })),
+  });
+});
+
 supportChatRouter.delete("/admin/conversations/:id", async (req, res) => {
   const auth = requireSupportAdmin(req, res);
   if (!auth) return;
@@ -1116,6 +1345,11 @@ supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
   if (!result.matchedCount) {
     res.status(404).json({ error: "Conversation not found." });
     return;
+  }
+  if (result.modifiedCount) {
+    const { activities } = await getCollections();
+    const conversation = await conversations.findOne({ _id: id });
+    await recordSupportActivity(activities, auth.user, status === "closed" ? "Closed conversation" : "Reopened conversation", id, conversation?.customerName);
   }
   res.setHeader("Cache-Control", "no-store");
   res.json({ ok: true, status });
