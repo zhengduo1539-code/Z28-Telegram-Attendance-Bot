@@ -295,10 +295,12 @@
           var defaultDate = new Date(Date.now() + 60 * 60 * 1000);
           var chosen = conversations[0];
           var expiry = chosen.expiresAt ? new Date(chosen.expiresAt).getTime() : defaultDate.getTime();
+          if (chosen.followUpAt && new Date(chosen.followUpAt).getTime() > Date.now()) defaultDate = new Date(chosen.followUpAt);
           if (defaultDate.getTime() >= expiry) defaultDate = new Date(expiry - 60000);
           conversationSelect.value = chosen.id;
           dateInput.min = toLocalInput(new Date(Date.now() + 60000));
           dateInput.value = toLocalInput(defaultDate);
+          noteInput.value = chosen.followUpNote || "";
           updateDateLimits();
         } else {
           dateInput.value = ""; dateInput.min = toLocalInput(new Date(Date.now() + 60000));
@@ -399,10 +401,19 @@
         controls.appendChild(select);
         controls.appendChild(button("Open in Inbox", "", function () {
           setPage("inbox");
-          window.setTimeout(function () {
-            var trigger = document.querySelector('.item-main[data-conversation-id="' + item.id + '"]');
-            if (trigger) trigger.click();
-          }, 250);
+          var attempts = 0;
+          function openWhenReady() {
+            var rows = document.querySelectorAll(".item-main");
+            for (var rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+              if (rows[rowIndex].getAttribute("data-conversation-id") === item.id) {
+                rows[rowIndex].click();
+                return;
+              }
+            }
+            attempts += 1;
+            if (attempts < 15) window.setTimeout(openWhenReady, 150);
+          }
+          window.setTimeout(openWhenReady, 150);
         }));
         row.append(main, controls); list.appendChild(row);
       });
@@ -516,6 +527,7 @@
       }
     }).catch(function () {});
   }
+  checkDueFollowUps();
   window.setInterval(checkDueFollowUps, 30000);
   window.addEventListener("focus", checkDueFollowUps);
 
