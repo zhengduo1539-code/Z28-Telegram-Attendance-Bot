@@ -603,7 +603,7 @@ function requirePermission(user: SupportAdminUser, allowed: SupportAdminRole[], 
   return false;
 }
 
-function conversationScope(user: SupportAdminUser): Record<string, unknown> {
+function conversationScope(user: SupportAdminUser): Partial<SupportConversation> {
   return user.role === "agent" ? { assignedAdminId: user.id } : {};
 }
 
@@ -936,7 +936,7 @@ supportChatRouter.post("/admin/team-chat/typing", async (req, res) => {
   }
   const { adminAccounts, teamPresence } = await getCollections();
   const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin", active: true });
-  if (!agent) { res.status(404).json({ error: "Active Agent account not found." }); return; }
+  if (!agent || (auth.user.role === "admin" && agent.staffType !== "agent")) { res.status(404).json({ error: "Active Agent account not found." }); return; }
   const now = new Date();
   await teamPresence.updateOne(
     { adminId: auth.user.id },
@@ -967,7 +967,7 @@ supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
   }
   const { adminAccounts, teamMessages, teamPresence } = await getCollections();
   const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin" });
-  if (!agent) { res.status(404).json({ error: "Agent account not found." }); return; }
+  if (!agent || (auth.user.role === "admin" && agent.staffType !== "agent") || (auth.user.role === "agent" && agent.adminId !== auth.user.id)) { res.status(404).json({ error: "Agent conversation not found." }); return; }
   const threadId = String(agentId);
   const items = await teamMessages.find({ threadId }).sort({ createdAt: 1 }).limit(300).toArray();
   if (auth.user.role !== "agent") {
@@ -1015,7 +1015,7 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
   }
   const { adminAccounts, teamMessages, teamPresence } = await getCollections();
   const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin", active: true });
-  if (!agent) { res.status(404).json({ error: "Active Agent account not found." }); return; }
+  if (!agent || (auth.user.role === "admin" && agent.staffType !== "agent")) { res.status(404).json({ error: "Active Agent account not found." }); return; }
   const now = new Date();
   const message: SupportTeamMessage = {
     _id: new ObjectId(),
