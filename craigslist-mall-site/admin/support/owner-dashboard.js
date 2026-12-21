@@ -308,7 +308,7 @@
   var agentSend = document.getElementById("owner-agent-send");
   var agentStatus = document.getElementById("owner-agent-status");
   var agentBack = document.getElementById("owner-agent-back");
-  function syncAgentMobileView(){agentPage.classList.toggle("thread-selected",selectedAgentId!==null);}
+  function syncAgentMobileView(){agentPage.classList.add("owner-agent-page");agentPage.classList.toggle("thread-selected",selectedAgentId!==null);}
   function clearAgentSelection(returnFocus){selectedAgentId=null;agentInput.value="";agentInput.disabled=true;agentSend.disabled=true;agentChatTitle.textContent="Select an Agent";agentChatSubtitle.textContent="Choose an Agent to view the private conversation.";peerStatus.textContent="";setAgentStatus("");renderMessageEmpty(agentThreads.length?"Select an Agent":"No internal agent messages yet",agentThreads.length?"Choose a conversation from the list or use New Internal Message.":"Create an Agent account in Manage admins to start a private team conversation.");renderThreads();syncAgentMobileView();if(returnFocus){var first=threadList.querySelector("button");if(first)first.focus();else agentBack.focus();}}
 
   function setAgentStatus(message, isError) {
@@ -512,11 +512,10 @@
   });
 
   function ownerAgentEscapeHandler(event){
-    if(event.key!=="Escape"||event.isComposing||currentPage!=="agent-messages")return;
-    if(!composePanel.classList.contains("hidden")){event.preventDefault();composePanel.classList.add("hidden");agentNewButton.focus();return;}
-    var inlineEditor=adminPage.querySelector(".owner-admin-inline");
-    if(currentPage==="manage-admins"&&inlineEditor){var cancel=inlineEditor.querySelector("button[data-action=\"cancel\"],button.cancel,button");if(cancel){event.preventDefault();cancel.click();return;}}
-    if(selectedAgentId!==null){event.preventDefault();clearAgentSelection(true);}
+    if(event.key!=="Escape"||event.isComposing)return;
+    if(currentPage==="agent-messages"&&!composePanel.classList.contains("hidden")){event.preventDefault();composePanel.classList.add("hidden");agentNewButton.focus();return;}
+    if(currentPage==="manage-admins"&&activeRowId!==null){var inlineEditor=adminPage.querySelector(".owner-admin-inline");var cancel=inlineEditor&&inlineEditor.querySelector("button");if(cancel){event.preventDefault();cancel.click();return;}}
+    if(currentPage==="agent-messages"&&selectedAgentId!==null){event.preventDefault();clearAgentSelection(true);}
   }
   window.addEventListener("keydown",ownerAgentEscapeHandler,true);
   window.addEventListener("pagehide",function(){window.removeEventListener("keydown",ownerAgentEscapeHandler,true);});
