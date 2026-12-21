@@ -1002,7 +1002,8 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     else if(page==="manage-admins")openAdminManager();
     else navigateOwnerPage("inbox");
   });
-  document.getElementById("support-owner-admin-back").addEventListener("click",function(){navigateOwnerPage("inbox");});
+  var ownerAdminBackButton=document.getElementById("support-owner-admin-back");
+  if(ownerAdminBackButton)ownerAdminBackButton.addEventListener("click",function(){navigateOwnerPage("inbox");});
   window.addEventListener("popstate",function(){
     if(currentAdminUser&&currentAdminUser.role==="owner")navigateOwnerPage(ownerPageFromHash(),false);
   });
