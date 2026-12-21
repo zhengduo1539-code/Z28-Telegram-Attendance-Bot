@@ -836,6 +836,120 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
   #dashboard .chat-actions{gap:4px!important}
 }
 </style>
+
+<style id="cm-support-layout-lightmode-polish">
+/* Keep the conversation column visible when the tools drawer is open. */
+@media (min-width:1000px){
+  #dashboard .workspace:has(>.support-tools-sidebar:not(.hidden)){
+    grid-template-columns:minmax(250px,300px) minmax(320px,1fr) minmax(260px,280px)!important;
+  }
+  #dashboard .support-tools-sidebar:not(.hidden){
+    position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;
+    width:auto!important;height:100%!important;max-height:none!important;min-width:0!important;
+    overflow-x:hidden!important;overflow-y:auto!important;z-index:1!important;
+    border-left:1px solid var(--border-subtle)!important;box-shadow:none!important;
+  }
+  #dashboard .chat{min-width:0!important;width:auto!important}
+}
+#dashboard .support-sidebar-heading{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+  min-height:48px;padding:11px 13px!important;
+}
+#dashboard .support-sidebar-heading>span{min-width:0;line-height:1.35}
+#dashboard .support-sidebar-close{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 28px!important;width:28px!important;height:28px!important;min-width:28px!important;
+  padding:0!important;border:1px solid var(--border-control)!important;border-radius:7px!important;
+  background:var(--bg-elevated)!important;color:var(--text-primary)!important;
+  font-size:17px!important;line-height:1!important;font-weight:600!important;
+}
+#dashboard .support-sidebar-close:hover,#dashboard .support-sidebar-close:focus-visible{
+  border-color:var(--accent)!important;background:var(--accent-soft)!important;color:var(--accent-hover)!important;
+}
+@media (max-width:999px){
+  #dashboard .support-tools-sidebar:not(.hidden){position:relative!important;inset:auto!important;width:100%!important;max-height:45dvh!important}
+}
+@media (max-width:800px){
+  #dashboard .support-tools-sidebar:not(.hidden){max-height:42dvh!important;overflow:auto!important}
+}
+/* Light mode: restore readable contrast in Owner > Agent Messages. */
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-list-pane,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-conversation,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-chat-header,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-compose{
+  background:#fff!important;color:#18181b!important;border-color:#e4e4e7!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-list-heading{
+  background:#fafafa!important;color:#27272a!important;border-color:#e4e4e7!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-thread{
+  background:#fff!important;color:#27272a!important;border-bottom-color:#e4e4e7!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-thread:hover,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-thread.active{
+  background:#fef2f2!important;color:#18181b!important;border-color:#fecaca!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-thread-name,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-chat-title,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-bubble p{
+  color:#18181b!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-thread-user,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-thread-preview,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-chat-subtitle,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-empty{
+  color:#71717a!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-presence{color:#52525b!important}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-messages{
+  background:#f8fafc!important;border-color:#e4e4e7!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-bubble{
+  background:#fff!important;border-color:#e4e4e7!important;color:#27272a!important;
+  box-shadow:0 1px 3px rgba(24,24,27,.05)!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-bubble.mine{
+  background:#fff1f2!important;border-color:#fecaca!important;color:#27272a!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-bubble strong{color:#52525b!important}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-bubble time{color:#71717a!important}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-receipt{color:#b91c1c!important}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-compose{
+  background:#fff!important;border-top-color:#e4e4e7!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-compose textarea{
+  background:#fff!important;border-color:#d4d4d8!important;color:#18181b!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-agent-compose textarea::placeholder{color:#71717a!important}
+/* Light mode: table and account rows must use a light surface with dark readable text. */
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-table-wrap,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-table{
+  background:#fff!important;border-color:#e4e4e7!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-table th{
+  background:#f4f4f5!important;color:#52525b!important;border-color:#e4e4e7!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-table td{
+  background:#fff!important;color:#27272a!important;border-color:#e4e4e7!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-name{color:#18181b!important}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-sub{color:#71717a!important}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-role,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-status-badge{
+  background:#f4f4f5!important;border-color:#d4d4d8!important;color:#3f3f46!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-role.owner{
+  background:#f5f3ff!important;border-color:#ddd6fe!important;color:#6d28d9!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-role.agent,
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-status-badge.active{
+  background:#ecfdf5!important;border-color:#a7f3d0!important;color:#047857!important;
+}
+:root[data-theme="light"] #dashboard.owner-dashboard .owner-admin-status-badge.disabled{
+  background:#fffbeb!important;border-color:#fde68a!important;color:#92400e!important;
+}
+</style>
+
 </head>
 <body>
 <section class="login-wrap" id="login-view">
