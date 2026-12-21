@@ -333,6 +333,8 @@
     var priorityCard = node("div", "cm-tools-card"); var title = node("div", "cm-tools-row"); title.appendChild(node("strong", "", "Conversation priority")); priorityCard.appendChild(title);
     var bars = node("div", "cm-tools-bars"); priorityCard.appendChild(bars); pageView.appendChild(priorityCard);
     var refresh = button("Refresh analytics", "", function () { load(); }); refresh.style.marginTop = "12px"; pageView.appendChild(refresh);
+    var replyNote = node("p", "cm-tools-note"); replyNote.style.marginTop = "12px"; pageView.appendChild(replyNote);
+    var updated = node("p", "cm-tools-subtle"); pageView.appendChild(updated);
     function load() {
       refresh.disabled = true;
       api("/admin/analytics").then(function (data) {
@@ -355,25 +357,26 @@
           var track = node("div", "cm-tools-bar-track"); var fill = node("div", "cm-tools-bar-fill"); fill.style.width = Math.min(100, entry[1] / max * 100) + "%"; track.appendChild(fill);
           row.append(track, node("strong", "", entry[1])); bars.appendChild(row);
         });
-        var replyText = data.averageFirstReplyMinutes === null ? "Not enough replies to calculate an average first response time." : "Average first response: " + data.averageFirstReplyMinutes + " minutes across " + data.firstReplyCount + " conversations.";
-        var replyNote = node("p", "cm-tools-note", replyText); replyNote.style.marginTop = "12px"; pageView.appendChild(replyNote);
-        var updated = node("p", "cm-tools-subtle", "Updated " + localDate(data.generatedAt) + " · " + data.window); pageView.appendChild(updated);
+        var replyText = data.averageFirstReplyMinutes === null ? "Average first response time is not available yet. It will appear after customers receive their first admin reply." : "Average first response: " + data.averageFirstReplyMinutes + " minutes, based on " + data.firstReplyCount + " conversations with a recorded first reply.";
+        replyNote.textContent = replyText;
+        updated.textContent = "Last updated " + localDate(data.generatedAt) + " · Reporting window: " + data.window;
       }).catch(function (error) { showError(pageView, error); }).finally(function () { refresh.disabled = false; });
     }
     load();
   }
 
   function renderAssignments() {
-    pageView.appendChild(makePageHeader("Admin Assignments", "See who is responsible for each active conversation and reassign work when needed."));
+    pageView.appendChild(makePageHeader("Admin Assignment", "Review open support requests, balance the team workload, and assign each conversation to the right administrator."));
     var filter = node("select"); filter.setAttribute("aria-label", "Filter by administrator");
     var toolbar = node("div", "cm-tools-toolbar"); toolbar.appendChild(filter);
     var reload = button("Refresh", "", function () { load(); }); toolbar.appendChild(reload); pageView.appendChild(toolbar);
+    pageView.appendChild(node("p", "cm-tools-note", "This page lists the 100 most recently updated open conversations. Choose an administrator to assign responsibility. Assignments are saved immediately and recorded in the activity log."));
     var summary = node("div", "cm-tools-metrics"); pageView.appendChild(summary);
     var card = node("div", "cm-tools-card"); var list = node("div", "cm-tools-list"); card.appendChild(list); pageView.appendChild(card);
     var dataState = { admins: [], conversations: [], unassignedCount: 0 };
     function draw() {
       clear(summary);
-      summary.appendChild(makeMetric("Active conversations", dataState.conversations.length));
+      summary.appendChild(makeMetric("Open conversations", dataState.conversations.length));
       summary.appendChild(makeMetric("Unassigned", dataState.unassignedCount));
       dataState.admins.forEach(function (admin) { summary.appendChild(makeMetric(admin.name, admin.assignedCount)); });
       clear(list);
@@ -407,10 +410,13 @@
     function load() {
       reload.disabled = true;
       api("/admin/assignments").then(function (data) {
-        dataState = data; filter.innerHTML = "";
+        dataState = data;
+        var previousFilter = filter.value || "all";
+        filter.innerHTML = "";
         [["all", "All administrators"], ["unassigned", "Unassigned"]].concat((data.admins || []).map(function (admin) { return [String(admin.id), admin.name]; })).forEach(function (entry) {
           var option = node("option", "", entry[1]); option.value = entry[0]; filter.appendChild(option);
         });
+        filter.value = Array.from(filter.options).some(function (option) { return option.value === previousFilter; }) ? previousFilter : "all";
         draw();
       }).catch(function (error) { showError(pageView, error); }).finally(function () { reload.disabled = false; });
     }
@@ -425,6 +431,7 @@
     var adminTitle = node("h3", "cm-tools-section-title", "Configured administrators"); pageView.appendChild(adminTitle);
     var adminsCard = node("div", "cm-tools-card"); var adminsList = node("div", "cm-tools-list"); adminsCard.appendChild(adminsList); pageView.appendChild(adminsCard);
     var activityTitle = node("h3", "cm-tools-section-title", "Admin activity log"); pageView.appendChild(activityTitle);
+    pageView.appendChild(node("p", "cm-tools-note", "Recorded events include admin replies, assignment changes, priority and label updates, follow-up scheduling or completion, conversation status changes, and deletions. Sign-in attempts and browser or device telemetry are not currently included in this log."));
     var activityCard = node("div", "cm-tools-card"); var activityList = node("div", "cm-tools-list"); activityCard.appendChild(activityList); pageView.appendChild(activityCard);
     var reload = button("Refresh security information", "", function () { load(); }); reload.style.marginTop = "12px"; pageView.appendChild(reload);
     function load() {
@@ -433,15 +440,15 @@
         var health = results[0], admins = results[1].admins || [], activities = results[2].activities || [];
         clear(metrics);
         metrics.appendChild(makeMetric("Database", health.database === "connected" ? "Connected" : "Unavailable"));
-        metrics.appendChild(makeMetric("DB latency", health.databaseLatencyMs + " ms"));
-        metrics.appendChild(makeMetric("Configured admins", admins.length));
-        metrics.appendChild(makeMetric("Activity entries", activities.length));
+        metrics.appendChild(makeMetric("Database response", health.databaseLatencyMs + " ms"));
+        metrics.appendChild(makeMetric("Authorized admins", admins.length));
+        metrics.appendChild(makeMetric("Recent log entries", activities.length));
         clear(security);
         [
-          ["Access control", "Only the configured bot owner and administrator IDs are authorized for this support dashboard."],
-          ["Admin session", "The browser session token is held in session storage and renewed after successful authenticated requests."],
-          ["Conversation data", "Conversations and their messages expire automatically after 24 hours."],
-          ["Activity retention", "Support admin activity records are retained for up to 90 days."]
+          ["Admin access", "Only the bot owner and administrator IDs configured for this service can access the support dashboard."],
+          ["Session protection", "The signed admin session is stored for the current browser tab and renewed after authenticated requests."],
+          ["Conversation retention", "Each conversation and its messages are automatically removed 24 hours after the customer’s first message."],
+          ["Activity retention", "Support admin activity records are retained for up to 90 days, then automatically deleted."]
         ].forEach(function (entry) { var item = node("div", "cm-tools-card cm-tools-security-item"); item.append(node("strong", "", entry[0]), node("span", "", entry[1])); security.appendChild(item); });
         clear(adminsList);
         admins.forEach(function (admin) {
