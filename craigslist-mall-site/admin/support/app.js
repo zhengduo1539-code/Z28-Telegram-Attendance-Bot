@@ -912,7 +912,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     return api("/admin/team-chat/threads").then(function(d){
       teamThreads=d.threads||[];
       if(currentAdminUser.role==="admin")teamSelectedAgentId=teamThreads.length?teamThreads[0].agentId:null;
-      else if(teamSelectedAgentId===null&&teamThreads.length)teamSelectedAgentId=teamThreads[0].agentId;
+      else if(currentAdminUser.role==="owner"&&teamSelectedAgentId!==null&&!teamThreads.some(function(t){return Number(t.agentId)===Number(teamSelectedAgentId);}))teamSelectedAgentId=null;
       teamSetUnread(teamThreads);
       teamRenderThreads();
       var selectedExists=teamThreads.some(function(t){return Number(t.agentId)===Number(teamSelectedAgentId);});
