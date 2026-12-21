@@ -66,6 +66,7 @@ type SupportActivity = {
   customerName?: string;
   details?: string;
   createdAt: Date;
+  expiresAt: Date;
 };
 type SupportMessage = {
   _id: ObjectId;
@@ -85,6 +86,7 @@ const PRESENCE = "cm_support_presence";
 const ACTIVITIES = "cm_support_admin_activity";
 const PRESENCE_TTL_MS = 45 * 1000;
 const SUPPORT_TTL_MS = 24 * 60 * 60 * 1000;
+const ACTIVITY_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 const visitorHeader = "x-support-visitor-token";
 const customerKeyHeader = "x-support-customer-key";
 const CUSTOMER_KEY_PATTERN = /^[a-f0-9]{64}$/i;
@@ -119,6 +121,7 @@ function rateLimit(req: Request, res: Response, key: string, limit: number, wind
 async function migrateLegacySupportExpiry(
   conversations: Collection<SupportConversation>,
   messages: Collection<SupportMessage>,
+  activities: Collection<SupportActivity>,
 ): Promise<void> {
   // Older conversations already contain a customer message, so keep their original
   // retention window anchored to the original conversation creation time.
@@ -151,6 +154,149 @@ async function migrateLegacySupportExpiry(
     }
   }
   if (pending.length) await messages.bulkWrite(pending, { ordered: false });
+
+  // Keep legacy activity entries, but give them the same 90-day expiry as new entries.
+  await activities.updateMany(
+    { expiresAt: { $exists: false }, createdAt: { $type: "date" } },
+    [{ $set: { expiresAt: { $add: ["$createdAt", ACTIVITY_TTL_MS] } } }],
+  );
+}
+
+
+async function ensureSupportSchemaValidation(db: Db): Promise<void> {
+  const schemas: Array<{ name: string; schema: Record<string, unknown> }> = [
+    {
+      name: CONVERSATIONS,
+      schema: {
+        bsonType: "object",
+        required: ["visitorTokenHash", "customerName", "status", "lastMessagePreview", "lastMessageAt", "createdAt", "updatedAt", "unreadForAdmin", "unreadForCustomer"],
+        properties: {
+          visitorTokenHash: { bsonType: "string", minLength: 1 },
+          customerId: { bsonType: "objectId" },
+          customerIdentityChanged: { bsonType: "bool" },
+          previousCustomerName: { bsonType: "string", maxLength: 80 },
+          previousCustomerUsername: { bsonType: "string", maxLength: 80 },
+          customerName: { bsonType: "string", minLength: 1, maxLength: 80 },
+          customerUsername: { bsonType: "string", maxLength: 80 },
+          customerLanguage: { bsonType: "string", maxLength: 8 },
+          customerEmail: { bsonType: "string", maxLength: 254 },
+          status: { enum: ["open", "closed"] },
+          lastMessagePreview: { bsonType: "string", maxLength: 160 },
+          lastMessageAt: { bsonType: "date" },
+          createdAt: { bsonType: "date" },
+          updatedAt: { bsonType: "date" },
+          firstMessageAt: { bsonType: ["date", "null"] },
+          expiresAt: { bsonType: "date" },
+          draftExpiresAt: { bsonType: "date" },
+          unreadForAdmin: { bsonType: ["int", "long", "double"], minimum: 0 },
+          unreadForCustomer: { bsonType: ["int", "long", "double"], minimum: 0 },
+          assignedAdminId: { bsonType: ["int", "long", "double", "null"] },
+          assignedAdminName: { bsonType: ["string", "null"], maxLength: 100 },
+        },
+      },
+    },
+    {
+      name: CUSTOMERS,
+      schema: {
+        bsonType: "object",
+        required: ["customerKeyHash", "customerName", "customerUsername", "identityHistory", "createdAt", "updatedAt", "lastSeenAt"],
+        properties: {
+          customerKeyHash: { bsonType: "string", pattern: "^[a-f0-9]{64}$" },
+          customerName: { bsonType: "string", minLength: 1, maxLength: 80 },
+          customerUsername: { bsonType: "string", maxLength: 80 },
+          identityHistory: {
+            bsonType: "array",
+            maxItems: 20,
+            items: {
+              bsonType: "object",
+              required: ["name", "username", "changedAt"],
+              properties: {
+                name: { bsonType: "string", maxLength: 80 },
+                username: { bsonType: "string", maxLength: 80 },
+                changedAt: { bsonType: "date" },
+              },
+            },
+          },
+          identityKeyLinked: { bsonType: "bool" },
+          createdAt: { bsonType: "date" },
+          updatedAt: { bsonType: "date" },
+          lastSeenAt: { bsonType: "date" },
+        },
+      },
+    },
+    {
+      name: MESSAGES,
+      schema: {
+        bsonType: "object",
+        required: ["conversationId", "senderType", "senderName", "body", "createdAt", "expiresAt"],
+        properties: {
+          conversationId: { bsonType: "objectId" },
+          senderType: { enum: ["customer", "admin"] },
+          senderName: { bsonType: "string", maxLength: 100 },
+          body: { bsonType: "string", minLength: 1, maxLength: 3000 },
+          createdAt: { bsonType: "date" },
+          seenAt: { bsonType: "date" },
+          expiresAt: { bsonType: "date" },
+        },
+      },
+    },
+    {
+      name: PRESENCE,
+      schema: {
+        bsonType: "object",
+        required: ["sessionKey", "lastSeenAt", "expiresAt"],
+        properties: {
+          sessionKey: { bsonType: "string", minLength: 1 },
+          presenceType: { enum: ["customer"] },
+          conversationId: { bsonType: "objectId" },
+          lastSeenAt: { bsonType: "date" },
+          expiresAt: { bsonType: "date" },
+        },
+      },
+    },
+    {
+      name: ACTIVITIES,
+      schema: {
+        bsonType: "object",
+        required: ["adminId", "adminName", "action", "createdAt", "expiresAt"],
+        properties: {
+          adminId: { bsonType: ["int", "long", "double"], minimum: 0 },
+          adminName: { bsonType: "string", minLength: 1, maxLength: 100 },
+          action: { bsonType: "string", minLength: 1, maxLength: 100 },
+          conversationId: { bsonType: "objectId" },
+          customerName: { bsonType: "string", maxLength: 80 },
+          details: { bsonType: "string", maxLength: 300 },
+          createdAt: { bsonType: "date" },
+          expiresAt: { bsonType: "date" },
+        },
+      },
+    },
+  ];
+
+  for (const item of schemas) {
+    const validator = { $jsonSchema: item.schema };
+    try {
+      const exists = await db.listCollections({ name: item.name }, { nameOnly: true }).hasNext();
+      if (!exists) {
+        await db.createCollection(item.name, {
+          validator,
+          validationLevel: "moderate",
+          validationAction: "error",
+        });
+      } else {
+        await db.command({
+          collMod: item.name,
+          validator,
+          validationLevel: "moderate",
+          validationAction: "error",
+        });
+      }
+    } catch (error: unknown) {
+      // A restricted database role may not have collMod privileges. Keep the API online
+      // and make the incomplete hardening visible in deployment logs for follow-up.
+      console.warn("[CM Support] Schema validation could not be applied to " + item.name + ":", error);
+    }
+  }
 }
 
 async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity> }> {
@@ -182,7 +328,8 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   const activities = db.collection<SupportActivity>(ACTIVITIES);
   if (!indexesPromise) {
     indexesPromise = (async () => {
-      await migrateLegacySupportExpiry(conversations, messages);
+      await migrateLegacySupportExpiry(conversations, messages, activities);
+      await ensureSupportSchemaValidation(db);
       await Promise.all([
         customers.createIndex({ customerKeyHash: 1 }, { name: "cm_support_customer_key_unique", unique: true }),
         conversations.createIndex({ customerId: 1, updatedAt: -1 }, { name: "cm_support_customer_conversations" }),
@@ -193,7 +340,9 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         messages.createIndex({ expiresAt: 1 }, { name: "cm_support_message_expiry", expireAfterSeconds: 0 }),
         presence.createIndex({ sessionKey: 1 }, { name: "cm_support_presence_session", unique: true }),
         presence.createIndex({ expiresAt: 1 }, { name: "cm_support_presence_expiry", expireAfterSeconds: 0 }),
+        presence.createIndex({ presenceType: 1, conversationId: 1, expiresAt: 1 }, { name: "cm_support_presence_conversation_active" }),
         activities.createIndex({ createdAt: -1 }, { name: "cm_support_activity_created" }),
+        activities.createIndex({ expiresAt: 1 }, { name: "cm_support_activity_expiry", expireAfterSeconds: 0 }),
       ]);
     })().catch((error: unknown) => {
       indexesPromise = undefined;
@@ -854,6 +1003,7 @@ async function recordSupportActivity(
   customerName?: string,
   details?: string,
 ): Promise<void> {
+  const createdAt = new Date();
   await activities.insertOne({
     _id: new ObjectId(),
     adminId: admin.id,
@@ -862,7 +1012,8 @@ async function recordSupportActivity(
     ...(conversationId ? { conversationId } : {}),
     ...(customerName ? { customerName } : {}),
     ...(details ? { details: details.slice(0, 300) } : {}),
-    createdAt: new Date(),
+    createdAt,
+    expiresAt: new Date(createdAt.getTime() + ACTIVITY_TTL_MS),
   });
 }
 
