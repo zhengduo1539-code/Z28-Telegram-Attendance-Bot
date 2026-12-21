@@ -966,8 +966,11 @@ supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
     return;
   }
   const { adminAccounts, teamMessages, teamPresence } = await getCollections();
-  const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin" });
-  if (!agent || (auth.user.role === "admin" && agent.staffType !== "agent") || (auth.user.role === "agent" && agent.adminId !== auth.user.id)) { res.status(404).json({ error: "Agent conversation not found." }); return; }
+  const agentFilter: Filter<SupportAdminAccount> = auth.user.role === "admin"
+    ? { adminId: agentId, role: "admin", staffType: "agent", active: true }
+    : { adminId: agentId, role: "admin" };
+  const agent = await adminAccounts.findOne(agentFilter);
+  if (!agent || (auth.user.role === "agent" && agent.adminId !== auth.user.id)) { res.status(404).json({ error: "Agent conversation not found." }); return; }
   const threadId = String(agentId);
   const items = await teamMessages.find({ threadId }).sort({ createdAt: 1 }).limit(300).toArray();
   if (auth.user.role !== "agent") {
