@@ -3,7 +3,7 @@ import { MongoClient, ObjectId, type Collection, type Db } from "mongodb";
 import { Router, type Request, type Response } from "express";
 import { getAdminApiContext } from "./admin-runtime";
 type SupportStatus = "open" | "closed";
-type SupportAdminRole = "owner" | "admin";
+type SupportAdminRole = "owner" | "admin" | "agent";
 type SupportAdminAccount = {
   _id: ObjectId;
   adminId: number;
@@ -594,7 +594,17 @@ function serializeAdminAccount(account: SupportAdminAccount) {
 }
 
 function hasConversationAccess(conversation: SupportConversation, user: SupportAdminUser): boolean {
-  return user.role === "owner" || conversation.assignedAdminId === user.id;
+  return user.role !== "agent" || conversation.assignedAdminId === user.id;
+}
+
+function requirePermission(user: SupportAdminUser, allowed: SupportAdminRole[], res: Response): boolean {
+  if (allowed.includes(user.role)) return true;
+  res.status(403).json({ error: "Access denied: your " + user.role + " role does not have permission to perform this action." });
+  return false;
+}
+
+function conversationScope(user: SupportAdminUser): Record<string, unknown> {
+  return user.role === "agent" ? { assignedAdminId: user.id } : {};
 }
 
 async function requireSupportAdmin(req: Request, res: Response) {
@@ -623,7 +633,7 @@ async function requireSupportAdmin(req: Request, res: Response) {
     id: account.adminId,
     username: account.username,
     first_name: account.displayName,
-    role: account.role,
+    role: account.role === "owner" ? "owner" : (account.staffType || "admin"),
     accountId: account._id.toHexString(),
   };
   res.setHeader("x-admin-session-renewed", createSupportAdminSession(account, context.config.token));
@@ -829,7 +839,7 @@ supportChatRouter.post("/admin/login", async (req, res) => {
   res.json({
     session,
     expiresInSeconds: Math.floor(SUPPORT_ADMIN_SESSION_TTL_MS / 1000),
-    user: { username: account.username, displayName: account.displayName, role: account.role },
+    user: { username: account.username, displayName: account.displayName, role: account.role === "owner" ? "owner" : (account.staffType || "admin") },
   });
 });
 
@@ -837,7 +847,7 @@ supportChatRouter.get("/admin/me", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   res.setHeader("Cache-Control", "no-store");
-  res.json({ user: { username: auth.account.username, displayName: auth.account.displayName, role: auth.account.role } });
+  res.json({ user: { username: auth.account.username, displayName: auth.account.displayName, role: auth.user.role } });
 });
 
 supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
@@ -1305,7 +1315,7 @@ supportChatRouter.get("/admin/conversations", async (req, res) => {
   const now = new Date();
   const filter = {
     ...(status ? { status } : {}),
-    ...(auth.user.role === "owner" ? {} : { assignedAdminId: auth.user.id }),
+    ...conversationScope(auth.user),
     $or: [
       { expiresAt: { $gt: now } },
       { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
@@ -1510,7 +1520,9 @@ supportChatRouter.get("/admin/admins", async (req, res) => {
   const { adminAccounts } = await getCollections();
   const accounts = auth.user.role === "owner"
     ? await adminAccounts.find({}).sort({ role: -1, createdAt: 1 }).toArray()
-    : [auth.account];
+    : auth.user.role === "admin"
+      ? await adminAccounts.find({ role: "admin", staffType: "agent", active: true }).sort({ createdAt: 1 }).toArray()
+      : [auth.account];
   res.setHeader("Cache-Control", "no-store");
   res.json({ admins: accounts.map((account) => ({
     id: account.adminId,
@@ -1656,7 +1668,7 @@ supportChatRouter.get("/admin/activity", async (req, res) => {
   if (!auth) return;
   const { activities } = await getCollections();
   const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 50));
-  const rows = await activities.find(auth.user.role === "owner" ? {} : { adminId: auth.user.id }).sort({ createdAt: -1 }).limit(limit).toArray();
+  const rows = await activities.find(auth.user.role === "agent" ? { adminId: auth.user.id } : {}).sort({ createdAt: -1 }).limit(limit).toArray();
   res.setHeader("Cache-Control", "no-store");
   res.json({ activities: rows.map((item) => ({ id: item._id.toHexString(), adminName: item.adminName, action: item.action, customerName: item.customerName || null, details: item.details || null, createdAt: item.createdAt.toISOString() })) });
 });
@@ -1664,14 +1676,14 @@ supportChatRouter.get("/admin/activity", async (req, res) => {
 supportChatRouter.patch("/admin/conversations/:id/assignment", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
-  if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
+  if (!requirePermission(auth.user, ["owner", "admin"], res)) return;
   const id = validId(req.params.id);
   const assignedAdminId = req.body?.adminId === null ? null : Number(req.body?.adminId);
   if (!id || (assignedAdminId !== null && (!Number.isSafeInteger(assignedAdminId) || assignedAdminId <= 0))) {
     res.status(400).json({ error: "Choose a valid administrator." }); return;
   }
   const { adminAccounts, conversations, activities, customers } = await getCollections();
-  if (assignedAdminId !== null && !(await adminAccounts.findOne({ adminId: assignedAdminId, active: true }))) { res.status(400).json({ error: "Choose an active administrator account." }); return; }
+  if (assignedAdminId !== null && !(await adminAccounts.findOne({ adminId: assignedAdminId, role: "admin", staffType: "agent", active: true }))) { res.status(400).json({ error: "Choose an active Agent account. Customers can only be assigned to active Agents." }); return; }
   const conversation = await conversations.findOne({ _id: id });
   if (!conversation || isConversationExpired(conversation)) { res.status(404).json({ error: "Conversation not found or expired." }); return; }
   const assignedAccount = assignedAdminId === null ? null : await adminAccounts.findOne({ adminId: assignedAdminId, active: true });
@@ -1754,7 +1766,7 @@ supportChatRouter.get("/admin/follow-ups", async (req, res) => {
       { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
     ],
   };
-  const rows = await conversations.find(auth.user.role === "owner" ? filter : { $and: [filter, { assignedAdminId: auth.user.id }] }).sort({ followUpAt: 1 }).limit(200).toArray();
+  const rows = await conversations.find(auth.user.role === "agent" ? { $and: [filter, { assignedAdminId: auth.user.id }] } : filter).sort({ followUpAt: 1 }).limit(200).toArray();
   res.setHeader("Cache-Control", "no-store");
   res.json({
     followUps: rows.map((item) => ({
@@ -1817,7 +1829,7 @@ supportChatRouter.get("/admin/analytics", async (req, res) => {
       { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
     ],
   };
-  const retainedFilter = auth.user.role === "owner" ? retainedBaseFilter : { $and: [retainedBaseFilter, { assignedAdminId: auth.user.id }] };
+  const retainedFilter = auth.user.role === "agent" ? { $and: [retainedBaseFilter, { assignedAdminId: auth.user.id }] } : retainedBaseFilter;
   const [total, open, closed, unreadRows, highPriority, unassigned, dueFollowUps, upcomingFollowUps, priorityRows, activeIds] = await Promise.all([
     conversations.countDocuments(retainedFilter),
     conversations.countDocuments({ ...retainedFilter, status: "open" }),
@@ -1877,7 +1889,7 @@ supportChatRouter.get("/admin/analytics", async (req, res) => {
 supportChatRouter.get("/admin/assignments", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
-  if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
+  if (!requirePermission(auth.user, ["owner", "admin"], res)) return;
   const { conversations, adminAccounts } = await getCollections();
   const now = new Date();
   const retainedFilter = {
