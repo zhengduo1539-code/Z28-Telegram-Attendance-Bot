@@ -871,7 +871,7 @@ supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
     const latest = await teamMessages.find({ threadId }).sort({ createdAt: -1 }).limit(1).next();
     const unread = await teamMessages.countDocuments(auth.user.role !== "agent"
       ? { threadId, senderRole: { $in: ["admin", "agent"] }, readByOwner: false }
-      : { threadId, senderRole: "owner", readByAgent: false });
+      : { threadId, senderRole: { $in: ["owner", "admin"] }, readByAgent: false });
     const agentPresence = presenceByAdmin.get(agent.adminId);
     const agentOnline = !!agentPresence;
     const ownerOnline = !!ownerPresence;
@@ -973,7 +973,7 @@ supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
   if (auth.user.role !== "agent") {
     await teamMessages.updateMany({ threadId, senderRole: { $in: ["admin", "owner"] }, readByOwner: false }, { $set: { readByOwner: true } });
   } else {
-    await teamMessages.updateMany({ threadId, senderRole: "owner", readByAgent: false }, { $set: { readByAgent: true } });
+    await teamMessages.updateMany({ threadId, senderRole: { $in: ["owner", "admin"] }, readByAgent: false }, { $set: { readByAgent: true } });
   }
   const ownerAccount = await adminAccounts.findOne({ role: "owner", active: true });
   const peerId = auth.user.role === "agent" ? ownerAccount?.adminId : agent.adminId;
