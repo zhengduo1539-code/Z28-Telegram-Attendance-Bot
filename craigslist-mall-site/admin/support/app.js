@@ -356,37 +356,28 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   style.id="cm-support-tools-style";
   style.textContent=`
   .support-tool-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-  .support-tool-row select,.support-tool-row input,.support-notes textarea{border:1px solid var(--line,#dce5ef);border-radius:9px;background:var(--surface,#fff);color:var(--ink,#17283f);padding:9px 10px;font:inherit;font-size:11px;min-width:0}
+  .support-tool-row select,.support-tool-row input{border:1px solid var(--line,#dce5ef);border-radius:9px;background:var(--surface,#fff);color:var(--ink,#17283f);padding:9px 10px;font:inherit;font-size:11px;min-width:0}
   .support-tool-row select{max-width:220px}.support-tool-btn{border:1px solid #dce5ef;border-radius:9px;background:#fff;color:#425873;padding:9px 11px;font-size:10px;font-weight:750}
   .support-tool-btn:hover{background:#edf4ff;border-color:#bfd1f0;color:#214fb6}
   .support-health{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #dce8e2;border-radius:99px;background:#f0faf5;color:#16794a;font-size:10px;font-weight:750}
   .support-health:before{content:"";width:7px;height:7px;border-radius:50%;background:#16a36a}.support-health.degraded{background:#fff5e9;border-color:#f0ddc2;color:#a16207}.support-health.degraded:before{background:#d98a22}
   .support-profile{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line,#e4eaf2)}
   .support-profile div{min-width:0}.support-profile span{display:block;color:#8492a5;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.45px}.support-profile strong{display:block;margin-top:4px;color:#2a405b;font-size:11px;overflow-wrap:anywhere}
-  .support-notes{padding:12px 16px;border-top:1px solid var(--line,#e4eaf2);background:#fbfcfe}.support-notes-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.support-notes-head strong{font-size:11px;color:#425873}.support-notes-list{max-height:115px;overflow:auto;margin-bottom:8px}.support-note{padding:8px 10px;margin:5px 0;border:1px solid #e7dcb8;border-radius:8px;background:#fff9e9;color:#554a2e;font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere}.support-note small{display:block;margin-bottom:4px;color:#8a7950;font-size:9px}.support-notes-compose{display:flex;gap:8px}.support-notes textarea{flex:1;min-height:38px;max-height:80px;resize:vertical}
   .support-quick-replies{display:flex;gap:7px;align-items:center;padding:9px 16px 0;background:#fff}.support-quick-replies select{flex:1;min-width:0;border:1px solid #dce5f0;border-radius:8px;padding:8px;background:#fff;color:#425873;font-size:10px}
   .support-toast{position:fixed;right:22px;bottom:22px;z-index:1200;max-width:min(380px,calc(100vw - 32px));padding:13px 16px;border:1px solid #cbdcf7;border-radius:12px;background:#fff;color:#1e3d69;box-shadow:0 12px 35px rgba(20,42,73,.18);font-size:12px;line-height:1.5}
   .support-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:rgba(11,27,47,.55)}.support-modal-card{width:min(650px,100%);max-height:80vh;overflow:auto;padding:22px;border-radius:16px;background:#fff;color:#263c55;box-shadow:0 25px 80px rgba(0,0,0,.25)}.support-modal-card h2{margin:0 0 14px;font-size:17px}.support-activity-row{padding:10px 0;border-bottom:1px solid #edf1f6;font-size:11px}.support-activity-row small{display:block;margin-top:4px;color:#8492a5;font-size:9px}
-  :root[data-theme="dark"] .support-profile,:root[data-theme="dark"] .support-notes,:root[data-theme="dark"] .support-quick-replies{background:#151f2e;border-color:#29384c}
-  :root[data-theme="dark"] .support-profile strong,:root[data-theme="dark"] .support-notes-head strong{color:#dce7f5}
-  :root[data-theme="dark"] .support-tool-btn,:root[data-theme="dark"] .support-tool-row select,:root[data-theme="dark"] .support-tool-row input,:root[data-theme="dark"] .support-notes textarea,:root[data-theme="dark"] .support-quick-replies select{background:#101a29;border-color:#35465d;color:#e7eef8}
+  :root[data-theme="dark"] .support-profile,:root[data-theme="dark"] .support-quick-replies{background:#151f2e;border-color:#29384c}
+  :root[data-theme="dark"] .support-profile strong{color:#dce7f5}
+  :root[data-theme="dark"] .support-tool-btn,:root[data-theme="dark"] .support-tool-row select,:root[data-theme="dark"] .support-tool-row input,:root[data-theme="dark"] .support-quick-replies select{background:#101a29;border-color:#35465d;color:#e7eef8}
   :root[data-theme="dark"] .support-note{background:#352f20;border-color:#655634;color:#f1e4bd}
   :root[data-theme="dark"] .support-toast,:root[data-theme="dark"] .support-modal-card{background:#151f2e;border-color:#35465d;color:#e7eef8}
-  @media(max-width:800px){.support-profile{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 13px}.support-notes{padding:10px}.support-quick-replies{padding:8px 10px 0}.support-health{font-size:9px}}
+  @media(max-width:800px){.support-profile{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 13px}.support-quick-replies{padding:8px 10px 0}.support-health{font-size:9px}}
   `;
   style.textContent += `
   @media(min-width:801px){
     .workspace{grid-template-columns:320px minmax(0,1fr) 310px!important}
     .support-tools-sidebar{display:flex;flex-direction:column;min-width:0;max-height:calc(100vh - 205px);overflow:auto;border-left:1px solid #e7edf4;background:#fbfcfe}
     .support-tools-sidebar>.support-sidebar-heading{position:sticky;top:0;z-index:2;padding:18px 16px;border-bottom:1px solid #e7edf4;background:#fbfcfe;color:#314760;font-size:12px;font-weight:800;letter-spacing:.15px}
-    .support-tools-sidebar .support-notes{border-top:0;border-bottom:1px solid #e7edf4;padding:15px 13px;background:transparent}
-    .support-tools-sidebar .support-notes-head{display:block}
-    .support-tools-sidebar .support-notes-head strong{display:block;margin-bottom:4px}
-    .support-tools-sidebar .support-notes-head span{display:block!important;font-size:9px!important}
-    .support-tools-sidebar .support-notes-list{max-height:250px;min-height:55px}
-    .support-tools-sidebar .support-notes-compose{display:flex;flex-direction:column}
-    .support-tools-sidebar .support-notes textarea{width:100%;min-height:75px}
-    .support-tools-sidebar .support-notes-compose button{align-self:flex-end}
     .support-tools-sidebar .support-quick-replies{display:flex;flex-direction:column;align-items:stretch;padding:15px 13px 18px;background:transparent}
     .support-tools-sidebar .support-quick-replies:before{content:"Quick replies";display:block;color:#425873;font-size:11px;font-weight:800;margin-bottom:2px}
     .support-tools-sidebar .support-quick-replies select{width:100%;min-height:38px;flex:none}
@@ -394,14 +385,12 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     .support-tools-sidebar .support-quick-replies input{width:100%;max-width:none!important;min-height:36px;flex:none!important}
     :root[data-theme="dark"] .support-tools-sidebar{background:#101a29;border-left-color:#29384c}
     :root[data-theme="dark"] .support-tools-sidebar>.support-sidebar-heading{background:#101a29;border-bottom-color:#29384c;color:#dce7f5}
-    :root[data-theme="dark"] .support-tools-sidebar .support-notes{border-bottom-color:#29384c}
     :root[data-theme="dark"] .support-tools-sidebar .support-quick-replies{background:transparent}
     :root[data-theme="dark"] .support-tools-sidebar .support-quick-replies:before{color:#dce7f5}
   }
   @media(max-width:800px){
     .support-tools-sidebar{display:flex;flex-direction:column;border-top:1px solid #e7edf4;background:#fbfcfe}
     .support-tools-sidebar>.support-sidebar-heading{padding:12px 13px;border-bottom:1px solid #e7edf4;font-size:11px;font-weight:800}
-    .support-tools-sidebar .support-notes{border-top:0;border-bottom:1px solid #e7edf4}
     .support-tools-sidebar .support-quick-replies{display:flex;flex-wrap:wrap;align-items:center;padding:10px}
     .support-tools-sidebar .support-quick-replies select{flex:1 1 100%}
     .support-tools-sidebar .support-quick-replies input{flex:1 1 100%!important;max-width:none!important}
@@ -447,7 +436,6 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;
     overscroll-behavior:contain;
   }
-  #dashboard .support-notes-list{min-height:0;overflow-y:auto;overscroll-behavior:contain}
   @media(min-width:1101px){
     #dashboard .workspace{grid-template-columns:minmax(270px,300px) minmax(360px,1fr) minmax(250px,290px)!important}
   }
@@ -501,11 +489,9 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var profile=document.createElement("section");profile.className="support-profile";profile.innerHTML='<div><span>Customer</span><strong id="extra-profile-name">—</strong></div><div><span>Platform username</span><strong id="extra-profile-username">—</strong></div><div><span>Language</span><strong id="extra-profile-language">—</strong></div><div><span>Started</span><strong id="extra-profile-created">—</strong></div>';
   messagePane.parentNode.insertBefore(profile,messagePane);profile.classList.add("hidden");
   var assignment=document.createElement("select");assignment.className="support-tool-row";assignment.setAttribute("aria-label","Assign conversation to administrator");assignment.style.maxWidth="170px";assignment.innerHTML='<option value="">Unassigned</option>';chatActions.insertBefore(assignment,chatActions.firstChild);
-  var notes=document.createElement("section");notes.className="support-notes";notes.innerHTML='<div class="support-notes-head"><strong>Internal notes · Admin only</strong><span style="font-size:9px;color:#8a98aa">Not visible to customers</span></div><div class="support-notes-list" id="extra-notes-list"><div style="font-size:10px;color:#8795a8">Select a conversation to view notes.</div></div><form class="support-notes-compose" id="extra-note-form"><textarea id="extra-note-input" maxlength="2000" placeholder="Add a private note…" required></textarea><button class="support-tool-btn" type="submit">Add note</button></form>';
-  composer.parentNode.insertBefore(notes,composer);
   var quick=document.createElement("div");quick.className="support-quick-replies";quick.innerHTML='<select id="extra-quick-select" aria-label="Choose a quick reply"><option value="">Quick replies</option></select><button type="button" class="support-tool-btn" id="extra-quick-insert">Insert</button><input id="extra-quick-new" maxlength="300" placeholder="Save a new quick reply…" aria-label="New quick reply" style="flex:1;max-width:220px"><button type="button" class="support-tool-btn" id="extra-quick-save">Save</button>';
-  var toolsSidebar=document.createElement("aside");toolsSidebar.className="support-tools-sidebar";toolsSidebar.setAttribute("aria-label","Conversation tools");toolsSidebar.innerHTML='<div class="support-sidebar-heading">Conversation tools</div>';
-  toolsSidebar.appendChild(notes);toolsSidebar.appendChild(quick);
+  var toolsSidebar=document.createElement("aside");toolsSidebar.className="support-tools-sidebar";toolsSidebar.setAttribute("aria-label","Conversation tools");toolsSidebar.innerHTML='<div class="support-sidebar-heading">Quick Replies</div>';
+  toolsSidebar.appendChild(quick);
   var workspace=document.querySelector(".workspace");if(workspace)workspace.appendChild(toolsSidebar);
   var toast=document.createElement("div");toast.className="support-toast hidden";toast.setAttribute("role","status");document.body.appendChild(toast);
   var modal=document.createElement("div");modal.className="support-modal hidden";modal.innerHTML='<section class="support-modal-card" role="dialog" aria-modal="true" aria-label="Admin activity history"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Admin activity history</h2><button type="button" class="support-tool-btn" id="extra-activity-close">Close</button></div><div id="extra-activity-list">Loading activity…</div></section>';document.body.appendChild(modal);
@@ -523,14 +509,11 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   api("/admin/admins").then(function(d){adminList=d.admins||[];renderAssignment();}).catch(function(){});
   function renderAssignment(){var selected=conversations.find(function(c){return c.id===activeId;});assignment.innerHTML='<option value="">Unassigned</option>';adminList.forEach(function(a){var o=document.createElement("option");o.value=String(a.id);o.textContent=a.name;assignment.appendChild(o);});assignment.value=selected&&selected.assignedAdminId?String(selected.assignedAdminId):"";assignment.disabled=!activeId;}
   assignment.addEventListener("change",function(){if(!activeId)return;var id=activeId;var val=assignment.value?Number(assignment.value):null;assignment.disabled=true;api("/admin/conversations/"+encodeURIComponent(id)+"/assignment",{method:"PATCH",body:JSON.stringify({adminId:val})}).then(function(d){var c=conversations.find(function(x){return x.id===id;});if(c){c.assignedAdminId=d.assignedAdminId;c.assignedAdminName=d.assignedAdminName;}showToast(d.assignedAdminName?"Conversation assigned to "+d.assignedAdminName+".":"Conversation unassigned.");}).catch(function(e){showToast(e.message);}).finally(function(){assignment.disabled=!activeId;});});
-  function renderNotes(items){var target=document.getElementById("extra-notes-list");target.innerHTML="";if(!items.length){target.innerHTML='<div style="font-size:10px;color:#8795a8">No internal notes yet.</div>';return;}items.forEach(function(n){var card=document.createElement("div");card.className="support-note";var meta=document.createElement("small");meta.textContent=n.adminName+" · "+new Date(n.createdAt).toLocaleString();var body=document.createElement("div");body.textContent=n.body;card.append(meta,body);target.appendChild(card);});target.scrollTop=target.scrollHeight;}
-  function loadNotes(){if(!activeId){renderNotes([]);return Promise.resolve();}return api("/admin/conversations/"+encodeURIComponent(activeId)+"/notes").then(function(d){renderNotes(d.notes||[]);}).catch(function(e){showToast(e.message);});}
-  document.getElementById("extra-note-form").addEventListener("submit",function(e){e.preventDefault();var input=document.getElementById("extra-note-input");var value=input.value.trim();if(!value||!activeId)return;var id=activeId;api("/admin/conversations/"+encodeURIComponent(id)+"/notes",{method:"POST",body:JSON.stringify({note:value})}).then(function(d){input.value="";var target=document.getElementById("extra-notes-list");if(target.querySelector("div")&&target.textContent.indexOf("No internal notes")>=0)target.innerHTML="";var n=d.note;var card=document.createElement("div");card.className="support-note";var meta=document.createElement("small");meta.textContent=n.adminName+" · "+new Date(n.createdAt).toLocaleString();var body=document.createElement("div");body.textContent=n.body;card.append(meta,body);target.appendChild(card);showToast("Internal note added.");}).catch(function(err){showToast(err.message);});});
-  function refreshConversationExtras(c){profile.classList.remove("hidden");document.getElementById("extra-profile-name").textContent=c.customerName||"—";document.getElementById("extra-profile-username").textContent=c.customerUsername||"Not provided";document.getElementById("extra-profile-language").textContent=langName(c.customerLanguage);document.getElementById("extra-profile-created").textContent=c.createdAt?new Date(c.createdAt).toLocaleString():"—";renderAssignment();loadNotes();}
+  function refreshConversationExtras(c){profile.classList.remove("hidden");document.getElementById("extra-profile-name").textContent=c.customerName||"—";document.getElementById("extra-profile-username").textContent=c.customerUsername||"Not provided";document.getElementById("extra-profile-language").textContent=langName(c.customerLanguage);document.getElementById("extra-profile-created").textContent=c.createdAt?new Date(c.createdAt).toLocaleString():"—";renderAssignment();}
   var originalOpenConversation=openConversation;
   openConversation=function(id,silent){var result=originalOpenConversation(id,silent);result.then(function(){if(activeId===id){var c=conversations.find(function(x){return x.id===id;});if(c)refreshConversationExtras(c);}});return result;};
   var originalClearSelection=clearSelection;
-  clearSelection=function(){originalClearSelection();profile.classList.add("hidden");assignment.value="";assignment.disabled=true;renderNotes([]);};
+  clearSelection=function(){originalClearSelection();profile.classList.add("hidden");assignment.value="";assignment.disabled=true;};
   function loadHealth(){api("/admin/health").then(function(d){health.classList.remove("degraded");health.textContent="System healthy · DB "+d.databaseLatencyMs+" ms";health.title="Backend and MongoDB connected";}).catch(function(){health.classList.add("degraded");health.textContent="System issue";health.title="Backend or MongoDB is unavailable";});}
   loadHealth();window.setInterval(function(){if(!document.hidden)loadHealth();},30000);
   activityButton.addEventListener("click",function(){modal.classList.remove("hidden");var target=document.getElementById("extra-activity-list");target.textContent="Loading activity…";api("/admin/activity?limit=60").then(function(d){target.innerHTML="";(d.activities||[]).forEach(function(a){var row=document.createElement("div");row.className="support-activity-row";var main=document.createElement("div");main.textContent=a.adminName+" · "+a.action+(a.customerName?" · "+a.customerName:"");var small=document.createElement("small");small.textContent=new Date(a.createdAt).toLocaleString()+(a.details?" · "+a.details:"");row.append(main,small);target.appendChild(row);});if(!target.children.length)target.textContent="No activity recorded yet.";}).catch(function(e){target.textContent=e.message;});});
