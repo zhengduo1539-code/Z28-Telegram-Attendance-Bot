@@ -645,6 +645,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="topbrand"><div class="mark">CM</div><div><h1>Customer Support</h1><p>CM Mall · Admin Dashboard</p></div></div>
     <div class="top-actions"><span class="muted" id="connection">Secure session</span><button class="quiet theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button><button class="quiet refresh-button" id="refresh" type="button" aria-label="Refresh conversations" title="Refresh conversations" aria-busy="false"><svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2"/></svg><span id="refresh-label">Refresh</span></button><button class="quiet" id="logout">Sign out</button></div>
   </header>
+  <div id="support-owner-shell" class="support-owner-shell hidden">
+    <nav id="support-owner-nav" class="support-owner-nav" aria-label="Owner dashboard pages">
+      <div class="support-owner-nav-heading">WORKSPACE</div>
+      <button type="button" class="support-owner-nav-item active" data-owner-page="inbox" aria-current="page">Customer Inbox</button>
+      <button type="button" class="support-owner-nav-item" data-owner-page="agent-messages">Agent Messages<span class="support-owner-nav-badge" id="support-owner-agent-unread" hidden></span></button>
+      <button type="button" class="support-owner-nav-item" data-owner-page="manage-admins">Manage admins</button>
+    </nav>
+    <div id="support-owner-page-deck" class="support-owner-page-deck"></div>
+  </div>
   <section class="stats" aria-label="Support overview">
     <div class="stat stat-all" title="Total conversations">
       <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 13h5"></path></svg></span>
@@ -729,5 +738,5 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     </section>
   </section>
 </main>
-<script src="app.js?v=owner-sidebar-visible-20261221-1" defer></script>
+<script src="app.js?v=owner-static-sidebar-20261221-1" defer></script>
 </body></html>
