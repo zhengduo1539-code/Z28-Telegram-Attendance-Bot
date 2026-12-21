@@ -562,6 +562,7 @@
               method: "PATCH", body: JSON.stringify({ role: roleSelect.value })
             }).then(function () {
               activeRowId = null;
+              isSubmittingAction = false;
               adminStatus("Role updated for " + account.username + ".");
               return loadAccounts(true);
             }).catch(function (error) {
@@ -607,6 +608,7 @@
               method: "PATCH", body: JSON.stringify({ password: input.value })
             }).then(function () {
               activeRowId = null;
+              isSubmittingAction = false;
               adminStatus("Password reset for " + account.username + ".");
               return loadAccounts(true);
             }).catch(function (error) {
@@ -632,6 +634,7 @@
             method: "PATCH", body: JSON.stringify({ active: !account.active })
           }).then(function () {
             activeRowId = null;
+            isSubmittingAction = false;
             adminStatus(account.username + (account.active ? " disabled." : " enabled."));
             return loadAccounts(true);
           }).catch(function (error) {
