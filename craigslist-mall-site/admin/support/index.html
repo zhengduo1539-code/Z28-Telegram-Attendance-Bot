@@ -652,8 +652,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button type="button" class="support-owner-nav-item" data-owner-page="agent-messages">Agent Messages<span class="support-owner-nav-badge" id="support-owner-agent-unread" hidden></span></button>
       <button type="button" class="support-owner-nav-item" data-owner-page="manage-admins">Manage admins</button>
     </nav>
-    <div id="support-owner-page-deck" class="support-owner-page-deck"></div>
-  </div>
+    <div id="support-owner-page-deck" class="support-owner-page-deck">
+      <section id="support-owner-inbox-page" class="support-owner-page">
   <section class="stats" aria-label="Support overview">
     <div class="stat stat-all" title="Total conversations">
       <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 13h5"></path></svg></span>
@@ -737,6 +737,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <form class="composer" id="reply-form"><textarea id="reply" maxlength="3000" placeholder="Write a reply…" disabled></textarea><button class="primary" id="send" type="submit" disabled>Send reply</button></form>
     </section>
   </section>
+      </section>
+      <section id="support-owner-agent-page" class="support-owner-page hidden"></section>
+      <section id="support-owner-admin-page" class="support-owner-page hidden">
+        <div class="support-owner-page-heading"><div><h2>Manage administrators</h2><p>Create administrator accounts and manage their access.</p></div></div>
+        <div class="support-admin-page-grid"></div>
+      </section>
+    </div>
+  </div>
 </main>
-<script src="app.js?v=owner-sidebar-init-fix-20261221-2" defer></script>
+<script src="app.js?v=owner-sidebar-static-pages-20261221-3" defer></script>
+<script src="owner-dashboard.js?v=owner-layout-guard-20261221-1" defer></script>
 </body></html>
