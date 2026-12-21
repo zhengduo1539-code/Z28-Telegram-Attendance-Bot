@@ -716,7 +716,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
         toggle.addEventListener("click",function(){
           toggle.disabled=true;
           api("/admin/accounts/"+account.id,{method:"PATCH",body:JSON.stringify({active:!account.active})})
-            .then(loadAdminAccounts)
+            .then(function(){return Promise.all([loadAdminAccounts(),loadAdminList()]);})
             .catch(function(err){document.getElementById("support-admin-create-status").textContent=err.message;})
             .finally(function(){toggle.disabled=false;});
         });
