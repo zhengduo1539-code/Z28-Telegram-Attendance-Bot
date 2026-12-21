@@ -265,12 +265,23 @@
           '<label>Role<select name="role"><option value="owner" disabled>Owner · protected</option><option value="admin">Admin</option><option value="agent" selected>Agent</option></select></label>',
           '<label class="owner-admin-field-full">Temporary Password<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required></label>',
         '</div>',
-        '<p class="owner-admin-hint">Owner access is protected and cannot be created or reassigned here. Admin and Agent accounts have staff-level access to assigned customer conversations.</p>',
+        '<p class="owner-admin-hint">Owner access is protected. Admins can view the team inbox, assign customers to Agents and access Agent Messages. Agents can only view and reply to conversations assigned to them.</p>',
         '<div class="owner-admin-form-footer"><span class="owner-admin-status" id="owner-admin-create-status" role="status" aria-live="polite"></span><button class="owner-ui-primary" id="owner-admin-create-submit" type="submit">Create Admin</button></div>',
       '</form>',
     '</section>',
+    '<section class="owner-admin-card owner-role-matrix">',
+      '<h3>Role Permissions</h3>',
+      '<p class="owner-admin-card-description">Permissions are enforced by the API, not only by dashboard visibility.</p>',
+      '<div class="owner-admin-table-wrap"><table class="owner-admin-table"><thead><tr><th>Permission</th><th>Owner</th><th>Admin</th><th>Agent</th></tr></thead><tbody>',
+        '<tr><td>View all Customer Inbox conversations</td><td>Yes</td><td>Yes</td><td>No</td></tr>',
+        '<tr><td>View and reply to assigned conversations</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>',
+        '<tr><td>Assign or reassign customers to Agents</td><td>Yes</td><td>Yes</td><td>No</td></tr>',
+        '<tr><td>Agent Messages</td><td>All Agents</td><td>All Agents</td><td>Own thread</td></tr>',
+        '<tr><td>Manage accounts / Owner Dashboard</td><td>Yes</td><td>No</td><td>No</td></tr>',
+      '</tbody></table></div>',
+    '</section>',
     '<section class="owner-admin-card">',
-      '<div class="owner-admin-table-head"><div><h3>Active Administrators</h3><p class="owner-admin-card-description">Manage roles, access status and credentials.</p></div><span class="owner-admin-count" id="owner-admin-count">Loading…</span><button class="owner-ui-quiet" id="owner-admin-refresh" type="button">Refresh</button></div>',
+      '<div class="owner-admin-table-head"><div><h3>Support Accounts</h3><p class="owner-admin-card-description">Manage roles, access status and credentials.</p></div><span class="owner-admin-count" id="owner-admin-count">Loading…</span><button class="owner-ui-quiet" id="owner-admin-refresh" type="button">Refresh</button></div>',
       '<div class="owner-admin-status" id="owner-admin-list-status" role="status" aria-live="polite">Loading administrator accounts…</div>',
       '<div class="owner-admin-table-wrap"><table class="owner-admin-table"><thead><tr><th>Name</th><th>Username / Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="owner-admin-table-body"><tr><td colspan="6">Loading administrator accounts…</td></tr></tbody></table></div>',
       '<p class="owner-admin-hint">Accounts are disabled rather than permanently deleted so existing customer assignments and internal message history remain intact.</p>',
@@ -522,7 +533,7 @@
       var row = make("tr");
       var nameCell = make("td");
       nameCell.appendChild(make("span", "owner-admin-name", account.displayName || "—"));
-      nameCell.appendChild(make("small", "owner-admin-sub", account.role === "owner" ? "Protected owner account" : "Support team account"));
+      nameCell.appendChild(make("small", "owner-admin-sub", account.role === "owner" ? "Protected owner account" : (account.role === "agent" ? "Assigned-conversation access" : "Team inbox and assignment access")));
       var identityCell = make("td");
       identityCell.appendChild(make("span", "", "@" + (account.username || "—")));
       if (account.email) identityCell.appendChild(make("small", "owner-admin-sub", account.email));
