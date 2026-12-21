@@ -815,6 +815,27 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
 @media(prefers-reduced-motion:reduce){.login-wrap::before,.login-wrap::after{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 <style id="cm-support-mobile-conversation-fix">@media(max-width:767px){html,body{overflow-x:hidden}#dashboard .workspace{min-width:0;overflow:hidden;height:calc(100dvh - 168px);max-height:none;overscroll-behavior:contain}#dashboard .chat{min-width:0;min-height:0;height:100%;max-height:100%;overflow:hidden}#dashboard .messages{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}#dashboard .composer{position:sticky;bottom:0;z-index:3;flex:0 0 auto;min-width:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--surface,#fff)}#dashboard .composer textarea{min-width:0;max-height:28dvh}#dashboard .chat-head{flex:0 0 auto}#dashboard .conversation-open .chat{display:flex}}@media(prefers-reduced-motion:reduce){#dashboard .messages{scroll-behavior:auto}}</style>
+<style id="cm-support-escape-header-ux">
+/* Keep the customer identity on one line and expose the same deselection control on desktop and mobile. */
+#dashboard .chat-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:nowrap!important;min-width:0}
+#dashboard .mobile-back{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;min-width:58px;min-height:32px;padding:6px 9px;white-space:nowrap;font-size:9px;font-weight:750}
+#dashboard .chat-identity{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;flex:1 1 0%!important}
+#dashboard .chat-customer-details{min-width:0!important;flex:1 1 0%!important}
+#dashboard .chat-customer-heading{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important;min-width:0!important}
+#dashboard .chat-customer-heading .customer{display:block!important;min-width:0!important;max-width:100%;flex:1 1 0%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
+#dashboard .chat-status-pill{flex:0 0 auto!important;white-space:nowrap!important}
+#dashboard .chat-actions{display:flex!important;align-items:center!important;flex:0 0 auto!important;flex-shrink:0!important;flex-wrap:nowrap!important;min-width:0;gap:6px!important}
+@media(max-width:767px){
+  #dashboard .chat-head{gap:6px!important;padding:10px!important}
+  #dashboard .mobile-back{flex:0 0 54px!important;width:54px!important;min-width:54px!important;max-width:54px!important;padding:6px 4px!important;font-size:0!important;overflow:hidden}
+  #dashboard .mobile-back::before{content:"← Back";font-size:9px;line-height:1}
+  #dashboard .chat-identity{gap:6px!important}
+  #dashboard .chat-customer-heading{gap:5px!important}
+  #dashboard .chat-customer-heading .customer{font-size:12px!important}
+  #dashboard .chat-status-pill{font-size:8px!important;padding:2px 5px!important}
+  #dashboard .chat-actions{gap:4px!important}
+}
+</style>
 </head>
 <body>
 <section class="login-wrap" id="login-view">
@@ -922,7 +943,7 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
       <div class="list" id="list"><div class="blank">Loading conversations…</div></div>
     </aside>
     <section class="chat">
-      <div class="chat-head"><button class="quiet mobile-back" id="mobile-back" type="button" aria-label="Back to conversations">← Back to inbox</button><div class="chat-identity"><div class="chat-customer-avatar" id="customer-avatar" aria-hidden="true">—</div><div class="chat-customer-details"><div class="chat-customer-heading"><div class="customer" id="customer">Select a conversation</div><span class="chat-status-pill hidden" id="chat-status"></span></div><div class="customer-meta" id="customer-meta">Select a customer from the inbox to view conversation details.</div></div></div><div class="chat-actions"><button class="danger hidden" id="delete-conversation" type="button">Delete conversation</button></div></div>
+      <div class="chat-head"><button class="quiet mobile-back" id="mobile-back" type="button" aria-label="Back to conversations">← Back</button><div class="chat-identity"><div class="chat-customer-avatar" id="customer-avatar" aria-hidden="true">—</div><div class="chat-customer-details"><div class="chat-customer-heading"><div class="customer" id="customer">Select a conversation</div><span class="chat-status-pill hidden" id="chat-status"></span></div><div class="customer-meta" id="customer-meta">Select a customer from the inbox to view conversation details.</div></div></div><div class="chat-actions"><button class="danger hidden" id="delete-conversation" type="button">Delete conversation</button></div></div>
       <div class="retention-notice" role="note" aria-label="Conversation retention information" title="Conversations and all related messages are permanently deleted after 24 hours. Use Delete conversation to remove one immediately.">Conversations and messages are automatically deleted after 24 hours.</div>
       <div class="messages" id="messages"><div class="conversation-state conversation-state-unselected"><h3>Select a conversation</h3><p>Choose a customer from your inbox to view messages and reply.</p></div></div>
       <form class="composer" id="reply-form"><textarea id="reply" maxlength="3000" placeholder="Write a reply…" disabled></textarea><button class="primary" id="send" type="submit" disabled>Send reply</button></form>
@@ -937,6 +958,6 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
     </div>
   </div>
 </main>
-<script src="app.js?v=cm-red-black-ui-20261221-3" defer></script>
-<script src="owner-dashboard.js?v=cm-red-black-ui-20261221-3" defer></script>
+<script src="app.js?v=cm-red-black-ui-20261221-4" defer></script>
+<script src="owner-dashboard.js?v=cm-red-black-ui-20261221-4" defer></script>
 </body></html>
