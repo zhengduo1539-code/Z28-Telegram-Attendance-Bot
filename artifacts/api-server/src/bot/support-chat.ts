@@ -111,6 +111,16 @@ type SupportTeamMessage = {
   readByAgent: boolean;
 };
 
+type SupportTeamPresence = {
+  _id: ObjectId;
+  adminId: number;
+  role: SupportAdminRole;
+  lastSeenAt: Date;
+  expiresAt: Date;
+  typingThreadId?: string;
+  typingUntil?: Date;
+};
+
 const CONVERSATIONS = "cm_support_conversations";
 const CUSTOMERS = "cm_support_customers";
 const MESSAGES = "cm_support_messages";
@@ -118,6 +128,9 @@ const PRESENCE = "cm_support_presence";
 const ACTIVITIES = "cm_support_admin_activity";
 const ADMIN_ACCOUNTS = "cm_support_admin_accounts";
 const TEAM_MESSAGES = "cm_support_team_messages";
+const TEAM_PRESENCE = "cm_support_team_presence";
+const TEAM_ONLINE_TTL_MS = 45 * 1000;
+const TEAM_TYPING_TTL_MS = 7 * 1000;
 const SUPPORT_ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const PRESENCE_TTL_MS = 45 * 1000;
 const SUPPORT_TTL_MS = 24 * 60 * 60 * 1000;
@@ -313,6 +326,21 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
       },
     },
     {
+      name: TEAM_PRESENCE,
+      schema: {
+        bsonType: "object",
+        required: ["adminId", "role", "lastSeenAt", "expiresAt"],
+        properties: {
+          adminId: { bsonType: ["int", "long", "double"], minimum: 1 },
+          role: { enum: ["owner", "admin"] },
+          lastSeenAt: { bsonType: "date" },
+          expiresAt: { bsonType: "date" },
+          typingThreadId: { bsonType: "string", maxLength: 32 },
+          typingUntil: { bsonType: "date" },
+        },
+      },
+    },
+    {
       name: ADMIN_ACCOUNTS,
       schema: {
         bsonType: "object",
@@ -359,7 +387,7 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
   }
 }
 
-async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity>; adminAccounts: Collection<SupportAdminAccount>; teamMessages: Collection<SupportTeamMessage> }> {
+async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity>; adminAccounts: Collection<SupportAdminAccount>; teamMessages: Collection<SupportTeamMessage>; teamPresence: Collection<SupportTeamPresence> }> {
   const context = getAdminApiContext();
   const uri = context?.config.mongodbUri;
   if (!uri) throw new Error("Customer Support is not configured because MONGODB_URI is unavailable.");
@@ -388,6 +416,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   const activities = db.collection<SupportActivity>(ACTIVITIES);
   const adminAccounts = db.collection<SupportAdminAccount>(ADMIN_ACCOUNTS);
   const teamMessages = db.collection<SupportTeamMessage>(TEAM_MESSAGES);
+  const teamPresence = db.collection<SupportTeamPresence>(TEAM_PRESENCE);
   if (!indexesPromise) {
     indexesPromise = (async () => {
       await migrateLegacySupportExpiry(conversations, messages, activities);
@@ -413,6 +442,8 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         adminAccounts.createIndex({ role: 1, active: 1, lastAssignedAt: 1, createdAt: 1 }, { name: "cm_support_admin_round_robin" }),
         teamMessages.createIndex({ threadId: 1, createdAt: 1 }, { name: "cm_support_team_thread_created" }),
         teamMessages.createIndex({ agentId: 1, readByOwner: 1, readByAgent: 1 }, { name: "cm_support_team_unread" }),
+        teamPresence.createIndex({ adminId: 1 }, { name: "cm_support_team_presence_admin_unique", unique: true }),
+        teamPresence.createIndex({ expiresAt: 1 }, { name: "cm_support_team_presence_expiry", expireAfterSeconds: 0 }),
       ]);
     })().catch((error: unknown) => {
       indexesPromise = undefined;
@@ -420,7 +451,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
     });
   }
   await indexesPromise;
-  return { conversations, customers, messages, presence, activities, adminAccounts, teamMessages };
+  return { conversations, customers, messages, presence, activities, adminAccounts, teamMessages, teamPresence };
 }
 
 function hashToken(token: string): string {
@@ -796,16 +827,27 @@ supportChatRouter.get("/admin/me", async (req, res) => {
 supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
-  const { adminAccounts, teamMessages } = await getCollections();
+  const { adminAccounts, teamMessages, teamPresence } = await getCollections();
+  const now = new Date();
   const agents = auth.user.role === "owner"
     ? await adminAccounts.find({ role: "admin" }).sort({ createdAt: 1, adminId: 1 }).toArray()
     : [auth.account];
+  const ownerAccount = await adminAccounts.findOne({ role: "owner", active: true });
+  const activePresence = await teamPresence.find({ expiresAt: { $gt: now } }).toArray();
+  const presenceByAdmin = new Map(activePresence.map((entry) => [entry.adminId, entry]));
+  const ownerPresence = ownerAccount ? presenceByAdmin.get(ownerAccount.adminId) : undefined;
+
   const threads = await Promise.all(agents.map(async (agent) => {
     const threadId = String(agent.adminId);
     const latest = await teamMessages.find({ threadId }).sort({ createdAt: -1 }).limit(1).next();
     const unread = await teamMessages.countDocuments(auth.user.role === "owner"
       ? { threadId, senderRole: "admin", readByOwner: false }
       : { threadId, senderRole: "owner", readByAgent: false });
+    const agentPresence = presenceByAdmin.get(agent.adminId);
+    const agentOnline = !!agentPresence;
+    const ownerOnline = !!ownerPresence;
+    const agentTyping = !!(agentPresence?.typingThreadId === threadId && agentPresence.typingUntil && agentPresence.typingUntil.getTime() > now.getTime());
+    const ownerTyping = !!(ownerPresence?.typingThreadId === threadId && ownerPresence.typingUntil && ownerPresence.typingUntil.getTime() > now.getTime());
     return {
       agentId: agent.adminId,
       displayName: agent.displayName,
@@ -814,10 +856,75 @@ supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
       latestMessage: latest?.body || "",
       latestAt: latest?.createdAt.toISOString() || null,
       unread,
+      agentOnline,
+      agentTyping,
+      ownerOnline,
+      ownerTyping,
+      peerOnline: auth.user.role === "owner" ? agentOnline : ownerOnline,
+      peerTyping: auth.user.role === "owner" ? agentTyping : ownerTyping,
     };
   }));
   res.setHeader("Cache-Control", "no-store");
   res.json({ threads });
+});
+
+supportChatRouter.post("/admin/team-chat/presence", async (req, res) => {
+  const auth = await requireSupportAdmin(req, res);
+  if (!auth) return;
+  if (typeof req.body?.online !== "boolean") {
+    res.status(400).json({ error: "Provide a valid online status." });
+    return;
+  }
+  const { teamPresence } = await getCollections();
+  const now = new Date();
+  const online = req.body.online;
+  await teamPresence.updateOne(
+    { adminId: auth.user.id },
+    {
+      $set: {
+        adminId: auth.user.id,
+        role: auth.user.role,
+        lastSeenAt: now,
+        expiresAt: new Date(now.getTime() + (online ? TEAM_ONLINE_TTL_MS : 0)),
+      },
+      ...(!online ? { $unset: { typingThreadId: "", typingUntil: "" } } : {}),
+    },
+    { upsert: true },
+  );
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, online, expiresInSeconds: online ? TEAM_ONLINE_TTL_MS / 1000 : 0 });
+});
+
+supportChatRouter.post("/admin/team-chat/typing", async (req, res) => {
+  const auth = await requireSupportAdmin(req, res);
+  if (!auth) return;
+  const requestedId = Number(req.body?.agentId);
+  const agentId = auth.user.role === "owner" ? requestedId : auth.user.id;
+  const isTyping = req.body?.isTyping;
+  if (!Number.isSafeInteger(agentId) || agentId <= 0 || typeof isTyping !== "boolean") {
+    res.status(400).json({ error: "Provide a valid conversation and typing state." });
+    return;
+  }
+  const { adminAccounts, teamPresence } = await getCollections();
+  const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin", active: true });
+  if (!agent) { res.status(404).json({ error: "Active Agent account not found." }); return; }
+  const now = new Date();
+  await teamPresence.updateOne(
+    { adminId: auth.user.id },
+    {
+      $set: {
+        adminId: auth.user.id,
+        role: auth.user.role,
+        lastSeenAt: now,
+        expiresAt: new Date(now.getTime() + TEAM_ONLINE_TTL_MS),
+        ...(isTyping ? { typingThreadId: String(agentId), typingUntil: new Date(now.getTime() + TEAM_TYPING_TTL_MS) } : {}),
+      },
+      ...(!isTyping ? { $unset: { typingThreadId: "", typingUntil: "" } } : {}),
+    },
+    { upsert: true },
+  );
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, typing: isTyping, expiresInSeconds: isTyping ? TEAM_TYPING_TTL_MS / 1000 : 0 });
 });
 
 supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
@@ -829,24 +936,40 @@ supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
     res.status(400).json({ error: "Choose a valid Agent conversation." });
     return;
   }
-  const { adminAccounts, teamMessages } = await getCollections();
+  const { adminAccounts, teamMessages, teamPresence } = await getCollections();
   const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin" });
   if (!agent) { res.status(404).json({ error: "Agent account not found." }); return; }
   const threadId = String(agentId);
-  const filter = { threadId };
-  const items = await teamMessages.find(filter).sort({ createdAt: 1 }).limit(300).toArray();
+  const items = await teamMessages.find({ threadId }).sort({ createdAt: 1 }).limit(300).toArray();
   if (auth.user.role === "owner") {
     await teamMessages.updateMany({ threadId, senderRole: "admin", readByOwner: false }, { $set: { readByOwner: true } });
   } else {
     await teamMessages.updateMany({ threadId, senderRole: "owner", readByAgent: false }, { $set: { readByAgent: true } });
   }
+  const ownerAccount = await adminAccounts.findOne({ role: "owner", active: true });
+  const peerId = auth.user.role === "owner" ? agent.adminId : ownerAccount?.adminId;
+  const peerPresence = peerId ? await teamPresence.findOne({ adminId: peerId, expiresAt: { $gt: new Date() } }) : null;
+  const now = new Date();
+  const peerTyping = !!(peerPresence?.typingThreadId === threadId && peerPresence.typingUntil && peerPresence.typingUntil.getTime() > now.getTime());
   res.setHeader("Cache-Control", "no-store");
   res.json({
     agent: { id: agent.adminId, displayName: agent.displayName, username: agent.username },
+    peerStatus: {
+      online: !!peerPresence,
+      typing: peerTyping,
+      lastSeenAt: peerPresence?.lastSeenAt.toISOString() || null,
+    },
     messages: items.map((item) => ({
-      id: item._id.toHexString(), senderId: item.senderId, senderRole: item.senderRole,
-      senderName: item.senderName, body: item.body, createdAt: item.createdAt.toISOString(),
-      read: auth.user.role === "owner" ? item.readByOwner : item.readByAgent,
+      id: item._id.toHexString(),
+      senderId: item.senderId,
+      senderRole: item.senderRole,
+      senderName: item.senderName,
+      body: item.body,
+      createdAt: item.createdAt.toISOString(),
+      isMine: item.senderId === auth.user.id,
+      seenByRecipient: item.senderId === auth.user.id
+        ? (item.senderRole === "owner" ? item.readByAgent : item.readByOwner)
+        : null,
     })),
   });
 });
@@ -861,9 +984,9 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
     res.status(400).json({ error: "Enter a message and choose a valid Agent." });
     return;
   }
-  const { adminAccounts, teamMessages } = await getCollections();
-  const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin" });
-  if (!agent) { res.status(404).json({ error: "Agent account not found." }); return; }
+  const { adminAccounts, teamMessages, teamPresence } = await getCollections();
+  const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin", active: true });
+  if (!agent) { res.status(404).json({ error: "Active Agent account not found." }); return; }
   const now = new Date();
   const message: SupportTeamMessage = {
     _id: new ObjectId(),
@@ -878,10 +1001,21 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
     readByAgent: auth.user.role === "admin",
   };
   await teamMessages.insertOne(message);
+  await teamPresence.updateOne(
+    { adminId: auth.user.id },
+    { $set: { adminId: auth.user.id, role: auth.user.role, lastSeenAt: now, expiresAt: new Date(now.getTime() + TEAM_ONLINE_TTL_MS) } },
+    { upsert: true },
+  );
   res.setHeader("Cache-Control", "no-store");
   res.status(201).json({ message: {
-    id: message._id.toHexString(), senderId: message.senderId, senderRole: message.senderRole,
-    senderName: message.senderName, body: message.body, createdAt: now.toISOString(), read: true,
+    id: message._id.toHexString(),
+    senderId: message.senderId,
+    senderRole: message.senderRole,
+    senderName: message.senderName,
+    body: message.body,
+    createdAt: now.toISOString(),
+    isMine: true,
+    seenByRecipient: false,
   } });
 });
 
