@@ -255,8 +255,8 @@
   }
   adminGrid.innerHTML = [
     '<section class="owner-admin-card">',
-      '<h3>Create New Admin</h3>',
-      '<p class="owner-admin-card-description">Create a separate dashboard login for a member of the support team.</p>',
+      '<h3>Create Support Account</h3>',
+      '<p class="owner-admin-card-description">Create a separate dashboard login and choose the permissions for this support team member.</p>',
       '<form class="owner-admin-form" id="owner-admin-form">',
         '<div class="owner-admin-form-grid">',
           '<label>Username<input name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" autocomplete="off" placeholder="e.g. agent01" required></label>',
@@ -266,7 +266,7 @@
           '<label class="owner-admin-field-full">Temporary Password<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required></label>',
         '</div>',
         '<p class="owner-admin-hint">Owner access is protected. Admins can view the team inbox, assign customers to Agents and access Agent Messages. Agents can only view and reply to conversations assigned to them.</p>',
-        '<div class="owner-admin-form-footer"><span class="owner-admin-status" id="owner-admin-create-status" role="status" aria-live="polite"></span><button class="owner-ui-primary" id="owner-admin-create-submit" type="submit">Create Admin</button></div>',
+        '<div class="owner-admin-form-footer"><span class="owner-admin-status" id="owner-admin-create-status" role="status" aria-live="polite"></span><button class="owner-ui-primary" id="owner-admin-create-submit" type="submit">Create Account</button></div>',
       '</form>',
     '</section>',
     '<section class="owner-admin-card owner-role-matrix">',
@@ -522,7 +522,7 @@
       var cell = make("td");
       cell.colSpan = 6;
       var empty = make("div", "owner-admin-empty");
-      empty.appendChild(make("strong", "", "No administrator accounts yet"));
+      empty.appendChild(make("strong", "", "No support accounts yet"));
       empty.appendChild(make("span", "", "Create an Admin or Agent account using the form."));
       cell.appendChild(empty);
       row.appendChild(cell);
