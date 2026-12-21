@@ -63,6 +63,8 @@ type SupportCustomer = {
     changedAt: Date;
   }>;
   identityKeyLinked?: boolean;
+  assignedAdminId?: number | null;
+  assignedAdminName?: string | null;
   createdAt: Date;
   updatedAt: Date;
   lastSeenAt: Date;
@@ -241,6 +243,8 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
             },
           },
           identityKeyLinked: { bsonType: "bool" },
+          assignedAdminId: { bsonType: ["int", "long", "double", "null"] },
+          assignedAdminName: { bsonType: ["string", "null"], maxLength: 100 },
           createdAt: { bsonType: "date" },
           updatedAt: { bsonType: "date" },
           lastSeenAt: { bsonType: "date" },
@@ -701,7 +705,7 @@ supportChatRouter.post("/admin/login", async (req, res) => {
     res.status(503).json({ error: "Customer Support is temporarily unavailable." });
     return;
   }
-  const { adminAccounts, conversations } = await getCollections();
+  const { adminAccounts, conversations, customers } = await getCollections();
   let owner = await adminAccounts.findOne({ role: "owner" });
   if (!owner) {
     const bootstrapPassword = process.env.CM_MALL_SUPPORT_ADMIN_PASSWORD || "";
@@ -731,6 +735,7 @@ supportChatRouter.post("/admin/login", async (req, res) => {
     await adminAccounts.insertOne(owner);
     // Existing conversations remain available to the Owner after the account migration.
     await conversations.updateMany({}, { $set: { assignedAdminId: owner.adminId, assignedAdminName: owner.displayName } });
+    await customers.updateMany({}, { $set: { assignedAdminId: owner.adminId, assignedAdminName: owner.displayName } });
   }
   const username = normalizeAdminUsername(req.body?.username);
   const password = typeof req.body?.password === "string" ? req.body.password : "";
@@ -842,8 +847,23 @@ supportChatRouter.post("/conversations", async (req, res) => {
   const draftExpiresAt = body ? undefined : new Date(now.getTime() + SUPPORT_TTL_MS);
   const visitorToken = randomBytes(32).toString("base64url");
   const conversationId = new ObjectId();
-  const activeAdmins = await adminAccounts.find({ role: "admin", active: true }).sort({ lastAssignedAt: 1, createdAt: 1 }).limit(1).toArray();
-  const assignedAccount = activeAdmins[0] || await adminAccounts.findOne({ role: "owner", active: true });
+  let assignedAccount: SupportAdminAccount | null = null;
+  let assignedFreshly = false;
+  if (typeof customerProfile.assignedAdminId === "number") {
+    assignedAccount = await adminAccounts.findOne({ adminId: customerProfile.assignedAdminId, active: true });
+  }
+  if (!assignedAccount) {
+    const activeAdmins = await adminAccounts.find({ role: "admin", active: true }).sort({ lastAssignedAt: 1, createdAt: 1 }).limit(1).toArray();
+    assignedAccount = activeAdmins[0] || await adminAccounts.findOne({ role: "owner", active: true });
+    if (assignedAccount) {
+      assignedFreshly = true;
+      await customers.updateOne({ _id: customerProfile._id }, {
+        $set: { assignedAdminId: assignedAccount.adminId, assignedAdminName: assignedAccount.displayName, updatedAt: now },
+      });
+      customerProfile.assignedAdminId = assignedAccount.adminId;
+      customerProfile.assignedAdminName = assignedAccount.displayName;
+    }
+  }
   const conversation: SupportConversation = {
     _id: conversationId,
     ...(assignedAccount ? { assignedAdminId: assignedAccount.adminId, assignedAdminName: assignedAccount.displayName } : {}),
@@ -867,7 +887,7 @@ supportChatRouter.post("/conversations", async (req, res) => {
     unreadForCustomer: 0,
   };
   await conversations.insertOne(conversation);
-  if (assignedAccount && assignedAccount.role === "admin") {
+  if (assignedFreshly && assignedAccount && assignedAccount.role === "admin") {
     await adminAccounts.updateOne({ _id: assignedAccount._id }, { $set: { lastAssignedAt: now } });
   }
   const createdMessages: SupportMessage[] = [];
@@ -1336,13 +1356,23 @@ supportChatRouter.patch("/admin/conversations/:id/assignment", async (req, res) 
   if (!id || (assignedAdminId !== null && (!Number.isSafeInteger(assignedAdminId) || assignedAdminId <= 0))) {
     res.status(400).json({ error: "Choose a valid administrator." }); return;
   }
-  const { adminAccounts, conversations, activities } = await getCollections();
+  const { adminAccounts, conversations, activities, customers } = await getCollections();
   if (assignedAdminId !== null && !(await adminAccounts.findOne({ adminId: assignedAdminId, active: true }))) { res.status(400).json({ error: "Choose an active administrator account." }); return; }
   const conversation = await conversations.findOne({ _id: id });
   if (!conversation || isConversationExpired(conversation)) { res.status(404).json({ error: "Conversation not found or expired." }); return; }
   const assignedAccount = assignedAdminId === null ? null : await adminAccounts.findOne({ adminId: assignedAdminId, active: true });
   const adminName = assignedAccount?.displayName || null;
-  await conversations.updateOne({ _id: id }, { $set: { assignedAdminId, assignedAdminName: adminName, updatedAt: new Date() } });
+  const assignmentUpdate = { assignedAdminId, assignedAdminName: adminName, updatedAt: new Date() };
+  if (conversation.customerId) {
+    await conversations.updateMany({ customerId: conversation.customerId }, { $set: assignmentUpdate });
+    if (assignedAdminId === null) {
+      await customers.updateOne({ _id: conversation.customerId }, { $unset: { assignedAdminId: "", assignedAdminName: "" }, $set: { updatedAt: new Date() } });
+    } else {
+      await customers.updateOne({ _id: conversation.customerId }, { $set: { assignedAdminId, assignedAdminName: adminName, updatedAt: new Date() } });
+    }
+  } else {
+    await conversations.updateOne({ _id: id }, { $set: assignmentUpdate });
+  }
   await recordSupportActivity(activities, auth.user, assignedAdminId === null ? "Unassigned conversation" : "Assigned conversation", id, conversation.customerName, adminName || "Unassigned");
   res.setHeader("Cache-Control", "no-store");
   res.json({ ok: true, assignedAdminId, assignedAdminName: adminName });
