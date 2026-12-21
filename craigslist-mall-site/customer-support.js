@@ -260,13 +260,12 @@
   function showReplyForm(preserveValues) {
     var previousMessage = preserveValues ? ((formNode.querySelector('[name="message"]') || {}).value || "") : "";
     formNode.dataset.mode = "reply";
-    formNode.innerHTML = '<textarea class="field" name="message" maxlength="2000" required></textarea><button class="send" type="submit"></button><div class="hint"></div>';
+    formNode.innerHTML = '<textarea class="field" name="message" maxlength="2000" required></textarea><button class="send" type="submit"></button>';
     var messageInput = formNode.querySelector('[name="message"]');
     messageInput.value = previousMessage;
     messageInput.placeholder = translate("replyPlaceholder");
     messageInput.setAttribute("aria-label", translate("replyPlaceholder"));
     formNode.querySelector(".send").textContent = translate("send");
-    formNode.querySelector(".hint").textContent = translate("keyboardHint");
     messageInput.addEventListener("keydown", function (event) {
       if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
       event.preventDefault();
