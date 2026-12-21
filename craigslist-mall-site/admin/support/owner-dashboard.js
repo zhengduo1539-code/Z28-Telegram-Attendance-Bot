@@ -6,65 +6,695 @@
   var dashboard = document.getElementById("dashboard");
   var shell = document.getElementById("support-owner-shell");
   var nav = document.getElementById("support-owner-nav");
-  var deck = document.getElementById("support-owner-page-deck");
   var inboxPage = document.getElementById("support-owner-inbox-page");
   var agentPage = document.getElementById("support-owner-agent-page");
   var adminPage = document.getElementById("support-owner-admin-page");
 
-  if (!dashboard || !shell || !nav || !deck || !inboxPage || !agentPage || !adminPage) {
-    console.error("CM Mall Owner dashboard: required static layout elements are missing.");
+  if (!dashboard || !shell || !nav || !inboxPage || !agentPage || !adminPage) {
+    console.error("CM Mall dashboard: required page containers are missing.");
     return;
   }
 
+  var currentUser = null;
+  var currentPage = "inbox";
+  var agentThreads = [];
+  var selectedAgentId = null;
+  var messagesBusy = false;
+  var threadsBusy = false;
+  var sendBusy = false;
+  var accounts = [];
+  var accountsBusy = false;
+  var pagePoll = null;
+
+  function sessionToken() {
+    try { return window.sessionStorage.getItem(SESSION_KEY) || ""; } catch (_) { return ""; }
+  }
+
+  function request(path, options) {
+    options = options || {};
+    var token = sessionToken();
+    var headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+    if (token) headers["x-admin-session"] = token;
+    return fetch(API + path, Object.assign({}, options, { headers: headers, cache: "no-store" })).then(function (response) {
+      var renewed = response.headers.get("x-admin-session-renewed");
+      if (renewed) {
+        try { window.sessionStorage.setItem(SESSION_KEY, renewed); } catch (_) {}
+      }
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok) {
+          var error = new Error(data.error || "The request could not be completed.");
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      });
+    });
+  }
+
+  function make(tag, className, textValue) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (textValue !== undefined) node.textContent = textValue;
+    return node;
+  }
+
+  function formatDate(value) {
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return "—";
+    return date.toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function escapeSvgIcon(kind) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "24");
+    svg.setAttribute("height", "24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.7");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", kind === "message"
+      ? "M21 11.5a8.4 8.4 0 0 1-8.9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20l1.4-4.8a8.4 8.4 0 1 1 16.6-3.7Z"
+      : "M4 5.5h16v13H4zM8 10h8M8 14h5");
+    svg.appendChild(path);
+    return svg;
+  }
+
   var style = document.createElement("style");
-  style.id = "cm-support-owner-layout-guard";
+  style.id = "cm-support-owner-saas-style";
   style.textContent = [
-    "#dashboard.owner-dashboard{display:flex!important;flex-direction:column!important;height:100dvh;min-height:100vh;max-height:100vh;overflow:hidden}",
-    "#dashboard.owner-dashboard>.topbar{flex:0 0 auto;margin-bottom:12px}",
-    "#dashboard.owner-dashboard>#support-owner-shell{display:grid!important;grid-template-columns:218px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);gap:15px;flex:1 1 auto;min-height:0;min-width:0;width:100%;overflow:hidden}",
-    "#dashboard.owner-dashboard #support-owner-nav{display:flex!important;flex-direction:column!important;align-items:stretch;gap:5px;width:100%;min-height:0;margin:0;padding:12px;border:1px solid var(--line,#304157);border-radius:14px;background:var(--surface,#142133);overflow:auto}",
-    "#dashboard.owner-dashboard #support-owner-nav .support-owner-nav-heading{display:block;padding:3px 9px 9px;color:var(--muted,#8796a9);font-size:9px;font-weight:850;letter-spacing:1px}",
-    "#dashboard.owner-dashboard .support-owner-nav-item{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:42px;padding:10px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted,#a9bad0);font:inherit;font-size:11px;font-weight:750;text-align:left;cursor:pointer}",
-    "#dashboard.owner-dashboard .support-owner-nav-item:hover{background:rgba(100,140,200,.12);color:var(--ink,#edf3fb)}",
-    "#dashboard.owner-dashboard .support-owner-nav-item.active{border-color:#3a5680;background:#1d3555;color:#dce9ff}",
+    "#dashboard.owner-dashboard{display:flex!important;flex-direction:column!important;height:100dvh;min-height:100vh;max-height:100vh;overflow:hidden;background:#0d1726;color:#e8eef8}",
+    "#dashboard.owner-dashboard>.topbar{flex:0 0 auto;margin-bottom:12px;border-color:#27374b}",
+    "#dashboard.owner-dashboard>#support-owner-shell{display:grid!important;grid-template-columns:214px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);gap:14px;flex:1 1 auto;min-height:0;min-width:0;width:100%;overflow:hidden}",
+    "#dashboard.owner-dashboard #support-owner-nav{display:flex!important;flex-direction:column!important;align-items:stretch;justify-content:flex-start;gap:6px;width:100%;min-height:0;margin:0;padding:12px;border:1px solid #2b3b50;border-radius:14px;background:#121f30;overflow:auto}",
+    "#dashboard.owner-dashboard #support-owner-nav .support-owner-nav-heading{display:block;padding:3px 9px 9px;color:#8598b2;font-size:9px;font-weight:850;letter-spacing:1.1px}",
+    "#dashboard.owner-dashboard .support-owner-nav-item{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:42px;padding:10px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#bdcadd;opacity:1;font:inherit;font-size:11px;font-weight:750;text-align:left;cursor:pointer;filter:none}",
+    "#dashboard.owner-dashboard .support-owner-nav-item:hover{background:#1b2d43;color:#f1f6ff}",
+    "#dashboard.owner-dashboard .support-owner-nav-item.active{border-color:#3b5a86;background:#1e3658;color:#e4efff}",
+    "#dashboard.owner-dashboard .support-owner-nav-item:disabled{opacity:.45;cursor:not-allowed}",
     "#dashboard.owner-dashboard #support-owner-page-deck{display:flex!important;flex-direction:column;min-width:0;min-height:0;width:100%;overflow:hidden}",
     "#dashboard.owner-dashboard .support-owner-page{display:flex;flex:1 1 auto;flex-direction:column;min-width:0;min-height:0}",
     "#dashboard.owner-dashboard .support-owner-page.hidden{display:none!important}",
     "#dashboard.owner-dashboard #support-owner-inbox-page{overflow:hidden}",
-    "#dashboard.owner-dashboard #support-owner-inbox-page .stats{flex:0 0 auto}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;flex:0 0 auto;margin:0 0 12px;min-width:0}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0;min-height:68px;padding:11px 12px;border:1px solid #2b3c52;border-radius:13px;background:linear-gradient(145deg,#172538,#121e2d);box-shadow:0 5px 15px rgba(0,0,0,.14)}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat:before{display:none}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat-copy{order:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat-label{display:block;overflow:hidden;color:#9cacc1;font-size:10px;font-weight:700;line-height:1.2;letter-spacing:.12px;text-overflow:ellipsis;white-space:nowrap}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat strong{display:block;margin:0;color:#f1f5fb;font-size:23px;font-weight:850;line-height:1.05;letter-spacing:-.45px;font-variant-numeric:tabular-nums}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat-icon{order:2;display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;margin:0 0 0 auto;border:1px solid #334b6b;border-radius:10px;background:#1b2d47;color:#8fb7ff}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat-icon svg{display:block!important;width:21px!important;height:21px!important;min-width:21px;min-height:21px;max-width:21px;max-height:21px;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round;stroke-linejoin:round;overflow:visible}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat-unread .stat-icon{border-color:#3b4f82;background:#222e55;color:#a9baff}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat-open .stat-icon,#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat-online .stat-icon{border-color:#2e6650;background:#17382e;color:#83d6ae}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat-closed .stat-icon{border-color:#3d4b60;background:#202c3d;color:#afbdce}",
     "#dashboard.owner-dashboard #support-owner-inbox-page .workspace{flex:1 1 auto;min-height:0;height:auto}",
     "#dashboard.owner-dashboard #support-owner-agent-page,#dashboard.owner-dashboard #support-owner-admin-page{overflow:hidden}",
-    "#dashboard.owner-dashboard #support-owner-admin-page .support-admin-page-grid{flex:1 1 auto;min-height:0;overflow:auto}",
-    "#dashboard:not(.owner-dashboard) #support-owner-shell{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr);overflow:visible}",
-    "#dashboard:not(.owner-dashboard) #support-owner-nav{display:none!important}",
-    "#dashboard:not(.owner-dashboard) #support-owner-page-deck{display:block!important;overflow:visible}",
-    "#dashboard:not(.owner-dashboard) #support-owner-inbox-page{display:flex!important;overflow:visible}",
-    "#dashboard:not(.owner-dashboard) #support-owner-agent-page,#dashboard:not(.owner-dashboard) #support-owner-admin-page{display:none!important}",
-    ":root[data-theme=dark] #dashboard.owner-dashboard #support-owner-nav{border-color:#304157;background:#142133}",
-    "@media(max-width:1000px) and (min-width:701px){#dashboard.owner-dashboard>#support-owner-shell{grid-template-columns:190px minmax(0,1fr)!important;gap:10px}}",
-    "@media(max-width:700px){#dashboard.owner-dashboard{height:auto;min-height:100vh;max-height:none;overflow:visible}#dashboard.owner-dashboard>#support-owner-shell{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:calc(100vh - 120px);overflow:visible}#dashboard.owner-dashboard #support-owner-nav{flex-direction:row!important;align-items:center;gap:5px;overflow-x:auto;padding:6px}#dashboard.owner-dashboard #support-owner-nav .support-owner-nav-heading{display:none}#dashboard.owner-dashboard .support-owner-nav-item{width:auto;flex:0 0 auto;white-space:nowrap;min-height:38px;padding:8px 10px}#dashboard.owner-dashboard #support-owner-page-deck{min-height:65vh;overflow:visible}#dashboard.owner-dashboard #support-owner-inbox-page{overflow:visible}#dashboard.owner-dashboard #support-owner-inbox-page .workspace{min-height:65vh;height:auto}#dashboard.owner-dashboard #support-owner-agent-page,#dashboard.owner-dashboard #support-owner-admin-page{overflow:visible}#dashboard.owner-dashboard #support-owner-admin-page .support-admin-page-grid{overflow:visible}}"
+    "#dashboard.owner-dashboard #support-team-chat-overlay{display:none!important}",
+    ".owner-agent-view{display:flex;flex:1;flex-direction:column;gap:12px;min-height:0;min-width:0;color:#e8eef8}",
+    ".owner-agent-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:2px 2px 12px;border-bottom:1px solid #29394e}",
+    ".owner-agent-heading h2,.owner-admin-heading h2{margin:0;color:#eef4fc;font-size:18px;font-weight:800;letter-spacing:-.35px}",
+    ".owner-agent-heading p,.owner-admin-heading p{margin:5px 0 0;color:#92a4bb;font-size:11px;line-height:1.5}",
+    ".owner-agent-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
+    ".owner-agent-search{width:min(260px,48vw);height:36px;padding:0 11px;border:1px solid #34475f;border-radius:9px;background:#111e2e;color:#e8eef8;font:inherit;font-size:11px;outline:none}",
+    ".owner-agent-search:focus,.owner-compose-panel select:focus,.owner-admin-form input:focus,.owner-admin-form select:focus,.owner-admin-inline input:focus,.owner-admin-inline select:focus{border-color:#7097d8;box-shadow:0 0 0 3px rgba(76,127,210,.15)}",
+    ".owner-ui-primary,.owner-ui-quiet,.owner-ui-danger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 12px;border:1px solid #3e66a0;border-radius:9px;background:#2858a1;color:#f7faff;font:inherit;font-size:10px;font-weight:750;cursor:pointer}",
+    ".owner-ui-primary:hover{background:#326ab9}",
+    ".owner-ui-quiet{border-color:#3a4d65;background:#19283b;color:#c4d0e0}",
+    ".owner-ui-quiet:hover{border-color:#56739a;background:#223650;color:#f2f6fc}",
+    ".owner-ui-danger{border-color:#71404b;background:#3b222d;color:#ffc5cb}",
+    ".owner-ui-primary:disabled,.owner-ui-quiet:disabled,.owner-ui-danger:disabled{opacity:.48;cursor:not-allowed}",
+    ".owner-compose-panel{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid #344961;border-radius:12px;background:#142439}",
+    ".owner-compose-panel.hidden{display:none!important}",
+    ".owner-compose-panel label,.owner-admin-form label{display:flex;flex-direction:column;gap:6px;min-width:0;color:#aebdd0;font-size:10px;font-weight:700}",
+    ".owner-compose-panel select,.owner-admin-form input,.owner-admin-form select,.owner-admin-inline input,.owner-admin-inline select{min-width:0;min-height:37px;padding:8px 10px;border:1px solid #364a63;border-radius:8px;background:#101c2b;color:#e8eef8;font:inherit;font-size:11px;outline:none}",
+    ".owner-compose-panel select{width:min(280px,70vw)}",
+    ".owner-agent-layout{display:grid;grid-template-columns:280px minmax(0,1fr);flex:1 1 auto;min-height:0;min-width:0;overflow:hidden;border:1px solid #2b3b50;border-radius:14px;background:#111d2b}",
+    ".owner-agent-list-pane{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid #2b3b50;background:#121f30}",
+    ".owner-agent-list-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;border-bottom:1px solid #29394e;color:#c5d1e0;font-size:11px;font-weight:800}",
+    ".owner-agent-thread-list{flex:1;min-height:0;overflow:auto}",
+    ".owner-agent-thread{display:flex;flex-direction:column;gap:5px;width:100%;padding:13px 14px;border:0;border-bottom:1px solid #26364a;background:transparent;color:#e7eef8;text-align:left;cursor:pointer}",
+    ".owner-agent-thread:hover{background:#192a40}",
+    ".owner-agent-thread.active{background:#1c3351;box-shadow:inset 3px 0 #6e9de8}",
+    ".owner-agent-thread-top{display:flex;align-items:center;justify-content:space-between;gap:8px}",
+    ".owner-agent-thread-name{overflow:hidden;color:#edf3fb;font-size:11px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}",
+    ".owner-agent-thread-user{overflow:hidden;color:#8fa3bc;font-size:9px;text-overflow:ellipsis;white-space:nowrap}",
+    ".owner-agent-thread-preview{overflow:hidden;color:#a4b2c4;font-size:9px;line-height:1.45;text-overflow:ellipsis;white-space:nowrap}",
+    ".owner-agent-presence{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;color:#91a4ba;font-size:9px}",
+    ".owner-presence-dot{width:7px;height:7px;border-radius:50%;background:#7b8797}",
+    ".owner-presence-dot.online{background:#37c68b;box-shadow:0 0 0 3px rgba(55,198,139,.12)}",
+    ".owner-agent-unread{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#b83248;color:#fff;font-size:9px;font-weight:800}",
+    ".owner-agent-conversation{display:flex;flex-direction:column;min-width:0;min-height:0}",
+    ".owner-agent-chat-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid #29394e;background:#142235}",
+    ".owner-agent-chat-title{color:#edf3fb;font-size:12px;font-weight:800}",
+    ".owner-agent-chat-subtitle{margin-top:4px;color:#91a4bb;font-size:9px}",
+    ".owner-agent-messages{display:flex;flex:1;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding:16px;background:#0f1a28}",
+    ".owner-agent-bubble{max-width:min(80%,640px);padding:10px 12px;border:1px solid #34475e;border-radius:12px;background:#18283b;color:#e4ebf5;overflow-wrap:anywhere}",
+    ".owner-agent-bubble.mine{align-self:flex-end;border-color:#3d5f91;background:#1c3454}",
+    ".owner-agent-bubble strong{display:block;margin-bottom:5px;color:#b9cae0;font-size:9px}",
+    ".owner-agent-bubble p{margin:0;font-size:11px;line-height:1.6;white-space:pre-wrap}",
+    ".owner-agent-bubble time{display:block;margin-top:6px;color:#90a1b6;font-size:8px;text-align:right}",
+    ".owner-agent-receipt{margin-left:7px;color:#83aef0;font-size:8px;font-weight:800}",
+    ".owner-agent-compose{display:flex;align-items:flex-end;gap:9px;padding:12px;border-top:1px solid #29394e;background:#142235}",
+    ".owner-agent-compose textarea{flex:1;min-width:0;min-height:42px;max-height:120px;resize:vertical;padding:10px;border:1px solid #384b63;border-radius:9px;background:#0e1a29;color:#e9f0f8;font:inherit;font-size:11px;outline:none}",
+    ".owner-agent-compose textarea:focus{border-color:#7097d8;box-shadow:0 0 0 3px rgba(76,127,210,.15)}",
+    ".owner-agent-compose textarea:disabled{opacity:.48;cursor:not-allowed}",
+    ".owner-agent-empty{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:160px;padding:25px;color:#8fa2ba;text-align:center}",
+    ".owner-agent-empty-icon{display:grid;place-items:center;width:48px;height:48px;border:1px solid #354c69;border-radius:14px;background:#1a2b42;color:#9dbdf0}",
+    ".owner-agent-empty strong{color:#cfdae9;font-size:12px}",
+    ".owner-agent-empty span{max-width:320px;color:#8fa2ba;font-size:10px;line-height:1.55}",
+    ".owner-agent-status,.owner-admin-status{min-height:16px;color:#9aacc1;font-size:10px}",
+    ".owner-admin-view{display:flex;flex:1;flex-direction:column;gap:12px;min-width:0;min-height:0;color:#e8eef8}",
+    ".owner-admin-heading{padding:2px 2px 12px;border-bottom:1px solid #29394e}",
+    ".owner-admin-grid{display:grid;grid-template-columns:minmax(270px,.72fr) minmax(0,1.28fr);align-items:start;gap:14px;min-height:0;overflow:auto;padding:1px 2px 14px}",
+    ".owner-admin-card{min-width:0;padding:16px;border:1px solid #2d3e54;border-radius:14px;background:linear-gradient(145deg,#162538,#121f30);box-shadow:0 5px 18px rgba(0,0,0,.12)}",
+    ".owner-admin-card h3{margin:0;color:#eaf1fa;font-size:13px;font-weight:800}",
+    ".owner-admin-card-description{margin:5px 0 13px;color:#91a4bb;font-size:10px;line-height:1.5}",
+    ".owner-admin-form{display:grid;gap:11px}",
+    ".owner-admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}",
+    ".owner-admin-form .owner-admin-field-full{grid-column:1/-1}",
+    ".owner-admin-form input,.owner-admin-form select{width:100%}",
+    ".owner-admin-form select:disabled{opacity:.55;cursor:not-allowed}",
+    ".owner-admin-hint{margin:0;color:#8499b2;font-size:9px;line-height:1.5}",
+    ".owner-admin-form-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}",
+    ".owner-admin-table-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}",
+    ".owner-admin-count{color:#9badc2;font-size:10px;font-weight:700}",
+    ".owner-admin-table-wrap{width:100%;overflow:auto;border:1px solid #2b3b50;border-radius:10px}",
+    ".owner-admin-table{width:100%;min-width:780px;border-collapse:collapse;background:#111e2d}",
+    ".owner-admin-table th{padding:10px 11px;border-bottom:1px solid #304157;background:#192a3f;color:#a9bad0;font-size:9px;font-weight:800;letter-spacing:.35px;text-align:left;white-space:nowrap}",
+    ".owner-admin-table td{padding:11px;border-bottom:1px solid #27384d;color:#dce6f2;font-size:10px;vertical-align:middle}",
+    ".owner-admin-table tr:last-child td{border-bottom:0}",
+    ".owner-admin-name{color:#eff4fb;font-size:11px;font-weight:800}",
+    ".owner-admin-sub{display:block;margin-top:4px;color:#8fa2ba;font-size:9px}",
+    ".owner-admin-role,.owner-admin-status-badge{display:inline-flex;align-items:center;justify-content:center;min-height:21px;padding:3px 8px;border:1px solid #3b5270;border-radius:99px;background:#1b304c;color:#b8d0f4;font-size:9px;font-weight:800;white-space:nowrap}",
+    ".owner-admin-role.owner{border-color:#665a88;background:#2b2743;color:#d3c5ff}",
+    ".owner-admin-role.agent{border-color:#37664f;background:#1a382c;color:#93dfb6}",
+    ".owner-admin-status-badge.active{border-color:#2f694f;background:#193b2e;color:#91dfb6}",
+    ".owner-admin-status-badge.disabled{border-color:#775d39;background:#392d1f;color:#e2c28e}",
+    ".owner-admin-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:220px}",
+    ".owner-admin-actions .owner-ui-quiet,.owner-admin-actions .owner-ui-danger{min-height:29px;padding:6px 8px;font-size:9px}",
+    ".owner-admin-inline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}",
+    ".owner-admin-inline input,.owner-admin-inline select{min-height:30px;width:150px;padding:6px 8px;font-size:9px}",
+    ".owner-admin-inline .owner-ui-primary,.owner-admin-inline .owner-ui-quiet{min-height:29px;padding:6px 8px;font-size:9px}",
+    ".owner-admin-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;padding:22px;color:#8fa2ba;text-align:center}",
+    ".owner-admin-empty strong{color:#cfdae9;font-size:11px}",
+    ".owner-admin-empty span{font-size:9px;line-height:1.5}",
+    "@media(max-width:1050px){.owner-admin-grid{grid-template-columns:minmax(0,1fr)}.owner-admin-card{width:100%}}",
+    "@media(max-width:900px){#dashboard.owner-dashboard>#support-owner-shell{grid-template-columns:180px minmax(0,1fr)!important;gap:10px}.owner-agent-layout{grid-template-columns:235px minmax(0,1fr)}}",
+    "@media(max-width:700px){#dashboard.owner-dashboard{height:auto;min-height:100vh;max-height:none;overflow:visible}#dashboard.owner-dashboard>#support-owner-shell{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr);gap:9px;min-height:calc(100vh - 120px);overflow:visible}#dashboard.owner-dashboard #support-owner-nav{flex-direction:row!important;align-items:center;gap:5px;overflow-x:auto;padding:6px}#dashboard.owner-dashboard #support-owner-nav .support-owner-nav-heading{display:none}#dashboard.owner-dashboard .support-owner-nav-item{width:auto;flex:0 0 auto;min-height:37px;padding:8px 10px;white-space:nowrap}#dashboard.owner-dashboard #support-owner-page-deck{min-height:70vh;overflow:visible}#dashboard.owner-dashboard #support-owner-inbox-page{overflow:visible}#dashboard.owner-dashboard #support-owner-inbox-page .stats{grid-template-columns:repeat(5,minmax(116px,1fr));overflow-x:auto;padding-bottom:3px}#dashboard.owner-dashboard #support-owner-inbox-page .workspace{min-height:65vh;height:auto}#dashboard.owner-dashboard #support-owner-agent-page,#dashboard.owner-dashboard #support-owner-admin-page{overflow:visible}.owner-agent-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(165px,34%) minmax(340px,1fr);min-height:620px;overflow:visible}.owner-agent-list-pane{border-right:0;border-bottom:1px solid #2b3b50}.owner-agent-thread-list{max-height:220px}.owner-agent-conversation{min-height:340px}.owner-agent-search{width:min(100%,230px)}.owner-admin-grid{overflow:visible}.owner-admin-form-grid{grid-template-columns:minmax(0,1fr)}.owner-admin-form .owner-admin-field-full{grid-column:auto}}",
+    "@media(prefers-reduced-motion:reduce){.owner-agent-thread,.owner-ui-primary,.owner-ui-quiet,.owner-ui-danger{transition:none!important}}"
   ].join("\n");
   document.head.appendChild(style);
 
+  function agentEmpty(title, description) {
+    var box = make("div", "owner-agent-empty");
+    var icon = make("div", "owner-agent-empty-icon");
+    icon.appendChild(escapeSvgIcon("message"));
+    box.append(icon, make("strong", "", title), make("span", "", description));
+    return box;
+  }
+
+  agentPage.innerHTML = [
+    '<div class="owner-agent-view">',
+      '<header class="owner-agent-toolbar">',
+        '<div class="owner-agent-heading"><h2>Agent Messages</h2><p>Private internal conversations between the Owner and support team.</p></div>',
+        '<div class="owner-agent-tools"><input class="owner-agent-search" id="owner-agent-search" type="search" placeholder="Search agents or messages…" aria-label="Search Agent Messages"><button class="owner-ui-primary" id="owner-agent-new" type="button">New Internal Message</button></div>',
+      '</header>',
+      '<section class="owner-compose-panel hidden" id="owner-compose-panel" aria-label="New internal message">',
+        '<label>Send to<select id="owner-compose-recipient"><option value="">Choose an active Agent…</option></select></label>',
+        '<button class="owner-ui-primary" id="owner-compose-start" type="button">Start conversation</button>',
+        '<button class="owner-ui-quiet" id="owner-compose-cancel" type="button">Cancel</button>',
+      '</section>',
+      '<div class="owner-agent-layout">',
+        '<aside class="owner-agent-list-pane"><div class="owner-agent-list-heading"><span>Agents</span><span id="owner-agent-count">0</span></div><div class="owner-agent-thread-list" id="owner-agent-thread-list"></div></aside>',
+        '<section class="owner-agent-conversation">',
+          '<header class="owner-agent-chat-header"><div><div class="owner-agent-chat-title" id="owner-agent-chat-title">Select an Agent</div><div class="owner-agent-chat-subtitle" id="owner-agent-chat-subtitle">Choose an Agent to view the private conversation.</div></div><span class="owner-agent-presence" id="owner-agent-peer-status"></span></header>',
+          '<div class="owner-agent-messages" id="owner-agent-messages"></div>',
+          '<form class="owner-agent-compose" id="owner-agent-form"><textarea id="owner-agent-input" maxlength="3000" placeholder="Write an internal message…" aria-label="Write an internal message" disabled required></textarea><button class="owner-ui-primary" id="owner-agent-send" type="submit" disabled>Send</button></form>',
+        '</section>',
+      '</div>',
+      '<div class="owner-agent-status" id="owner-agent-status" role="status" aria-live="polite"></div>',
+    '</div>'
+  ].join("");
+
+  var adminGrid = adminPage.querySelector(".support-admin-page-grid");
+  if (!adminGrid) {
+    console.error("CM Mall dashboard: administrator page grid is missing.");
+    return;
+  }
+  adminGrid.innerHTML = [
+    '<section class="owner-admin-card">',
+      '<h3>Create New Admin</h3>',
+      '<p class="owner-admin-card-description">Create a separate dashboard login for a member of the support team.</p>',
+      '<form class="owner-admin-form" id="owner-admin-form">',
+        '<div class="owner-admin-form-grid">',
+          '<label>Username<input name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" autocomplete="off" placeholder="e.g. agent01" required></label>',
+          '<label>Email (optional)<input name="email" type="email" maxlength="254" autocomplete="off" placeholder="agent@example.com"></label>',
+          '<label>Full Name<input name="displayName" type="text" maxlength="80" placeholder="Full name" required></label>',
+          '<label>Role<select name="role"><option value="owner" disabled>Owner · protected</option><option value="admin">Admin</option><option value="agent" selected>Agent</option></select></label>',
+          '<label class="owner-admin-field-full">Temporary Password<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="At least 6 characters" required></label>',
+        '</div>',
+        '<p class="owner-admin-hint">Owner access is protected and cannot be created or reassigned here. Admin and Agent accounts have staff-level access to assigned customer conversations.</p>',
+        '<div class="owner-admin-form-footer"><span class="owner-admin-status" id="owner-admin-create-status" role="status" aria-live="polite"></span><button class="owner-ui-primary" id="owner-admin-create-submit" type="submit">Create Admin</button></div>',
+      '</form>',
+    '</section>',
+    '<section class="owner-admin-card">',
+      '<div class="owner-admin-table-head"><div><h3>Active Administrators</h3><p class="owner-admin-card-description">Manage roles, access status and credentials.</p></div><span class="owner-admin-count" id="owner-admin-count">Loading…</span><button class="owner-ui-quiet" id="owner-admin-refresh" type="button">Refresh</button></div>',
+      '<div class="owner-admin-status" id="owner-admin-list-status" role="status" aria-live="polite">Loading administrator accounts…</div>',
+      '<div class="owner-admin-table-wrap"><table class="owner-admin-table"><thead><tr><th>Name</th><th>Username / Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="owner-admin-table-body"><tr><td colspan="6">Loading administrator accounts…</td></tr></tbody></table></div>',
+      '<p class="owner-admin-hint">Accounts are disabled rather than permanently deleted so existing customer assignments and internal message history remain intact.</p>',
+    '</section>'
+  ].join("");
+
+  var agentSearch = document.getElementById("owner-agent-search");
+  var agentNewButton = document.getElementById("owner-agent-new");
+  var composePanel = document.getElementById("owner-compose-panel");
+  var composeRecipient = document.getElementById("owner-compose-recipient");
+  var composeStart = document.getElementById("owner-compose-start");
+  var composeCancel = document.getElementById("owner-compose-cancel");
+  var threadList = document.getElementById("owner-agent-thread-list");
+  var threadCount = document.getElementById("owner-agent-count");
+  var agentChatTitle = document.getElementById("owner-agent-chat-title");
+  var agentChatSubtitle = document.getElementById("owner-agent-chat-subtitle");
+  var peerStatus = document.getElementById("owner-agent-peer-status");
+  var messageList = document.getElementById("owner-agent-messages");
+  var agentForm = document.getElementById("owner-agent-form");
+  var agentInput = document.getElementById("owner-agent-input");
+  var agentSend = document.getElementById("owner-agent-send");
+  var agentStatus = document.getElementById("owner-agent-status");
+
+  function setAgentStatus(message, isError) {
+    agentStatus.textContent = message || "";
+    agentStatus.style.color = isError ? "#f0a2aa" : "#9aacc1";
+  }
+
+  function updateThreadCount() {
+    var totalUnread = agentThreads.reduce(function (sum, thread) { return sum + Number(thread.unread || 0); }, 0);
+    threadCount.textContent = agentThreads.length + (agentThreads.length === 1 ? " Agent" : " Agents");
+    var badge = document.getElementById("support-owner-agent-unread");
+    if (badge) {
+      badge.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
+      badge.hidden = totalUnread === 0;
+    }
+  }
+
+  function visibleThreads() {
+    var query = String(agentSearch.value || "").trim().toLowerCase();
+    if (!query) return agentThreads;
+    return agentThreads.filter(function (thread) {
+      return [thread.displayName, thread.username, thread.latestMessage].some(function (value) {
+        return String(value || "").toLowerCase().indexOf(query) !== -1;
+      });
+    });
+  }
+
+  function renderThreads() {
+    threadList.textContent = "";
+    updateThreadCount();
+    var list = visibleThreads();
+    if (!agentThreads.length) {
+      threadList.appendChild(agentEmpty("No internal agent messages yet", "Create an Agent account in Manage admins to start a private team conversation."));
+      return;
+    }
+    if (!list.length) {
+      threadList.appendChild(agentEmpty("No matching Agents", "Try a different search term."));
+      return;
+    }
+    list.forEach(function (thread) {
+      var button = make("button", "owner-agent-thread" + (Number(thread.agentId) === Number(selectedAgentId) ? " active" : ""));
+      button.type = "button";
+      button.setAttribute("data-agent-id", String(thread.agentId));
+      var top = make("span", "owner-agent-thread-top");
+      top.appendChild(make("strong", "owner-agent-thread-name", thread.displayName || "Agent"));
+      var presence = make("span", "owner-agent-presence");
+      var dot = make("span", "owner-presence-dot" + (thread.peerOnline ? " online" : ""));
+      presence.append(dot, make("span", "", thread.peerTyping ? "Typing…" : (thread.peerOnline ? "Online" : "Offline")));
+      top.appendChild(presence);
+      var user = make("small", "owner-agent-thread-user", "@" + (thread.username || "unknown"));
+      var preview = make("span", "owner-agent-thread-preview", thread.latestMessage || "No messages yet");
+      button.append(top, user, preview);
+      if (Number(thread.unread || 0) > 0) button.appendChild(make("span", "owner-agent-unread", String(thread.unread) + " unread"));
+      button.addEventListener("click", function () { selectAgent(Number(thread.agentId)); });
+      threadList.appendChild(button);
+    });
+  }
+
+  function renderMessageEmpty(title, description) {
+    messageList.textContent = "";
+    messageList.appendChild(agentEmpty(title, description));
+  }
+
+  function renderMessages(messages) {
+    messageList.textContent = "";
+    if (!messages || !messages.length) {
+      renderMessageEmpty("No internal agent messages yet", "This conversation is ready. Send the first internal message.");
+      return;
+    }
+    messages.forEach(function (message) {
+      var bubble = make("article", "owner-agent-bubble" + (message.isMine ? " mine" : ""));
+      bubble.appendChild(make("strong", "", (message.senderName || "Team member") + (message.senderRole === "owner" ? " · Owner" : " · Agent")));
+      bubble.appendChild(make("p", "", message.body || ""));
+      var time = make("time", "", new Date(message.createdAt).toLocaleString());
+      if (message.isMine) time.appendChild(make("span", "owner-agent-receipt", message.seenByRecipient ? "✓✓ Seen" : "✓ Unseen"));
+      bubble.appendChild(time);
+      messageList.appendChild(bubble);
+    });
+    messageList.scrollTop = messageList.scrollHeight;
+  }
+
+  function updateRecipientOptions() {
+    var selected = composeRecipient.value;
+    composeRecipient.textContent = "";
+    composeRecipient.appendChild(new Option("Choose an active Agent…", ""));
+    agentThreads.filter(function (thread) { return thread.active !== false; }).forEach(function (thread) {
+      composeRecipient.appendChild(new Option((thread.displayName || "Agent") + " · @" + (thread.username || ""), String(thread.agentId)));
+    });
+    if (selected && agentThreads.some(function (thread) { return String(thread.agentId) === selected && thread.active !== false; })) {
+      composeRecipient.value = selected;
+    }
+  }
+
+  function loadThreads(refreshSelected) {
+    if (!currentUser || currentUser.role !== "owner" || threadsBusy) return Promise.resolve();
+    threadsBusy = true;
+    return request("/admin/team-chat/threads").then(function (data) {
+      agentThreads = Array.isArray(data.threads) ? data.threads : [];
+      if (selectedAgentId !== null && !agentThreads.some(function (thread) { return Number(thread.agentId) === Number(selectedAgentId); })) {
+        selectedAgentId = null;
+      }
+      renderThreads();
+      updateRecipientOptions();
+      if (refreshSelected && selectedAgentId !== null) return loadMessages(false);
+      if (selectedAgentId === null) {
+        agentChatTitle.textContent = "Select an Agent";
+        agentChatSubtitle.textContent = "Choose an Agent to view the private conversation.";
+        peerStatus.textContent = "";
+        agentInput.disabled = true;
+        agentSend.disabled = true;
+        renderMessageEmpty(agentThreads.length ? "Select an Agent" : "No internal agent messages yet",
+          agentThreads.length ? "Choose a conversation from the list or use New Internal Message." : "Create an Agent account in Manage admins to start a private team conversation.");
+      }
+    }).catch(function (error) {
+      setAgentStatus(error.message || "Agent conversations could not be loaded.", true);
+      threadList.textContent = "";
+      threadList.appendChild(agentEmpty("Unable to load Agents", "Check the connection and refresh this page."));
+    }).finally(function () {
+      threadsBusy = false;
+    });
+  }
+
+  function loadMessages(alsoRefreshThreads) {
+    if (!currentUser || currentUser.role !== "owner" || selectedAgentId === null || messagesBusy) return Promise.resolve();
+    messagesBusy = true;
+    return request("/admin/team-chat/messages?agentId=" + encodeURIComponent(selectedAgentId)).then(function (data) {
+      agentChatTitle.textContent = data.agent && data.agent.displayName ? data.agent.displayName : "Agent conversation";
+      agentChatSubtitle.textContent = data.agent && data.agent.username ? "Private conversation · @" + data.agent.username : "Private team conversation";
+      var status = data.peerStatus && data.peerStatus.online ? "Online" : "Offline";
+      if (data.peerStatus && data.peerStatus.typing) status = "Typing…";
+      peerStatus.textContent = status;
+      agentInput.disabled = false;
+      agentSend.disabled = sendBusy;
+      renderMessages(data.messages || []);
+      if (alsoRefreshThreads) return loadThreads(false);
+    }).catch(function (error) {
+      setAgentStatus(error.message || "Messages could not be loaded.", true);
+    }).finally(function () {
+      messagesBusy = false;
+    });
+  }
+
+  function selectAgent(agentId) {
+    if (!Number.isSafeInteger(agentId) || agentId <= 0) return;
+    selectedAgentId = agentId;
+    agentInput.disabled = false;
+    agentSend.disabled = sendBusy;
+    renderThreads();
+    setAgentStatus("");
+    loadMessages(false).then(function () { agentInput.focus(); });
+  }
+
+  agentSearch.addEventListener("input", renderThreads);
+  agentNewButton.addEventListener("click", function () {
+    composePanel.classList.toggle("hidden");
+    updateRecipientOptions();
+    if (!composePanel.classList.contains("hidden")) composeRecipient.focus();
+  });
+  composeCancel.addEventListener("click", function () { composePanel.classList.add("hidden"); });
+  composeStart.addEventListener("click", function () {
+    var id = Number(composeRecipient.value);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      setAgentStatus("Choose an active Agent before starting a message.", true);
+      composeRecipient.focus();
+      return;
+    }
+    composePanel.classList.add("hidden");
+    selectAgent(id);
+  });
+
+  agentForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var message = agentInput.value.trim();
+    if (!message || selectedAgentId === null || sendBusy) return;
+    sendBusy = true;
+    agentSend.disabled = true;
+    setAgentStatus("Sending internal message…");
+    request("/admin/team-chat/messages", {
+      method: "POST",
+      body: JSON.stringify({ agentId: selectedAgentId, message: message })
+    }).then(function () {
+      agentInput.value = "";
+      setAgentStatus("Internal message sent.");
+      return loadMessages(true);
+    }).catch(function (error) {
+      setAgentStatus(error.message || "The message could not be sent.", true);
+    }).finally(function () {
+      sendBusy = false;
+      agentSend.disabled = selectedAgentId === null;
+      agentInput.focus();
+    });
+  });
+  agentInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      agentForm.requestSubmit();
+    }
+  });
+
+  var adminForm = document.getElementById("owner-admin-form");
+  var adminTableBody = document.getElementById("owner-admin-table-body");
+  var adminCount = document.getElementById("owner-admin-count");
+  var adminListStatus = document.getElementById("owner-admin-list-status");
+  var adminCreateStatus = document.getElementById("owner-admin-create-status");
+  var adminCreateButton = document.getElementById("owner-admin-create-submit");
+  var adminRefreshButton = document.getElementById("owner-admin-refresh");
+
+  function adminStatus(message, error) {
+    adminListStatus.textContent = message || "";
+    adminListStatus.style.color = error ? "#f0a2aa" : "#9aacc1";
+  }
+
+  function renderAdminRows() {
+    adminTableBody.textContent = "";
+    if (!accounts.length) {
+      var row = make("tr");
+      var cell = make("td");
+      cell.colSpan = 6;
+      var empty = make("div", "owner-admin-empty");
+      empty.appendChild(make("strong", "", "No administrator accounts yet"));
+      empty.appendChild(make("span", "", "Create an Admin or Agent account using the form."));
+      cell.appendChild(empty);
+      row.appendChild(cell);
+      adminTableBody.appendChild(row);
+      return;
+    }
+    accounts.forEach(function (account) {
+      var row = make("tr");
+      var nameCell = make("td");
+      nameCell.appendChild(make("span", "owner-admin-name", account.displayName || "—"));
+      nameCell.appendChild(make("small", "owner-admin-sub", account.role === "owner" ? "Protected owner account" : "Support team account"));
+      var identityCell = make("td");
+      identityCell.appendChild(make("span", "", "@" + (account.username || "—")));
+      if (account.email) identityCell.appendChild(make("small", "owner-admin-sub", account.email));
+      var roleCell = make("td");
+      roleCell.appendChild(make("span", "owner-admin-role " + (account.role || "admin"), account.role === "owner" ? "Owner" : (account.role === "agent" ? "Agent" : "Admin")));
+      var statusCell = make("td");
+      statusCell.appendChild(make("span", "owner-admin-status-badge " + (account.active ? "active" : "disabled"), account.active ? "Active" : "Disabled"));
+      var createdCell = make("td", "", formatDate(account.createdAt));
+      var actionsCell = make("td");
+      var actions = make("div", "owner-admin-actions");
+      if (account.role === "owner") {
+        actions.appendChild(make("span", "owner-admin-hint", "Protected"));
+      } else {
+        var editRole = make("button", "owner-ui-quiet", "Edit Role");
+        editRole.type = "button";
+        editRole.addEventListener("click", function () {
+          actionsCell.textContent = "";
+          var container = make("div", "owner-admin-inline");
+          var roleSelect = make("select");
+          roleSelect.setAttribute("aria-label", "Select role for " + account.username);
+          roleSelect.appendChild(new Option("Admin", "admin"));
+          roleSelect.appendChild(new Option("Agent", "agent"));
+          roleSelect.value = account.role === "agent" ? "agent" : "admin";
+          var save = make("button", "owner-ui-primary", "Save");
+          save.type = "button";
+          var cancel = make("button", "owner-ui-quiet", "Cancel");
+          cancel.type = "button";
+          cancel.addEventListener("click", renderAdminRows);
+          save.addEventListener("click", function () {
+            save.disabled = true;
+            request("/admin/accounts/" + encodeURIComponent(account.id), {
+              method: "PATCH", body: JSON.stringify({ role: roleSelect.value })
+            }).then(function () {
+              adminStatus("Role updated for " + account.username + ".");
+              return loadAccounts();
+            }).catch(function (error) {
+              adminStatus(error.message, true);
+              save.disabled = false;
+            });
+          });
+          container.append(roleSelect, save, cancel);
+          actionsCell.appendChild(container);
+        });
+        actions.appendChild(editRole);
+
+        var reset = make("button", "owner-ui-quiet", "Reset Password");
+        reset.type = "button";
+        reset.addEventListener("click", function () {
+          actionsCell.textContent = "";
+          var container = make("div", "owner-admin-inline");
+          var input = make("input");
+          input.type = "password";
+          input.minLength = 6;
+          input.maxLength = 128;
+          input.autocomplete = "new-password";
+          input.placeholder = "New password (6+)";
+          input.setAttribute("aria-label", "New password for " + account.username);
+          var save = make("button", "owner-ui-primary", "Save");
+          save.type = "button";
+          var cancel = make("button", "owner-ui-quiet", "Cancel");
+          cancel.type = "button";
+          cancel.addEventListener("click", renderAdminRows);
+          save.addEventListener("click", function () {
+            if (input.value.length < 6) {
+              input.setCustomValidity("Use at least 6 characters.");
+              input.reportValidity();
+              return;
+            }
+            save.disabled = true;
+            request("/admin/accounts/" + encodeURIComponent(account.id), {
+              method: "PATCH", body: JSON.stringify({ password: input.value })
+            }).then(function () {
+              adminStatus("Password reset for " + account.username + ".");
+              return loadAccounts();
+            }).catch(function (error) {
+              adminStatus(error.message, true);
+              save.disabled = false;
+            });
+          });
+          container.append(input, save, cancel);
+          actionsCell.appendChild(container);
+          input.focus();
+        });
+        actions.appendChild(reset);
+
+        var toggle = make("button", account.active ? "owner-ui-danger" : "owner-ui-quiet", account.active ? "Disable" : "Enable");
+        toggle.type = "button";
+        toggle.addEventListener("click", function () {
+          toggle.disabled = true;
+          request("/admin/accounts/" + encodeURIComponent(account.id), {
+            method: "PATCH", body: JSON.stringify({ active: !account.active })
+          }).then(function () {
+            adminStatus(account.username + (account.active ? " disabled." : " enabled."));
+            return loadAccounts();
+          }).catch(function (error) {
+            adminStatus(error.message, true);
+            toggle.disabled = false;
+          });
+        });
+        actions.appendChild(toggle);
+
+        var deleteButton = make("button", "owner-ui-quiet", "Delete");
+        deleteButton.type = "button";
+        deleteButton.disabled = true;
+        deleteButton.title = "Permanent deletion is disabled to preserve assigned customer and internal message history. Disable this account instead.";
+        actions.appendChild(deleteButton);
+      }
+      actionsCell.appendChild(actions);
+      row.append(nameCell, identityCell, roleCell, statusCell, createdCell, actionsCell);
+      adminTableBody.appendChild(row);
+    });
+  }
+
+  function loadAccounts() {
+    if (!currentUser || currentUser.role !== "owner" || accountsBusy) return Promise.resolve();
+    accountsBusy = true;
+    adminStatus("Loading administrator accounts…");
+    return request("/admin/accounts").then(function (data) {
+      accounts = Array.isArray(data.accounts) ? data.accounts : [];
+      var active = accounts.filter(function (account) { return account.active; }).length;
+      adminCount.textContent = active + " active · " + accounts.length + " total";
+      renderAdminRows();
+      adminStatus("");
+    }).catch(function (error) {
+      accounts = [];
+      adminCount.textContent = "Unavailable";
+      adminTableBody.textContent = "";
+      var row = make("tr");
+      var cell = make("td");
+      cell.colSpan = 6;
+      var empty = make("div", "owner-admin-empty");
+      empty.appendChild(make("strong", "", "Administrator list unavailable"));
+      empty.appendChild(make("span", "", error.message || "Refresh to try again."));
+      var retry = make("button", "owner-ui-quiet", "Try again");
+      retry.type = "button";
+      retry.addEventListener("click", loadAccounts);
+      empty.appendChild(retry);
+      cell.appendChild(empty);
+      row.appendChild(cell);
+      adminTableBody.appendChild(row);
+      adminStatus(error.message || "Administrator accounts could not be loaded.", true);
+    }).finally(function () {
+      accountsBusy = false;
+    });
+  }
+
+  adminRefreshButton.addEventListener("click", loadAccounts);
+  adminForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!currentUser || currentUser.role !== "owner") return;
+    var data = new FormData(adminForm);
+    var payload = {
+      username: data.get("username"),
+      email: data.get("email"),
+      displayName: data.get("displayName"),
+      role: data.get("role"),
+      password: data.get("password")
+    };
+    adminCreateButton.disabled = true;
+    adminCreateStatus.textContent = "Creating account…";
+    request("/admin/accounts", { method: "POST", body: JSON.stringify(payload) }).then(function () {
+      adminForm.reset();
+      adminForm.querySelector('select[name="role"]').value = "agent";
+      adminCreateStatus.textContent = "Account created successfully.";
+      return loadAccounts();
+    }).catch(function (error) {
+      adminCreateStatus.textContent = error.message || "Could not create this account.";
+      adminCreateStatus.style.color = "#f0a2aa";
+    }).finally(function () {
+      adminCreateButton.disabled = false;
+    });
+  });
+
   function setPage(page, updateHistory) {
     if (["inbox", "agent-messages", "manage-admins"].indexOf(page) < 0) page = "inbox";
+    currentPage = page;
     inboxPage.classList.toggle("hidden", page !== "inbox");
     agentPage.classList.toggle("hidden", page !== "agent-messages");
     adminPage.classList.toggle("hidden", page !== "manage-admins");
-    var overlay = document.getElementById("support-team-chat-overlay");
-    if (overlay && overlay.parentNode !== agentPage && page === "agent-messages") {
-      agentPage.appendChild(overlay);
-    }
-    if (overlay) {
-      overlay.classList.toggle("hidden", page !== "agent-messages");
-      overlay.classList.toggle("owner-team-chat-page", page === "agent-messages");
-      if (page === "agent-messages") {
-        var title = document.getElementById("team-chat-title");
-        var close = document.getElementById("team-chat-close");
-        if (title) title.textContent = "Agent Messages";
-        if (close) close.textContent = "Back to Inbox";
-      }
-    }
+    var legacyOverlay = document.getElementById("support-team-chat-overlay");
+    if (legacyOverlay) legacyOverlay.classList.add("hidden");
     Array.prototype.forEach.call(nav.querySelectorAll("[data-owner-page]"), function (button) {
       var active = button.getAttribute("data-owner-page") === page;
       button.classList.toggle("active", active);
@@ -75,86 +705,82 @@
       var hash = "#" + page;
       if (window.location.hash !== hash) window.history.pushState({ supportOwnerPage: page }, "", hash);
     }
-  }
-
-  function attachPageContent() {
-    var overlay = document.getElementById("support-team-chat-overlay");
-    if (overlay && overlay.parentNode !== agentPage) agentPage.appendChild(overlay);
-    var adminGrid = adminPage.querySelector(".support-admin-page-grid");
-    if (adminGrid) {
-      ["support-admin-create-panel", "support-admin-accounts-panel"].forEach(function (id) {
-        var panel = document.getElementById(id);
-        if (panel && panel.parentNode !== adminGrid) adminGrid.appendChild(panel);
-      });
+    if (page === "agent-messages") {
+      loadThreads(selectedAgentId !== null);
+    } else if (page === "manage-admins") {
+      loadAccounts();
     }
   }
 
   function applyRole(user) {
-    var authenticated = !!user;
-    var isOwner = authenticated && user.role === "owner";
+    currentUser = user && user.role ? user : null;
+    var authenticated = !!currentUser;
+    var isOwner = authenticated && currentUser.role === "owner";
     shell.classList.toggle("hidden", !authenticated);
     shell.style.display = authenticated ? "grid" : "none";
     nav.style.display = isOwner ? "flex" : "none";
     dashboard.classList.toggle("owner-dashboard", isOwner);
-    dashboard.dataset.adminRole = isOwner ? "owner" : (authenticated ? "admin" : "signed-out");
+    dashboard.dataset.adminRole = isOwner ? "owner" : (authenticated ? "staff" : "signed-out");
     if (isOwner) {
-      attachPageContent();
-      var hashPage = String(window.location.hash || "").replace(/^#/, "");
-      setPage(hashPage, false);
+      var page = String(window.location.hash || "").replace(/^#/, "");
+      setPage(page, false);
     } else {
       setPage("inbox", false);
+      if (!authenticated) {
+        agentThreads = [];
+        selectedAgentId = null;
+        accounts = [];
+      }
     }
   }
 
-  var checking = false;
+  var authCheckBusy = false;
   function syncRoleFromServer() {
-    if (checking) return;
-    var session = "";
-    try { session = window.sessionStorage.getItem(SESSION_KEY) || ""; } catch (_) {}
-    if (!session) {
+    if (authCheckBusy) return;
+    var token = sessionToken();
+    if (!token) {
       applyRole(null);
       return;
     }
-    checking = true;
-    fetch(API + "/admin/me", {
-      method: "GET",
-      headers: { "x-admin-session": session },
-      cache: "no-store"
-    }).then(function (response) {
-      if (!response.ok) return null;
-      return response.json();
-    }).then(function (data) {
-      if (data && data.user) applyRole(data.user);
+    authCheckBusy = true;
+    request("/admin/me").then(function (data) {
+      applyRole(data.user || null);
     }).catch(function (error) {
-      console.error("CM Mall Owner role check failed:", error);
+      if (error.status === 401 || error.status === 403) applyRole(null);
+      else console.error("CM Mall dashboard account check failed:", error);
     }).finally(function () {
-      checking = false;
+      authCheckBusy = false;
     });
   }
 
   nav.addEventListener("click", function (event) {
     var button = event.target.closest("[data-owner-page]");
-    if (!button) return;
-    var page = button.getAttribute("data-owner-page");
-    setPage(page, true);
-    if (page === "agent-messages") {
-      var teamButton = document.getElementById("support-team-chat-button");
-      if (teamButton) teamButton.click();
-    } else if (page === "manage-admins") {
-      var manageButton = document.getElementById("support-manage-admins");
-      if (manageButton) manageButton.click();
-      attachPageContent();
-    }
-  }, true);
+    if (!button || !currentUser || currentUser.role !== "owner") return;
+    setPage(button.getAttribute("data-owner-page"), true);
+  });
 
   window.addEventListener("popstate", function () {
-    if (dashboard.dataset.adminRole === "owner") {
+    if (currentUser && currentUser.role === "owner") {
       setPage(String(window.location.hash || "").replace(/^#/, ""), false);
     }
   });
 
   document.addEventListener("support-admin-authenticated", syncRoleFromServer);
   var logout = document.getElementById("logout");
-  if (logout) logout.addEventListener("click", function () { applyRole(null); }, true);
+  if (logout) logout.addEventListener("click", function () {
+    applyRole(null);
+  }, true);
+
+  if (pagePoll) clearInterval(pagePoll);
+  pagePoll = window.setInterval(function () {
+    if (!currentUser || currentUser.role !== "owner" || document.hidden) return;
+    if (currentPage === "agent-messages") {
+      loadThreads(false);
+      if (selectedAgentId !== null) loadMessages(false);
+    } else if (currentPage === "manage-admins") {
+      loadAccounts();
+    }
+  }, 5000);
+
   syncRoleFromServer();
 })();
