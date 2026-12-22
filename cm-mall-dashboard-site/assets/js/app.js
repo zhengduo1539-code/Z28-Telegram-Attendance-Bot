@@ -139,7 +139,6 @@ function updateHeader() {
   const ownerContact = $("#agent-owner-contact");
   if (ownerContact) {
     ownerContact.hidden = currentUser.role !== "agent";
-    ownerContact.textContent = "Contact Owner";
     ownerContact.setAttribute("aria-haspopup", "dialog");
   }
   renderNavigation();
