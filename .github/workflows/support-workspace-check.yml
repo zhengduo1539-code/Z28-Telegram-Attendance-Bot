@@ -4,12 +4,16 @@ on:
   pull_request:
     paths:
       - "craigslist-mall-site/admin/support/**"
+      - "craigslist-mall-site/customer-support.js"
+      - "artifacts/api-server/src/bot/support-chat.ts"
       - "scripts/check-support-workspace.mjs"
       - ".github/workflows/support-workspace-check.yml"
   push:
     branches: [main]
     paths:
       - "craigslist-mall-site/admin/support/**"
+      - "craigslist-mall-site/customer-support.js"
+      - "artifacts/api-server/src/bot/support-chat.ts"
       - "scripts/check-support-workspace.mjs"
       - ".github/workflows/support-workspace-check.yml"
 

@@ -7,6 +7,8 @@ const supportDir = resolve(root, "craigslist-mall-site/admin/support");
 const htmlPath = resolve(supportDir, "index.html");
 const jsPath = resolve(supportDir, "workspace-v3.js");
 const cssPath = resolve(supportDir, "workspace-v3.css");
+const customerWidgetPath = resolve(root, "craigslist-mall-site/customer-support.js");
+const supportApiPath = resolve(root, "artifacts/api-server/src/bot/support-chat.ts");
 
 function fail(message) {
   console.error("FAIL:", message);
@@ -19,10 +21,15 @@ function pass(message) {
 const html = readFileSync(htmlPath, "utf8");
 const js = readFileSync(jsPath, "utf8");
 const css = readFileSync(cssPath, "utf8");
+const customerWidget = readFileSync(customerWidgetPath, "utf8");
+const supportApi = readFileSync(supportApiPath, "utf8");
 
 const syntax = spawnSync(process.execPath, ["--check", jsPath], { encoding: "utf8" });
 if (syntax.status !== 0) fail("workspace-v3.js syntax failed.\n" + (syntax.stderr || syntax.stdout));
 else pass("workspace-v3.js syntax");
+const customerSyntax = spawnSync(process.execPath, ["--check", customerWidgetPath], { encoding: "utf8" });
+if (customerSyntax.status !== 0) fail("customer-support.js syntax failed.\\n" + (customerSyntax.stderr || customerSyntax.stdout));
+else pass("customer-support.js syntax");
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
 const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
@@ -64,6 +71,21 @@ else pass("Removed Next contact UI stays absent");
 if (!js.includes("mobileTeamConversationView") || !js.includes("history.pushState") || !js.includes("history.back()")) {
   fail("Mobile Team Room history navigation markers are missing");
 } else pass("Mobile Team Room browser-history navigation is present");
+
+const reliabilityChecks = [
+  [supportApi.includes("function withSupportTransaction") && supportApi.includes("session.withTransaction"), "API message writes use MongoDB transactions"],
+  [supportApi.includes("cm_support_message_idempotency") && supportApi.includes("cm_support_team_message_idempotency"), "Unique idempotency indexes exist for customer/admin and Team Room messages"],
+  [supportApi.includes("parseClientMessageId") && supportApi.includes("clientMessageId"), "API validates optional message request IDs"],
+  [js.includes("clientMessageId: clientMessageId") && js.includes("messageRequestId(reply, message)") && js.includes("messageRequestId(input, body)"), "Owner/Admin/Agent message clients reuse request IDs on retry"],
+  [customerWidget.includes("clientMessageId: pendingCustomerMessageId") && customerWidget.includes("pendingCustomerMessageText !== message"), "Customer widget reuses request IDs for the same pending message"],
+  [customerWidget.includes("refreshConversation().catch(function (error)") && customerWidget.includes("Message sent. The chat could not refresh just now; your message was saved."), "Customer refresh errors do not turn an acknowledged send into a failed send"],
+  [js.includes("refreshInbox(false, true).catch(function (error)") && js.includes("Reply sent. The inbox could not refresh just now"), "Staff inbox refresh errors preserve the successful reply result"],
+  [js.includes("Team Room refresh after acknowledged message failed:") && js.includes("Message sent. The Team Room could not refresh just now"), "Team Room refresh errors preserve the successful message result"]
+];
+for (const [passed, description] of reliabilityChecks) {
+  if (passed) pass(description);
+  else fail(description + " is missing");
+}
 
 let open = 0;
 let close = 0;

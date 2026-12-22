@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { MongoClient, ObjectId, type Collection, type Db, type Filter } from "mongodb";
+import { MongoClient, ObjectId, type ClientSession, type Collection, type Db, type Filter } from "mongodb";
 import { Router, type Request, type Response } from "express";
 import { getAdminApiContext } from "./admin-runtime";
 type SupportStatus = "open" | "closed";
@@ -99,6 +99,7 @@ type SupportMessage = {
   createdAt: Date;
   seenAt?: Date;
   expiresAt: Date;
+  clientMessageId?: string;
 };
 
 type SupportTeamMessage = {
@@ -112,6 +113,7 @@ type SupportTeamMessage = {
   createdAt: Date;
   readByOwner: boolean;
   readByAgent: boolean;
+  clientMessageId?: string;
 };
 
 type SupportTeamPresence = {
@@ -294,6 +296,7 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
           createdAt: { bsonType: "date" },
           seenAt: { bsonType: "date" },
           expiresAt: { bsonType: "date" },
+          clientMessageId: { bsonType: "string", minLength: 32, maxLength: 64, pattern: "^[a-f0-9]{32,64}$" },
         },
       },
     },
@@ -437,6 +440,10 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         conversations.createIndex({ expiresAt: 1 }, { name: "cm_support_conversation_expiry", expireAfterSeconds: 0 }),
         conversations.createIndex({ draftExpiresAt: 1 }, { name: "cm_support_draft_expiry", expireAfterSeconds: 0 }),
         messages.createIndex({ conversationId: 1, createdAt: 1 }, { name: "cm_support_conversation_created" }),
+        messages.createIndex(
+          { conversationId: 1, senderType: 1, clientMessageId: 1 },
+          { name: "cm_support_message_idempotency", unique: true, partialFilterExpression: { clientMessageId: { $type: "string" } } },
+        ),
         messages.createIndex({ expiresAt: 1 }, { name: "cm_support_message_expiry", expireAfterSeconds: 0 }),
         presence.createIndex({ sessionKey: 1 }, { name: "cm_support_presence_session", unique: true }),
         presence.createIndex({ expiresAt: 1 }, { name: "cm_support_presence_expiry", expireAfterSeconds: 0 }),
@@ -448,6 +455,10 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         adminAccounts.createIndex({ adminId: 1 }, { name: "cm_support_admin_id_unique", unique: true }),
         adminAccounts.createIndex({ role: 1, active: 1, lastAssignedAt: 1, createdAt: 1 }, { name: "cm_support_admin_round_robin" }),
         teamMessages.createIndex({ threadId: 1, createdAt: 1 }, { name: "cm_support_team_thread_created" }),
+        teamMessages.createIndex(
+          { threadId: 1, senderId: 1, clientMessageId: 1 },
+          { name: "cm_support_team_message_idempotency", unique: true, partialFilterExpression: { clientMessageId: { $type: "string" } } },
+        ),
         teamMessages.createIndex({ agentId: 1, readByOwner: 1, readByAgent: 1 }, { name: "cm_support_team_unread" }),
         teamPresence.createIndex({ adminId: 1 }, { name: "cm_support_team_presence_admin_unique", unique: true }),
         teamPresence.createIndex({ expiresAt: 1 }, { name: "cm_support_team_presence_expiry", expireAfterSeconds: 0 }),
@@ -459,6 +470,19 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   }
   await indexesPromise;
   return { conversations, customers, messages, presence, activities, adminAccounts, teamMessages, teamPresence };
+}
+
+async function withSupportTransaction<T>(operation: (session: ClientSession) => Promise<T>): Promise<T> {
+  const client = mongoClient;
+  if (!client) throw new Error("Customer Support database is not connected.");
+  const session = client.startSession();
+  try {
+    const result = await session.withTransaction(() => operation(session));
+    if (result === undefined) throw new Error("Customer Support transaction returned no result.");
+    return result;
+  } finally {
+    await session.endSession();
+  }
 }
 
 function hashToken(token: string): string {
@@ -513,6 +537,17 @@ async function ensureLegacyConversationCustomerId(
 
 function cleanText(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function parseClientMessageId(value: unknown): string | undefined | null {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || !/^[a-f0-9]{32,64}$/i.test(value)) return null;
+  return value.toLowerCase();
+}
+
+function isDuplicateKeyError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error &&
+    (error as { code?: unknown }).code === 11000;
 }
 
 function normalizeAdminUsername(value: unknown): string {
@@ -1012,18 +1047,47 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
   const body = cleanText(req.body?.message, 3000);
   const requestedId = Number(req.body?.agentId);
   const agentId = auth.user.role === "agent" ? auth.user.id : requestedId;
-  if (!body || body.length > 3000 || !Number.isSafeInteger(agentId) || agentId <= 0) {
-    res.status(400).json({ error: "Enter a message and choose a valid Agent." });
+  const clientMessageId = parseClientMessageId(req.body?.clientMessageId);
+  if (!body || body.length > 3000 || !Number.isSafeInteger(agentId) || agentId <= 0 || clientMessageId === null) {
+    res.status(400).json({ error: "Enter a message, choose a valid Agent and provide a valid message request ID." });
     return;
   }
   const { adminAccounts, teamMessages, teamPresence } = await getCollections();
   const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin", active: true });
-  if (!agent || (auth.user.role === "admin" && agent.staffType !== "agent")) { res.status(404).json({ error: "Active Agent account not found." }); return; }
+  if (!agent || (auth.user.role === "admin" && agent.staffType !== "agent")) {
+    res.status(404).json({ error: "Active Agent account not found." });
+    return;
+  }
+  const threadId = String(agentId);
+  const serializeTeamMessage = (message: SupportTeamMessage) => ({
+    id: message._id.toHexString(),
+    senderId: message.senderId,
+    senderRole: message.senderRole,
+    senderName: message.senderName,
+    body: message.body,
+    createdAt: message.createdAt.toISOString(),
+    isMine: message.senderId === auth.user.id,
+    seenByRecipient: message.senderRole === "agent" ? message.readByOwner : message.readByAgent,
+  });
+
+  if (clientMessageId) {
+    const existing = await teamMessages.findOne({ threadId, senderId: auth.user.id, clientMessageId });
+    if (existing) {
+      if (existing.body !== body) {
+        res.status(409).json({ error: "This message request ID was already used for different text. Send it again as a new message." });
+        return;
+      }
+      res.setHeader("Cache-Control", "no-store");
+      res.status(200).json({ message: serializeTeamMessage(existing), duplicate: true });
+      return;
+    }
+  }
+
   const now = new Date();
   const message: SupportTeamMessage = {
     _id: new ObjectId(),
     agentId,
-    threadId: String(agentId),
+    threadId,
     senderId: auth.user.id,
     senderRole: auth.user.role,
     senderName: auth.user.first_name,
@@ -1031,10 +1095,25 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
     createdAt: now,
     readByOwner: auth.user.role !== "agent",
     readByAgent: auth.user.role === "agent",
+    ...(clientMessageId ? { clientMessageId } : {}),
   };
-  await teamMessages.insertOne(message);
-  // A failed presence refresh must not turn a successfully stored message into
-  // an HTTP 500; the client could retry and create a duplicate message.
+  try {
+    await teamMessages.insertOne(message);
+  } catch (error: unknown) {
+    if (!clientMessageId || !isDuplicateKeyError(error)) throw error;
+    const existing = await teamMessages.findOne({ threadId, senderId: auth.user.id, clientMessageId });
+    if (!existing) throw error;
+    if (existing.body !== body) {
+      res.status(409).json({ error: "This message request ID was already used for different text. Send it again as a new message." });
+      return;
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).json({ message: serializeTeamMessage(existing), duplicate: true });
+    return;
+  }
+
+  // Presence is intentionally best-effort; a presence outage must not turn a
+  // successfully stored message into a failed response that prompts a retry.
   try {
     await teamPresence.updateOne(
       { adminId: auth.user.id },
@@ -1045,16 +1124,7 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
     console.warn("[CM Support] Team presence refresh after message send failed:", error);
   }
   res.setHeader("Cache-Control", "no-store");
-  res.status(201).json({ message: {
-    id: message._id.toHexString(),
-    senderId: message.senderId,
-    senderRole: message.senderRole,
-    senderName: message.senderName,
-    body: message.body,
-    createdAt: now.toISOString(),
-    isMine: true,
-    seenByRecipient: false,
-  } });
+  res.status(201).json({ message: serializeTeamMessage(message), duplicate: false });
 });
 
 supportChatRouter.post("/conversations", async (req, res) => {
@@ -1278,41 +1348,97 @@ supportChatRouter.post("/conversations/:id/messages", async (req, res) => {
   const customerLanguage = ["en", "es", "fr", "am", "om", "ar"].includes(requestedLanguage)
     ? requestedLanguage
     : visitor.conversation.customerLanguage || "en";
+  const clientMessageId = parseClientMessageId(req.body?.clientMessageId);
   if (!body) {
     res.status(400).json({ error: "Please enter a message." });
     return;
   }
-  if (visitor.conversation.status !== "open") {
+  if (clientMessageId === null) {
+    res.status(400).json({ error: "Provide a valid message request ID." });
+    return;
+  }
+
+  const { conversations, messages } = await getCollections();
+  const conversationId = visitor.conversation._id;
+  const visitorTokenHash = visitor.conversation.visitorTokenHash;
+  let outcome: { kind: "created" | "duplicate"; message: SupportMessage } |
+    { kind: "missing" | "closed" | "key-conflict" };
+  try {
+    outcome = await withSupportTransaction(async (session) => {
+      const current = await conversations.findOne({ _id: conversationId, visitorTokenHash }, { session });
+      if (!current || isConversationExpired(current)) return { kind: "missing" as const };
+
+      if (clientMessageId) {
+        const existing = await messages.findOne(
+          { conversationId, senderType: "customer", clientMessageId },
+          { session },
+        );
+        if (existing) {
+          return existing.body === body
+            ? { kind: "duplicate" as const, message: existing }
+            : { kind: "key-conflict" as const };
+        }
+      }
+      if (current.status !== "open") return { kind: "closed" as const };
+
+      const now = new Date();
+      const expiresAt = current.expiresAt || new Date(now.getTime() + SUPPORT_TTL_MS);
+      const message: SupportMessage = {
+        _id: new ObjectId(),
+        conversationId,
+        senderType: "customer",
+        senderName: current.customerName,
+        body,
+        createdAt: now,
+        expiresAt,
+        ...(clientMessageId ? { clientMessageId } : {}),
+      };
+      const updated = await conversations.updateOne(
+        { _id: conversationId, visitorTokenHash, status: "open" },
+        {
+          $set: {
+            lastMessagePreview: body.slice(0, 160),
+            lastMessageAt: now,
+            updatedAt: now,
+            firstMessageAt: current.firstMessageAt || now,
+            expiresAt,
+            customerLanguage,
+          },
+          $unset: { draftExpiresAt: "" },
+          $inc: { unreadForAdmin: 1 },
+        },
+        { session },
+      );
+      if (!updated.matchedCount) return { kind: "closed" as const };
+      await messages.insertOne(message, { session });
+      return { kind: "created" as const, message };
+    });
+  } catch (error: unknown) {
+    if (!clientMessageId || !isDuplicateKeyError(error)) throw error;
+    const existing = await messages.findOne({ conversationId, senderType: "customer", clientMessageId });
+    if (!existing) throw error;
+    outcome = existing.body === body
+      ? { kind: "duplicate", message: existing }
+      : { kind: "key-conflict" };
+  }
+
+  if (outcome.kind === "missing") {
+    res.status(404).json({ error: "This chat session is no longer available. Please start a new chat." });
+    return;
+  }
+  if (outcome.kind === "closed") {
     res.status(409).json({ error: "This conversation is closed. Start a new chat to continue." });
     return;
   }
-  const { messages } = await getCollections();
-  const now = new Date();
-  const expiresAt = visitor.conversation.expiresAt || new Date(now.getTime() + SUPPORT_TTL_MS);
-  const message: SupportMessage = {
-    _id: new ObjectId(),
-    conversationId: visitor.conversation._id,
-    senderType: "customer",
-    senderName: visitor.conversation.customerName,
-    body,
-    createdAt: now,
-    expiresAt,
-  };
-  await messages.insertOne(message);
-  await visitor.conversations.updateOne({ _id: visitor.conversation._id }, {
-    $set: {
-      lastMessagePreview: body.slice(0, 160),
-      lastMessageAt: now,
-      updatedAt: now,
-      firstMessageAt: visitor.conversation.firstMessageAt || now,
-      expiresAt,
-      customerLanguage,
-    },
-    $unset: { draftExpiresAt: "" },
-    $inc: { unreadForAdmin: 1 },
-  });
+  if (outcome.kind === "key-conflict") {
+    res.status(409).json({ error: "This message request ID was already used for different text. Send it again as a new message." });
+    return;
+  }
   res.setHeader("Cache-Control", "no-store");
-  res.status(201).json({ message: serializeMessage(message) });
+  res.status(outcome.kind === "created" ? 201 : 200).json({
+    message: serializeMessage(outcome.message),
+    duplicate: outcome.kind === "duplicate",
+  });
 });
 
 supportChatRouter.get("/admin/conversations", async (req, res) => {
@@ -1444,50 +1570,96 @@ supportChatRouter.post("/admin/conversations/:id/messages", async (req, res) => 
   if (!auth) return;
   const id = validId(req.params.id);
   const body = cleanText(req.body?.message, 3000);
-  if (!id || !body) {
-    res.status(400).json({ error: "Enter a valid reply message." });
+  const clientMessageId = parseClientMessageId(req.body?.clientMessageId);
+  if (!id || !body || clientMessageId === null) {
+    res.status(400).json({ error: "Enter a valid reply and message request ID." });
     return;
   }
-  const { conversations, messages } = await getCollections();
-  const conversation = await conversations.findOne({ _id: id });
-  if (!conversation || isConversationExpired(conversation)) {
-    if (conversation) {
-      await messages.deleteMany({ conversationId: id });
-      await conversations.deleteOne({ _id: id });
-    }
+  const { conversations, messages, activities } = await getCollections();
+  let outcome: { kind: "created" | "duplicate"; message: SupportMessage } |
+    { kind: "missing" | "closed" | "not-ready" | "key-conflict" };
+  try {
+    outcome = await withSupportTransaction(async (session) => {
+      const current = await conversations.findOne(
+        { _id: id, ...conversationScope(auth.user) },
+        { session },
+      );
+      if (!current || isConversationExpired(current)) return { kind: "missing" as const };
+
+      if (clientMessageId) {
+        const existing = await messages.findOne(
+          { conversationId: id, senderType: "admin", clientMessageId },
+          { session },
+        );
+        if (existing) {
+          return existing.body === body
+            ? { kind: "duplicate" as const, message: existing }
+            : { kind: "key-conflict" as const };
+        }
+      }
+      if (current.status !== "open") return { kind: "closed" as const };
+      if (!current.firstMessageAt || !current.expiresAt) return { kind: "not-ready" as const };
+
+      const now = new Date();
+      const message: SupportMessage = {
+        _id: new ObjectId(),
+        conversationId: id,
+        senderType: "admin",
+        senderName: auth.user.first_name || "CM Mall Support",
+        body,
+        createdAt: now,
+        expiresAt: current.expiresAt,
+        ...(clientMessageId ? { clientMessageId } : {}),
+      };
+      const updated = await conversations.updateOne(
+        {
+          _id: id,
+          ...conversationScope(auth.user),
+          status: "open",
+          expiresAt: { $gt: now },
+        },
+        {
+          $set: { lastMessagePreview: body.slice(0, 160), lastMessageAt: now, updatedAt: now },
+          $inc: { unreadForCustomer: 1 },
+        },
+        { session },
+      );
+      if (!updated.matchedCount) return { kind: "closed" as const };
+      await messages.insertOne(message, { session });
+      await recordSupportActivity(activities, auth.user, "Sent a reply", id, current.customerName, undefined, session);
+      return { kind: "created" as const, message };
+    });
+  } catch (error: unknown) {
+    if (!clientMessageId || !isDuplicateKeyError(error)) throw error;
+    const existing = await messages.findOne({ conversationId: id, senderType: "admin", clientMessageId });
+    if (!existing) throw error;
+    outcome = existing.body === body
+      ? { kind: "duplicate", message: existing }
+      : { kind: "key-conflict" };
+  }
+
+  if (outcome.kind === "missing") {
     res.status(404).json({ error: "Conversation not found or expired." });
     return;
   }
-  if (!hasConversationAccess(conversation, auth.user)) { res.status(404).json({ error: "Conversation not found." }); return; }
-  if (conversation.status !== "open") {
+  if (outcome.kind === "closed") {
     res.status(409).json({ error: "Reopen this conversation before replying." });
     return;
   }
-  if (!conversation.firstMessageAt || !conversation.expiresAt) {
-    res.status(409).json({ error: "Wait for the customer to send their first message." });
+  if (outcome.kind === "not-ready") {
+    res.status(409).json({ error: "Wait for the customer's first message." });
     return;
   }
-  const now = new Date();
-  const message: SupportMessage = {
-    _id: new ObjectId(),
-    conversationId: id,
-    senderType: "admin",
-    senderName: auth.user.first_name || "CM Mall Support",
-    body,
-    createdAt: now,
-    expiresAt: conversation.expiresAt,
-  };
-  await messages.insertOne(message);
-  const { activities } = await getCollections();
-  await recordSupportActivity(activities, auth.user, "Sent a reply", id, conversation.customerName);
-  await conversations.updateOne({ _id: id }, {
-    $set: { lastMessagePreview: body.slice(0, 160), lastMessageAt: now, updatedAt: now },
-    $inc: { unreadForCustomer: 1 },
-  });
+  if (outcome.kind === "key-conflict") {
+    res.status(409).json({ error: "This message request ID was already used for different text. Send it again as a new message." });
+    return;
+  }
   res.setHeader("Cache-Control", "no-store");
-  res.status(201).json({ message: serializeMessage(message) });
+  res.status(outcome.kind === "created" ? 201 : 200).json({
+    message: serializeMessage(outcome.message),
+    duplicate: outcome.kind === "duplicate",
+  });
 });
-
 
 async function recordSupportActivity(
   activities: Collection<SupportActivity>,
@@ -1496,9 +1668,10 @@ async function recordSupportActivity(
   conversationId?: ObjectId,
   customerName?: string,
   details?: string,
+  session?: ClientSession,
 ): Promise<void> {
   const createdAt = new Date();
-  await activities.insertOne({
+  const activity: SupportActivity = {
     _id: new ObjectId(),
     adminId: admin.id,
     adminName: admin.first_name || (admin.username ? "@" + admin.username : "Administrator"),
@@ -1508,7 +1681,9 @@ async function recordSupportActivity(
     ...(details ? { details: details.slice(0, 300) } : {}),
     createdAt,
     expiresAt: new Date(createdAt.getTime() + ACTIVITY_TTL_MS),
-  });
+  };
+  if (session) await activities.insertOne(activity, { session });
+  else await activities.insertOne(activity);
 }
 
 supportChatRouter.get("/admin/health", async (req, res) => {

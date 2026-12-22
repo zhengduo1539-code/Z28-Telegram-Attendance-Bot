@@ -106,6 +106,8 @@
   var pollTimer = null;
   var presenceTimer = null;
   var busy = false;
+  var pendingCustomerMessageId = "";
+  var pendingCustomerMessageText = "";
   try { session = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (_) { session = null; }
   function saveSession() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(session)); } catch (_) {}
@@ -152,6 +154,15 @@
     if (typeof value !== "string" || !/^[a-f0-9]{64}$/i.test(value)) return;
     inMemoryCustomerIdentityKey = value.toLowerCase();
     try { localStorage.setItem(CUSTOMER_IDENTITY_KEY_STORAGE_KEY, inMemoryCustomerIdentityKey); } catch (_) {}
+  }
+  function createClientMessageId() {
+    var bytes = new Uint8Array(32);
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.from(bytes).map(function (value) { return value.toString(16).padStart(2, "0"); }).join("");
   }
   function translate(key) {
     var language = TRANSLATIONS[currentLanguage] || TRANSLATIONS.en;
@@ -334,14 +345,27 @@
       if (busy || !session) return;
       var message = formNode.querySelector('[name="message"]').value.trim();
       if (!message) return;
+      if (!pendingCustomerMessageId || pendingCustomerMessageText !== message) {
+        pendingCustomerMessageId = createClientMessageId();
+        pendingCustomerMessageText = message;
+      }
       setBusy(true);
       api("/conversations/" + encodeURIComponent(session.conversationId) + "/messages", {
         method: "POST",
         headers: { "x-support-visitor-token": session.visitorToken },
-        body: JSON.stringify({ message: message, language: currentLanguage })
+        body: JSON.stringify({
+          message: message,
+          language: currentLanguage,
+          clientMessageId: pendingCustomerMessageId
+        })
       }).then(function () {
         formNode.querySelector('[name="message"]').value = "";
-        return refreshConversation();
+        pendingCustomerMessageId = "";
+        pendingCustomerMessageText = "";
+        return refreshConversation().catch(function (error) {
+          console.warn("[CM Support] Conversation refresh after acknowledged customer message failed:", error);
+          setStatus("Message sent. The chat could not refresh just now; your message was saved.");
+        });
       }).catch(function (error) {
         setStatus(showApiError(error));
         if (error.status === 403 || error.status === 401 || error.status === 410) resetConversation();
@@ -360,6 +384,8 @@
   }
   function resetConversation() {
     session = null;
+    pendingCustomerMessageId = "";
+    pendingCustomerMessageText = "";
     if (pollTimer) window.clearInterval(pollTimer);
     pollTimer = null;
     if (presenceTimer) window.clearInterval(presenceTimer);
