@@ -90,7 +90,9 @@ export async function request(path, options = {}) {
 }
 
 export function requestId() {
-  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  // The Support API accepts only 32–64 hexadecimal characters for idempotency keys.
+  // crypto.randomUUID() includes hyphens, so normalize it to the API's 32-char format.
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID().replaceAll("-", "").toLowerCase();
   const bytes = new Uint8Array(16);
   if (window.crypto?.getRandomValues) window.crypto.getRandomValues(bytes);
   else for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
