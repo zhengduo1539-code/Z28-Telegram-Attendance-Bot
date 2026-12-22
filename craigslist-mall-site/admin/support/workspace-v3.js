@@ -689,6 +689,33 @@
     return true;
   }
 
+  function writeMobileTeamHistory(id, replace) {
+    var state = { page: "team", mobileTeamConversationView: true, agentId: String(id) };
+    var url = location.pathname + location.search + "#team";
+    try {
+      if (replace) history.replaceState(state, "", url);
+      else history.pushState(state, "", url);
+    } catch (_) {}
+  }
+
+  function goBackToTeamList(useBrowserHistory) {
+    if (activeAgentId === null) return false;
+    var state = history.state || {};
+    if (useBrowserHistory !== false && isMobileInboxView() && state.page === "team" && state.mobileTeamConversationView) {
+      history.back();
+      return true;
+    }
+    activeAgentId = null;
+    var layout = $(".team-layout", pageContent);
+    if (layout) layout.classList.remove("has-selection");
+    var chat = $(".team-chat", pageContent);
+    if (chat) {
+      chat.dataset.agentId = "";
+      chat.replaceChildren(emptyState("Choose a team conversation", "Select a colleague to read and send a private message.", "chat"));
+    }
+    return true;
+  }
+
   function selectInboxConversation(item, list, row) {
     activeConversationStayUnread = false;
     var layout = $(".inbox-layout", pageContent);
@@ -1268,8 +1295,12 @@
         var item = button("", "team-thread", function () {
           activeAgentId = Number(thread.agentId);
           var teamLayout = $(".team-layout", pageContent);
-          if (teamLayout && isMobileInboxView()) teamLayout.classList.add("has-selection");
-          $$(".team-thread", target).forEach(function (row) { row.classList.toggle("is-selected", row.dataset.id === String(activeAgentId)); });
+          if (teamLayout && isMobileInboxView()) {
+            teamLayout.classList.add("has-selection");
+            var historyState = history.state || {};
+            writeMobileTeamHistory(activeAgentId, !!historyState.mobileTeamConversationView);
+          }
+          $(".team-thread", target).forEach(function (row) { row.classList.toggle("is-selected", row.dataset.id === String(activeAgentId)); });
           item.classList.add("is-selected");
           loadTeamMessages(thread, chat);
         });
@@ -1318,8 +1349,7 @@
       name.append(node("strong", "", data.agent ? data.agent.displayName : "Team conversation"), node("small", "", data.peerStatus && data.peerStatus.online ? "Online now" : "Private internal thread"));
       head.append(name);
       if (window.matchMedia("(max-width: 760px)").matches) head.prepend(button("Back to team", "button button-secondary button-small", function () {
-        activeAgentId = null;
-        renderTeam();
+        goBackToTeamList(true);
       }));
       var messages = node("div", "team-messages");
       (data.messages || []).forEach(function (message) {
@@ -1759,6 +1789,27 @@
       if (pages.indexOf(state.page) >= 0 && state.page !== "inbox") navigate(state.page, false);
       return;
     }
+    if (activePage === "team" && isMobileInboxView()) {
+      if (state.page === "team" && state.mobileTeamConversationView && state.agentId) {
+        activeAgentId = Number(state.agentId);
+        var teamLayout = $(".team-layout", pageContent);
+        if (teamLayout) teamLayout.classList.add("has-selection");
+        var threadList = $(".team-thread-list", pageContent);
+        var teamChat = $(".team-chat", pageContent);
+        if (threadList && teamChat) loadTeamThreads(threadList, teamChat);
+        return;
+      }
+      activeAgentId = null;
+      var activeTeamLayout = $(".team-layout", pageContent);
+      if (activeTeamLayout) activeTeamLayout.classList.remove("has-selection");
+      var activeTeamChat = $(".team-chat", pageContent);
+      if (activeTeamChat) {
+        activeTeamChat.dataset.agentId = "";
+        activeTeamChat.replaceChildren(emptyState("Choose a team conversation", "Select a colleague to read and send a private message.", "chat"));
+      }
+      if (pages.indexOf(state.page) >= 0 && state.page !== "team") navigate(state.page, false);
+      return;
+    }
     if (pages.indexOf(state.page) >= 0 && state.page !== activePage) navigate(state.page, false);
   });
   window.addEventListener("keydown", function (event) {
@@ -1772,6 +1823,9 @@
         event.preventDefault();
       } else if (activePage === "inbox" && isMobileInboxView() && activeConversationId) {
         goBackToConversationList(true);
+        event.preventDefault();
+      } else if (activePage === "team" && isMobileInboxView() && activeAgentId !== null) {
+        goBackToTeamList(true);
         event.preventDefault();
       } else {
         workspace.classList.remove("navigation-open");
