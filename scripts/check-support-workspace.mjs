@@ -100,7 +100,7 @@ if (!html.includes('<section class="login-screen" id="login-screen">') || !html.
 if (!js.includes('node("span", "team-thread-avatar"') || !js.includes('node("span", "team-unread-pill"')) {
   fail("Team Room roster clarity elements are missing");
 } else pass("Team Room roster identity and unread indicators are present");
-if (!css.includes("#workspace .conversation-row-preview") && (!css.includes("#workspace .conversation-preview{font-size:9px") || !css.includes("#workspace .team-thread-avatar"))) {
+if (!css.includes("#workspace .conversation-preview{font-size:9px") || !css.includes("#workspace .team-thread-avatar")) {
   fail("Conversations / Team Room clarity styles are missing");
 } else pass("Conversations and Team Room readability styles are present");
 
