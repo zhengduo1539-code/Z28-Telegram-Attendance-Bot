@@ -198,6 +198,7 @@ const operationalChecks = [
   [js.includes("loadTeamThreads(list, chat, { background: true, refreshMessages: false })") && js.includes("options.refreshMessages !== false"), "Team polling updates roster without replacing open messages"],
   [js.includes("function canManageCases()") && js.includes("function canManageStaff()") && js.includes("if (!canManageStaff())"), "Role-based action guards are present"],
   [js.includes('["team", "chat", "Agent Messages"]') && js.includes('["staff", "users", "Manage Admins"]'), "Owner navigation exposes Agent Messages and Manage Admins"],
+  [js.includes("String(activeConversationId) === String(conversation.id)") && js.includes("String(activeConversationId) === deletedId"), "Late case-action responses do not overwrite or clear a different selected conversation"],
   [js.includes('event.key !== "Escape" || event.isComposing || event.keyCode === 229') && js.includes('var expandedCase = $(".case-management[open]", pageContent)'), "Escape is IME-safe and closes secondary details before exiting a thread"],
   [js.includes('} else if (workspace.classList.contains("navigation-open"))') && js.includes("goBackToConversationList(isMobileInboxView())") && js.includes("goBackToTeamList(isMobileInboxView())"), "Escape closes mobile navigation before leaving the active conversation"],
   [js.includes('window.addEventListener("keydown", function (event) {') && js.includes('!event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey && !event.isComposing') && js.includes('  }, true);\n  document.addEventListener("visibilitychange"'), "Enter sends in capture phase while Shift+Enter retains newline behavior"],
@@ -213,7 +214,7 @@ for (const [passed, description] of operationalChecks) {
 
 if (html.includes("workspace-professional-v4.css?v=cm-ops-v4-20261222-03")) pass("Professional stylesheet cache version is current");
 else fail("Professional stylesheet cache version is missing or stale");
-if (cssVersion === "workspace-v3-20261222-21" && jsVersion === "workspace-v3-20261222-21") pass("Base workspace CSS/JS cache versions are current and matched");
+if (cssVersion === "workspace-v3-20261222-22" && jsVersion === "workspace-v3-20261222-22") pass("Base workspace CSS/JS cache versions are current and matched");
 else fail("Base workspace CSS/JS cache versions are stale or mismatched");
 
 if (process.exitCode) process.exit(process.exitCode);
