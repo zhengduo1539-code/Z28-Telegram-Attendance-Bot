@@ -22,6 +22,7 @@ const requiredFiles = [
   "assets/js/modules/overview.js",
   "assets/js/modules/conversations.js",
   "assets/js/modules/agent-messenger.js",
+  "assets/js/modules/agent-owner-card.js",
   "assets/js/modules/workload.js",
   "assets/js/modules/followups.js",
   "assets/js/modules/team.js",
@@ -49,8 +50,7 @@ const jsFiles = allFiles.filter(file => extname(file) === ".js");
 for (const file of jsFiles) {
   const checked = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (checked.status !== 0) {
-    throw new Error("JavaScript syntax failed for " + relative(siteRoot, file) + "
-" + checked.stderr + checked.stdout);
+    throw new Error("JavaScript syntax failed for " + relative(siteRoot, file) + "\n" + checked.stderr + checked.stdout);
   }
 }
 
@@ -132,6 +132,7 @@ const dashboardAppSource = readFileSync(resolve(siteRoot, "assets/js/app.js"), "
 const staffCssSource = readFileSync(resolve(siteRoot, "assets/css/staff.css"), "utf8");
 const messengerCssSource = readFileSync(resolve(siteRoot, "assets/css/messenger.css"), "utf8");
 const agentMessengerSource = readFileSync(resolve(siteRoot, "assets/js/modules/agent-messenger.js"), "utf8");
+const ownerCardSource = readFileSync(resolve(siteRoot, "assets/js/modules/agent-owner-card.js"), "utf8");
 const accountsSource = readFileSync(resolve(siteRoot, "assets/js/modules/accounts.js"), "utf8");
 const agentEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/agent/index.js"), "utf8");
 const supportChatSource = readFileSync(resolve(repositoryRoot, "artifacts/api-server/src/bot/support-chat.ts"), "utf8");
@@ -169,11 +170,31 @@ if (!ownerEntrySource.includes('label: "Agent Messages"')) {
 }
 if (!agentEntrySource.includes('landingPage: "conversations"') ||
     !agentEntrySource.includes('id: "conversations", label: "Inbox"') ||
-    !agentEntrySource.includes('id: "team", label: "Contact Owner"') ||
+    agentEntrySource.includes('id: "team"') ||
     agentEntrySource.includes('id: "overview"') ||
     agentEntrySource.includes('id: "followups"')) {
-  throw new Error("Agent navigation must contain only Inbox and Contact Owner.");
+  throw new Error("Agent navigation must stay inside the customer Inbox; Contact Owner is a popover action.");
 }
+if (!html.includes('class="agent-contact-button" id="agent-owner-contact"') ||
+    !ownerCardSource.includes('mountAgentOwnerCard') ||
+    !agentMessengerSource.includes('mountAgentOwnerCard(document.querySelector("#agent-owner-contact"), user)') ||
+    dashboardAppSource.includes('navigate(currentPage === "team" ? "conversations" : "team")')) {
+  throw new Error("Contact Owner must open the private message card without changing pages.");
+}
+if (!ownerCardSource.includes('"/admin/team-chat/threads"') ||
+    !ownerCardSource.includes('"/admin/team-chat/messages?agentId="') ||
+    !ownerCardSource.includes('"/admin/team-chat/messages"') ||
+    !ownerCardSource.includes("clientMessageId: pendingMessageId") ||
+    !ownerCardSource.includes("POLL_MS = 3000")) {
+  throw new Error("The Owner contact card must use the existing private-message API with retry-safe live updates.");
+}
+if (!messengerCssSource.includes("height: 100dvh") ||
+    !messengerCssSource.includes(":root[data-theme=\"light\"] .role-agent") ||
+    !messengerCssSource.includes(":root[data-theme=\"dark\"] .role-agent") ||
+    !messengerCssSource.includes(".agent-owner-popover")) {
+  throw new Error("Agent light/dark themes, viewport sizing and Contact Owner card styling must be defined.");
+}
+
 if (!accountsSource.includes('role: "agent"') ||
     accountsSource.includes('{ value: "admin", label: "Admin" }') ||
     accountsSource.includes('"Admin or Agent"')) {
