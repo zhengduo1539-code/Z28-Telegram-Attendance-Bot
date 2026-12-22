@@ -481,6 +481,10 @@
   }
 
   function refreshCurrentPage(control) {
+    if (modalRoot.children.length) {
+      showToast("Close the open dialog before refreshing.", "info");
+      return Promise.resolve(false);
+    }
     var page = activePage;
     if (page === "inbox") return runRefreshAction(control, function () { return refreshInbox(false, true); });
     if (page === "overview") return runRefreshAction(control, function () { return loadOverviewData(); });
@@ -862,7 +866,12 @@
       selectionStart: previousReply && typeof previousReply.selectionStart === "number" ? previousReply.selectionStart : null,
       selectionEnd: previousReply && typeof previousReply.selectionEnd === "number" ? previousReply.selectionEnd : null,
       threadScrollTop: previousThread ? previousThread.scrollTop : 0,
-      threadAtBottom: previousThread ? previousThread.scrollHeight - previousThread.scrollTop - previousThread.clientHeight < 72 : true
+      threadAtBottom: previousThread ? previousThread.scrollHeight - previousThread.scrollTop - previousThread.clientHeight < 72 : true,
+      caseManagementOpen: !!($(".case-management", target) && $(".case-management", target).open),
+      labelsDraft: $(".labels-field input", target) ? $(".labels-field input", target).value : null,
+      labelsFocused: !!($(".labels-field input", target) && document.activeElement === $(".labels-field input", target)),
+      labelsSelectionStart: $(".labels-field input", target) && typeof $(".labels-field input", target).selectionStart === "number" ? $(".labels-field input", target).selectionStart : null,
+      labelsSelectionEnd: $(".labels-field input", target) && typeof $(".labels-field input", target).selectionEnd === "number" ? $(".labels-field input", target).selectionEnd : null
     };
     if (!previousThread) {
       target.replaceChildren(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
@@ -995,7 +1004,7 @@
       var labelField = node("label", "control-field labels-field");
       labelField.append(node("span", "", "Labels"));
       var labelInput = node("input", "field-control");
-      labelInput.value = (conversation.labels || []).join(", ");
+      labelInput.value = viewState.labelsDraft !== null && viewState.labelsDraft !== undefined ? viewState.labelsDraft : (conversation.labels || []).join(", ");
       labelInput.placeholder = "billing, verification, urgent";
       var saveLabels = button("Save labels", "button button-secondary button-small", function () {
         var labels = labelInput.value.split(",").map(function (v) { return v.trim(); }).filter(Boolean).slice(0, 8);
@@ -1059,6 +1068,7 @@
     var managementContent = node("div", "case-management-content");
     managementContent.append(controls, actions);
     management.append(managementSummary, managementContent);
+    management.open = !!viewState.caseManagementOpen;
     target.appendChild(management);
 
     var composer = node("form", "reply-composer");
@@ -1091,6 +1101,13 @@
     });
     target.appendChild(composer);
     reply.value = viewState.draft || "";
+    var currentLabelsInput = $(".labels-field input", target);
+    if (viewState.labelsFocused && currentLabelsInput) {
+      currentLabelsInput.focus({ preventScroll: true });
+      if (viewState.labelsSelectionStart !== null && viewState.labelsSelectionEnd !== null) {
+        try { currentLabelsInput.setSelectionRange(viewState.labelsSelectionStart, viewState.labelsSelectionEnd); } catch (_) {}
+      }
+    }
     if (viewState.replyFocused && !reply.disabled) {
       reply.focus({ preventScroll: true });
       if (viewState.selectionStart !== null && viewState.selectionEnd !== null) {
