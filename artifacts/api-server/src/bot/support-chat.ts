@@ -1033,11 +1033,17 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
     readByAgent: auth.user.role === "agent",
   };
   await teamMessages.insertOne(message);
-  await teamPresence.updateOne(
-    { adminId: auth.user.id },
-    { $set: { adminId: auth.user.id, role: auth.user.role, lastSeenAt: now, expiresAt: new Date(now.getTime() + TEAM_ONLINE_TTL_MS) } },
-    { upsert: true },
-  );
+  // A failed presence refresh must not turn a successfully stored message into
+  // an HTTP 500; the client could retry and create a duplicate message.
+  try {
+    await teamPresence.updateOne(
+      { adminId: auth.user.id },
+      { $set: { adminId: auth.user.id, role: auth.user.role, lastSeenAt: now, expiresAt: new Date(now.getTime() + TEAM_ONLINE_TTL_MS) } },
+      { upsert: true },
+    );
+  } catch (error: unknown) {
+    console.warn("[CM Support] Team presence refresh after message send failed:", error);
+  }
   res.setHeader("Cache-Control", "no-store");
   res.status(201).json({ message: {
     id: message._id.toHexString(),
