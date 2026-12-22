@@ -544,13 +544,94 @@
     });
   }
 
+  function isMobileInboxView() {
+    return !!(window.matchMedia && window.matchMedia("(max-width: 760px)").matches);
+  }
+
+  function clearConversationSelection() {
+    activeConversationId = "";
+    conversationLoadSequence += 1;
+    var layout = $(".inbox-layout", pageContent);
+    if (layout) layout.classList.remove("has-selection");
+    var detail = $(".conversation-detail", pageContent);
+    if (detail) detail.replaceChildren(emptyState("Choose a conversation", "Select a customer from the queue to review the history and take action.", "chat"));
+  }
+
+  function writeMobileConversationHistory(id, replace) {
+    var state = { page: "inbox", mobileConversationView: true, conversationId: String(id) };
+    var url = location.pathname + location.search + "#inbox";
+    try {
+      if (replace) history.replaceState(state, "", url);
+      else history.pushState(state, "", url);
+    } catch (_) {}
+  }
+
+  function goBackToConversationList(useBrowserHistory) {
+    if (!activeConversationId) return false;
+    var state = history.state || {};
+    if (useBrowserHistory !== false && isMobileInboxView() && state.page === "inbox" && state.mobileConversationView) {
+      history.back();
+      return true;
+    }
+    clearConversationSelection();
+    return true;
+  }
+
+  function selectInboxConversation(item, list, row) {
+    var layout = $(".inbox-layout", pageContent);
+    var mobile = isMobileInboxView();
+    var alreadySelected = layout && layout.classList.contains("has-selection");
+    if (mobile) writeMobileConversationHistory(item.id, !!alreadySelected);
+    activeConversationId = item.id;
+    if (layout) layout.classList.add("has-selection");
+    $(".conversation-row", list).forEach(function (entry) { entry.classList.toggle("is-selected", entry.dataset.id === item.id); });
+    row.classList.add("is-selected");
+    loadConversation(item.id);
+  }
+
+  function showShortcutHelp() {
+    if (modalRoot.children.length) return;
+    var dialog = node("div", "modal-backdrop shortcut-help-backdrop");
+    var card = node("section", "modal-card shortcut-help-card");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-modal", "true");
+    card.setAttribute("aria-labelledby", "shortcut-help-title");
+    var heading = node("div", "modal-heading");
+    heading.append(node("h2", "", "Keyboard shortcuts"));
+    var close = button("Close", "button button-secondary button-small", function () { modalRoot.replaceChildren(); });
+    heading.appendChild(close);
+    card.append(heading, node("p", "modal-description", "Use these shortcuts while working in Conversations."));
+    var shortcuts = [
+      ["/", "Focus conversation search"],
+      ["?", "Show this shortcuts guide"],
+      ["Ctrl / Cmd + Enter", "Send the current customer reply"],
+      ["Esc", "Close this guide, or return to the conversation list on mobile"]
+    ];
+    var list = node("div", "shortcut-help-list");
+    shortcuts.forEach(function (entry) {
+      var row = node("div", "shortcut-help-row");
+      var key = node("kbd", "shortcut-key", entry[0]);
+      row.append(key, node("span", "", entry[1]));
+      list.appendChild(row);
+    });
+    card.append(list);
+    dialog.appendChild(card);
+    modalRoot.appendChild(dialog);
+    close.focus();
+  }
+
   function renderInbox() {
     activeInboxFilter = "open";
     activeInboxQuery = "";
     var toolbar = node("section", "inbox-page-tools");
     var toolbarCopy = node("div", "inbox-toolbar-copy");
     toolbarCopy.append(node("strong", "", "Customer inbox"), node("small", "", "Review conversations and respond without distractions."));
-    toolbar.append(toolbarCopy, button("Refresh", "button button-secondary", function () { refreshInbox(true); }));
+    var toolbarActions = node("div", "inbox-page-actions");
+    toolbarActions.append(
+      button("Shortcuts", "button button-secondary shortcut-help-button", showShortcutHelp),
+      button("Refresh", "button button-secondary", function () { refreshInbox(true); })
+    );
+    toolbar.append(toolbarCopy, toolbarActions);
     var layout = node("section", "inbox-layout");
     var listPane = node("section", "inbox-list-pane");
     var listTop = node("div", "inbox-list-top");
@@ -593,8 +674,13 @@
     });
     refreshInbox(false).then(function () {
       var current = activeConversationId && conversations.some(function (row) { return row.id === activeConversationId; });
-      if (current) layout.classList.add("has-selection");
-      else activeConversationId = "";
+      if (current) {
+        layout.classList.add("has-selection");
+        if (isMobileInboxView()) {
+          var state = history.state || {};
+          writeMobileConversationHistory(activeConversationId, !!state.mobileConversationView);
+        }
+      } else activeConversationId = "";
       updateInboxFilterCounts();
       renderConversationList(search.value, activeInboxFilter);
       if (current) loadConversation(activeConversationId);
@@ -625,12 +711,7 @@
     }
     rows.forEach(function (item) {
       var row = conversationRow(item, function () {
-        activeConversationId = item.id;
-        var inboxLayout = $(".inbox-layout", pageContent);
-        if (inboxLayout) inboxLayout.classList.add("has-selection");
-        $$(".conversation-row", list).forEach(function (entry) { entry.classList.toggle("is-selected", entry.dataset.id === item.id); });
-        row.classList.add("is-selected");
-        loadConversation(item.id);
+        selectInboxConversation(item, list, row);
       });
       row.classList.toggle("is-selected", item.id === activeConversationId);
       list.appendChild(row);
@@ -678,11 +759,8 @@
     target.innerHTML = "";
     var head = node("header", "detail-header");
     if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
-      head.appendChild(button("Back to list", "button button-secondary button-small conversation-back", function () {
-        activeConversationId = "";
-        var inboxLayout = $(".inbox-layout", pageContent);
-        if (inboxLayout) inboxLayout.classList.remove("has-selection");
-        target.replaceChildren(emptyState("Choose a conversation", "Select a customer from the queue to review the history and take action.", "chat"));
+      head.appendChild(button("Back to conversations", "button button-secondary button-small conversation-back", function () {
+        goBackToConversationList(true);
       }));
     }
     var identity = node("div", "detail-identity");
@@ -1334,13 +1412,67 @@
     var pages = rolePages().map(function (entry) { return entry[0]; });
     if (pages.indexOf(page) >= 0 && page !== activePage) navigate(page, false);
   });
+  window.addEventListener("popstate", function (event) {
+    if (!user) return;
+    var state = event.state || {};
+    if (activePage === "inbox" && isMobileInboxView()) {
+      if (state.page === "inbox" && state.mobileConversationView && state.conversationId) {
+        activeConversationId = String(state.conversationId);
+        var layout = $(".inbox-layout", pageContent);
+        if (layout) layout.classList.add("has-selection");
+        loadConversation(activeConversationId);
+      } else {
+        clearConversationSelection();
+      }
+      return;
+    }
+    var page = state.page;
+    var pages = rolePages().map(function (entry) { return entry[0]; });
+    if (pages.indexOf(page) >= 0 && page !== activePage) navigate(page, false);
+  });
   window.addEventListener("keydown", function (event) {
+    var target = event.target;
+    var isEditable = !!(target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)));
+    var hasCommand = event.ctrlKey || event.metaKey;
+
     if (event.key === "Escape") {
-      if (modalRoot.children.length) modalRoot.innerHTML = "";
-      else {
+      if (modalRoot.children.length) {
+        modalRoot.replaceChildren();
+        event.preventDefault();
+      } else if (activePage === "inbox" && isMobileInboxView() && activeConversationId) {
+        goBackToConversationList(true);
+        event.preventDefault();
+      } else {
         workspace.classList.remove("navigation-open");
         $("#navigation-backdrop").hidden = true;
       }
+      return;
+    }
+
+    if (modalRoot.children.length) return;
+
+    if (hasCommand && event.key.toLowerCase() === "enter" && activePage === "inbox") {
+      var composer = $(".reply-composer", pageContent);
+      var reply = composer && $("textarea", composer);
+      var send = composer && $("button[type='submit']", composer);
+      if (composer && reply && send && !reply.disabled && !send.disabled && reply.value.trim()) {
+        event.preventDefault();
+        if (typeof composer.requestSubmit === "function") composer.requestSubmit();
+        else composer.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      }
+      return;
+    }
+
+    if (isEditable) return;
+    if (activePage === "inbox" && event.key === "/") {
+      var search = $(".inbox-search", pageContent);
+      if (search) {
+        event.preventDefault();
+        search.focus();
+      }
+    } else if (event.key === "?" && !hasCommand && !event.altKey) {
+      event.preventDefault();
+      showShortcutHelp();
     }
   });
   document.addEventListener("visibilitychange", function () {
