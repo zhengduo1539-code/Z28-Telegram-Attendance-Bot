@@ -908,7 +908,14 @@
       })
       .catch(function (error) {
         if (requestSequence === conversationLoadSequence && activePage === "inbox" && activeConversationId === id) {
-          target.replaceChildren(emptyState("Conversation unavailable", error.message, "inbox"));
+          var errorView = node("div", "conversation-load-error");
+          if (isMobileInboxView()) {
+            errorView.appendChild(button("Back to conversations", "button button-secondary button-small conversation-back", function () {
+              goBackToConversationList(true);
+            }));
+          }
+          errorView.appendChild(emptyState("Conversation unavailable", error.message, "inbox"));
+          target.replaceChildren(errorView);
         }
         return false;
       }).finally(function () {
@@ -1368,7 +1375,15 @@
       else messages.scrollTop = viewState.scrollTop || 0;
       return data;
     }).catch(function (error) {
-      chat.replaceChildren(emptyState("Messages unavailable", error.message, "chat"));
+      var errorView = node("div", "team-load-error");
+      if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
+        errorView.appendChild(button("Back to team", "button button-secondary button-small", function () {
+          activeAgentId = null;
+          renderTeam();
+        }));
+      }
+      errorView.appendChild(emptyState("Messages unavailable", error.message, "chat"));
+      chat.replaceChildren(errorView);
       return false;
     });
   }
