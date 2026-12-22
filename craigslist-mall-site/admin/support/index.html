@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#09090b">
 <script>(function(){var theme="dark";try{var stored=localStorage.getItem("theme");if(stored==="dark"||stored==="light")theme=stored;else localStorage.setItem("theme","dark");}catch(e){}document.documentElement.dataset.theme=theme;})();</script>
-<title>CM Mall | Support Dashboard</title>
+<title>CM Mall | Operations Desk</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b45;background:#f4f7fb;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:#f4f7fb}button,input,textarea{font:inherit}button{cursor:pointer}
@@ -949,7 +949,7 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
   background:#fffbeb!important;border-color:#fde68a!important;color:#92400e!important;
 }
 </style>
-
+<link rel="stylesheet" href="operations-desk.css?v=ops-desk-utility-20261222-1" data-ops-stylesheet>
 </head>
 <body>
 <section class="login-wrap" id="login-view">
@@ -968,7 +968,7 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
 </section>
 <main class="app hidden" id="dashboard">
   <header class="topbar">
-    <div class="topbrand"><div class="mark">CM</div><div><h1>CM Mall</h1><p>Support Workspace · Secure access</p></div></div>
+    <div class="topbrand"><div class="mark">CM</div><div><h1>CM Mall</h1><p>Operations Desk · Secure access</p></div></div>
     <div class="top-actions"><span class="muted" id="connection">Secure session</span><button class="quiet theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button><button class="quiet refresh-button" id="refresh" type="button" aria-label="Refresh conversations" title="Refresh conversations" aria-busy="false"><svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2"/></svg><span id="refresh-label">Refresh</span></button><button class="quiet" id="logout">Sign out</button></div>
   </header>
   <div id="support-owner-shell" class="support-owner-shell hidden">
@@ -1092,7 +1092,8 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
     </div>
   </div>
 </main>
-<script src="app.js?v=cm-role-centers-20261222-2" defer></script>
-<script src="owner-dashboard.js?v=cm-role-centers-20261222-2" defer></script>
-<script src="role-dashboards.js?v=cm-role-centers-20261222-2" defer></script>
+<script src="app.js?v=ops-desk-utility-20261222-1" defer></script>
+<script src="owner-dashboard.js?v=ops-desk-utility-20261222-1" defer></script>
+<script src="role-dashboards.js?v=ops-desk-utility-20261222-1" defer></script>
+<script src="operations-desk.js?v=ops-desk-utility-20261222-1" defer></script>
 </body></html>
