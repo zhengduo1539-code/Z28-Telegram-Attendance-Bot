@@ -558,27 +558,83 @@
     });
   }
 
+  function renderOwnerRecent(target, rows) {
+    target.innerHTML = "";
+    rows = Array.isArray(rows) ? rows.slice(0, 8) : [];
+    if (!rows.length) {
+      target.appendChild(empty("No recent conversations", "New customer activity will appear here when a customer starts a conversation."));
+      return;
+    }
+    rows.forEach(function (row) {
+      var item = node("button", "owner-recent-row");
+      item.type = "button";
+      item.setAttribute("data-overview-conversation-id", String(row.id || ""));
+      var copy = node("span", "owner-recent-copy");
+      copy.append(node("strong", "", row.customerName || "Customer"), node("small", "", row.customerUsername ? "@" + String(row.customerUsername).replace(/^@/, "") : (row.lastMessagePreview || "No message preview")));
+      var status = node("span", "owner-recent-status " + (row.status === "closed" ? "closed" : "open"), row.status === "closed" ? "CLOSED" : "OPEN");
+      item.append(copy, status);
+      if (!row.id) item.disabled = true;
+      target.appendChild(item);
+    });
+  }
+
+  function renderOwnerShortcuts(target) {
+    target.innerHTML = "";
+    [
+      { page: "inbox", code: "01", title: "Customer Inbox", subtitle: "Review conversations and customer details" },
+      { page: "agent-messages", code: "02", title: "Agent Messages", subtitle: "Private team communication" },
+      { page: "manage-admins", code: "03", title: "Access & Team", subtitle: "Create accounts and control access" }
+    ].forEach(function (entry) {
+      var button = node("button", "owner-command-shortcut");
+      button.type = "button";
+      button.setAttribute("data-overview-page", entry.page);
+      button.append(node("span", "owner-shortcut-code", entry.code));
+      var copy = node("span", "owner-shortcut-copy");
+      copy.append(node("strong", "", entry.title), node("small", "", entry.subtitle));
+      button.append(copy, node("span", "owner-shortcut-arrow", "›"));
+      target.appendChild(button);
+    });
+  }
+
   function mountOwnerInsights() {
     if (ownerInsights) return;
     ownerInsights = node("section", "owner-executive-insights");
-    var grid = node("div", "owner-executive-metrics");
-    var columns = node("div", "owner-executive-grid");
-    var workload = panel("Team capacity", "Open conversations assigned across the support team.");
-    var workloadBody = node("div", "role-panel-body owner-executive-workload");
-    workload.appendChild(workloadBody);
-    var activity = panel("Operational activity", "Recent actions across customer support.");
-    var activityBody = node("div", "role-activity-list owner-executive-activity");
-    activity.appendChild(activityBody);
-    var attention = panel("Service attention", "Signals that may need the Owner's decision.");
-    var attentionBody = node("div", "role-panel-body owner-executive-attention");
+    var head = node("header", "owner-command-header");
+    var copy = node("div", "");
+    copy.append(node("div", "role-eyebrow", "GLOBAL SUPPORT OVERSIGHT"));
+    copy.append(node("h3", "", "Owner Command Center"));
+    copy.append(node("p", "", "A consolidated view of customer demand, service quality and team execution."));
+    var updated = node("span", "owner-command-updated", "Syncing live data");
+    head.append(copy, updated);
+    var primaryMetrics = node("div", "owner-command-kpis");
+    var serviceMetrics = node("div", "owner-command-signals");
+    var columns = node("div", "owner-command-grid");
+    var team = panel("Team capacity", "Open conversations currently assigned across the support team.");
+    var teamBody = node("div", "role-panel-body owner-command-team");
+    team.appendChild(teamBody);
+    var attention = panel("Service attention", "Signals that may need an Owner decision.");
+    var attentionBody = node("div", "role-panel-body owner-command-attention");
     attention.appendChild(attentionBody);
-    columns.append(workload, activity, attention);
-    ownerInsights.append(grid, columns);
+    var activity = panel("Operational activity", "Recent actions across customer support.");
+    var activityBody = node("div", "role-activity-list owner-command-activity");
+    activity.appendChild(activityBody);
+    var recent = panel("Recent customer conversations", "Open a conversation directly from the global queue.");
+    var recentBody = node("div", "role-panel-body owner-command-recent");
+    recent.appendChild(recentBody);
+    columns.append(team, attention, activity, recent);
+    var shortcuts = panel("Command shortcuts", "Direct access to the Owner's main control surfaces.");
+    var shortcutsBody = node("div", "owner-command-shortcuts");
+    renderOwnerShortcuts(shortcutsBody);
+    shortcuts.appendChild(shortcutsBody);
+    ownerInsights.append(head, primaryMetrics, serviceMetrics, columns, shortcuts);
     ownerOverviewPage.appendChild(ownerInsights);
-    ownerInsights._grid = grid;
-    ownerInsights._workload = workloadBody;
-    ownerInsights._activity = activityBody;
+    ownerInsights._primary = primaryMetrics;
+    ownerInsights._signals = serviceMetrics;
+    ownerInsights._team = teamBody;
     ownerInsights._attention = attentionBody;
+    ownerInsights._activity = activityBody;
+    ownerInsights._recent = recentBody;
+    ownerInsights._updated = updated;
   }
 
   function loadOwnerInsights() {
@@ -588,36 +644,47 @@
     Promise.all([
       api("/admin/analytics"),
       api("/admin/assignments"),
-      api("/admin/activity?limit=12")
+      api("/admin/activity?limit=12"),
+      api("/admin/conversations?status=all&limit=100")
     ]).then(function (result) {
       if (sequence !== requestSequence || role !== "owner") return;
       var analytics = result[0] || {};
       var assignments = result[1] || {};
       var activity = result[2] || {};
-      renderMetrics(ownerInsights._grid, [
-        { label: "Average first reply", value: duration(analytics.averageFirstReplyMinutes), caption: number(analytics.firstReplyCount) + " measured conversations", tone: "gold" },
-        { label: "High-priority cases", value: number(analytics.highPriority), caption: "Across retained conversations", tone: "amber" },
-        { label: "Unassigned queue", value: number(analytics.unassigned), caption: "Waiting for a team owner", tone: "rose" },
+      var conversations = result[3] || {};
+      var stats = conversations.stats || {};
+      renderMetrics(ownerInsights._primary, [
+        { label: "Conversations", value: number(stats.all), caption: "All retained customer records", tone: "blue" },
+        { label: "Unread", value: number(stats.unread), caption: "Awaiting a support response", tone: "violet" },
+        { label: "Open", value: number(stats.open), caption: "Currently in progress", tone: "teal" },
+        { label: "Online", value: number(stats.online), caption: "Customers currently active", tone: "green" },
+        { label: "Closed", value: number(stats.closed), caption: "Resolved conversations", tone: "gold" }
+      ]);
+      renderMetrics(ownerInsights._signals, [
+        { label: "Average first reply", value: duration(analytics.averageFirstReplyMinutes), caption: number(analytics.firstReplyCount) + " measured cases", tone: "gold" },
+        { label: "High-priority cases", value: number(analytics.highPriority), caption: "Across active conversations", tone: "amber" },
+        { label: "Unassigned queue", value: number(analytics.unassigned), caption: "Waiting for an Agent", tone: "rose" },
         { label: "Follow-ups due", value: number(analytics.dueFollowUps), caption: number(analytics.upcomingFollowUps) + " upcoming", tone: "violet" }
       ]);
-      renderWorkload(ownerInsights._workload, assignments);
+      renderWorkload(ownerInsights._team, assignments);
       renderActivityInto(ownerInsights._activity, activity.activities || []);
+      renderOwnerRecent(ownerInsights._recent, conversations.conversations || []);
       ownerInsights._attention.innerHTML = "";
-      var items = [
-        { label: "Unassigned conversations", value: analytics.unassigned, page: "inbox" },
-        { label: "High-priority cases", value: analytics.highPriority, page: "inbox" },
-        { label: "Follow-ups due", value: analytics.dueFollowUps, page: "inbox" }
-      ];
-      items.forEach(function (item) {
+      [
+        { label: "Unassigned conversations", value: analytics.unassigned },
+        { label: "High-priority cases", value: analytics.highPriority },
+        { label: "Follow-ups due now", value: analytics.dueFollowUps }
+      ].forEach(function (item) {
         var row = node("div", "owner-attention-row");
         row.append(node("strong", "", item.label), node("span", "", number(item.value)));
         ownerInsights._attention.appendChild(row);
       });
+      ownerInsights._updated.textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
       ownerInsights.classList.remove("is-error");
-      ownerInsights.dataset.updatedAt = new Date().toISOString();
     }).catch(function (error) {
       ownerInsights.classList.add("is-error");
-      ownerInsights._workload.replaceChildren(empty("Live insights unavailable", error.message));
+      ownerInsights._team.replaceChildren(empty("Live insights unavailable", error.message));
+      ownerInsights._updated.textContent = "Live data unavailable";
     });
   }
 
@@ -765,7 +832,7 @@
       ".role-nav-label{min-width:0;flex:1;font-size:9px;font-weight:780}.role-nav-count{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--role-accent);color:#fff;font-size:8px;font-weight:900}.role-nav-count[hidden]{display:none!important}",
       ".role-nav-footer{display:flex;align-items:center;gap:8px;margin-top:auto;padding:12px 9px 4px;border-top:1px solid var(--role-line);color:var(--role-muted);font-size:8px}",
       ".cm-role-access-tag{display:inline-flex;align-items:center;min-height:24px;padding:5px 8px;border:1px solid var(--role-line);border-radius:7px;background:var(--role-card);color:var(--role-accent);font-size:8px;font-weight:900;letter-spacing:.55px}.role-toast{position:fixed;top:16px;right:18px;z-index:11000;max-width:min(380px,calc(100vw - 32px));padding:11px 14px;border:1px solid var(--role-line);border-radius:9px;background:var(--role-card);color:var(--role-text);font-size:10px;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .18s ease,transform .18s ease;box-shadow:0 14px 38px rgba(0,0,0,.17)}.role-toast.visible{opacity:1;transform:translateY(0)}.role-toast.success{border-color:#419a82}.role-toast.warning{border-color:#cf7180}",
-      ".owner-executive-insights{display:flex;flex-direction:column;gap:13px;margin-top:18px;padding-top:20px;border-top:1px solid #344153;color:#e9edf3}.owner-executive-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.owner-executive-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}.owner-executive-grid>.role-panel:last-child{grid-column:1/-1}.owner-executive-insights .role-panel{border-color:#344153;background:#151f2d;box-shadow:none}.owner-executive-insights .role-panel-heading{border-color:#344153}.owner-executive-insights .role-panel-heading h3{color:#eff2f5}.owner-executive-insights .role-panel-heading p,.owner-executive-insights .role-metric-label,.owner-executive-insights .role-metric-caption{color:#9aa8b9}.owner-executive-insights .role-metric{border-color:#344153;background:#1a2635;box-shadow:none}.owner-executive-insights .role-metric-value{color:#f4f0e7}.owner-executive-insights .role-workload-track{background:#334050}.owner-executive-insights .role-workload-fill{background:#bda982}.owner-executive-insights .role-activity-row,.owner-executive-insights .owner-attention-row{border-color:#344153;background:#1a2635}.owner-executive-insights .role-activity-copy strong{color:#ecf0f4}.owner-executive-insights .role-activity-copy small,.owner-executive-insights .role-activity-row time{color:#9aa8b9}",
+      ".owner-executive-insights{display:flex;flex-direction:column;gap:13px;margin-top:4px;color:#e9edf3}.owner-command-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:3px 1px 14px;border-bottom:1px solid #344153}.owner-command-header h3{margin:5px 0 0;color:#f4f1e9;font-size:27px;font-weight:820;letter-spacing:-.9px}.owner-command-header p{margin:6px 0 0;color:#9aa8b9;font-size:10px;line-height:1.6}.owner-command-updated{flex:0 0 auto;color:#a9b4c2;font-size:9px}.owner-command-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.owner-command-signals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.owner-command-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}.owner-executive-insights .role-panel{border-color:#344153;background:#151f2d;box-shadow:none}.owner-executive-insights .role-panel-heading{border-color:#344153}.owner-executive-insights .role-panel-heading h3{color:#eff2f5}.owner-executive-insights .role-panel-heading p,.owner-executive-insights .role-metric-label,.owner-executive-insights .role-metric-caption{color:#9aa8b9}.owner-executive-insights .role-metric{border-color:#344153;background:#1a2635;box-shadow:none}.owner-executive-insights .role-metric-value{color:#f4f0e7}.owner-executive-insights .role-workload-track{background:#334050}.owner-executive-insights .role-workload-fill{background:#bda982}.owner-executive-insights .role-activity-row,.owner-executive-insights .owner-attention-row,.owner-executive-insights .owner-recent-row{border-color:#344153;background:#1a2635}.owner-executive-insights .role-activity-copy strong,.owner-executive-insights .owner-recent-copy strong{color:#ecf0f4}.owner-executive-insights .role-activity-copy small,.owner-executive-insights .role-activity-row time,.owner-executive-insights .owner-recent-copy small{color:#9aa8b9}.owner-command-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}.owner-command-shortcut{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid #344153;border-radius:9px;background:#1a2635;color:#e9edf3;text-align:left;cursor:pointer}.owner-command-shortcut:hover,.owner-recent-row:hover{border-color:#bda982;background:#253243}.owner-shortcut-code{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border:1px solid #594e3d;border-radius:7px;color:#c4b28c;font-size:8px;font-weight:900}.owner-shortcut-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.owner-shortcut-copy strong{font-size:9px}.owner-shortcut-copy small{color:#9aa8b9;font-size:8px;line-height:1.4}.owner-shortcut-arrow{color:#c4b28c;font-size:19px}.owner-recent-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 11px;border:1px solid #344153;border-radius:8px;background:#1a2635;color:#e9edf3;text-align:left;cursor:pointer}.owner-recent-copy{display:flex;flex-direction:column;gap:4px;min-width:0}.owner-recent-copy strong{overflow:hidden;font-size:9px;text-overflow:ellipsis;white-space:nowrap}.owner-recent-copy small{overflow:hidden;color:#9aa8b9;font-size:8px;text-overflow:ellipsis;white-space:nowrap}.owner-recent-status{flex:0 0 auto;font-size:7px;font-weight:900;letter-spacing:.6px}.owner-recent-status.open{color:#64be9b}.owner-recent-status.closed{color:#9aa8b9}.owner-attention-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;border:1px solid #344153;border-radius:8px;background:#1a2635;color:#e9edf3;font-size:9px}.owner-attention-row span{font-size:15px;font-weight:850;font-variant-numeric:tabular-nums}.owner-executive-insights .owner-executive-grid{display:none}#dashboard.owner-dashboard .owner-overview-header,#dashboard.owner-dashboard .owner-overview-kpis,#dashboard.owner-dashboard .owner-overview-grid{display:none!important}",
       ".owner-attention-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;border:1px solid var(--role-line);border-radius:8px;background:var(--role-row);color:var(--role-text);font-size:9px}.owner-attention-row span{font-size:15px;font-weight:850;font-variant-numeric:tabular-nums}",
       "#dashboard.owner-dashboard{--role-text:#e9edf3;--role-muted:#9aa8b9;--role-line:#344153;--role-card:#151f2d;--role-row:#1a2635;--role-input:#0e1722;--role-hover:#253243;--role-active:#293444;--role-track:#334050;--role-accent:#bda982;--role-brand:#75664c;--role-shadow:none;background:#0f1722!important;color:#e9edf3!important}",
       "#dashboard.owner-dashboard #support-owner-shell{grid-template-columns:250px minmax(0,1fr)!important;gap:15px!important}",
@@ -817,7 +884,8 @@
       "#dashboard.role-admin-shell .role-page .role-panel,#dashboard.role-agent-shell .role-page .role-panel{background:var(--role-card)}",
       "@media(max-width:1040px){#dashboard.role-admin-shell .role-metric-grid,#dashboard.role-agent-shell .role-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.role-overview-grid,.owner-executive-grid{grid-template-columns:1fr!important}}",
       "@media(max-width:800px){#dashboard.role-admin-shell,#dashboard.role-agent-shell{padding:9px!important;height:100dvh!important}#dashboard.role-admin-shell>.topbar,#dashboard.role-agent-shell>.topbar{flex-wrap:wrap!important;gap:8px!important}#dashboard.role-admin-shell .top-actions,#dashboard.role-agent-shell .top-actions{flex-wrap:wrap!important;justify-content:flex-end!important}#dashboard.role-admin-shell #support-owner-shell,#dashboard.role-agent-shell #support-owner-shell{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:8px!important}#dashboard.role-admin-shell #support-owner-nav,#dashboard.role-agent-shell #support-owner-nav{flex-direction:row!important;align-items:center!important;overflow-x:auto!important;gap:4px!important;padding:6px!important;scrollbar-width:none}#dashboard.role-admin-shell .role-nav-brand,#dashboard.role-agent-shell .role-nav-brand,#dashboard.role-admin-shell .role-nav-caption,#dashboard.role-agent-shell .role-nav-caption,#dashboard.role-admin-shell .role-nav-footer,#dashboard.role-agent-shell .role-nav-footer{display:none!important}#dashboard.role-admin-shell .role-nav-button,#dashboard.role-agent-shell .role-nav-button{flex:0 0 auto!important;width:auto!important;min-height:37px!important;padding:6px 8px!important}#dashboard.role-admin-shell .role-nav-label,#dashboard.role-agent-shell .role-nav-label{font-size:8px!important}#dashboard.role-admin-shell .role-nav-glyph,#dashboard.role-agent-shell .role-nav-glyph{width:22px;height:22px;flex-basis:22px}#dashboard.role-admin-shell .stats,#dashboard.role-agent-shell .stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}#dashboard.role-admin-shell .role-page,#dashboard.role-agent-shell .role-page{padding:4px 1px 12px}#dashboard.role-admin-shell .role-page-heading,#dashboard.role-agent-shell .role-page-heading{align-items:flex-start}#dashboard.role-admin-shell .role-page-status,#dashboard.role-agent-shell .role-page-status{display:none}#dashboard.role-admin-shell #support-owner-inbox-page,#dashboard.role-agent-shell #support-owner-inbox-page{overflow:hidden!important}#dashboard.role-admin-shell .workspace,#dashboard.role-agent-shell .workspace{grid-template-columns:minmax(0,1fr)!important;min-height:0!important;height:100%!important}#dashboard.role-admin-shell #support-owner-page-deck,#dashboard.role-agent-shell #support-owner-page-deck{min-height:0!important}}",
-      "@media(max-width:560px){#dashboard.role-admin-shell .role-metric-grid,#dashboard.role-agent-shell .role-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard.role-admin-shell .stats,#dashboard.role-agent-shell .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dashboard.role-admin-shell .role-assignment-row{grid-template-columns:minmax(0,1fr) auto}#dashboard.role-admin-shell .role-assignment-select{grid-column:1/-1;width:100%}#dashboard.role-admin-shell .role-followup-row,#dashboard.role-agent-shell .role-followup-row{grid-template-columns:minmax(0,1fr) auto}#dashboard.role-admin-shell .role-followup-time,#dashboard.role-agent-shell .role-followup-time{grid-column:1/-1}#dashboard.role-admin-shell .role-activity-row,#dashboard.role-agent-shell .role-activity-row{grid-template-columns:7px minmax(0,1fr)}#dashboard.role-admin-shell .role-activity-row time,#dashboard.role-agent-shell .role-activity-row time{grid-column:2}.owner-executive-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-executive-grid{grid-template-columns:1fr!important}}",
+      "@media(max-width:900px){.owner-command-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.owner-command-signals{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-command-shortcuts{grid-template-columns:1fr}}",
+      "@media(max-width:560px){#dashboard.role-admin-shell .role-metric-grid,#dashboard.role-agent-shell .role-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard.role-admin-shell .stats,#dashboard.role-agent-shell .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dashboard.role-admin-shell .role-assignment-row{grid-template-columns:minmax(0,1fr) auto}#dashboard.role-admin-shell .role-assignment-select{grid-column:1/-1;width:100%}#dashboard.role-admin-shell .role-followup-row,#dashboard.role-agent-shell .role-followup-row{grid-template-columns:minmax(0,1fr) auto}#dashboard.role-admin-shell .role-followup-time,#dashboard.role-agent-shell .role-followup-time{grid-column:1/-1}#dashboard.role-admin-shell .role-activity-row,#dashboard.role-agent-shell .role-activity-row{grid-template-columns:7px minmax(0,1fr)}#dashboard.role-admin-shell .role-activity-row time,#dashboard.role-agent-shell .role-activity-row time{grid-column:2}.owner-command-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-command-header{align-items:flex-start;flex-direction:column}.owner-command-signals{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-command-grid{grid-template-columns:1fr}}",
       "@media(prefers-reduced-motion:reduce){.role-toast{transition:none!important}}"
     ].join("\n");
     document.head.appendChild(style);
