@@ -134,6 +134,11 @@
   function clearRuntime() {
     user = null;
     activeConversationId = "";
+    activeConversationStayUnread = false;
+    conversationLoadSequence += 1;
+    conversationLoadPromise = null;
+    conversationLoadPromiseId = "";
+    conversationLoadPromiseMarksRead = null;
     activeAgentId = null;
     conversations = [];
     staffAccounts = [];
@@ -353,7 +358,10 @@
       else if (page === "activity") label = "My activity";
     }
     $("#page-title").textContent = label;
-    $("#page-description").textContent = pageDescriptions[page] || "";
+    var description = pageDescriptions[page] || "";
+    if (user.role === "agent" && page === "team") description = "Send a private message to the Owner for help and handoffs.";
+    if (user.role === "agent" && page === "inbox") description = "Review and respond to your assigned customer conversations.";
+    $("#page-description").textContent = description;
     $("#workspace-breadcrumb").textContent = (user.role || "support") + " / " + label;
   }
 
@@ -364,6 +372,9 @@
       activeConversationId = "";
       activeConversationStayUnread = false;
       conversationLoadSequence += 1;
+      conversationLoadPromise = null;
+      conversationLoadPromiseId = "";
+      conversationLoadPromiseMarksRead = null;
     }
     activePage = page;
     if (updateHistory !== false) {
@@ -633,6 +644,9 @@
     activeConversationId = "";
     activeConversationStayUnread = false;
     conversationLoadSequence += 1;
+    conversationLoadPromise = null;
+    conversationLoadPromiseId = "";
+    conversationLoadPromiseMarksRead = null;
     var layout = $(".inbox-layout", pageContent);
     if (layout) layout.classList.remove("has-selection");
     var detail = $(".conversation-detail", pageContent);
@@ -804,9 +818,9 @@
       if (refreshActiveConversation) inboxRefreshNeedsDetail = true;
       var pending = inboxRefreshPromise || Promise.resolve(false);
       return pending.then(function (result) {
-        if (inboxRefreshNeedsDetail && !inboxBusy && activePage === "inbox") {
+        if (inboxRefreshNeedsDetail && !inboxBusy) {
           inboxRefreshNeedsDetail = false;
-          return refreshInbox(showMessage, true);
+          if (activePage === "inbox") return refreshInbox(showMessage, true);
         }
         return result;
       });
@@ -1011,6 +1025,9 @@
                 activeConversationId = "";
                 activeConversationStayUnread = false;
                 conversationLoadSequence += 1;
+                conversationLoadPromise = null;
+                conversationLoadPromiseId = "";
+                conversationLoadPromiseMarksRead = null;
                 history.back();
               } else {
                 clearConversationSelection();
@@ -1175,10 +1192,26 @@
       var rows = data.threads || [];
       target.innerHTML = "";
       if (!rows.length) {
+        activeAgentId = null;
+        if (chat) {
+          chat.dataset.agentId = "";
+          chat.replaceChildren(emptyState("No team profiles", "Create or activate a support account to start a private conversation.", "users"));
+        }
+        var teamLayout = $(".team-layout", pageContent);
+        if (teamLayout) teamLayout.classList.remove("has-selection");
         target.appendChild(emptyState("No team profiles", "Create or activate a support account to start a private conversation.", "users"));
-        return;
+        return data;
       }
       var messageRequests = [];
+      if (activeAgentId !== null && !rows.some(function (thread) { return Number(thread.agentId) === Number(activeAgentId); })) {
+        activeAgentId = null;
+        if (chat) {
+          chat.dataset.agentId = "";
+          chat.replaceChildren(emptyState("Choose a team conversation", "Select a colleague to read and send a private message.", "chat"));
+        }
+        var teamLayout = $(".team-layout", pageContent);
+        if (teamLayout) teamLayout.classList.remove("has-selection");
+      }
       rows.forEach(function (thread) {
         var item = button("", "team-thread", function () {
           activeAgentId = Number(thread.agentId);
