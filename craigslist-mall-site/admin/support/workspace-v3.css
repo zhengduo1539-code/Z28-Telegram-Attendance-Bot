@@ -570,3 +570,11 @@ svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-wi
 .inbox-page-tools{display:flex;justify-content:flex-end;min-height:0;margin:0 0 8px}
 .inbox-page-tools .button{min-height:30px;padding:5px 9px}
 @media(max-width:520px){.inbox-page-tools{margin-bottom:6px}}
+@media(max-width:760px){
+  .team-layout.has-selection{grid-template-rows:minmax(0,1fr);min-height:calc(100dvh - 150px)}
+  .team-layout.has-selection .team-list{display:none}
+  .team-layout.has-selection .team-chat{display:flex;min-height:calc(100dvh - 155px)}
+  .team-layout:not(.has-selection) .team-chat{display:none}
+  .team-layout:not(.has-selection){grid-template-rows:minmax(0,1fr);min-height:calc(100dvh - 150px)}
+  .team-layout:not(.has-selection) .team-list{max-height:none;min-height:calc(100dvh - 155px)}
+}
