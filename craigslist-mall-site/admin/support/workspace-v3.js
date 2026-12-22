@@ -33,6 +33,8 @@
   var overviewLoadPromise = null;
   var overviewLoadSequence = -1;
   var conversationLoadSequence = 0;
+  var conversationLoadPromise = null;
+  var conversationLoadPromiseId = "";
   var pageSequence = 0;
   var theme = readTheme();
 
@@ -755,7 +757,8 @@
       } else activeConversationId = "";
       updateInboxFilterCounts();
       renderConversationList(search.value, activeInboxFilter);
-      if (current) loadConversation(activeConversationId);
+      if (current) return loadConversation(activeConversationId);
+      return true;
     });
   }
 
@@ -822,6 +825,7 @@
   function loadConversation(id) {
     var target = $(".conversation-detail", pageContent);
     if (!target) return Promise.resolve(false);
+    if (conversationLoadPromise && conversationLoadPromiseId === String(id)) return conversationLoadPromise;
     var previousReply = $(".reply-composer textarea", target);
     var previousThread = $(".message-thread", target);
     var viewState = {
@@ -838,7 +842,7 @@
     var requestSequence = ++conversationLoadSequence;
     var shouldMarkRead = !activeConversationStayUnread;
     var messagesPath = "/admin/conversations/" + encodeURIComponent(id) + "/messages" + (shouldMarkRead ? "?markRead=1" : "");
-    return api(messagesPath)
+    var request = api(messagesPath)
       .then(function (data) {
         if (requestSequence !== conversationLoadSequence || activePage !== "inbox" || activeConversationId !== id) return false;
         var index = conversations.findIndex(function (row) { return row.id === id; });
@@ -857,7 +861,15 @@
           target.replaceChildren(emptyState("Conversation unavailable", error.message, "inbox"));
         }
         return false;
+      }).finally(function () {
+        if (conversationLoadPromise === request) {
+          conversationLoadPromise = null;
+          conversationLoadPromiseId = "";
+        }
       });
+    conversationLoadPromise = request;
+    conversationLoadPromiseId = String(id);
+    return request;
   }
 
   function renderConversationDetail(conversation, messages, viewState) {
@@ -1108,7 +1120,10 @@
       table.append(thead, tbody);
       tableWrap.appendChild(table);
       bodyTarget.appendChild(tableWrap);
-    }).catch(function (error) { body.querySelector(".panel-body").appendChild(emptyState("Allocation unavailable", error.message, "layers")); });
+    }).catch(function (error) {
+      body.querySelector(".panel-body").appendChild(emptyState("Allocation unavailable", error.message, "layers"));
+      return false;
+    });
   }
 
   function renderTeam() {
@@ -1137,6 +1152,7 @@
         target.appendChild(emptyState("No team profiles", "Create or activate a support account to start a private conversation.", "users"));
         return;
       }
+      var messageRequests = [];
       rows.forEach(function (thread) {
         var item = button("", "team-thread", function () {
           activeAgentId = Number(thread.agentId);
@@ -1153,10 +1169,10 @@
         item.append(top, node("span", "team-thread-username", "@" + (thread.username || "team")), node("span", "team-thread-preview", thread.peerTyping ? "Typing…" : (thread.latestMessage || "Start a conversation")));
         if (Number(thread.unread) > 0) item.appendChild(node("span", "unread-pill", number(thread.unread) + " unread"));
         target.appendChild(item);
-        if (activeAgentId === Number(thread.agentId)) loadTeamMessages(thread, chat);
+        if (activeAgentId === Number(thread.agentId)) messageRequests.push(loadTeamMessages(thread, chat));
       });
       target.scrollTop = previousScrollTop;
-      return data;
+      return Promise.all(messageRequests).then(function () { return data; });
     }).catch(function (error) {
       target.appendChild(emptyState("Team list unavailable", error.message, "users"));
       return false;
@@ -1182,7 +1198,7 @@
       chat.replaceChildren(emptyState("Loading messages", "Opening the private conversation.", "chat"));
     }
     return api("/admin/team-chat/messages?agentId=" + encodeURIComponent(id)).then(function (data) {
-      if (activePage !== "team" || activeAgentId !== id) return;
+      if (activePage !== "team" || activeAgentId !== id) return false;
       chat.innerHTML = "";
       var head = node("header", "team-chat-header");
       var name = node("div", "");
@@ -1287,7 +1303,10 @@
       table.append(head, body);
       tableWrap.appendChild(table);
       target.appendChild(tableWrap);
-    }).catch(function (error) { target.replaceChildren(emptyState("Directory unavailable", error.message, "users")); });
+    }).catch(function (error) {
+      target.replaceChildren(emptyState("Directory unavailable", error.message, "users"));
+      return false;
+    });
   }
 
   function openStaffModal(account) {
@@ -1412,11 +1431,12 @@
     }).catch(function (error) {
       showToast(error.message, "error");
       priorityPanel.querySelector(".panel-body").appendChild(emptyState("Performance unavailable", error.message, "chart"));
+      return false;
     });
   }
 
   function renderFollowUps() {
-    pageContent.appendChild(pageHeader("Follow-up planner", "Review reminders scheduled against active customer cases."));
+    pageContent.appendChild(pageHeader("Follow-up planner", "Review and complete reminders already scheduled for customer cases."));
     var area = panel("Scheduled customer commitments", "Reminders are limited to the conversation's retention window.", "followup-panel");
     var body = area.querySelector(".panel-body");
     body.appendChild(node("div", "loading-state", "Loading reminders…"));
@@ -1425,7 +1445,7 @@
       followUps = data.followUps || [];
       body.innerHTML = "";
       if (!followUps.length) {
-        body.appendChild(emptyState("No scheduled follow-ups", "Set a reminder from a customer conversation when another contact is needed.", "calendar"));
+        body.appendChild(emptyState("No outstanding reminders", "There are no scheduled customer reminders to review.", "calendar"));
         return;
       }
       followUps.forEach(function (item) {
@@ -1448,7 +1468,10 @@
         if (item.followUpNote) row.appendChild(node("p", "followup-note", item.followUpNote));
         body.appendChild(row);
       });
-    }).catch(function (error) { body.replaceChildren(emptyState("Reminders unavailable", error.message, "calendar")); });
+    }).catch(function (error) {
+      body.replaceChildren(emptyState("Reminders unavailable", error.message, "calendar"));
+      return false;
+    });
   }
 
   function renderActivity() {
@@ -1462,7 +1485,10 @@
       var rows = data.activities || [];
       if (!rows.length) body.appendChild(emptyState("No recorded events", "Actions will appear here as the team works.", "activity"));
       rows.forEach(function (entry) { body.appendChild(activityRow(entry)); });
-    }).catch(function (error) { body.replaceChildren(emptyState("Audit trail unavailable", error.message, "activity")); });
+    }).catch(function (error) {
+      body.replaceChildren(emptyState("Audit trail unavailable", error.message, "activity"));
+      return false;
+    });
   }
 
   function startTimers() {
