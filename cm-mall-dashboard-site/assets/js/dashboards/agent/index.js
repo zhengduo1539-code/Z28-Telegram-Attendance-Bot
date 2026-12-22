@@ -4,8 +4,7 @@ export default {
   landingPage: "conversations",
   sections: [
     { group: "CUSTOMER SERVICE", pages: [
-      { id: "conversations", label: "Inbox" },
-      { id: "team", label: "Contact Owner" }
+      { id: "conversations", label: "Inbox" }
     ]}
   ]
 };

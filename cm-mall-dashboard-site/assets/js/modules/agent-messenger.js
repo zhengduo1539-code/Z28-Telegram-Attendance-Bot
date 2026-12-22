@@ -1,5 +1,6 @@
 import { request, requestId } from "../core/api.js";
 import { el, actionButton, initials, formatDate, showToast } from "../core/dom.js";
+import { mountAgentOwnerCard } from "./agent-owner-card.js";
 
 const POLL_INTERVAL_MS = 3000;
 
@@ -18,6 +19,7 @@ export async function renderAgentMessenger(user) {
     polling: false,
     disposed: false,
   };
+  let cleanupOwnerCard = () => {};
 
   const root = el("section", "agent-messenger");
   const sidebar = el("aside", "messenger-sidebar");
@@ -435,6 +437,7 @@ export async function renderAgentMessenger(user) {
   await loadList();
   if (!state.selectedId) renderList();
 
+  cleanupOwnerCard = mountAgentOwnerCard(document.querySelector("#agent-owner-contact"));
   const timer = window.setInterval(poll, POLL_INTERVAL_MS);
   const onVisibility = () => { if (!document.hidden) poll(); };
   const cleanup = () => {
@@ -442,6 +445,7 @@ export async function renderAgentMessenger(user) {
     window.clearInterval(timer);
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("pagehide", cleanup);
+    cleanupOwnerCard();
   };
   document.addEventListener("visibilitychange", onVisibility);
   window.addEventListener("pagehide", cleanup, { once: true });
