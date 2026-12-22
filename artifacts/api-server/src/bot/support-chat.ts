@@ -2198,7 +2198,7 @@ supportChatRouter.get("/admin/assignments", async (req, res) => {
   };
   const rows = await conversations.find({ $and: [retainedFilter, { status: "open" }] }).sort({ updatedAt: -1 }).limit(100).toArray();
   const accountRows = auth.user.role === "owner"
-    ? await adminAccounts.find({}).sort({ createdAt: 1 }).toArray()
+    ? await adminAccounts.find({ role: "admin", active: true }).sort({ createdAt: 1 }).toArray()
     : await adminAccounts.find({ role: "admin", staffType: "agent", active: true }).sort({ createdAt: 1 }).toArray();
   const ids = accountRows.map((account) => account.adminId);
   const counts = new Map<number, number>();
