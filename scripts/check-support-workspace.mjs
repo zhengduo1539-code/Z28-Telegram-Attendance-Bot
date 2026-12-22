@@ -190,6 +190,7 @@ else fail("Desktop list-first chat pane visibility is missing");
 
 
 const operationalChecks = [
+  [js.includes('!requestScopes["inbox:list"]') && js.includes('!requestScopes["team:threads"]'), "Poll timers do not abort a slower request that is still in flight"],
   [js.includes("function beginRequestScope(name)") && js.includes("function isCurrentRequestScope(name, scope)") && js.includes("function cancelRequestScope(name)"), "Scoped request IDs invalidate stale workspace responses"],
   [js.includes('externalSignal.addEventListener("abort", relayAbort') && js.includes("error.isRequestAborted = true"), "AbortController cancellation is propagated without user-facing request errors"],
   [js.includes("refreshInbox(false, false)") && js.includes("loadAllConversations(scope)"), "Inbox polling refreshes queue data without reloading the selected conversation"],
@@ -214,7 +215,7 @@ for (const [passed, description] of operationalChecks) {
 
 if (html.includes("workspace-professional-v4.css?v=cm-ops-v4-20261222-03")) pass("Professional stylesheet cache version is current");
 else fail("Professional stylesheet cache version is missing or stale");
-if (cssVersion === "workspace-v3-20261222-22" && jsVersion === "workspace-v3-20261222-22") pass("Base workspace CSS/JS cache versions are current and matched");
+if (cssVersion === "workspace-v3-20261222-23" && jsVersion === "workspace-v3-20261222-23") pass("Base workspace CSS/JS cache versions are current and matched");
 else fail("Base workspace CSS/JS cache versions are stale or mismatched");
 
 if (process.exitCode) process.exit(process.exitCode);
