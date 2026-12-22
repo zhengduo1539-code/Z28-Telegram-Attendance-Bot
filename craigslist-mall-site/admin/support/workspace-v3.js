@@ -20,6 +20,8 @@
   var activePage = "overview";
   var activeConversationId = "";
   var activeAgentId = null;
+  var activeInboxFilter = "open";
+  var activeInboxQuery = "";
   var conversations = [];
   var staffAccounts = [];
   var followUps = [];
@@ -508,57 +510,93 @@
   function conversationRow(item, action) {
     var row = button("", "conversation-row", action);
     row.dataset.id = item.id;
+    row.classList.toggle("is-unread", Number(item.unreadForAdmin) > 0);
+    row.classList.toggle("is-high-priority", item.priority === "high");
+    row.setAttribute("aria-label", (item.customerName || "Customer") + (Number(item.unreadForAdmin) > 0 ? ", unread messages" : "") + (item.lastMessagePreview ? ", " + item.lastMessagePreview : ""));
     var avatar = node("span", "conversation-avatar", initials(item.customerName));
     var copy = node("span", "conversation-copy");
     var titleLine = node("span", "conversation-title-line");
     titleLine.append(node("strong", "", item.customerName || "Customer"));
     if (Number(item.unreadForAdmin) > 0) titleLine.append(node("span", "unread-pill", number(item.unreadForAdmin)));
     var preview = node("span", "conversation-preview", item.lastMessagePreview || "No message preview");
-    var meta = node("span", "conversation-meta", (item.customerUsername ? "@" + String(item.customerUsername).replace(/^@/, "") : "Customer") + " · " + relativeTime(item.lastMessageAt));
+    var metaText = item.customerUsername ? "@" + String(item.customerUsername).replace(/^@/, "") : "Customer";
+    if (item.assignedAdminName) metaText += " · " + item.assignedAdminName;
+    var meta = node("span", "conversation-meta", metaText);
     copy.append(titleLine, preview, meta);
     var side = node("span", "conversation-row-side");
-    side.append(node("span", "priority-mark " + (item.priority || "medium"), item.priority === "high" ? "High" : item.priority === "low" ? "Low" : "Normal"));
-    side.append(node("span", "row-status " + item.status, item.status === "closed" ? "Closed" : "Open"));
+    side.appendChild(node("time", "conversation-time", relativeTime(item.lastMessageAt)));
+    if (item.priority === "high") side.appendChild(node("span", "priority-flag", "High priority"));
+    else if (item.status === "closed") side.appendChild(node("span", "closed-flag", "Closed"));
     row.append(avatar, copy, side);
     return row;
   }
 
+  function updateInboxFilterCounts() {
+    var counts = {
+      open: conversations.filter(function (item) { return item.status === "open"; }).length,
+      all: conversations.length,
+      closed: conversations.filter(function (item) { return item.status === "closed"; }).length,
+      unread: conversations.filter(function (item) { return Number(item.unreadForAdmin) > 0; }).length
+    };
+    $$(".segment", pageContent).forEach(function (item) {
+      var count = $(".segment-count", item);
+      if (count) count.textContent = number(counts[item.dataset.filter] || 0);
+    });
+  }
+
   function renderInbox() {
-    var actions = [button("Reload conversations", "button button-secondary", function () { refreshInbox(true); })];
-    pageContent.appendChild(pageHeader("Customer conversations", "A unified workspace for customer history, response handling and case ownership.", actions));
+    activeInboxFilter = "open";
+    activeInboxQuery = "";
+    var toolbar = node("section", "inbox-page-tools");
+    var toolbarCopy = node("div", "inbox-toolbar-copy");
+    toolbarCopy.append(node("strong", "", "Customer inbox"), node("small", "", "Review conversations and respond without distractions."));
+    toolbar.append(toolbarCopy, button("Refresh", "button button-secondary", function () { refreshInbox(true); }));
     var layout = node("section", "inbox-layout");
     var listPane = node("section", "inbox-list-pane");
     var listTop = node("div", "inbox-list-top");
-    listTop.append(node("strong", "", "Conversation queue"), node("span", "queue-count", "Loading"));
+    listTop.append(node("strong", "", "Inbox"), node("span", "queue-count", "Loading conversations…"));
+    var searchWrap = node("div", "inbox-search-wrap");
+    var searchSymbol = icon("search");
+    searchSymbol.setAttribute("aria-hidden", "true");
     var search = node("input", "field-control inbox-search");
     search.type = "search";
-    search.placeholder = "Search name, username or message";
-    search.setAttribute("aria-label", "Search conversations");
+    search.placeholder = "Search customers or messages";
+    search.setAttribute("aria-label", "Search conversations by customer, username or message");
+    search.autocomplete = "off";
+    searchWrap.append(searchSymbol, search);
     var filters = node("div", "segmented-filters");
     ["open", "all", "closed", "unread"].forEach(function (value) {
-      var filterButton = button(value.charAt(0).toUpperCase() + value.slice(1), value === "open" ? "segment is-active" : "segment", function () {
-        $$(".segment", filters).forEach(function (el) { el.classList.toggle("is-active", el.dataset.filter === value); });
-        $$(".segment", filters).forEach(function (el) { el.setAttribute("aria-pressed", String(el.dataset.filter === value)); });
-        renderConversationList(search.value, value);
+      var filterButton = button("", value === "open" ? "segment is-active" : "segment", function () {
+        activeInboxFilter = value;
+        $$(".segment", filters).forEach(function (el) {
+          var selected = el.dataset.filter === value;
+          el.classList.toggle("is-active", selected);
+          el.setAttribute("aria-pressed", String(selected));
+        });
+        renderConversationList(activeInboxQuery, activeInboxFilter);
       });
       filterButton.dataset.filter = value;
       filterButton.setAttribute("aria-pressed", String(value === "open"));
+      filterButton.append(node("span", "segment-label", value.charAt(0).toUpperCase() + value.slice(1)), node("span", "segment-count", "—"));
       filters.appendChild(filterButton);
     });
     var list = node("div", "conversation-list");
-    listPane.append(listTop, search, filters, list);
+    listPane.append(listTop, searchWrap, filters, list);
     var detail = node("section", "conversation-detail");
-    detail.appendChild(emptyState("Choose a conversation", "Select a customer from the queue to review the history and take action.", "chat"));
+    detail.setAttribute("aria-label", "Conversation details");
+    detail.appendChild(emptyState("Select a conversation", "Customer messages and case details will appear here.", "chat"));
     layout.append(listPane, detail);
-    pageContent.appendChild(layout);
+    pageContent.append(toolbar, layout);
     search.addEventListener("input", function () {
-      var current = $(".segment.is-active", filters);
-      renderConversationList(search.value, current ? current.dataset.filter : "open");
+      activeInboxQuery = search.value;
+      renderConversationList(activeInboxQuery, activeInboxFilter);
     });
     refreshInbox(false).then(function () {
       var current = activeConversationId && conversations.some(function (row) { return row.id === activeConversationId; });
       if (current) layout.classList.add("has-selection");
-      renderConversationList(search.value, "open");
+      else activeConversationId = "";
+      updateInboxFilterCounts();
+      renderConversationList(search.value, activeInboxFilter);
       if (current) loadConversation(activeConversationId);
     });
   }
@@ -573,12 +611,16 @@
       if (filter === "closed" && item.status !== "closed") return false;
       if (filter === "unread" && Number(item.unreadForAdmin) <= 0) return false;
       if (!term) return true;
-      return [item.customerName, item.customerUsername, item.lastMessagePreview, item.customerLanguage].join(" ").toLowerCase().indexOf(term) >= 0;
+      return [item.customerName, item.customerUsername, item.lastMessagePreview, item.customerLanguage, item.customerId].join(" ").toLowerCase().indexOf(term) >= 0;
+    }).sort(function (a, b) {
+      return new Date(b.lastMessageAt || b.createdAt || 0) - new Date(a.lastMessageAt || a.createdAt || 0);
     });
     var count = $(".queue-count", pageContent);
-    if (count) count.textContent = number(rows.length) + " shown";
+    if (count) count.textContent = rows.length + (rows.length === 1 ? " conversation" : " conversations");
     if (!rows.length) {
-      list.appendChild(emptyState("Nothing to show", "Try another filter or search term.", "search"));
+      var emptyTitle = term ? "No matching conversations" : filter === "open" ? "No open conversations" : filter === "unread" ? "All caught up" : "No conversations yet";
+      var emptyDescription = term ? "Try a different customer name, username or message." : filter === "unread" ? "There are no unread customer messages right now." : "Conversations that match this view will appear here.";
+      list.appendChild(emptyState(emptyTitle, emptyDescription, "search"));
       return;
     }
     rows.forEach(function (item) {
@@ -586,7 +628,7 @@
         activeConversationId = item.id;
         var inboxLayout = $(".inbox-layout", pageContent);
         if (inboxLayout) inboxLayout.classList.add("has-selection");
-        $(".conversation-row", list).forEach(function (entry) { entry.classList.toggle("is-selected", entry.dataset.id === item.id); });
+        $$(".conversation-row", list).forEach(function (entry) { entry.classList.toggle("is-selected", entry.dataset.id === item.id); });
         row.classList.add("is-selected");
         loadConversation(item.id);
       });
@@ -600,9 +642,8 @@
     inboxBusy = true;
     return loadAllConversations().then(function (data) {
       if (activePage === "inbox") {
-        var filter = $(".segment.is-active", pageContent);
-        var search = $(".inbox-search", pageContent);
-        renderConversationList(search ? search.value : "", filter ? filter.dataset.filter : "open");
+        updateInboxFilterCounts();
+        renderConversationList(activeInboxQuery, activeInboxFilter);
       }
       if (showMessage) showToast("Conversation queue updated.", "success");
       return data;
@@ -623,9 +664,8 @@
         var index = conversations.findIndex(function (row) { return row.id === id; });
         if (index >= 0) conversations[index] = Object.assign({}, conversations[index], data.conversation, { unreadForAdmin: 0 });
         renderConversationDetail(data.conversation, data.messages || []);
-        var search = $(".inbox-search", pageContent);
-        var filter = $(".segment.is-active", pageContent);
-        renderConversationList(search ? search.value : "", filter ? filter.dataset.filter : "open");
+        updateInboxFilterCounts();
+        renderConversationList(activeInboxQuery, activeInboxFilter);
       })
       .catch(function (error) {
         if (requestSequence === conversationLoadSequence && activePage === "inbox" && activeConversationId === id) target.replaceChildren(emptyState("Conversation unavailable", error.message, "inbox"));
@@ -763,8 +803,6 @@
       }));
       followPanel.appendChild(followForm);
     }
-    target.append(controls, followPanel);
-
     var actions = node("footer", "detail-actions");
     if (user.role !== "agent") {
       actions.appendChild(button(conversation.status === "closed" ? "Reopen case" : "Resolve case", "button " + (conversation.status === "closed" ? "button-secondary" : "button-primary"), function () {
@@ -785,7 +823,13 @@
         .then(function () { showToast("Marked as unread.", "success"); refreshInbox(false); })
         .catch(function (error) { showToast(error.message, "error"); });
     }));
-    target.appendChild(actions);
+    var management = node("details", "case-management");
+    var managementSummary = node("summary", "case-management-summary");
+    managementSummary.append(node("span", "", "Case management"), node("small", "", "Assignment, priority, follow-up and case actions"));
+    var managementContent = node("div", "case-management-content");
+    managementContent.append(controls, followPanel, actions);
+    management.append(managementSummary, managementContent);
+    target.appendChild(management);
 
     var composer = node("form", "reply-composer");
     var reply = node("textarea", "field-control");
