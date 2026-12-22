@@ -2,7 +2,7 @@ import { request } from "../core/api.js";
 import { el, actionButton, pageHeading, surface, emptyState, selectField, statePill, formatCount, formatDate, showToast } from "../core/dom.js";
 
 export async function renderWorkload(user) {
-  if (!["owner", "admin"].includes(user.role)) throw new Error("Work allocation is available to Owner and Admin accounts.");
+  if (!["owner", "admin"].includes(user.role)) throw new Error("Work allocation is available to the Owner only.");
   const [result, accountResult] = await Promise.all([
     request("/admin/assignments"),
     request("/admin/admins")

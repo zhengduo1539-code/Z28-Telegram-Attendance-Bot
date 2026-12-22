@@ -5,6 +5,7 @@ import {
 } from "./core/dom.js";
 import { renderOverview } from "./modules/overview.js";
 import { renderConversations } from "./modules/conversations.js";
+import { renderAgentMessenger } from "./modules/agent-messenger.js";
 import { renderWorkload } from "./modules/workload.js";
 import { renderFollowups } from "./modules/followups.js";
 import { renderTeam } from "./modules/team.js";
@@ -21,17 +22,15 @@ const staffNavigation = $("#staff-navigation");
 const staffNavWrap = $("#staff-nav-wrap");
 const roleModules = {
   owner: () => import("./dashboards/owner/index.js"),
-  admin: () => import("./dashboards/admin/index.js"),
   agent: () => import("./dashboards/agent/index.js")
 };
 const rolePrefixes = {
   owner: "/owner-dashboard/",
-  admin: "/admin-dashboard/",
   agent: "/agent-dashboard/"
 };
 const pageTitles = {
   overview: "Overview",
-  conversations: "Conversations",
+  conversations: "Customer Service",
   workload: "Work allocation",
   followups: "Follow-ups",
   team: "Agent Messages",
@@ -40,7 +39,7 @@ const pageTitles = {
 };
 const pageRenderers = {
   overview: (user, app) => renderOverview(user, app.navigate),
-  conversations: (user, app) => renderConversations(user, app),
+  conversations: (user, app) => user.role === "agent" ? renderAgentMessenger(user, app) : renderConversations(user, app),
   workload: user => renderWorkload(user),
   followups: user => renderFollowups(user),
   team: user => renderTeam(user),
@@ -99,21 +98,12 @@ function showLogin(message = "") {
 }
 
 function renderNavigation() {
-  const isStaff = currentUser?.role === "admin" || currentUser?.role === "agent";
-  if (staffNavWrap) staffNavWrap.hidden = !isStaff;
+  const isAgent = currentUser?.role === "agent";
+  if (staffNavWrap) staffNavWrap.hidden = true;
   navigation.replaceChildren();
   if (staffNavigation) staffNavigation.replaceChildren();
 
-  if (isStaff) {
-    const pages = roleConfig.sections.flatMap(section => section.pages);
-    for (const page of pages) {
-      const item = actionButton("", "staff-nav-link" + (page.id === currentPage ? " is-active" : ""), () => navigate(page.id));
-      item.append(el("span", "staff-nav-glyph", navGlyph(page.id)), el("span", "", page.label));
-      item.setAttribute("aria-current", page.id === currentPage ? "page" : "false");
-      staffNavigation.appendChild(item);
-    }
-    return;
-  }
+  if (isAgent) return;
 
   for (const section of roleConfig.sections) {
     navigation.appendChild(el("div", "navigation-group", section.group));
@@ -129,15 +119,9 @@ function renderNavigation() {
 function updateHeader() {
   const title = currentPage === "team"
     ? (currentUser?.role === "owner" ? "Agent Messages" : "Contact to Owner")
-    : currentPage === "overview" && currentUser?.role === "admin"
-      ? "Operations desk"
-      : currentPage === "overview" && currentUser?.role === "agent"
-        ? "My workbench"
-        : currentPage === "conversations" && currentUser?.role === "agent"
-          ? "My conversations"
-          : currentPage === "followups" && currentUser?.role === "agent"
-            ? "My follow-ups"
-            : (pageTitles[currentPage] || "Workspace");
+    : currentPage === "conversations" && currentUser?.role === "agent"
+      ? "Customer Service"
+      : (pageTitles[currentPage] || "Workspace");
   $("#page-title").textContent = title;
   $("#breadcrumb-title").textContent = title.toUpperCase();
   $("#workspace-role").textContent = roleConfig.label.toUpperCase() + " ACCESS";
@@ -146,7 +130,12 @@ function updateHeader() {
   $("#sidebar-avatar").textContent = initials(currentUser.displayName || currentUser.username);
   $("#topbar-user").textContent = currentUser.displayName || currentUser.username;
   const staffLabel = $("#staff-brand-label");
-  if (staffLabel) staffLabel.textContent = currentUser.role === "admin" ? "ADMIN DESK" : currentUser.role === "agent" ? "AGENT DESK" : "";
+  if (staffLabel) staffLabel.textContent = currentUser.role === "agent" ? "CUSTOMER SERVICE" : "";
+  const ownerContact = $("#agent-owner-contact");
+  if (ownerContact) {
+    ownerContact.hidden = currentUser.role !== "agent";
+    ownerContact.textContent = currentPage === "team" ? "Back to Inbox" : "Contact Owner";
+  }
   renderNavigation();
 }
 
@@ -210,9 +199,9 @@ async function enterWorkspace(user) {
   boot.hidden = true;
   loginLayout.hidden = true;
   workspace.hidden = false;
-  workspace.classList.remove("navigation-open", "staff-workspace", "role-owner", "role-admin", "role-agent");
+  workspace.classList.remove("navigation-open", "staff-workspace", "role-owner", "role-agent");
   workspace.classList.add("role-" + user.role);
-  if (user.role === "admin" || user.role === "agent") workspace.classList.add("staff-workspace");
+  if (user.role === "agent") workspace.classList.add("staff-workspace");
   currentPage = permittedPages().includes(window.location.hash.slice(1))
     ? window.location.hash.slice(1)
     : roleConfig.landingPage;
@@ -295,6 +284,10 @@ function wireControls() {
   $("#refresh-page").addEventListener("click", loadPage);
   $("#sidebar-signout").addEventListener("click", endWorkspace);
   $("#topbar-signout").addEventListener("click", endWorkspace);
+  $("#agent-owner-contact")?.addEventListener("click", () => {
+    if (currentUser?.role !== "agent") return;
+    navigate(currentPage === "team" ? "conversations" : "team");
+  });
   $("#mobile-menu").addEventListener("click", () => {
     workspace.classList.toggle("navigation-open");
     const open = workspace.classList.contains("navigation-open");

@@ -1,17 +1,17 @@
 import { request } from "../core/api.js";
 import {
   el, actionButton, statePill, pageHeading, surface, emptyState, formatDate,
-  initials, showToast, openDialog, closeDialog, textField, selectField
+  initials, showToast, openDialog, closeDialog, textField
 } from "../core/dom.js";
 
 export async function renderAccounts() {
   const data = await request("/admin/accounts");
   const accounts = data.accounts || [];
   const root = el("div");
-  const create = actionButton("Create account", "button button-primary", () => accountDialog(null, refresh));
-  root.appendChild(pageHeading("Team access", "Create staff accounts and manage role-based workspace access.", create));
-  const panel = surface("Workspace accounts", String(accounts.length) + " configured accounts");
-  if (!accounts.length) panel.body.appendChild(emptyState("No staff accounts", "Create an Admin or Agent account to provide team access."));
+  const create = actionButton("Add Agent", "button button-primary", () => accountDialog(null, refresh));
+  root.appendChild(pageHeading("Agent access", "Create and manage the accounts that respond to customer conversations.", create));
+  const panel = surface("Agent accounts", String(accounts.filter(account => account.role !== "owner").length) + " Agent accounts");
+  if (!accounts.length) panel.body.appendChild(emptyState("No Agent accounts", "Create an Agent account to provide customer support access."));
   else {
     const wrap = el("div", "table-wrap");
     const table = el("table", "data-table");
@@ -26,7 +26,7 @@ export async function renderAccounts() {
       const person = el("div", "table-person");
       person.append(el("span", "avatar", initials(account.displayName)), el("strong", "", account.displayName || "Team member"));
       member.appendChild(person);
-      row.append(member, el("td", "", "@" + account.username), el("td", "", String(account.role || "admin").toUpperCase()));
+      row.append(member, el("td", "", "@" + account.username), el("td", "", (account.role === "owner" ? "OWNER" : "AGENT")));
       const status = el("td");
       status.appendChild(statePill(account.active ? "Active" : "Inactive", account.active ? "success" : "danger"));
       row.appendChild(status);
@@ -60,23 +60,19 @@ function accountDialog(account, onSaved) {
   const name = textField("Full name", { value: account?.displayName || "", required: true, maxLength: 80 });
   const username = textField("Username", { value: account?.username || "", required: true, minLength: 3, maxLength: 32 });
   const email = textField("Email address (optional)", { type: "email", value: account?.email || "", maxLength: 254 });
-  const role = selectField("Workspace role", [
-    { value: "admin", label: "Admin" },
-    { value: "agent", label: "Agent" }
-  ], account?.role === "agent" ? "agent" : "admin");
   const password = textField(account ? "New password (leave blank to keep current)" : "Temporary password", {
     type: "password", required: !account, minLength: 6, maxLength: 128
   });
   if (account) username.input.disabled = true;
-  form.append(name.label, username.label, email.label, role.label, password.label);
+  form.append(name.label, username.label, email.label, password.label);
 
   const cancel = actionButton("Cancel", "button button-secondary", closeDialog);
-  const save = actionButton(account ? "Save changes" : "Create account", "button button-primary", async () => {
+  const save = actionButton(account ? "Save changes" : "Create Agent account", "button button-primary", async () => {
     const payload = {
       displayName: name.input.value.trim(),
       username: username.input.value.trim(),
       email: email.input.value.trim(),
-      role: role.select.value
+      role: "agent"
     };
     if (password.input.value) payload.password = password.input.value;
     if (!payload.displayName || (!account && !payload.username) || (!account && (!payload.password || payload.password.length < 6)) || (account && payload.password && payload.password.length < 6)) {
@@ -100,7 +96,7 @@ function accountDialog(account, onSaved) {
       save.disabled = false;
     }
   });
-  openDialog(account ? "Edit team account" : "Create team account", "Owner permissions are required to manage staff accounts.", form, [cancel, save]);
+  openDialog(account ? "Edit Agent account" : "Create Agent account", "Only the Owner can create and manage Agent accounts.", form, [cancel, save]);
 }
 
 function toggleAccount(account, onSaved) {

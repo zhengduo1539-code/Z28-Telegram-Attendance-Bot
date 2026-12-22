@@ -622,7 +622,7 @@ function serializeAdminAccount(account: SupportAdminAccount) {
     username: account.username,
     email: account.email || null,
     displayName: account.displayName,
-    role: account.role === "owner" ? "owner" : (account.staffType || "admin"),
+    role: account.role === "owner" ? "owner" : "agent",
     active: account.active,
     createdAt: account.createdAt.toISOString(),
   };
@@ -661,14 +661,14 @@ async function requireSupportAdmin(req: Request, res: Response) {
     active: true,
   });
   if (!account || account.updatedAt.getTime() !== session.version) {
-    res.status(401).json({ error: "Your administrator account changed. Please sign in again." });
+    res.status(401).json({ error: "Your workspace account changed. Please sign in again." });
     return undefined;
   }
   const user: SupportAdminUser = {
     id: account.adminId,
     username: account.username,
     first_name: account.displayName,
-    role: account.role === "owner" ? "owner" : (account.staffType || "admin"),
+    role: account.role === "owner" ? "owner" : "agent",
     accountId: account._id.toHexString(),
   };
   res.setHeader("x-admin-session-renewed", createSupportAdminSession(account, context.config.token));
@@ -934,7 +934,7 @@ supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
         agentId: staff.adminId,
         displayName: staff.displayName,
         username: staff.username,
-        roleLabel: staff.staffType === "agent" ? "Agent" : "Admin",
+        roleLabel: "Agent",
         active: staff.active,
         latestMessage: latest?.body || "",
         latestAt: latest?.createdAt.toISOString() || null,
@@ -1115,7 +1115,7 @@ supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
       id: staffAccount.adminId,
       displayName: staffAccount.displayName,
       username: staffAccount.username,
-      role: staffAccount.staffType === "agent" ? "agent" : "admin",
+      role: "agent",
     },
     peerStatus: {
       online: !!peerPresence,
@@ -1810,7 +1810,7 @@ supportChatRouter.get("/admin/admins", async (req, res) => {
   if (!auth) return;
   const { adminAccounts } = await getCollections();
   const accounts = auth.user.role === "owner"
-    ? await adminAccounts.find({}).sort({ role: -1, createdAt: 1 }).toArray()
+    ? await adminAccounts.find({ role: "admin", active: true }).sort({ createdAt: 1 }).toArray()
     : auth.user.role === "admin"
       ? await adminAccounts.find({ role: "admin", staffType: "agent", active: true }).sort({ createdAt: 1 }).toArray()
       : [auth.account];
@@ -1819,7 +1819,7 @@ supportChatRouter.get("/admin/admins", async (req, res) => {
     id: account.adminId,
     name: account.displayName,
     username: account.username,
-    role: account.role === "owner" ? "owner" : (account.staffType || "admin"),
+    role: account.role === "owner" ? "owner" : "agent",
     email: account.email || null,
     active: account.active,
   })) });
@@ -1841,11 +1841,11 @@ supportChatRouter.post("/admin/accounts", async (req, res) => {
   if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
   const username = normalizeAdminUsername(req.body?.username);
   const email = normalizeAdminEmail(req.body?.email);
-  const staffType = req.body?.role === "agent" ? "agent" : (req.body?.role === "admin" || req.body?.role === undefined ? "admin" : "");
+  const staffType = req.body?.role === "agent" ? "agent" : "";
   const displayName = cleanText(req.body?.displayName, 80);
   const password = typeof req.body?.password === "string" ? req.body.password : "";
   if (!validAdminUsername(username) || !validAdminEmail(email) || !staffType || !displayName || password.length < 6 || password.length > 128) {
-    res.status(400).json({ error: "Use a valid username, optional email address, full name, Admin or Agent role, and a password of at least 6 characters." });
+    res.status(400).json({ error: "Use a valid username, optional email address, full name, Agent access, and a password of at least 6 characters." });
     return;
   }
   const { adminAccounts, activities } = await getCollections();
@@ -1882,7 +1882,7 @@ supportChatRouter.post("/admin/accounts", async (req, res) => {
     }
     throw error;
   }
-  await recordSupportActivity(activities, auth.user, "Created admin account", undefined, undefined, username);
+  await recordSupportActivity(activities, auth.user, "Created Agent account", undefined, undefined, username);
   res.status(201).json({ ok: true, account: serializeAdminAccount(account) });
 });
 
@@ -1904,7 +1904,7 @@ supportChatRouter.patch("/admin/accounts/:id", async (req, res) => {
   }
   if (Object.prototype.hasOwnProperty.call(req.body || {}, "role")) {
     const role = req.body.role;
-    if (role !== "admin" && role !== "agent") { res.status(400).json({ error: "Choose Admin or Agent. Owner access is protected." }); return; }
+    if (role !== "agent") { res.status(400).json({ error: "Only Agent access is available. Owner access is protected." }); return; }
     set.role = "admin";
     set.staffType = role;
     changed = true;
@@ -1948,7 +1948,7 @@ supportChatRouter.patch("/admin/accounts/:id", async (req, res) => {
     await conversations.updateMany({ assignedAdminId: adminId }, { $set: { assignedAdminName: set.displayName } });
     await customers.updateMany({ assignedAdminId: adminId }, { $set: { assignedAdminName: set.displayName, updatedAt: new Date() } });
   }
-  await recordSupportActivity(activities, auth.user, "Updated admin account", undefined, undefined, account.username);
+  await recordSupportActivity(activities, auth.user, "Updated Agent account", undefined, undefined, account.username);
   const updated = await adminAccounts.findOne({ _id: account._id });
   res.setHeader("Cache-Control", "no-store");
   res.json({ ok: true, account: updated ? serializeAdminAccount(updated) : null });
@@ -1976,7 +1976,7 @@ supportChatRouter.patch("/admin/conversations/:id/assignment", async (req, res) 
   const { adminAccounts, conversations, activities, customers } = await getCollections();
   if (assignedAdminId !== null) {
     const targetFilter: Filter<SupportAdminAccount> = auth.user.role === "owner"
-      ? { adminId: assignedAdminId, active: true }
+      ? { adminId: assignedAdminId, role: "admin", active: true }
       : { adminId: assignedAdminId, role: "admin", staffType: "agent", active: true };
     if (!(await adminAccounts.findOne(targetFilter))) { res.status(400).json({ error: "Choose an active Agent account." }); return; }
   }
@@ -2198,7 +2198,7 @@ supportChatRouter.get("/admin/assignments", async (req, res) => {
   };
   const rows = await conversations.find({ $and: [retainedFilter, { status: "open" }] }).sort({ updatedAt: -1 }).limit(100).toArray();
   const accountRows = auth.user.role === "owner"
-    ? await adminAccounts.find({}).sort({ createdAt: 1 }).toArray()
+    ? await adminAccounts.find({ role: "admin", active: true }).sort({ createdAt: 1 }).toArray()
     : await adminAccounts.find({ role: "admin", staffType: "agent", active: true }).sort({ createdAt: 1 }).toArray();
   const ids = accountRows.map((account) => account.adminId);
   const counts = new Map<number, number>();
