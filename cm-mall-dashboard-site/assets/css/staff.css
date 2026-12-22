@@ -42,11 +42,12 @@
   background: color-mix(in srgb, var(--surface) 95%, transparent);
   backdrop-filter: blur(16px);
 }
-.staff-brand { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; min-width: 154px; }
-.staff-brand .brand-symbol { width: 34px; height: 34px; border-radius: 10px; background: var(--text); color: var(--surface); font-size: 11px; }
-.staff-brand-copy { display: grid; gap: 1px; }
-.staff-brand-copy strong { color: var(--text); font-size: 11px; letter-spacing: .12em; }
-.staff-brand-copy small { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.staff-brand { display: none; }
+.staff-workspace .staff-brand { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; min-width: 154px; }
+.staff-workspace .staff-brand .brand-symbol { width: 34px; height: 34px; border-radius: 10px; background: var(--text); color: var(--surface); font-size: 11px; }
+.staff-workspace .staff-brand-copy { display: grid; gap: 1px; }
+.staff-workspace .staff-brand-copy strong { color: var(--text); font-size: 11px; letter-spacing: .12em; }
+.staff-workspace .staff-brand-copy small { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .16em; }
 .staff-workspace .topbar-left { min-width: 0; flex: 1 1 auto; }
 .staff-workspace .topbar-left .breadcrumbs { display: none; }
 .staff-workspace .topbar h1 { margin: 0; color: var(--text); font-size: 18px; font-weight: 740; letter-spacing: -.035em; }
