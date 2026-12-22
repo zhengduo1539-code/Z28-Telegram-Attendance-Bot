@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./assets/css/tokens.css">
   <link rel="stylesheet" href="./assets/css/app.css">
   <link rel="stylesheet" href="./assets/css/responsive.css">
+  <link rel="stylesheet" href="./assets/css/staff.css">
 </head>
 <body>
   <div class="boot-screen" id="boot-screen" role="status" aria-live="polite">
@@ -89,6 +90,10 @@
 
     <section class="main-column">
       <header class="topbar">
+        <div class="staff-brand" aria-label="CM Mall Support Desk">
+          <span class="brand-symbol">CM</span>
+          <span class="staff-brand-copy"><strong>CM MALL</strong><small id="staff-brand-label">SERVICE DESK</small></span>
+        </div>
         <div class="topbar-left">
           <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
           <div>
@@ -104,6 +109,9 @@
           <button class="text-button" id="topbar-signout" type="button">Sign out</button>
         </div>
       </header>
+      <div class="staff-nav-wrap" id="staff-nav-wrap" hidden>
+        <nav class="staff-navigation" id="staff-navigation" aria-label="Staff workspace navigation"></nav>
+      </div>
       <main class="page-content" id="page-content" aria-live="polite" aria-busy="false"></main>
     </section>
   </div>

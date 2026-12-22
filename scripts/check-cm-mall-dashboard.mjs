@@ -11,6 +11,7 @@ const requiredFiles = [
   "assets/css/tokens.css",
   "assets/css/app.css",
   "assets/css/responsive.css",
+  "assets/css/staff.css",
   "assets/js/app.js",
   "assets/js/core/api.js",
   "assets/js/core/auth.js",
@@ -64,7 +65,7 @@ for (const file of jsFiles) {
 }
 
 const html = readFileSync(resolve(siteRoot, "index.html"), "utf8");
-for (const asset of ["./assets/css/tokens.css", "./assets/css/app.css", "./assets/css/responsive.css", "./assets/js/app.js"]) {
+for (const asset of ["./assets/css/tokens.css", "./assets/css/app.css", "./assets/css/responsive.css", "./assets/css/staff.css", "./assets/js/app.js"]) {
   if (!html.includes(asset) || !existsSync(resolve(siteRoot, asset))) {
     throw new Error("HTML asset reference is missing: " + asset);
   }
@@ -123,8 +124,31 @@ const teamSource = readFileSync(resolve(siteRoot, "assets/js/modules/team.js"), 
 const followupSource = readFileSync(resolve(siteRoot, "assets/js/modules/followups.js"), "utf8");
 const ownerEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/owner/index.js"), "utf8");
 const adminEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/admin/index.js"), "utf8");
+const dashboardAppSource = readFileSync(resolve(siteRoot, "assets/js/app.js"), "utf8");
+const staffOverviewSource = readFileSync(resolve(siteRoot, "assets/js/modules/overview.js"), "utf8");
+const staffCssSource = readFileSync(resolve(siteRoot, "assets/css/staff.css"), "utf8");
 const agentEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/agent/index.js"), "utf8");
 const supportChatSource = readFileSync(resolve(repositoryRoot, "artifacts/api-server/src/bot/support-chat.ts"), "utf8");
+if (!html.includes('id="staff-nav-wrap"') || !html.includes('id="staff-navigation"')) {
+  throw new Error("The separate staff navigation mount must exist in the dashboard shell.");
+}
+if (!dashboardAppSource.includes('workspace.classList.add("staff-workspace")') ||
+    !dashboardAppSource.includes('workspace.classList.add("role-" + user.role)') ||
+    !dashboardAppSource.includes('const isStaff = currentUser?.role === "admin" || currentUser?.role === "agent"')) {
+  throw new Error("Admin and Agent must use the compact staff shell while Owner retains the original navigation.");
+}
+if (!staffCssSource.includes(".staff-workspace .sidebar { display: none !important; }") ||
+    !staffCssSource.includes(".staff-workspace.role-admin") ||
+    !staffCssSource.includes(".staff-workspace.role-agent") ||
+    !staffCssSource.includes(".staff-overview-layout")) {
+  throw new Error("Staff styling must separate Admin and Agent from the Owner dashboard and support both themes.");
+}
+if (!staffOverviewSource.includes("function renderStaffOverview") ||
+    !staffOverviewSource.includes('if (user.role !== "owner")') ||
+    !staffOverviewSource.includes("My priority queue") ||
+    !staffOverviewSource.includes("Operations desk")) {
+  throw new Error("Admin and Agent must receive the focused staff overview, not the Owner operations overview.");
+}
 if (!ownerEntrySource.includes('label: "Agent Messages"')) throw new Error("Owner navigation must label the private staff inbox Agent Messages.");
 if (!adminEntrySource.includes('label: "Contact to Owner"') || !agentEntrySource.includes('label: "Contact to Owner"')) {
   throw new Error("Admin and Agent navigation must expose Contact to Owner.");
