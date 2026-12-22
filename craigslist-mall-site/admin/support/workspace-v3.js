@@ -664,7 +664,8 @@
     var shortcuts = [
       ["/", "Focus conversation search"],
       ["?", "Show this shortcuts guide"],
-      ["Ctrl / Cmd + Enter", "Send the current customer reply"],
+      ["Enter", "Send the current customer reply"],
+      ["Shift + Enter", "Add a new line without sending"],
       ["Esc", "Close this guide, or return to the conversation list on mobile"]
     ];
     var list = node("div", "shortcut-help-list");
@@ -723,6 +724,13 @@
     detail.appendChild(emptyState("Choose a conversation", "Select a customer to review their message history and respond.", "chat"));
     layout.append(listPane, detail);
     pageContent.append(toolbar, layout);
+    list.addEventListener("click", function (event) {
+      var row = event.target && event.target.closest ? event.target.closest(".conversation-row") : null;
+      if (!row || !list.contains(row)) return;
+      var conversation = conversations.find(function (item) { return String(item.id) === String(row.dataset.id); });
+      if (!conversation) return;
+      selectInboxConversation(conversation, list, row);
+    });
     search.addEventListener("input", function () {
       activeInboxQuery = search.value;
       renderConversationList(activeInboxQuery, activeInboxFilter);
@@ -769,10 +777,10 @@
       return;
     }
     rows.forEach(function (item) {
-      var row = conversationRow(item, function () {
-        selectInboxConversation(item, list, row);
-      });
-      row.classList.toggle("is-selected", item.id === activeConversationId);
+      var row = conversationRow(item, null);
+      var selected = String(item.id) === String(activeConversationId);
+      row.classList.toggle("is-selected", selected);
+      row.setAttribute("aria-pressed", String(selected));
       list.appendChild(row);
     });
     list.scrollTop = previousScrollTop;
@@ -1199,14 +1207,37 @@
     teamListHead.append(headCopy, node("span", "team-list-count", "Loading…"));
     teamList.appendChild(teamListHead);
     var threads = node("div", "team-thread-list");
-    teamList.appendChild(threads);
     var chat = node("section", "team-chat");
+    threads.addEventListener("click", function (event) {
+      var item = event.target && event.target.closest ? event.target.closest(".team-thread") : null;
+      if (!item || !threads.contains(item)) return;
+      selectTeamThread(Number(item.dataset.id), threads, chat, item);
+    });
+    teamList.appendChild(threads);
     chat.appendChild(emptyState("Choose a colleague", "Select a person to view the private message history.", "chat"));
     if (activeAgentId !== null && isMobileInboxView()) teamLayout.classList.add("has-selection");
     teamLayout.append(teamList, chat);
     pageContent.appendChild(teamLayout);
     api("/admin/team-chat/presence", { method: "POST", body: JSON.stringify({ online: true }) }).catch(function () {});
     return loadTeamThreads(threads, chat);
+  }
+
+  function selectTeamThread(agentId, target, chat, selectedItem) {
+    if (!Number.isFinite(agentId) || agentId <= 0 || !chat || !target) return false;
+    activeAgentId = agentId;
+    var teamLayout = $(".team-layout", pageContent);
+    if (teamLayout && isMobileInboxView()) {
+      teamLayout.classList.add("has-selection");
+      var historyState = history.state || {};
+      writeMobileTeamHistory(activeAgentId, !!historyState.mobileTeamConversationView);
+    }
+    $(".team-thread", target).forEach(function (row) {
+      var selected = Number(row.dataset.id) === activeAgentId;
+      row.classList.toggle("is-selected", selected);
+      row.setAttribute("aria-pressed", String(selected));
+    });
+    if (selectedItem) selectedItem.classList.add("is-selected");
+    return loadTeamMessages({ agentId: activeAgentId }, chat);
   }
 
   function loadTeamThreads(target, chat) {
@@ -1239,19 +1270,9 @@
         if (teamLayout) teamLayout.classList.remove("has-selection");
       }
       rows.forEach(function (thread) {
-        var item = button("", "team-thread", function () {
-          activeAgentId = Number(thread.agentId);
-          var teamLayout = $(".team-layout", pageContent);
-          if (teamLayout && isMobileInboxView()) {
-            teamLayout.classList.add("has-selection");
-            var historyState = history.state || {};
-            writeMobileTeamHistory(activeAgentId, !!historyState.mobileTeamConversationView);
-          }
-          $(".team-thread", target).forEach(function (row) { row.classList.toggle("is-selected", row.dataset.id === String(activeAgentId)); });
-          item.classList.add("is-selected");
-          loadTeamMessages(thread, chat);
-        });
+        var item = button("", "team-thread", null);
         item.dataset.id = String(thread.agentId);
+        item.setAttribute("aria-pressed", String(activeAgentId === Number(thread.agentId)));
         item.classList.toggle("is-selected", activeAgentId === Number(thread.agentId));
         var avatar = node("span", "team-thread-avatar", initials(thread.displayName || thread.username));
         var copy = node("span", "team-thread-copy");
@@ -1792,11 +1813,11 @@
       if (modalRoot.children.length) {
         modalRoot.replaceChildren();
         event.preventDefault();
-      } else if (activePage === "inbox" && isMobileInboxView() && activeConversationId) {
-        goBackToConversationList(true);
+      } else if (activePage === "inbox" && activeConversationId) {
+        goBackToConversationList(isMobileInboxView());
         event.preventDefault();
-      } else if (activePage === "team" && isMobileInboxView() && activeAgentId !== null) {
-        goBackToTeamList(true);
+      } else if (activePage === "team" && activeAgentId !== null) {
+        goBackToTeamList(isMobileInboxView());
         event.preventDefault();
       } else {
         workspace.classList.remove("navigation-open");
@@ -1807,16 +1828,18 @@
 
     if (modalRoot.children.length) return;
 
-    if (hasCommand && event.key.toLowerCase() === "enter" && activePage === "inbox") {
-      var composer = $(".reply-composer", pageContent);
-      var reply = composer && $("textarea", composer);
+    if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.isComposing && event.keyCode !== 229) {
+      var composer = target && target.closest ? target.closest(".reply-composer, .team-composer") : null;
+      var composerInput = composer && $("textarea", composer);
       var send = composer && $("button[type='submit']", composer);
-      if (composer && reply && send && !reply.disabled && !send.disabled && reply.value.trim()) {
-        event.preventDefault();
-        if (typeof composer.requestSubmit === "function") composer.requestSubmit();
-        else composer.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      if (composer && composerInput === target) {
+        if (!composerInput.disabled && send && !send.disabled && composerInput.value.trim()) {
+          event.preventDefault();
+          if (typeof composer.requestSubmit === "function") composer.requestSubmit(send);
+          else composer.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        }
+        return;
       }
-      return;
     }
 
     if (isEditable) return;
