@@ -33,8 +33,6 @@
   var inboxBusy = false;
   var inboxRefreshPromise = null;
   var inboxRefreshNeedsDetail = false;
-  var overviewLoadPromise = null;
-  var overviewLoadSequence = -1;
   var conversationLoadSequence = 0;
   var conversationLoadPromise = null;
   var conversationLoadPromiseId = "";
@@ -549,8 +547,7 @@
     var metaText = item.customerUsername ? "@" + String(item.customerUsername).replace(/^@/, "") : "Customer";
     metaText += item.assignedAdminName ? " · Assigned to " + item.assignedAdminName : " · Unassigned";
     var meta = node("span", "conversation-meta", metaText);
-    var previewText = item.lastMessagePreview || "No message preview";
-    preview.title = previewText;
+    preview.title = preview.textContent;
     copy.append(titleLine, preview, meta);
     var side = node("span", "conversation-row-side");
     var lastActivity = node("time", "conversation-time", relativeTime(item.lastMessageAt));
