@@ -81,6 +81,7 @@ export async function renderAgentMessenger(user) {
       const unread = Number(item.unreadForAdmin || 0) > 0;
       if (state.filter === "unread" && !unread) return false;
       if (state.filter === "open" && item.status !== "open") return false;
+      if (state.filter === "closed" && item.status !== "closed") return false;
       if (!state.search) return true;
       return [
         item.customerName,
@@ -97,6 +98,7 @@ export async function renderAgentMessenger(user) {
       ["all", "All"],
       ["unread", "Unread"],
       ["open", "Open"],
+      ["closed", "Closed"],
     ];
     for (const [value, label] of counts) {
       const button = actionButton(label, "messenger-filter" + (state.filter === value ? " is-active" : ""), () => {
@@ -337,7 +339,16 @@ export async function renderAgentMessenger(user) {
     updateHeader();
     if (previousSignature !== state.messages.map(item => item.id).join("|")) renderMessages();
     if (state.detailsOpen) renderDetails();
-    if (!silent && result.conversation.status !== "open") renderComposer();
+    const input = composerHost.querySelector(".messenger-message-input");
+    const send = composerHost.querySelector(".messenger-send-button");
+    if (input && result.conversation.status !== "open") {
+      input.disabled = true;
+      input.placeholder = "This conversation is closed";
+      if (send) send.disabled = true;
+      if (!composerHost.querySelector(".messenger-closed-notice")) {
+        composerHost.appendChild(el("div", "messenger-closed-notice", "This conversation is closed. Contact the Owner if it needs to be reopened."));
+      }
+    }
   }
 
   async function selectConversation(id) {
