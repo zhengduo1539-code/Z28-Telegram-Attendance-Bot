@@ -144,13 +144,17 @@ if (!supportChatSource.includes('senderId: { $in: [ownerAccount.adminId, staffAc
 if (!supportChatSource.includes('readByOwner: auth.user.role === "owner"') || !supportChatSource.includes('readByAgent: auth.user.role !== "owner"')) {
   throw new Error("Private message read receipts must be initialized for the correct recipient.");
 }
-for (const [name, source] of [["customer replies", conversationSource], ["team messages", teamSource]]) {
-  if (!source.includes("let pendingMessageId = requestId()") || !source.includes("clientMessageId: pendingMessageId")) {
-    throw new Error(name + " must retain an idempotency key across retry attempts.");
-  }
-  if (!source.includes("message sent, but") && !source.includes("Reply sent, but")) {
-    throw new Error(name + " must report a successful send separately from a failed refresh.");
-  }
+if (!conversationSource.includes("let pendingMessageId = requestId()") || !conversationSource.includes("clientMessageId: pendingMessageId")) {
+  throw new Error("Customer replies must retain an idempotency key across retry attempts.");
+}
+if (!conversationSource.includes("Reply sent, but")) {
+  throw new Error("Customer replies must report a successful send separately from a failed refresh.");
+}
+if (!teamSource.includes("let pendingMessageId = requestId()") || !teamSource.includes("clientMessageId: pendingMessageId")) {
+  throw new Error("Private team messages must retain an idempotency key across retry attempts.");
+}
+if (!teamSource.includes('showToast("Private message sent.")') || !teamSource.includes("New private message from ")) {
+  throw new Error("Private team messages must confirm sends and notify recipients of incoming messages.");
 }
 if (!followupSource.includes('if (["owner", "admin"].includes(user.role))')) {
   throw new Error("Only Owner and Admin may see the follow-up completion action.");
