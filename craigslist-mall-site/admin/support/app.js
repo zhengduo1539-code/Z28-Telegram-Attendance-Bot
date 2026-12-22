@@ -417,6 +417,15 @@ function onKeyDown(e){
     return;
   }
   if(dispatchOwnerEscape("search"))return;
+
+  // Dismiss the Customer Panel before Escape leaves the selected conversation.
+  if(activeId&&toolsSidebar&&!hasClass(toolsSidebar,"hidden")){
+    e.preventDefault();
+    customerPanelManualState=false;
+    applyDetailsDrawerState();
+    if(customerPanelToggle&&!customerPanelToggle.hidden)customerPanelToggle.focus();
+    return;
+  }
   if(dispatchOwnerEscape("thread"))return;
 
   if(!teamChatOverlay.classList.contains("hidden")){
