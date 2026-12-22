@@ -1,0 +1,96 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+
+const root = process.cwd();
+const supportDir = resolve(root, "craigslist-mall-site/admin/support");
+const htmlPath = resolve(supportDir, "index.html");
+const jsPath = resolve(supportDir, "workspace-v3.js");
+const cssPath = resolve(supportDir, "workspace-v3.css");
+
+function fail(message) {
+  console.error("FAIL:", message);
+  process.exitCode = 1;
+}
+function pass(message) {
+  console.log("PASS:", message);
+}
+
+const html = readFileSync(htmlPath, "utf8");
+const js = readFileSync(jsPath, "utf8");
+const css = readFileSync(cssPath, "utf8");
+
+const syntax = spawnSync(process.execPath, ["--check", jsPath], { encoding: "utf8" });
+if (syntax.status !== 0) fail("workspace-v3.js syntax failed.\n" + (syntax.stderr || syntax.stdout));
+else pass("workspace-v3.js syntax");
+
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+if (duplicateIds.length) fail("Duplicate HTML IDs: " + duplicateIds.join(", "));
+else pass("HTML IDs are unique (" + ids.length + ")");
+
+const requiredIds = [
+  "login-screen", "login-form", "login-username", "login-password",
+  "password-toggle", "login-submit", "workspace", "sidebar",
+  "primary-navigation", "page-content", "refresh-button", "theme-toggle",
+  "modal-root", "toast-region"
+];
+const idSet = new Set(ids);
+const missingRequired = requiredIds.filter((id) => !idSet.has(id));
+if (missingRequired.length) fail("Required HTML IDs missing: " + missingRequired.join(", "));
+else pass("Login, navigation, workspace and feedback mounts");
+
+const selectorRefs = new Set();
+for (const match of js.matchAll(/\$\(\s*(["'])#([A-Za-z][\w-]*)\1\s*(?:,|\))/g)) selectorRefs.add(match[2]);
+for (const match of js.matchAll(/getElementById\(\s*(["'])([A-Za-z][\w-]*)\1\s*\)/g)) selectorRefs.add(match[2]);
+const missingSelectors = [...selectorRefs].filter((id) => !idSet.has(id));
+if (missingSelectors.length) fail("Static selectors reference missing IDs: " + missingSelectors.join(", "));
+else pass("Static DOM selectors resolve (" + selectorRefs.size + ")");
+
+const refreshButtonCount = (html.match(/id=["']refresh-button["']/g) || []).length;
+const refreshLabelCount = (html.match(/>\s*Refresh\s*</g) || []).length;
+if (refreshButtonCount !== 1 || refreshLabelCount !== 1) {
+  fail("Expected one top-bar Refresh control; button=" + refreshButtonCount + ", labels=" + refreshLabelCount);
+} else pass("Single top-bar Refresh control");
+
+const cssVersion = html.match(/workspace-v3\.css\?v=([^"'&]+)/)?.[1];
+const jsVersion = html.match(/workspace-v3\.js\?v=([^"'&]+)/)?.[1];
+if (!cssVersion || !jsVersion || cssVersion !== jsVersion) fail("CSS/JS asset cache versions are missing or mismatched");
+else pass("CSS and JavaScript asset versions match (" + cssVersion + ")");
+
+if (/Next contact/i.test(html + js)) fail("Removed Next contact UI has reappeared");
+else pass("Removed Next contact UI stays absent");
+
+if (!js.includes("mobileTeamConversationView") || !js.includes("history.pushState") || !js.includes("history.back()")) {
+  fail("Mobile Team Room history navigation markers are missing");
+} else pass("Mobile Team Room browser-history navigation is present");
+
+let open = 0;
+let close = 0;
+let quote = null;
+let escaped = false;
+let comment = false;
+for (let i = 0; i < css.length; i += 1) {
+  const ch = css[i];
+  const next = css[i + 1];
+  if (comment) {
+    if (ch === "*" && next === "/") { comment = false; i += 1; }
+    continue;
+  }
+  if (quote) {
+    if (escaped) escaped = false;
+    else if (ch === "\\") escaped = true;
+    else if (ch === quote) quote = null;
+    continue;
+  }
+  if (ch === "/" && next === "*") { comment = true; i += 1; continue; }
+  if (ch === "'" || ch === '"') { quote = ch; continue; }
+  if (ch === "{") open += 1;
+  if (ch === "}") close += 1;
+  if (close > open) break;
+}
+if (open !== close || comment || quote) fail("CSS structure is unbalanced (opening=" + open + ", closing=" + close + ")");
+else pass("CSS block structure is balanced (" + open + " blocks)");
+
+if (process.exitCode) process.exit(process.exitCode);
+console.log("Support workspace static checks completed.");
