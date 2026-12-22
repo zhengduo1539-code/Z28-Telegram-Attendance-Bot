@@ -848,7 +848,9 @@
         renderConversationList(activeInboxQuery, activeInboxFilter);
       }
       if (activePage === "inbox" && refreshActiveConversation && activeConversationId && sendingConversationId !== activeConversationId) {
-        return loadConversation(activeConversationId).then(function () { return data; });
+        return loadConversation(activeConversationId).then(function (detailResult) {
+          return detailResult === false ? false : data;
+        });
       }
       return data;
     }).then(function (data) {
@@ -1338,7 +1340,14 @@
           .then(function () {
             input.value = "";
             if (sendingTeamAgentId === id) sendingTeamAgentId = null;
-            return loadTeamMessages(thread, chat);
+            var currentChat = $(".team-chat", pageContent) || chat;
+            return loadTeamMessages(thread, currentChat).then(function (result) {
+              if (result !== false && activePage === "team" && activeAgentId === id) {
+                var nextInput = $(".team-composer textarea", currentChat);
+                if (nextInput) nextInput.focus({ preventScroll: true });
+              }
+              return result;
+            });
           })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () {
