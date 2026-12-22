@@ -51,6 +51,9 @@ let currentUser = null;
 let roleConfig = null;
 let currentPage = "overview";
 let presenceTimer = null;
+let teamNotificationTimer = null;
+let teamNotificationInFlight = false;
+let teamUnreadCount = 0;
 let theme = readTheme();
 
 function readTheme() {
@@ -114,7 +117,13 @@ function renderNavigation() {
     navigation.appendChild(el("div", "navigation-group", section.group));
     for (const page of section.pages) {
       const item = actionButton("", "nav-link" + (page.id === currentPage ? " is-active" : ""), () => navigate(page.id));
+      item.dataset.page = page.id;
       item.append(el("span", "nav-glyph", navGlyph(page.id)), el("span", "", page.label));
+      if (page.id === "team" && teamUnreadCount > 0) {
+        const dot = el("span", "nav-unread-dot");
+        dot.setAttribute("aria-label", "Unread private messages");
+        item.appendChild(dot);
+      }
       item.setAttribute("aria-current", page.id === currentPage ? "page" : "false");
       navigation.appendChild(item);
     }
@@ -142,6 +151,62 @@ function updateHeader() {
     ownerContact.setAttribute("aria-haspopup", "dialog");
   }
   renderNavigation();
+  syncTeamNotificationIndicator();
+}
+
+function syncTeamNotificationIndicator() {
+  const unread = teamUnreadCount > 0;
+  const ownerContact = $("#agent-owner-contact");
+  if (ownerContact && currentUser?.role === "agent") {
+    ownerContact.classList.toggle("has-unread", unread);
+    ownerContact.setAttribute("aria-label", unread ? "Contact Owner · Unread messages" : "Contact Owner");
+  }
+
+  if (currentUser?.role === "owner") {
+    const teamLink = navigation.querySelector('[data-page="team"]');
+    const existingDot = teamLink?.querySelector(".nav-unread-dot");
+    if (unread && teamLink && !existingDot) {
+      const dot = el("span", "nav-unread-dot");
+      dot.setAttribute("aria-label", "Unread private messages");
+      teamLink.appendChild(dot);
+    } else if (!unread) {
+      existingDot?.remove();
+    }
+  }
+}
+
+async function refreshTeamNotificationState() {
+  if (!currentUser || document.hidden || teamNotificationInFlight) return;
+  teamNotificationInFlight = true;
+  try {
+    const result = await request("/admin/team-chat/threads", { timeoutMs: 8000 });
+    if (!currentUser) return;
+    const nextCount = (result.threads || []).reduce((sum, thread) => sum + Math.max(0, Number(thread.unread || 0)), 0);
+    if (nextCount !== teamUnreadCount) {
+      teamUnreadCount = nextCount;
+      syncTeamNotificationIndicator();
+    }
+  } catch {
+    // Keep the last known unread state during temporary network interruptions.
+  } finally {
+    teamNotificationInFlight = false;
+  }
+}
+
+function startTeamNotifications() {
+  stopTeamNotifications();
+  void refreshTeamNotificationState();
+  teamNotificationTimer = window.setInterval(() => {
+    void refreshTeamNotificationState();
+  }, 4000);
+}
+
+function stopTeamNotifications() {
+  if (teamNotificationTimer) window.clearInterval(teamNotificationTimer);
+  teamNotificationTimer = null;
+  teamNotificationInFlight = false;
+  teamUnreadCount = 0;
+  syncTeamNotificationIndicator();
 }
 
 function initials(value) {
@@ -212,6 +277,7 @@ async function enterWorkspace(user) {
     : roleConfig.landingPage;
   updateHeader();
   startPresence();
+  startTeamNotifications();
   await navigate(currentPage, { updateHash: true });
 }
 
@@ -279,6 +345,7 @@ function startPresence() {
 function stopPresence() {
   if (presenceTimer) window.clearInterval(presenceTimer);
   presenceTimer = null;
+  stopTeamNotifications();
   if (getSession()) sendPresence(false);
 }
 
@@ -314,7 +381,11 @@ function wireControls() {
     if (document.hidden) {
       if (presenceTimer) window.clearInterval(presenceTimer);
       presenceTimer = null;
-    } else startPresence();
+      stopTeamNotifications();
+    } else {
+      startPresence();
+      startTeamNotifications();
+    }
   });
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;

@@ -167,12 +167,56 @@ export async function renderAgentMessenger(user) {
     chatContent.hidden = true;
   }
 
+  function closeSelectedConversation() {
+    state.detailSequence += 1;
+    state.selectedId = "";
+    state.conversation = null;
+    state.messages = [];
+    state.detailsOpen = false;
+    root.classList.remove("has-active-chat", "details-open");
+    setChatEmpty("Your customer inbox", "Select a conversation to read the customer's message and reply.");
+    chatHeader.replaceChildren();
+    threadHost.replaceChildren();
+    composerHost.replaceChildren();
+    detailsBody.replaceChildren();
+    renderList();
+  }
+
+  async function toggleConversationStatus(conversation, button) {
+    const nextStatus = conversation.status === "open" ? "closed" : "open";
+    button.disabled = true;
+    try {
+      await request("/admin/conversations/" + encodeURIComponent(conversation.id), {
+        method: "PATCH",
+        body: { status: nextStatus },
+      });
+    } catch (error) {
+      showToast(error.message || "Conversation status could not be changed.", "error");
+      if (button.isConnected) button.disabled = false;
+      return;
+    }
+
+    showToast(nextStatus === "closed" ? "Conversation closed." : "Conversation reopened.");
+    try {
+      await loadList({ silent: true });
+      await refreshSelected({ silent: true });
+      renderList();
+    } catch {
+      showToast("Status saved, but the inbox could not refresh yet.", "warning");
+    } finally {
+      if (button.isConnected) button.disabled = false;
+    }
+  }
+
   function updateHeader() {
     const conversation = state.conversation || state.conversations.find(item => String(item.id) === state.selectedId);
-    if (!conversation) return;
+    if (!conversation) {
+      chatHeader.replaceChildren();
+      return;
+    }
     chatHeader.replaceChildren();
     const identity = el("div", "messenger-chat-identity");
-    const back = actionButton("‹", "messenger-back-button", () => root.classList.remove("has-active-chat"));
+    const back = actionButton("‹", "messenger-back-button", closeSelectedConversation);
     back.setAttribute("aria-label", "Back to conversations");
     back.title = "Back to conversations";
     const avatar = el("span", "messenger-avatar messenger-avatar-large", initials(conversation.customerName || "Customer"));
@@ -188,9 +232,14 @@ export async function renderAgentMessenger(user) {
 
     const actions = el("div", "messenger-chat-actions");
     const stateLabel = el("span", "messenger-conversation-state " + (conversation.status === "open" ? "is-open" : "is-closed"), conversation.status === "open" ? "Open" : "Closed");
+    const statusAction = actionButton(
+      conversation.status === "open" ? "Close" : "Reopen",
+      "messenger-status-button",
+      () => void toggleConversationStatus(conversation, statusAction)
+    );
     const info = actionButton("Details", "messenger-info-button" + (state.detailsOpen ? " is-active" : ""), () => toggleDetails(!state.detailsOpen));
     info.setAttribute("aria-expanded", String(state.detailsOpen));
-    actions.append(stateLabel, info);
+    actions.append(stateLabel, statusAction, info);
     chatHeader.append(identity, actions);
   }
 
@@ -412,12 +461,6 @@ export async function renderAgentMessenger(user) {
     state.lastUnread = nextUnread;
     state.hasListSnapshot = true;
     state.conversations = next.sort((a, b) => new Date(b.lastMessageAt || b.createdAt || 0) - new Date(a.lastMessageAt || a.createdAt || 0));
-    if (!state.selectedId && state.conversations.length) {
-      const first = state.conversations.find(item => Number(item.unreadForAdmin || 0) > 0) || state.conversations.find(item => item.status === "open") || state.conversations[0];
-      renderList();
-      await selectConversation(first.id);
-      return;
-    }
     renderList();
     if (state.selectedId) updateHeader();
   }

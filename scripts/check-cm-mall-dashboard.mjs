@@ -195,6 +195,39 @@ if (!messengerCssSource.includes("height:100dvh") ||
   throw new Error("Agent light/dark themes, viewport sizing and Contact Owner card styling must be defined.");
 }
 
+if (!agentMessengerSource.includes("function closeSelectedConversation()") ||
+    !agentMessengerSource.includes("async function toggleConversationStatus(") ||
+    !agentMessengerSource.includes('body: { status: nextStatus }') ||
+    agentMessengerSource.includes("await selectConversation(first.id)")) {
+  throw new Error("The Agent inbox must let staff close/reopen assigned cases, return to the queue, and never auto-open a conversation.");
+}
+if (!conversationSource.includes("function closeSelectedConversation()") ||
+    !conversationSource.includes("conversation-back-button")) {
+  throw new Error("The Owner conversation view must provide a clear return-to-list action.");
+}
+const conversationStatusRouteStart = supportChatSource.indexOf('supportChatRouter.patch("/admin/conversations/:id"');
+const conversationStatusRoute = conversationStatusRouteStart >= 0
+  ? supportChatSource.slice(conversationStatusRouteStart, conversationStatusRouteStart + 1800)
+  : "";
+if (!conversationStatusRoute.includes("hasConversationAccess(existingConversation, auth.user)") ||
+    !conversationStatusRoute.includes("...conversationScope(auth.user)") ||
+    conversationStatusRoute.includes('requirePermission(auth.user, ["owner", "admin"], res)')) {
+  throw new Error("Conversation status changes must be available to Owners and only the Agent assigned to that conversation.");
+}
+if (!dashboardAppSource.includes("refreshTeamNotificationState") ||
+    !dashboardAppSource.includes('request("/admin/team-chat/threads"') ||
+    !dashboardAppSource.includes("teamUnreadCount > 0") ||
+    !dashboardAppSource.includes('classList.toggle("has-unread", unread)') ||
+    !messengerCssSource.includes("#agent-owner-contact.has-unread::after") ||
+    !messengerCssSource.includes(".nav-unread-dot")) {
+  throw new Error("Both the Agent Contact Owner button and Owner Agent Messages navigation must show unread private-message dots.");
+}
+if (!messengerCssSource.includes("--agent-accent:#536f91") ||
+    messengerCssSource.includes("#0d806c") ||
+    messengerCssSource.includes("#62c5ad")) {
+  throw new Error("The Agent workspace must use the calmer slate-blue palette instead of green accents.");
+}
+
 if (!accountsSource.includes('role: "agent"') ||
     accountsSource.includes('{ value: "admin", label: "Admin" }') ||
     accountsSource.includes('"Admin or Agent"')) {
