@@ -104,6 +104,24 @@ if (!css.includes("#workspace .conversation-preview{font-size:9px") || !css.incl
   fail("Conversations / Team Room clarity styles are missing");
 } else pass("Conversations and Team Room readability styles are present");
 
+
+const clickDispatchChecks = [
+  [js.includes('list.addEventListener("click"') && js.includes('closest(".conversation-row")'), "Conversation rows use delegated, resilient click selection"],
+  [js.includes('threads.addEventListener("click"') && js.includes('closest(".team-thread")'), "Team Room rows use delegated, resilient click selection"],
+  [js.includes('activePage === "inbox" && activeConversationId') && js.includes('goBackToConversationList(isMobileInboxView())'), "Escape returns to the conversation list on desktop and mobile"],
+  [js.includes('activePage === "team" && activeAgentId !== null') && js.includes('goBackToTeamList(isMobileInboxView())'), "Escape returns to the Team Room list on desktop and mobile"]
+];
+for (const [passed, description] of clickDispatchChecks) {
+  if (passed) pass(description);
+  else fail(description + " is missing");
+}
+if (!js.includes('event.key === "Enter" && !event.shiftKey') || !js.includes('target.closest(".reply-composer, .team-composer")')) {
+  fail("Enter-to-send handling is missing for the message composers");
+} else pass("Enter sends in both customer and Team Room composers");
+if (!js.includes('["Shift + Enter", "Add a new line without sending"]') || !js.includes("!event.isComposing") || !js.includes("event.keyCode !== 229")) {
+  fail("Shift+Enter newline or IME-safe keyboard handling is missing");
+} else pass("Shift+Enter newline and IME-safe message composition");
+
 let open = 0;
 let close = 0;
 let quote = null;
