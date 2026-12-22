@@ -44,7 +44,7 @@
     document.body.classList.remove("ops-nav-open");
     if (backdrop) backdrop.classList.remove("is-open");
     if (navButton) navButton.setAttribute("aria-expanded", "false");
-    if (nav) nav.setAttribute("aria-hidden", "false");
+    if (nav) nav.setAttribute("aria-hidden", String(isMobile()));
     if (restoreFocus && navButton && !navButton.hidden) navButton.focus();
     return true;
   }
@@ -96,7 +96,7 @@
     });
     nav.addEventListener("click", function (event) {
       var item = event.target && event.target.closest && event.target.closest("button");
-      if (item) closeMobileNav(false);
+      if (item) closeMobileNav(true);
     });
     var logout = document.getElementById("logout");
     if (logout) logout.addEventListener("click", function () {
