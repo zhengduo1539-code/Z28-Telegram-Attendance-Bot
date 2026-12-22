@@ -267,6 +267,16 @@ export async function renderConversations(user, app) {
     section.appendChild(row);
   }
 
+  function closeSelectedConversation() {
+    state.detailSequence += 1;
+    state.selectedId = "";
+    state.conversation = null;
+    state.messages = [];
+    state.loadingDetail = false;
+    state.detailError = null;
+    render();
+  }
+
   function renderDetail() {
     const panel = el("section", "inbox-detail");
     if (!state.selectedId) {
@@ -299,6 +309,7 @@ export async function renderConversations(user, app) {
     header.appendChild(identity);
     const actions = el("div", "conversation-actions");
     actions.appendChild(statePill(conversation.status === "open" ? "Open" : "Closed", conversation.status === "open" ? "success" : "neutral"));
+    actions.appendChild(actionButton("Back to list", "button button-secondary conversation-back-button", closeSelectedConversation));
     if (["owner", "admin"].includes(user.role)) {
       actions.appendChild(actionButton(conversation.status === "open" ? "Close" : "Reopen", "button button-secondary", async () => {
         try {
