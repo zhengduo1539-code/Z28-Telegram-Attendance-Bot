@@ -26,7 +26,7 @@
   var pollTimer = null;
   var presenceTimer = null;
   var inboxBusy = false;
-  var messageBusy = false;
+  var conversationLoadSequence = 0;
   var pageSequence = 0;
   var theme = readTheme();
 
@@ -78,6 +78,8 @@
       toggle.textContent = theme === "dark" ? "Light appearance" : "Dark appearance";
       toggle.setAttribute("aria-pressed", String(theme === "dark"));
     }
+    var loginToggle = $("#login-theme-toggle");
+    if (loginToggle) loginToggle.textContent = theme === "dark" ? "Use light appearance" : "Use dark appearance";
     try { localStorage.setItem("cm-workspace-theme", theme); } catch (_) {}
   }
 
@@ -410,7 +412,7 @@
     var header = pageHeader(
       user.role === "agent" ? "Your service desk" : "Service overview",
       user.role === "agent" ? "A focused view of your assigned customer work and upcoming commitments." : "A live operating picture of customer demand, team capacity and service quality.",
-      [button("Refresh data", "button button-secondary", function () { navigate("overview", false); loadOverviewData(); })]
+      [button("Refresh data", "button button-secondary", function () { navigate("overview", false); })]
     );
     var stats = node("section", "stat-grid");
     var grid = node("section", "overview-grid");
@@ -555,6 +557,7 @@
     });
     refreshInbox(false).then(function () {
       var current = activeConversationId && conversations.some(function (row) { return row.id === activeConversationId; });
+      if (current) layout.classList.add("has-selection");
       renderConversationList(search.value, "open");
       if (current) loadConversation(activeConversationId);
     });
@@ -581,7 +584,9 @@
     rows.forEach(function (item) {
       var row = conversationRow(item, function () {
         activeConversationId = item.id;
-        $$(".conversation-row", list).forEach(function (entry) { entry.classList.toggle("is-selected", entry.dataset.id === item.id); });
+        var inboxLayout = $(".inbox-layout", pageContent);
+        if (inboxLayout) inboxLayout.classList.add("has-selection");
+        $(".conversation-row", list).forEach(function (entry) { entry.classList.toggle("is-selected", entry.dataset.id === item.id); });
         row.classList.add("is-selected");
         loadConversation(item.id);
       });
@@ -611,11 +616,10 @@
     if (!target) return;
     target.innerHTML = "";
     target.appendChild(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
-    if (messageBusy) return;
-    messageBusy = true;
+    var requestSequence = ++conversationLoadSequence;
     api("/admin/conversations/" + encodeURIComponent(id) + "/messages?markRead=1")
       .then(function (data) {
-        if (activePage !== "inbox" || activeConversationId !== id) return;
+        if (requestSequence !== conversationLoadSequence || activePage !== "inbox" || activeConversationId !== id) return;
         var index = conversations.findIndex(function (row) { return row.id === id; });
         if (index >= 0) conversations[index] = Object.assign({}, conversations[index], data.conversation, { unreadForAdmin: 0 });
         renderConversationDetail(data.conversation, data.messages || []);
@@ -624,9 +628,8 @@
         renderConversationList(search ? search.value : "", filter ? filter.dataset.filter : "open");
       })
       .catch(function (error) {
-        if (activePage === "inbox" && activeConversationId === id) target.replaceChildren(emptyState("Conversation unavailable", error.message, "inbox"));
-      })
-      .finally(function () { messageBusy = false; });
+        if (requestSequence === conversationLoadSequence && activePage === "inbox" && activeConversationId === id) target.replaceChildren(emptyState("Conversation unavailable", error.message, "inbox"));
+      });
   }
 
   function renderConversationDetail(conversation, messages) {
@@ -634,6 +637,14 @@
     if (!target) return;
     target.innerHTML = "";
     var head = node("header", "detail-header");
+    if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
+      head.appendChild(button("Back to list", "button button-secondary button-small conversation-back", function () {
+        activeConversationId = "";
+        var inboxLayout = $(".inbox-layout", pageContent);
+        if (inboxLayout) inboxLayout.classList.remove("has-selection");
+        target.replaceChildren(emptyState("Choose a conversation", "Select a customer from the queue to review the history and take action.", "chat"));
+      }));
+    }
     var identity = node("div", "detail-identity");
     identity.append(node("span", "conversation-avatar detail-avatar", initials(conversation.customerName)));
     var label = node("div", "");
@@ -1263,7 +1274,7 @@
       showWorkspace();
     }).catch(function (error) {
       saveSession("");
-      showLogin(error.message === "Failed to fetch" ? "Unable to connect to the service. Check your connection and try again." : "", false);
+      showLogin(error.message === "Failed to fetch" ? "Unable to connect to the service. Check your connection and try again." : error.message, false);
     });
   }
 
