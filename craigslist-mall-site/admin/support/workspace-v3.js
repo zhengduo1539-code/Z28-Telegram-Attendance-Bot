@@ -964,7 +964,7 @@
         if (isRequestAbort(error)) return false;
         if (isCurrentRequestScope("inbox:detail", scope) && requestSequence === conversationLoadSequence && activePage === "inbox" && String(activeConversationId) === String(id) && target.isConnected) {
           var errorView = node("div", "conversation-load-error");
-          if (isMobileInboxView()) errorView.appendChild(button("Back to conversations", "button button-secondary button-small conversation-back", function () { goBackToConversationList(true); }));
+          if (isMobileInboxView()) errorView.appendChild(button("← Back", "button button-secondary button-small conversation-back", function () { goBackToConversationList(true); }));
           errorView.appendChild(emptyState("Conversation unavailable", error.message, "inbox"));
           delete target.dataset.conversationId;
           target.removeAttribute("aria-busy");
@@ -993,7 +993,7 @@
     target.innerHTML = "";
     var head = node("header", "detail-header");
     if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
-      head.appendChild(button("Back to conversations", "button button-secondary button-small conversation-back", function () {
+      head.appendChild(button("← Back", "button button-secondary button-small conversation-back", function () {
         goBackToConversationList(true);
       }));
     }
@@ -1756,20 +1756,17 @@
   }
 
   function restoreSession() {
-    if (!token) {
-      showLogin("", false);
-      return;
-    }
+    if (!token) { showLogin("", false); return; }
     api("/admin/me").then(function (data) {
       user = data.user || null;
-      if (!user) throw new Error("Your session is invalid.");
+      if (!user) throw new Error("Your session profile could not be verified.");
       var hash = String(location.hash || "").replace(/^#/, "");
       var pages = rolePages().map(function (entry) { return entry[0]; });
       activePage = pages.indexOf(hash) >= 0 ? hash : "inbox";
       showWorkspace();
     }).catch(function (error) {
-      saveSession("");
-      showLogin(error.message === "Failed to fetch" ? "Unable to connect to the service. Check your connection and try again." : error.message, false);
+      if (error && error.status === 401) { saveSession(""); clearRuntime(); showLogin("Your session has expired. Sign in again to continue.", true); return; }
+      showLogin(error && error.message === "Failed to fetch" ? "Unable to verify your saved session because the service is temporarily unavailable. Your session has been kept; retry when the service is reachable." : "Your saved session could not be verified: " + (error.message || "Please retry."), true);
     });
   }
 
@@ -1800,35 +1797,35 @@
   }, true);
 
   document.addEventListener("keydown", function (event) {
-    if (event.key !== "Escape" || !user) return;
+    if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || !user) return;
+    var handled = false;
 
     if (modalRoot.children.length) {
       modalRoot.replaceChildren();
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-
-    if (activePage === "inbox" && activeConversationId) {
-      goBackToConversationList(isMobileInboxView());
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-
-    if (activePage === "team" && activeAgentId !== null) {
-      goBackToTeamList(isMobileInboxView());
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-
-    if (workspace.classList.contains("navigation-open")) {
+      handled = true;
+    } else if (workspace.classList.contains("navigation-open")) {
       workspace.classList.remove("navigation-open");
       $("#navigation-backdrop").hidden = true;
-      event.preventDefault();
-      event.stopPropagation();
+      handled = true;
+    } else {
+      var drawer = $(".details-drawer.is-open, [data-drawer-open=\"true\"]", workspace);
+      var expandedCase = $(".case-management[open]", pageContent);
+      if (drawer) {
+        drawer.classList.remove("is-open");
+        drawer.setAttribute("aria-hidden", "true");
+        handled = true;
+      } else if (expandedCase) {
+        expandedCase.open = false;
+        handled = true;
+      } else if (activePage === "inbox" && activeConversationId) {
+        goBackToConversationList(isMobileInboxView());
+        handled = true;
+      } else if (activePage === "team" && activeAgentId !== null) {
+        goBackToTeamList(isMobileInboxView());
+        handled = true;
+      }
     }
+    if (handled) { event.preventDefault(); event.stopPropagation(); }
   }, true);
 
   loginForm.addEventListener("submit", doLogin);
@@ -1920,7 +1917,7 @@
 
     if (modalRoot.children.length) return;
 
-    if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.isComposing && event.keyCode !== 229) {
+    if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey && !event.isComposing && event.keyCode !== 229) {
       var composer = target && target.closest ? target.closest(".reply-composer, .team-composer") : null;
       var composerInput = composer && $("textarea", composer);
       var send = composer && $("button[type='submit']", composer);
@@ -1945,7 +1942,7 @@
       event.preventDefault();
       showShortcutHelp();
     }
-  });
+  }, true);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && token && activePage === "inbox") refreshInbox(false);
   });
