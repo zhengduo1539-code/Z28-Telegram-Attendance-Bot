@@ -254,6 +254,12 @@
     if (title) title.textContent = user.displayName || user.username;
     if (roleName) roleName.textContent = String(user.role || "agent").toUpperCase();
     if (avatar) avatar.textContent = initials(user.displayName || user.username);
+    var chipAvatar = $("#account-chip-avatar");
+    var chipName = $("#account-chip-name");
+    var chipRole = $("#account-chip-role");
+    if (chipAvatar) chipAvatar.textContent = initials(user.displayName || user.username);
+    if (chipName) chipName.textContent = user.displayName || user.username;
+    if (chipRole) chipRole.textContent = String(user.role || "agent").toUpperCase();
     buildNavigation();
     startTimers();
     applyTheme();
@@ -1262,6 +1268,24 @@
   }
 
   loginForm.addEventListener("submit", doLogin);
+  $("#password-toggle").addEventListener("click", function () {
+    var input = $("#login-password");
+    var visible = input.type === "password";
+    input.type = visible ? "text" : "password";
+    this.textContent = visible ? "Hide" : "Show";
+    this.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+    this.setAttribute("aria-pressed", String(visible));
+  });
+  $("#login-theme-toggle").addEventListener("click", function () {
+    theme = theme === "dark" ? "light" : "dark";
+    applyTheme();
+  });
+  nav.addEventListener("click", function (event) {
+    if (event.target.closest && event.target.closest("[data-page]")) {
+      workspace.classList.remove("navigation-open");
+      $("#navigation-backdrop").hidden = true;
+    }
+  });
   $("#logout-button").addEventListener("click", function () {
     confirmAction("Sign out of this workspace?", "You will need your username and password to sign in again.", "Sign out", doLogout);
   });
