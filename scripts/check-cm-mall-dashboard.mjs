@@ -52,7 +52,7 @@ for (const file of jsFiles) {
 }
 
 const knownFiles = new Set(allFiles.map(file => resolve(file)));
-const importPattern = /(?:from\\s*|import\\s*\\(\\s*)["'](\\.\\.?\\/[^"']+)["']/g;
+const importPattern = /(?:from\s*|import\s*\(\s*)["'](\.\.?\/[^"']+)["']/g;
 for (const file of jsFiles) {
   const source = readFileSync(file, "utf8");
   for (const match of source.matchAll(importPattern)) {
@@ -88,10 +88,13 @@ if (!apiSource.includes('window.crypto.randomUUID().replaceAll("-", "").toLowerC
 
 // Exercise both supported browser crypto paths against the backend's 32–64 hex contract.
 const originalWindow = globalThis.window;
+const originalSessionStorage = globalThis.sessionStorage;
+const testSessionStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 try {
+  globalThis.sessionStorage = testSessionStorage;
   globalThis.window = {
     crypto: { randomUUID: () => "550e8400-e29b-41d4-a716-446655440000" },
-    sessionStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }
+    sessionStorage: testSessionStorage
   };
   const { requestId } = await import(new URL("../cm-mall-dashboard-site/assets/js/core/api.js", import.meta.url));
   const uuidPathId = requestId();
@@ -107,6 +110,8 @@ try {
 } finally {
   if (originalWindow === undefined) delete globalThis.window;
   else globalThis.window = originalWindow;
+  if (originalSessionStorage === undefined) delete globalThis.sessionStorage;
+  else globalThis.sessionStorage = originalSessionStorage;
 }
 
 const conversationSource = readFileSync(resolve(siteRoot, "assets/js/modules/conversations.js"), "utf8");
