@@ -586,7 +586,11 @@
     var layout = $(".inbox-layout", pageContent);
     if (layout) layout.classList.remove("has-selection");
     var detail = $(".conversation-detail", pageContent);
-    if (detail) detail.replaceChildren(emptyState("Choose a conversation", "Select a customer from the queue to review the history and take action.", "chat"));
+    if (detail) {
+      delete detail.dataset.conversationId;
+      detail.removeAttribute("aria-busy");
+      detail.replaceChildren(emptyState("Choose a conversation", "Select a customer from the queue to review the history and take action.", "chat"));
+    }
   }
 
   function writeMobileConversationHistory(id, replace) {
@@ -824,9 +828,44 @@
     return request;
   }
 
+  function renderConversationOpening(id, target) {
+    var conversation = conversations.find(function (item) { return String(item.id) === String(id); }) || {};
+    var customerName = conversation.customerName || "Customer";
+    var customerHandle = conversation.customerUsername ? "@" + String(conversation.customerUsername).replace(/^@/, "") : "Customer";
+    var language = String(conversation.customerLanguage || "en").toUpperCase();
+
+    target.dataset.conversationId = String(id);
+    target.setAttribute("aria-busy", "true");
+
+    var header = node("header", "detail-header");
+    var identity = node("div", "detail-identity");
+    identity.append(
+      node("span", "conversation-avatar detail-avatar", initials(customerName)),
+      (function () {
+        var copy = node("div", "");
+        copy.append(node("h3", "", customerName), node("p", "", customerHandle + " · " + language));
+        return copy;
+      })()
+    );
+    header.append(identity, node("span", "case-status", "Opening"));
+
+    var opening = node("div", "conversation-opening");
+    var spinner = node("span", "conversation-opening-spinner");
+    spinner.setAttribute("aria-hidden", "true");
+    opening.append(
+      spinner,
+      node("strong", "", "Opening conversation"),
+      node("p", "", "Loading the latest messages and case details…")
+    );
+    target.replaceChildren(header, opening);
+  }
+
   function loadConversation(id) {
     var target = $(".conversation-detail", pageContent);
     if (!target) return Promise.resolve(false);
+    if (String(target.dataset.conversationId || "") !== String(id)) {
+      renderConversationOpening(id, target);
+    }
     var shouldMarkRead = !activeConversationStayUnread;
     if (conversationLoadPromise && conversationLoadPromiseId === String(id) && conversationLoadPromiseMarksRead === shouldMarkRead) return conversationLoadPromise;
     var previousReply = $(".reply-composer textarea", target);
@@ -874,6 +913,8 @@
             }));
           }
           errorView.appendChild(emptyState("Conversation unavailable", error.message, "inbox"));
+          delete target.dataset.conversationId;
+          target.removeAttribute("aria-busy");
           target.replaceChildren(errorView);
         }
         return false;
@@ -894,6 +935,8 @@
     viewState = viewState || {};
     var target = $(".conversation-detail", pageContent);
     if (!target) return;
+    target.dataset.conversationId = String(conversation.id);
+    target.removeAttribute("aria-busy");
     target.innerHTML = "";
     var head = node("header", "detail-header");
     if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
