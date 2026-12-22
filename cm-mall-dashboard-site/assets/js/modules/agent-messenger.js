@@ -127,7 +127,6 @@ export async function renderAgentMessenger(user) {
         const row = actionButton("", "messenger-chat-item" + (selected ? " is-selected" : ""), () => {
           void selectConversation(item.id);
         });
-        row.setAttribute("role", "listitem");
         row.setAttribute("aria-current", selected ? "true" : "false");
         row.setAttribute("aria-label", "Open chat with " + (item.customerName || "Customer"));
 
@@ -334,6 +333,8 @@ export async function renderAgentMessenger(user) {
     const result = await request("/admin/conversations/" + encodeURIComponent(id) + "/messages?markRead=1", { timeoutMs: 9000 });
     if (sequence !== state.detailSequence || id !== state.selectedId || state.disposed) return;
     const previousSignature = state.messages.map(item => item.id).join("|");
+    const listItem = state.conversations.find(item => String(item.id) === id);
+    if (listItem) result.conversation.customerOnline = listItem.customerOnline;
     state.conversation = result.conversation;
     state.messages = result.messages || [];
     updateHeader();
@@ -369,6 +370,8 @@ export async function renderAgentMessenger(user) {
     try {
       const result = await request("/admin/conversations/" + encodeURIComponent(id) + "/messages?markRead=1");
       if (sequence !== state.detailSequence || state.selectedId !== String(id) || state.disposed) return;
+      const listItem = state.conversations.find(item => String(item.id) === String(id));
+      if (listItem) result.conversation.customerOnline = listItem.customerOnline;
       state.conversation = result.conversation;
       state.messages = result.messages || [];
       renderChatReady();
@@ -403,7 +406,7 @@ export async function renderAgentMessenger(user) {
     state.hasListSnapshot = true;
     state.conversations = next.sort((a, b) => new Date(b.lastMessageAt || b.createdAt || 0) - new Date(a.lastMessageAt || a.createdAt || 0));
     if (!state.selectedId && state.conversations.length) {
-      const first = state.conversations.find(item => Number(item.unreadForAdmin || 0) > 0) || state.conversations[0];
+      const first = state.conversations.find(item => Number(item.unreadForAdmin || 0) > 0) || state.conversations.find(item => item.status === "open") || state.conversations[0];
       renderList();
       await selectConversation(first.id);
       return;
