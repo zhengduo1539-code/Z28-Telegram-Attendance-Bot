@@ -159,7 +159,7 @@ if (!agentMessengerSource.includes("POLL_INTERVAL_MS = 3000") ||
     !agentMessengerSource.includes("/admin/conversations?status=all&limit=100") ||
     !agentMessengerSource.includes("/messages?markRead=1") ||
     !agentMessengerSource.includes("clientMessageId: pendingMessageId") ||
-    !agentMessengerSource.includes('showToast("Reply sent.")') {
+    !agentMessengerSource.includes('showToast("Reply sent.")')) {
   throw new Error("Agent customer conversations must support live refresh, read state and retry-safe replies.");
 }
 if (!staffCssSource.includes(".staff-workspace .sidebar { display: none !important; }")) {
