@@ -581,3 +581,164 @@ svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-wi
 @media(pointer:coarse){.inbox-page-tools .button{min-height:44px}}
 .conversation-load-error,.team-load-error{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0;min-height:0;padding:18px}
 .conversation-load-error .empty-state,.team-load-error .empty-state{flex:0 0 auto}
+
+
+/* Clear, high-precision service desk surfaces */
+#workspace #page-title{font-size:21px;letter-spacing:-.55px}
+#workspace #page-description{font-size:10px;line-height:1.5}
+#workspace .inbox-page-tools{align-items:center;justify-content:flex-end;margin:0 0 9px}
+#workspace .inbox-page-tools .button{min-height:34px;padding:7px 11px;font-size:10px}
+#workspace .inbox-layout{
+  grid-template-columns:minmax(300px,350px) minmax(0,1fr);
+  height:calc(100dvh - 174px);min-height:520px;max-height:920px;
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+}
+#workspace .inbox-list-pane{background:var(--surface)}
+#workspace .inbox-list-top{min-height:58px;padding:15px 16px 12px}
+#workspace .inbox-list-top strong{font-size:13px;font-weight:850;letter-spacing:-.2px}
+#workspace .queue-count{color:var(--muted);font-size:9px;font-weight:700;font-variant-numeric:tabular-nums}
+#workspace .inbox-search-wrap{padding:10px 14px}
+#workspace .inbox-search-wrap>svg{left:26px;top:23px;width:15px;height:15px}
+#workspace .inbox-search{height:40px;font-size:11px;border-radius:9px}
+#workspace .segmented-filters{gap:4px;padding:0 12px 12px}
+#workspace .segment{min-height:35px;padding:6px 7px;border-radius:8px;font-size:9px;font-weight:800}
+#workspace .segment-count{min-width:18px;height:18px;font-size:8px}
+#workspace .conversation-list{scrollbar-gutter:stable}
+#workspace .conversation-row{
+  min-height:82px;gap:11px;padding:12px 14px;
+  border-bottom-color:color-mix(in srgb,var(--line) 78%,transparent);
+}
+#workspace .conversation-avatar{width:40px;height:40px;flex-basis:40px;border-radius:12px;font-size:10px}
+#workspace .conversation-copy{gap:5px}
+#workspace .conversation-title-line strong{font-size:11px;line-height:1.35}
+#workspace .conversation-preview{font-size:9px;line-height:1.5}
+#workspace .conversation-meta{font-size:8px;line-height:1.35}
+#workspace .conversation-time{font-size:8px;font-weight:650}
+#workspace .priority-flag,#workspace .closed-flag{padding:4px 6px;font-size:7px}
+#workspace .detail-header{min-height:72px;padding:14px 18px}
+#workspace .detail-avatar{width:42px;height:42px;flex-basis:42px}
+#workspace .detail-identity h3{font-size:14px;letter-spacing:-.2px}
+#workspace .detail-identity p{font-size:9px}
+#workspace .case-status{padding:6px 9px;font-size:8px;letter-spacing:.25px}
+#workspace .case-summary{gap:12px;padding:13px 18px}
+#workspace .case-summary-item{gap:5px}
+#workspace .case-summary-item small{font-size:8px;letter-spacing:.55px}
+#workspace .case-summary-item strong{font-size:9px}
+#workspace .message-thread{gap:13px;padding:20px}
+#workspace .message-bubble{max-width:min(78%,680px);padding:12px 14px;border-radius:13px}
+#workspace .message-meta{gap:18px;margin-bottom:7px}
+#workspace .message-meta strong{font-size:9px}
+#workspace .message-meta time{font-size:8px}
+#workspace .message-bubble p{font-size:11px;line-height:1.7}
+#workspace .case-management-summary{min-height:44px;padding:11px 17px;font-size:10px}
+#workspace .case-management-summary small{font-size:8px}
+#workspace .case-controls{gap:11px;padding:13px 17px}
+#workspace .control-field>span{font-size:9px}
+#workspace .detail-actions{gap:8px;padding:11px 17px}
+#workspace .reply-composer{gap:10px;padding:12px 16px}
+#workspace .reply-composer textarea{min-height:44px;font-size:11px;line-height:1.5}
+#workspace .reply-composer .button{min-height:44px;font-size:10px}
+#workspace .conversation-detail>.empty-state .empty-state-icon{width:44px;height:44px}
+#workspace .conversation-detail>.empty-state strong{font-size:12px}
+#workspace .conversation-detail>.empty-state p{font-size:10px}
+
+/* Team Room: distinct roster, readable presence and focused thread */
+#workspace .team-layout{
+  grid-template-columns:minmax(260px,310px) minmax(0,1fr);
+  height:calc(100dvh - 174px);min-height:520px;max-height:920px;
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+}
+#workspace .team-list{background:var(--surface)}
+#workspace .team-list-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:68px;padding:13px 15px;border-bottom:1px solid var(--line);
+}
+#workspace .team-list-head-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+#workspace .team-list-head-copy strong{font-size:12px;font-weight:850;letter-spacing:-.15px}
+#workspace .team-list-head-copy small{color:var(--muted);font-size:9px}
+#workspace .team-list-count{
+  flex:0 0 auto;padding:5px 8px;border:1px solid var(--line);border-radius:99px;
+  background:var(--surface-soft);color:var(--muted);font-size:8px;font-weight:750;white-space:nowrap;
+}
+#workspace .team-thread-list{padding:6px;overscroll-behavior:contain}
+#workspace .team-thread{
+  display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;
+  min-height:76px;margin:2px 0;padding:10px;border:1px solid transparent;border-radius:10px;
+  background:transparent;text-align:left;transition:background .14s,border-color .14s;
+}
+#workspace .team-thread:hover{background:var(--surface-soft)}
+#workspace .team-thread.is-selected{
+  border-color:color-mix(in srgb,var(--primary) 28%,var(--line));
+  background:var(--primary-soft);
+}
+#workspace .team-thread-avatar,#workspace .team-chat-avatar{
+  display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);
+  border-radius:12px;background:var(--surface-soft);color:var(--primary);
+  font-size:10px;font-weight:850;letter-spacing:.2px;
+}
+#workspace .team-thread-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+#workspace .team-thread-top{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}
+#workspace .team-thread-top strong{font-size:10px;font-weight:850;line-height:1.35}
+#workspace .team-thread-username{font-size:8px;line-height:1.3}
+#workspace .team-thread-preview{font-size:9px;line-height:1.4}
+#workspace .team-thread-top .presence{
+  display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:3px 6px;
+  border-radius:99px;background:var(--surface-soft);color:var(--faint);font-size:7px;
+  font-weight:800;white-space:nowrap;
+}
+#workspace .team-thread-top .presence::before{width:6px;height:6px;border-radius:50%;background:currentColor;content:""}
+#workspace .team-thread-top .presence.online{background:var(--green-soft);color:var(--green)}
+#workspace .team-unread-pill{
+  display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;
+  padding:0 6px;border-radius:99px;background:var(--primary);color:#fff;
+  font-size:8px;font-weight:850;font-variant-numeric:tabular-nums;
+}
+#workspace .team-chat{background:var(--surface)}
+#workspace .team-chat-header{min-height:70px;padding:13px 18px;background:var(--surface)}
+#workspace .team-chat-header-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+#workspace .team-chat-header-copy strong{font-size:13px;letter-spacing:-.15px}
+#workspace .team-chat-header-copy small{font-size:9px}
+#workspace .team-messages{gap:13px;min-height:240px;padding:20px;background:var(--app-bg);overscroll-behavior:contain}
+#workspace .team-message{max-width:min(78%,680px);padding:12px 14px;border-radius:13px;box-shadow:0 2px 8px rgba(20,30,50,.035)}
+#workspace .team-message.mine{border-color:color-mix(in srgb,var(--primary) 32%,var(--line));background:var(--primary-soft)}
+#workspace .team-message small{font-size:8px;line-height:1.4}
+#workspace .team-message p{font-size:11px;line-height:1.7}
+#workspace .team-composer{gap:10px;padding:12px 15px;background:var(--surface)}
+#workspace .team-composer textarea{min-height:44px;font-size:11px;line-height:1.5}
+#workspace .team-composer .button{min-height:44px;font-size:10px}
+
+@media(max-width:1180px){
+  #workspace .inbox-layout{grid-template-columns:minmax(280px,320px) minmax(0,1fr)}
+  #workspace .team-layout{grid-template-columns:minmax(245px,275px) minmax(0,1fr)}
+}
+@media(max-width:900px){
+  #workspace .inbox-layout,#workspace .team-layout{height:calc(100dvh - 164px);min-height:490px}
+}
+@media(max-width:760px){
+  #workspace .inbox-layout{height:auto;min-height:calc(100dvh - 150px);max-height:none}
+  #workspace .inbox-list-pane{min-height:calc(100dvh - 160px)}
+  #workspace .inbox-layout.has-selection .conversation-detail{height:calc(100dvh - 150px);min-height:420px}
+  #workspace .team-layout{height:auto;min-height:calc(100dvh - 150px);max-height:none;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  #workspace .team-layout:not(.has-selection) .team-list{min-height:calc(100dvh - 160px);max-height:none;border-right:0;border-bottom:0}
+  #workspace .team-layout.has-selection .team-list{display:none}
+  #workspace .team-layout.has-selection .team-chat{display:flex;min-height:calc(100dvh - 150px)}
+  #workspace .team-layout:not(.has-selection) .team-chat{display:none}
+  #workspace .team-thread{min-height:78px}
+  #workspace .team-messages{padding:16px}
+}
+@media(max-width:520px){
+  #workspace .inbox-list-top{padding:13px 12px 10px}
+  #workspace .conversation-row{min-height:76px;padding:10px}
+  #workspace .conversation-avatar{width:36px;height:36px;flex-basis:36px}
+  #workspace .conversation-row-side{max-width:78px}
+  #workspace .case-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #workspace .reply-composer{align-items:stretch;flex-direction:column}
+  #workspace .reply-composer .button{width:100%}
+  #workspace .team-list-head{padding:12px}
+  #workspace .team-thread{grid-template-columns:36px minmax(0,1fr) auto;padding:9px}
+  #workspace .team-thread-avatar{width:36px;height:36px}
+  #workspace .team-chat-header{padding:11px 12px}
+  #workspace .team-message{max-width:90%}
+  #workspace .team-composer{padding:10px}
+  #workspace .team-composer .button{width:100%}
+}
