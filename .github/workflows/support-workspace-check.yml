@@ -1,0 +1,32 @@
+name: Support workspace checks
+
+on:
+  pull_request:
+    paths:
+      - "craigslist-mall-site/admin/support/**"
+      - "scripts/check-support-workspace.mjs"
+      - ".github/workflows/support-workspace-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "craigslist-mall-site/admin/support/**"
+      - "scripts/check-support-workspace.mjs"
+      - ".github/workflows/support-workspace-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate workspace controller syntax
+        run: node --check craigslist-mall-site/admin/support/workspace-v3.js
+      - name: Run Support Workspace regression checks
+        run: node scripts/check-support-workspace.mjs
