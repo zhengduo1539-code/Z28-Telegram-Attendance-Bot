@@ -228,7 +228,7 @@ export async function renderAgentMessenger(user) {
     const statusAction = actionButton(
       conversation.status === "open" ? "Close" : "Reopen",
       "messenger-status-button",
-      button => void toggleConversationStatus(conversation, button)
+      () => void toggleConversationStatus(conversation, statusAction)
     );
     const info = actionButton("Details", "messenger-info-button" + (state.detailsOpen ? " is-active" : ""), () => toggleDetails(!state.detailsOpen));
     info.setAttribute("aria-expanded", String(state.detailsOpen));
