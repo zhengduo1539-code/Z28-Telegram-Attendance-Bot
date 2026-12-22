@@ -646,7 +646,7 @@
   }
 
   function isMobileInboxView() {
-    return !!(window.matchMedia && window.matchMedia("(max-width: 760px)").matches);
+    return !!(window.matchMedia && window.matchMedia("(max-width: 767px)").matches);
   }
 
   function clearConversationSelection() {
@@ -997,7 +997,7 @@
     target.removeAttribute("aria-busy");
     target.innerHTML = "";
     var head = node("header", "detail-header");
-    if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
+    if (window.matchMedia && window.matchMedia("(max-width: 767px)").matches) {
       head.appendChild(button("← Back", "button button-secondary button-small conversation-back", function () {
         goBackToConversationList(true);
       }));
@@ -1424,7 +1424,7 @@
       var peerStatus = node("small", "", data.peerStatus && data.peerStatus.online ? "Online now · Private conversation" : "Offline · Private conversation");
       var name = node("div", "team-chat-header-copy"); name.append(node("strong", "", peerName), peerStatus);
       head.append(node("span", "team-chat-avatar", initials(peerName)), name);
-      if (window.matchMedia("(max-width: 760px)").matches) head.prepend(button("← Back", "button button-secondary button-small", function () { goBackToTeamList(true); }));
+      if (window.matchMedia("(max-width: 767px)").matches) head.prepend(button("← Back", "button button-secondary button-small", function () { goBackToTeamList(true); }));
       var messages = node("div", "team-messages");
       (data.messages || []).forEach(function (message) {
         var bubble = node("article", "team-message " + (message.isMine ? "mine" : ""));
@@ -1463,7 +1463,7 @@
       if (isRequestAbort(error)) return false;
       if (isCurrentRequestScope("team:messages", scope) && requestSequence === teamMessageLoadSequence && activePage === "team" && Number(activeAgentId) === id && chat.dataset.agentId === String(id) && chat.isConnected) {
         var errorView = node("div", "team-load-error");
-        if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) errorView.appendChild(button("← Back", "button button-secondary button-small", function () { goBackToTeamList(true); }));
+        if (window.matchMedia && window.matchMedia("(max-width: 767px)").matches) errorView.appendChild(button("← Back", "button button-secondary button-small", function () { goBackToTeamList(true); }));
         errorView.appendChild(emptyState("Messages unavailable", error.message, "chat")); chat.replaceChildren(errorView);
       }
       return false;
