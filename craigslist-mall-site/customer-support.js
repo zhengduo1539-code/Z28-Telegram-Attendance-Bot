@@ -362,7 +362,10 @@
         formNode.querySelector('[name="message"]').value = "";
         pendingCustomerMessageId = "";
         pendingCustomerMessageText = "";
-        return refreshConversation();
+        return refreshConversation().catch(function (error) {
+          console.warn("[CM Support] Conversation refresh after acknowledged customer message failed:", error);
+          setStatus("Message sent. The chat could not refresh just now; your message was saved.");
+        });
       }).catch(function (error) {
         setStatus(showApiError(error));
         if (error.status === 403 || error.status === 401 || error.status === 410) resetConversation();
