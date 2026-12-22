@@ -382,7 +382,8 @@ function onKeyDown(e){
     }
   }
 
-  if(e.key!=="Escape")return;
+  var escapePressed=e.key==="Escape"||e.key==="Esc"||e.code==="Escape";
+  if(!escapePressed)return;
   e.preventDefault();
 
   if(deleteModal&&!hasClass(deleteModal,"hidden")){hideDeleteConfirmation();return;}
@@ -423,15 +424,24 @@ function onKeyDown(e){
     if(teamSelectedAgentId!==null){teamClearSelectedThread(true);return;}
   }
 
-  if(activeId){
+  if(activeId||dashboard.classList.contains("conversation-open")){
     var focused=document.activeElement;
     if(focused&&typeof focused.blur==="function"&&(focused===reply||/^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName)||focused.isContentEditable))focused.blur();
     var previousId=activeId;
     clearSelection();
     var items=list.querySelectorAll(".item-main");
     var focusTarget=null;
-    for(var i=0;i<items.length;i++){if(items[i].getAttribute("data-conversation-id")===previousId){focusTarget=items[i];break;}}
-    if(!focusTarget)focusTarget=items[0]||null;
+    for(var i=0;i<items.length;i++){
+      if(previousId&&items[i].getAttribute("data-conversation-id")===previousId&&items[i].getClientRects().length){
+        focusTarget=items[i];
+        break;
+      }
+    }
+    if(!focusTarget){
+      for(var visibleIndex=0;visibleIndex<items.length;visibleIndex++){
+        if(items[visibleIndex].getClientRects().length){focusTarget=items[visibleIndex];break;}
+      }
+    }
     if(focusTarget)focusTarget.focus();
     return;
   }
@@ -439,8 +449,23 @@ function onKeyDown(e){
   var activeElement=document.activeElement;
   if(activeElement&&typeof activeElement.blur==="function"&&dashboard.contains(activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(activeElement.tagName))activeElement.blur();
 }
-window.addEventListener("keydown", onKeyDown, true);
-window.addEventListener("pagehide",function(){window.removeEventListener("keydown",onKeyDown,true);});
+// Keep one capture-phase keyboard handler and restore it after a BFCache page return.
+var dashboardKeyHandlerProperty="__cmSupportDashboardKeydownHandler";
+function bindDashboardKeyHandler(){
+  var previousHandler=window[dashboardKeyHandlerProperty];
+  if(previousHandler===onKeyDown)return;
+  if(typeof previousHandler==="function")window.removeEventListener("keydown",previousHandler,true);
+  window[dashboardKeyHandlerProperty]=onKeyDown;
+  window.addEventListener("keydown",onKeyDown,true);
+}
+function unbindDashboardKeyHandler(){
+  if(window[dashboardKeyHandlerProperty]!==onKeyDown)return;
+  window.removeEventListener("keydown",onKeyDown,true);
+  window[dashboardKeyHandlerProperty]=null;
+}
+bindDashboardKeyHandler();
+window.addEventListener("pageshow",bindDashboardKeyHandler);
+window.addEventListener("pagehide",unbindDashboardKeyHandler);
 deleteConfirm.addEventListener("click",function(){
   if(!deleteTargetId||deletePending)return;
   var id=deleteTargetId;
@@ -2032,5 +2057,33 @@ inboxLayoutPolish.textContent += "\n  /* Final layout authority: the tools panel
 inboxLayoutPolish.textContent += "\n  /* Responsive layout authority: three panes on wide screens, stacked tools on narrower screens. */\n  #dashboard .workspace{min-width:0!important;max-width:100%!important}\n  #dashboard .workspace>.inbox,#dashboard .workspace>.chat,#dashboard .workspace>.support-tools-sidebar{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}\n  #dashboard .support-tools-sidebar>.support-sidebar-heading{justify-content:flex-start!important;min-height:44px!important;padding:10px 14px!important}\n  #dashboard .support-tools-sidebar>.support-sidebar-heading>span{font-weight:800!important;color:var(--text-primary)!important}\n  @media(min-width:1201px){\n    #dashboard.details-open .workspace:not(.inbox-collapsed){\n      display:grid!important;grid-template-columns:minmax(230px,27%) minmax(0,1fr) minmax(250px,27%)!important;\n      grid-template-rows:minmax(0,1fr)!important;overflow:hidden!important;position:relative!important;\n    }\n    #dashboard.details-open .workspace:not(.inbox-collapsed)>.inbox{grid-column:1!important;grid-row:1!important;width:auto!important;min-width:0!important;max-width:none!important}\n    #dashboard.details-open .workspace:not(.inbox-collapsed)>.chat{grid-column:2!important;grid-row:1!important;width:auto!important;min-width:0!important;max-width:none!important}\n    #dashboard.details-open .workspace:not(.inbox-collapsed)>.support-tools-sidebar:not(.hidden){\n      position:relative!important;inset:auto!important;grid-column:3!important;grid-row:1!important;display:flex!important;\n      width:auto!important;min-width:0!important;max-width:none!important;height:100%!important;max-height:none!important;\n      border-left:1px solid var(--border-subtle)!important;border-top:0!important;border-radius:0!important;\n      box-shadow:none!important;z-index:1!important;\n    }\n    #dashboard:not(.details-open) .workspace:not(.inbox-collapsed){grid-template-columns:minmax(230px,30%) minmax(0,1fr)!important}\n    #dashboard .workspace.inbox-collapsed{grid-template-columns:minmax(0,1fr)!important}\n  }\n  @media(min-width:801px) and (max-width:1200px){\n    #dashboard:not(.details-open) .workspace{grid-template-rows:minmax(0,1fr)!important}\n    #dashboard .workspace,\n    #dashboard.details-open .workspace:not(.inbox-collapsed){\n      display:grid!important;grid-template-columns:minmax(190px,31%) minmax(0,1fr)!important;\n      grid-template-rows:minmax(250px,1fr) minmax(155px,31dvh)!important;\n      gap:0!important;overflow:auto!important;position:relative!important;\n    }\n    #dashboard .workspace>.inbox{grid-column:1!important;grid-row:1!important;width:auto!important;min-width:0!important;max-width:none!important}\n    #dashboard .workspace>.chat{grid-column:2!important;grid-row:1!important;width:auto!important;min-width:0!important;max-width:none!important}\n    #dashboard .workspace>.support-tools-sidebar:not(.hidden){\n      position:relative!important;inset:auto!important;grid-column:1/-1!important;grid-row:2!important;\n      display:flex!important;width:100%!important;min-width:0!important;max-width:none!important;\n      height:auto!important;max-height:31dvh!important;min-height:155px!important;\n      border:0!important;border-top:1px solid var(--border-subtle)!important;border-radius:0!important;\n      box-shadow:none!important;overflow:auto!important;\n    }\n    #dashboard .workspace.inbox-collapsed{grid-template-columns:minmax(0,1fr)!important}\n    #dashboard .workspace.inbox-collapsed>.chat{grid-column:1!important}\n    #dashboard .workspace.inbox-collapsed>.support-tools-sidebar:not(.hidden){grid-column:1!important}\n  }\n  @media(max-width:800px){\n    #dashboard .workspace,\n    #dashboard.details-open .workspace{\n      display:grid!important;grid-template-columns:minmax(0,1fr)!important;\n      grid-template-rows:minmax(0,1fr)!important;gap:0!important;position:relative!important;\n      width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;\n    }\n    #dashboard .workspace>.inbox{grid-column:1!important;grid-row:1!important;min-width:0!important;width:100%!important;max-width:100%!important}\n    #dashboard .workspace>.chat{grid-column:1!important;grid-row:1!important;min-width:0!important;width:100%!important;max-width:100%!important}\n    #dashboard .workspace>.support-tools-sidebar:not(.hidden){display:none!important}\n    #dashboard.details-open .workspace{\n      grid-template-rows:minmax(0,1fr) minmax(150px,35dvh)!important;\n      overflow:auto!important;overscroll-behavior:contain!important;\n    }\n    #dashboard.details-open .workspace>.chat{grid-row:1!important;min-height:0!important;height:auto!important}\n    #dashboard.details-open .workspace>.support-tools-sidebar:not(.hidden){\n      position:relative!important;inset:auto!important;grid-column:1!important;grid-row:2!important;\n      display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;\n      max-width:100%!important;height:auto!important;min-height:150px!important;max-height:35dvh!important;\n      overflow:auto!important;border:0!important;border-top:1px solid var(--border-subtle)!important;\n      border-radius:0!important;box-shadow:none!important;\n    }\n    #dashboard .support-tools-sidebar>.support-sidebar-heading{position:sticky!important;top:0!important}\n  }\n";
 document.head.appendChild(inboxLayoutPolish);
 
+
+
+/* Final responsive authority for the non-Owner Customer Inbox.
+   The 768–800px range previously used a stacked workspace without the
+   matching list/thread visibility rules. */
+var cmSupportResponsiveInboxFix=document.createElement("style");
+cmSupportResponsiveInboxFix.id="cm-support-responsive-inbox-final";
+cmSupportResponsiveInboxFix.textContent=[
+  "#dashboard:not(.owner-dashboard) .workspace{min-width:0!important;max-width:100%!important}",
+  "#dashboard:not(.owner-dashboard) .workspace>.inbox,#dashboard:not(.owner-dashboard) .workspace>.chat{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}",
+  "@media(min-width:801px) and (max-width:1100px){#dashboard:not(.owner-dashboard) .workspace{grid-template-columns:minmax(190px,31%) minmax(0,1fr)!important}#dashboard:not(.owner-dashboard) .workspace>.inbox{width:auto!important;min-width:0!important;max-width:none!important}#dashboard:not(.owner-dashboard) .workspace>.chat{grid-column:2!important;min-width:0!important;width:auto!important}}",
+  "@media(max-width:800px){",
+  "#dashboard:not(.owner-dashboard) .workspace{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;min-width:0!important;min-height:calc(100dvh - 178px)!important;height:auto!important;max-height:none!important;overflow:hidden!important}",
+  "#dashboard:not(.owner-dashboard) .workspace>.inbox,#dashboard:not(.owner-dashboard) .workspace>.chat{grid-column:1!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important}",
+  "#dashboard:not(.owner-dashboard):not(.conversation-open) .workspace>.inbox{display:flex!important;border-right:0!important}",
+  "#dashboard:not(.owner-dashboard):not(.conversation-open) .workspace>.chat{display:none!important}",
+  "#dashboard:not(.owner-dashboard).conversation-open .workspace>.inbox{display:none!important}",
+  "#dashboard:not(.owner-dashboard).conversation-open .workspace>.chat{display:flex!important;overflow:hidden!important}",
+  "#dashboard:not(.owner-dashboard) .chat-head{min-width:0!important;flex-wrap:wrap!important;gap:7px!important}",
+  "#dashboard:not(.owner-dashboard) .chat-identity{flex:1 1 150px!important;min-width:0!important}",
+  "#dashboard:not(.owner-dashboard) .chat-actions{flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;justify-content:flex-end!important;flex-wrap:wrap!important}",
+  "#dashboard:not(.owner-dashboard) .mobile-back{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:54px!important;min-height:32px!important;font-size:9px!important}",
+  "#dashboard:not(.owner-dashboard) .messages{flex:1 1 auto!important;min-width:0!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain}",
+  "#dashboard:not(.owner-dashboard) .composer{flex:0 0 auto!important;min-width:0!important}",
+  "#dashboard:not(.owner-dashboard) .composer textarea{flex:1 1 0!important;min-width:0!important;max-width:100%!important}",
+  "}"
+].join("\n");
+document.head.appendChild(cmSupportResponsiveInboxFix);
 
 })();
