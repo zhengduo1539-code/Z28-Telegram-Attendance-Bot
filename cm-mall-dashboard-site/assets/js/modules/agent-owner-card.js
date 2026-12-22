@@ -9,6 +9,7 @@ export function mountAgentOwnerCard(button) {
   const state = {
     open: false,
     busy: false,
+    refreshing: false,
     disposed: false,
     threadId: null,
     ownerName: "Workspace Owner",
@@ -48,7 +49,7 @@ export function mountAgentOwnerCard(button) {
 
   function setOwnerStatus(online) {
     state.ownerOnline = Boolean(online);
-    ownerStatus.textContent = state.ownerOnline ? "Online" : "Private channel";
+    ownerStatus.textContent = state.ownerOnline ? "Online" : "Away";
     ownerStatus.classList.toggle("is-online", state.ownerOnline);
     ownerAvatar.classList.toggle("is-online", state.ownerOnline);
   }
@@ -216,7 +217,7 @@ export function mountAgentOwnerCard(button) {
     card.style.width = width + "px";
     card.style.right = Math.min(rightGap, Math.max(12, window.innerWidth - width - 12)) + "px";
     card.style.top = Math.max(58, rect.bottom + 8) + "px";
-    card.style.maxHeight = Math.max(220, window.innerHeight - rect.bottom - 20) + "px";
+    card.style.maxHeight = Math.max(160, window.innerHeight - rect.bottom - 16) + "px";
   }
 
   async function openCard() {
