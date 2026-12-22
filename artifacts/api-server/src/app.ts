@@ -42,7 +42,8 @@ const dashboardStatic = express.static(dashboardRoot, {
     if (filePath.endsWith("index.html")) response.setHeader("Cache-Control", "no-store");
   },
 });
-app.use(["/owner-dashboard", "/admin-dashboard", "/agent-dashboard"], dashboardStatic);
+app.use("/admin-dashboard", (_req, res) => res.redirect(308, "/agent-dashboard/"));
+app.use(["/owner-dashboard", "/agent-dashboard"], dashboardStatic);
 
 // Public liveness endpoint for uptime monitors; intentionally lightweight.
 app.get("/", (_req, res) => {
