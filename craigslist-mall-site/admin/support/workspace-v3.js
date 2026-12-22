@@ -17,7 +17,7 @@
   var toastRoot = $("#toast-region");
   var token = readSession();
   var user = null;
-  var activePage = "overview";
+  var activePage = "inbox";
   var activeConversationId = "";
   var activeConversationStayUnread = false;
   var sendingConversationId = "";
@@ -43,7 +43,6 @@
   var theme = readTheme();
 
   var pageLabels = {
-    overview: "Overview",
     inbox: "Conversations",
     queue: "Work allocation",
     team: "Team room",
@@ -54,10 +53,9 @@
   };
 
   var pageDescriptions = {
-    overview: "A current view of service demand, team activity and outstanding work.",
     inbox: "Review customer conversations and coordinate the next response.",
     queue: "Balance active cases across the support team.",
-    team: "Private internal communication for the support team.",
+    team: "Private one-to-one messages for operational handoffs and team coordination.",
     staff: "Manage team identities and access to the workspace.",
     insights: "Understand service volume, response performance and priority distribution.",
     followups: "Keep scheduled customer commitments visible and actionable.",
@@ -320,7 +318,6 @@
 
   function rolePages() {
     if (user.role === "owner") return [
-      ["overview", "grid", "Overview"],
       ["inbox", "inbox", "Conversations"],
       ["queue", "layers", "Work allocation"],
       ["team", "chat", "Team room"],
@@ -329,7 +326,6 @@
       ["activity", "activity", "Audit trail"]
     ];
     if (user.role === "admin") return [
-      ["overview", "grid", "Overview"],
       ["inbox", "inbox", "Conversations"],
       ["queue", "layers", "Work allocation"],
       ["team", "chat", "Team room"],
@@ -337,7 +333,6 @@
       ["activity", "activity", "Audit trail"]
     ];
     return [
-      ["overview", "grid", "My workspace"],
       ["inbox", "inbox", "My conversations"],
       ["team", "chat", "Contact owner"],
       ["followups", "calendar", "Follow-up planner"],
@@ -349,10 +344,11 @@
     nav.innerHTML = "";
     var groups = [];
     var entries = rolePages();
-    groups.push({ title: "WORKSPACE", items: entries.slice(0, user.role === "owner" ? 4 : (user.role === "admin" ? 4 : 3)) });
-    if (user.role === "owner") groups.push({ title: "GOVERNANCE", items: entries.slice(4) });
-    else if (user.role === "admin") groups.push({ title: "OPERATIONS", items: entries.slice(4) });
-    else groups.push({ title: "MY SERVICE", items: entries.slice(3) });
+    var primaryCount = user.role === "agent" ? 2 : 3;
+    groups.push({ title: user.role === "agent" ? "CUSTOMER SERVICE" : "SERVICE DESK", items: entries.slice(0, primaryCount) });
+    if (user.role === "owner") groups.push({ title: "GOVERNANCE", items: entries.slice(primaryCount) });
+    else if (user.role === "admin") groups.push({ title: "OPERATIONS", items: entries.slice(primaryCount) });
+    else groups.push({ title: "MY WORK", items: entries.slice(primaryCount) });
 
     groups.forEach(function (group) {
       var label = node("div", "nav-section-label", group.title);
@@ -379,8 +375,7 @@
   function setHeader(page) {
     var label = pageLabels[page] || "Workspace";
     if (user.role === "agent") {
-      if (page === "overview") label = "My workspace";
-      else if (page === "inbox") label = "My conversations";
+      if (page === "inbox") label = "My conversations";
       else if (page === "team") label = "Contact owner";
       else if (page === "activity") label = "My activity";
     }
@@ -394,7 +389,7 @@
 
   function navigate(page, updateHistory) {
     var allowed = rolePages().map(function (entry) { return entry[0]; });
-    if (allowed.indexOf(page) < 0) page = "overview";
+    if (allowed.indexOf(page) < 0) page = "inbox";
     if (page !== "inbox" && activePage === "inbox" && activeConversationId) {
       activeConversationId = "";
       activeConversationStayUnread = false;
@@ -412,8 +407,7 @@
     pageContent.innerHTML = "";
     pageSequence += 1;
     var pageLoad = null;
-    if (page === "overview") pageLoad = renderOverview();
-    else if (page === "inbox") pageLoad = renderInbox();
+    if (page === "inbox") pageLoad = renderInbox();
     else if (page === "queue") pageLoad = renderQueue();
     else if (page === "team") pageLoad = renderTeam();
     else if (page === "staff") pageLoad = renderStaff();
@@ -522,110 +516,12 @@
     }
     var page = activePage;
     if (page === "inbox") return runRefreshAction(control, function () { return refreshInbox(false, true); });
-    if (page === "overview") return runRefreshAction(control, function () { return loadOverviewData(); });
     if (page === "team") return runRefreshAction(control, function () {
       var list = $(".team-thread-list", pageContent);
       var chat = $(".team-chat", pageContent);
       return list && chat ? loadTeamThreads(list, chat) : false;
     });
     return runRefreshAction(control, function () { return navigate(page, false); });
-  }
-
-  function renderOverview() {
-    var header = pageHeader(
-      user.role === "agent" ? "Your service desk" : "Service overview",
-      user.role === "agent" ? "A focused view of your assigned customer work and upcoming commitments." : "A live operating picture of customer demand, team capacity and service quality."
-    );
-    var stats = node("section", "stat-grid");
-    var grid = node("section", "overview-grid");
-    var mainPanel = panel("Live work", "The latest conversations that need attention.", "overview-live-panel");
-    var sidePanel = panel("Service signals", "Important workload indicators.", "overview-signal-panel");
-    var bottomPanel = panel("Recent activity", "Latest actions across the support workspace.", "overview-activity-panel");
-    grid.append(mainPanel, sidePanel);
-    pageContent.append(header, stats, grid, bottomPanel);
-    return loadOverviewData();
-  }
-
-  function loadOverviewData() {
-    if (overviewLoadPromise && overviewLoadSequence === pageSequence) return overviewLoadPromise;
-    var sequence = pageSequence;
-    var tasks = [loadAnalytics(), loadAllConversations(), api("/admin/activity?limit=8")];
-    if (user.role !== "agent") tasks.push(api("/admin/assignments"));
-    var request = Promise.all(tasks).then(function (results) {
-      if (sequence !== pageSequence || activePage !== "overview") return;
-      var metrics = results[0] || {};
-      var conversationData = results[1] || {};
-      var activityData = results[2] || {};
-      var assignmentData = results[3] || {};
-      var overviewGrid = $(".overview-grid", pageContent);
-      var list = conversations.slice().sort(function (a, b) { return new Date(b.lastMessageAt) - new Date(a.lastMessageAt); });
-      var stats = conversationData.stats || {};
-      var statRows = [
-        statCard("Active conversations", number(metrics.open), "Currently open", "inbox", "blue"),
-        statCard("Unread messages", number(metrics.unread), "Awaiting a response", "chat", "orange"),
-        statCard(user.role === "agent" ? "High priority" : "Unassigned work", number(user.role === "agent" ? metrics.highPriority : metrics.unassigned), user.role === "agent" ? "In your queue" : "Needs an owner", "layers", "violet"),
-        statCard("Follow-ups due", number(metrics.dueFollowUps), number(metrics.upcomingFollowUps) + " scheduled next", "clock", "green"),
-        statCard("First response", duration(metrics.averageFirstReplyMinutes), number(metrics.firstReplyCount) + " measured cases", "activity", "slate")
-      ];
-      var statTarget = $(".stat-grid", pageContent);
-      statTarget.innerHTML = "";
-      statRows.forEach(function (card) { statTarget.appendChild(card); });
-
-      var liveBody = $(".overview-live-panel .panel-body", pageContent);
-      liveBody.innerHTML = "";
-      var focus = list.filter(function (item) { return item.status === "open" && (Number(item.unreadForAdmin) > 0 || item.priority === "high" || !item.assignedAdminId); }).slice(0, 6);
-      if (!focus.length) focus = list.slice(0, 6);
-      if (!focus.length) liveBody.appendChild(emptyState("No active customer work", "New conversations will appear here when customers contact the support team.", "inbox"));
-      focus.forEach(function (item) { liveBody.appendChild(conversationRow(item, function () { activeConversationId = item.id; navigate("inbox", true); })); });
-
-      var signalBody = $(".overview-signal-panel .panel-body", pageContent);
-      signalBody.innerHTML = "";
-      var signals = [
-        ["Open workload", number(metrics.open), "blue"],
-        ["High-priority cases", number(metrics.highPriority), "orange"],
-        ["Due reminders", number(metrics.dueFollowUps), "violet"],
-        ["Upcoming reminders", number(metrics.upcomingFollowUps), "green"]
-      ];
-      if (user.role !== "agent") signals.push(["Unassigned", number(metrics.unassigned), "slate"]);
-      signals.forEach(function (row) {
-        var line = node("div", "signal-row");
-        line.append(node("span", "signal-dot " + row[2]), node("span", "signal-name", row[0]), node("strong", "", row[1]));
-        signalBody.appendChild(line);
-      });
-      if (user.role !== "agent" && assignmentData.admins) {
-        var capacity = panel("Team capacity", "Current open assignments by staff member.", "capacity-panel");
-        assignmentData.admins.slice(0, 4).forEach(function (admin) {
-          var row = node("div", "capacity-row");
-          var copy = node("div", "capacity-copy");
-          copy.append(node("strong", "", admin.name), node("small", "", number(admin.assignedCount) + " active"));
-          var bar = node("div", "capacity-track");
-          var fill = node("span", "capacity-fill");
-          fill.style.width = Math.min(100, Math.max(4, Number(admin.assignedCount || 0) * 12)) + "%";
-          bar.appendChild(fill);
-          row.append(copy, bar);
-          capacity.querySelector(".panel-body").appendChild(row);
-        });
-        if (overviewGrid) overviewGrid.appendChild(capacity);
-      }
-
-      var activityBody = $(".overview-activity-panel .panel-body", pageContent);
-      activityBody.innerHTML = "";
-      var activityRows = activityData.activities || [];
-      if (!activityRows.length) activityBody.appendChild(emptyState("No activity recorded", "Workspace events will appear here.", "activity"));
-      activityRows.forEach(function (entry) { activityBody.appendChild(activityRow(entry)); });
-      $("#last-sync").textContent = "Updated " + formatTime(new Date());
-    }).catch(function (error) {
-      if (sequence === pageSequence) showToast(error.message, "error");
-      return false;
-    }).finally(function () {
-      if (overviewLoadPromise === request) {
-        overviewLoadPromise = null;
-        overviewLoadSequence = -1;
-      }
-    });
-    overviewLoadPromise = request;
-    overviewLoadSequence = sequence;
-    return request;
   }
 
   function activityRow(entry) {
@@ -651,11 +547,15 @@
     if (Number(item.unreadForAdmin) > 0) titleLine.append(node("span", "unread-pill", number(item.unreadForAdmin)));
     var preview = node("span", "conversation-preview", item.lastMessagePreview || "No message preview");
     var metaText = item.customerUsername ? "@" + String(item.customerUsername).replace(/^@/, "") : "Customer";
-    if (item.assignedAdminName) metaText += " · " + item.assignedAdminName;
+    metaText += item.assignedAdminName ? " · Assigned to " + item.assignedAdminName : " · Unassigned";
     var meta = node("span", "conversation-meta", metaText);
+    var previewText = item.lastMessagePreview || "No message preview";
+    preview.title = previewText;
     copy.append(titleLine, preview, meta);
     var side = node("span", "conversation-row-side");
-    side.appendChild(node("time", "conversation-time", relativeTime(item.lastMessageAt)));
+    var lastActivity = node("time", "conversation-time", relativeTime(item.lastMessageAt));
+    lastActivity.title = formatDate(item.lastMessageAt);
+    side.appendChild(lastActivity);
     if (item.priority === "high") side.appendChild(node("span", "priority-flag", "High priority"));
     else if (item.status === "closed") side.appendChild(node("span", "closed-flag", "Closed"));
     row.append(avatar, copy, side);
@@ -791,17 +691,19 @@
     var layout = node("section", "inbox-layout");
     var listPane = node("section", "inbox-list-pane");
     var listTop = node("div", "inbox-list-top");
-    listTop.append(node("strong", "", "Inbox"), node("span", "queue-count", "Loading conversations…"));
+    listTop.append(node("strong", "", "Customer conversations"), node("span", "queue-count", "Loading…"));
     var searchWrap = node("div", "inbox-search-wrap");
     var searchSymbol = icon("search");
     searchSymbol.setAttribute("aria-hidden", "true");
     var search = node("input", "field-control inbox-search");
     search.type = "search";
-    search.placeholder = "Search customers or messages";
+    search.placeholder = "Search by customer, username or message";
     search.setAttribute("aria-label", "Search conversations by customer, username or message");
     search.autocomplete = "off";
     searchWrap.append(searchSymbol, search);
     var filters = node("div", "segmented-filters");
+    filters.setAttribute("role", "group");
+    filters.setAttribute("aria-label", "Filter customer conversations");
     ["open", "all", "closed", "unread"].forEach(function (value) {
       var filterButton = button("", value === "open" ? "segment is-active" : "segment", function () {
         activeInboxFilter = value;
@@ -821,7 +723,7 @@
     listPane.append(listTop, searchWrap, filters, list);
     var detail = node("section", "conversation-detail");
     detail.setAttribute("aria-label", "Conversation details");
-    detail.appendChild(emptyState("Select a conversation", "Customer messages and case details will appear here.", "chat"));
+    detail.appendChild(emptyState("Choose a conversation", "Select a customer to review their message history and respond.", "chat"));
     layout.append(listPane, detail);
     pageContent.append(toolbar, layout);
     search.addEventListener("input", function () {
@@ -1285,16 +1187,24 @@
   }
 
   function renderTeam() {
-    pageContent.appendChild(pageHeader(user.role === "agent" ? "Contact owner" : "Team room", "Private messages for operational handoffs, coaching and team coordination."));
+    pageContent.appendChild(pageHeader(
+      user.role === "agent" ? "Contact owner" : "Team room",
+      user.role === "agent" ? "A private channel to contact the Owner and coordinate customer support." : "Private one-to-one messages for clear handoffs and team coordination."
+    ));
     var teamLayout = node("section", "team-layout");
     var teamList = node("aside", "team-list");
     var teamListHead = node("div", "team-list-head");
-    teamListHead.append(node("strong", "", user.role === "agent" ? "Owner conversation" : "Team members"));
+    var headCopy = node("div", "team-list-head-copy");
+    headCopy.append(
+      node("strong", "", user.role === "agent" ? "Owner contact" : "Team members"),
+      node("small", "", "Private conversations")
+    );
+    teamListHead.append(headCopy, node("span", "team-list-count", "Loading…"));
     teamList.appendChild(teamListHead);
     var threads = node("div", "team-thread-list");
     teamList.appendChild(threads);
     var chat = node("section", "team-chat");
-    chat.appendChild(emptyState("Choose a team conversation", "Select a colleague to read and send a private message.", "chat"));
+    chat.appendChild(emptyState("Choose a colleague", "Select a person to view the private message history.", "chat"));
     if (activeAgentId !== null && isMobileInboxView()) teamLayout.classList.add("has-selection");
     teamLayout.append(teamList, chat);
     pageContent.appendChild(teamLayout);
@@ -1306,6 +1216,9 @@
     var previousScrollTop = target.scrollTop;
     return api("/admin/team-chat/threads").then(function (data) {
       var rows = data.threads || [];
+      var onlineCount = rows.filter(function (thread) { return !!thread.peerOnline; }).length;
+      var listCount = $(".team-list-count", pageContent);
+      if (listCount) listCount.textContent = onlineCount + " online · " + rows.length + " total";
       target.innerHTML = "";
       if (!rows.length) {
         activeAgentId = null;
@@ -1343,10 +1256,19 @@
         });
         item.dataset.id = String(thread.agentId);
         item.classList.toggle("is-selected", activeAgentId === Number(thread.agentId));
+        var avatar = node("span", "team-thread-avatar", initials(thread.displayName || thread.username));
+        var copy = node("span", "team-thread-copy");
         var top = node("span", "team-thread-top");
-        top.append(node("strong", "", thread.displayName || "Team member"), node("small", "presence " + (thread.peerOnline ? "online" : ""), thread.peerOnline ? "Online" : "Offline"));
-        item.append(top, node("span", "team-thread-username", "@" + (thread.username || "team")), node("span", "team-thread-preview", thread.peerTyping ? "Typing…" : (thread.latestMessage || "Start a conversation")));
-        if (Number(thread.unread) > 0) item.appendChild(node("span", "unread-pill", number(thread.unread) + " unread"));
+        top.append(
+          node("strong", "", thread.displayName || "Team member"),
+          node("small", "presence " + (thread.peerOnline ? "online" : ""), thread.peerOnline ? "Online" : "Offline")
+        );
+        var username = node("span", "team-thread-username", "@" + (thread.username || "team"));
+        var preview = node("span", "team-thread-preview", thread.peerTyping ? "Typing…" : (thread.latestMessage || "No messages yet"));
+        preview.title = preview.textContent;
+        copy.append(top, username, preview);
+        item.append(avatar, copy);
+        if (Number(thread.unread) > 0) item.appendChild(node("span", "team-unread-pill", number(thread.unread)));
         target.appendChild(item);
         if (activeAgentId === Number(thread.agentId) && sendingTeamAgentId !== activeAgentId) messageRequests.push(loadTeamMessages(thread, chat));
       });
@@ -1384,9 +1306,12 @@
       if (activePage !== "team" || activeAgentId !== id) return false;
       chat.innerHTML = "";
       var head = node("header", "team-chat-header");
-      var name = node("div", "");
-      name.append(node("strong", "", data.agent ? data.agent.displayName : "Team conversation"), node("small", "", data.peerStatus && data.peerStatus.online ? "Online now" : "Private internal thread"));
-      head.append(name);
+      var peer = data.agent || {};
+      var peerName = peer.displayName || "Team conversation";
+      var peerStatus = node("small", "", data.peerStatus && data.peerStatus.online ? "Online now · Private conversation" : "Offline · Private conversation");
+      var name = node("div", "team-chat-header-copy");
+      name.append(node("strong", "", peerName), peerStatus);
+      head.append(node("span", "team-chat-avatar", initials(peerName)), name);
       if (window.matchMedia("(max-width: 760px)").matches) head.prepend(button("Back to team", "button button-secondary button-small", function () {
         goBackToTeamList(true);
       }));
@@ -1717,8 +1642,6 @@
       if (document.hidden || !token) return;
       if (activePage === "inbox") {
         refreshInbox(false, sendingConversationId !== activeConversationId);
-      } else if (activePage === "overview") {
-        loadOverviewData();
       } else if (activePage === "team") {
         var list = $(".team-thread-list", pageContent);
         var chat = $(".team-chat", pageContent);
@@ -1751,7 +1674,7 @@
         saveSession(data.session);
         user = data.user || null;
         if (!user || !user.role) throw new Error("Your account profile could not be loaded.");
-        activePage = "overview";
+        activePage = "inbox";
         $("#login-password").value = "";
         showWorkspace();
       })
@@ -1773,7 +1696,7 @@
       if (!user) throw new Error("Your session is invalid.");
       var hash = String(location.hash || "").replace(/^#/, "");
       var pages = rolePages().map(function (entry) { return entry[0]; });
-      activePage = pages.indexOf(hash) >= 0 ? hash : "overview";
+      activePage = pages.indexOf(hash) >= 0 ? hash : "inbox";
       showWorkspace();
     }).catch(function (error) {
       saveSession("");
