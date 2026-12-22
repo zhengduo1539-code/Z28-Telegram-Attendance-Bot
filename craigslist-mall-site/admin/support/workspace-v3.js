@@ -46,8 +46,8 @@
   var pageLabels = {
     inbox: "Conversations",
     queue: "Work allocation",
-    team: "Team room",
-    staff: "People & access",
+    team: "Agent Messages",
+    staff: "Manage Admins",
     insights: "Performance",
     followups: "Follow-up planner",
     activity: "Audit trail"
@@ -56,8 +56,8 @@
   var pageDescriptions = {
     inbox: "Review customer conversations and coordinate the next response.",
     queue: "Balance active cases across the support team.",
-    team: "Private one-to-one messages for operational handoffs and team coordination.",
-    staff: "Manage team identities and access to the workspace.",
+    team: "Private messages for agent coordination and owner handoffs.",
+    staff: "Owner-only administration of team accounts and access.",
     insights: "Understand service volume, response performance and priority distribution.",
     followups: "Keep scheduled customer commitments visible and actionable.",
     activity: "Review account and customer-service actions recorded by the system."
@@ -371,15 +371,15 @@
     if (user.role === "owner") return [
       ["inbox", "inbox", "Conversations"],
       ["queue", "layers", "Work allocation"],
-      ["team", "chat", "Team room"],
-      ["staff", "users", "People & access"],
+      ["team", "chat", "Agent Messages"],
+      ["staff", "users", "Manage Admins"],
       ["insights", "chart", "Performance"],
       ["activity", "activity", "Audit trail"]
     ];
     if (user.role === "admin") return [
       ["inbox", "inbox", "Conversations"],
       ["queue", "layers", "Work allocation"],
-      ["team", "chat", "Team room"],
+      ["team", "chat", "Agent Messages"],
       ["followups", "calendar", "Follow-up planner"],
       ["activity", "activity", "Audit trail"]
     ];
@@ -1313,7 +1313,7 @@
   }
   function renderTeam() {
     if (!canAccessPage("team")) { navigate("inbox", false); return Promise.resolve(false); }
-    pageContent.appendChild(pageHeader(user.role === "agent" ? "Contact owner" : "Team room", user.role === "agent" ? "A private channel to contact the Owner and coordinate customer support." : "Private one-to-one messages for clear handoffs and team coordination."));
+    pageContent.appendChild(pageHeader(user.role === "agent" ? "Contact owner" : "Agent Messages", user.role === "agent" ? "A private channel to contact the Owner and coordinate customer support." : "Private one-to-one messages for clear handoffs and team coordination."));
     var teamLayout = node("section", "team-layout");
     var teamList = node("aside", "team-list");
     var teamListHead = node("div", "team-list-head");
@@ -1471,7 +1471,7 @@
   }
   function renderStaff() {
     if (!canManageStaff() || !canAccessPage("staff")) { navigate("inbox", false); return Promise.resolve(false); }
-    pageContent.appendChild(pageHeader("People & access", "Create support profiles and maintain clear account ownership.", [
+    pageContent.appendChild(pageHeader("Manage Admins", "Create support profiles and maintain clear account ownership.", [
       button("Add team member", "button button-primary", function () { openStaffModal(); })
     ]));
     var panelTarget = panel("Team directory", "Account status, workspace role and access controls.", "staff-panel");
