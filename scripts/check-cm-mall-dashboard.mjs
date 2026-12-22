@@ -76,7 +76,10 @@ const appSource = readFileSync(resolve(repositoryRoot, "artifacts/api-server/src
 for (const route of ["/owner-dashboard", "/agent-dashboard"]) {
   if (!appSource.includes(route)) throw new Error("Missing static dashboard mount: " + route);
 }
-if (!appSource.includes('app.use("/admin-dashboard", (_req, res) => res.redirect(308, "/agent-dashboard/"))')) {\n  throw new Error("The retired Admin dashboard path must redirect to the Agent customer inbox.");\n}\nif (!appSource.includes('app.use("/api/support", supportChatRouter)')) {
+if (!appSource.includes('app.use("/admin-dashboard", (_req, res) => res.redirect(308, "/agent-dashboard/"))')) {
+  throw new Error("The retired Admin dashboard path must redirect to the Agent customer inbox.");
+}
+if (!appSource.includes('app.use("/api/support", supportChatRouter)')) {
   throw new Error("Existing support API route was unexpectedly changed.");
 }
 
@@ -207,11 +210,8 @@ if (!teamSource.includes("let pendingMessageId = requestId()") || !teamSource.in
 if (!teamSource.includes('showToast("Private message sent.")') || !teamSource.includes("New private message from ")) {
   throw new Error("Private team messages must confirm sends and notify recipients of incoming messages.");
 }
-if (!followupSource.includes('if (["owner", "admin"].includes(user.role))')) {
-  throw new Error("Only Owner and Admin may see the follow-up completion action.");
-}
-if (followupSource.includes('const complete = actionButton("Complete"') && !followupSource.includes('if (["owner", "admin"].includes(user.role))')) {
-  throw new Error("Agent follow-up completion controls must remain hidden.");
+if (!followupSource.includes('if (user.role === "owner")')) {
+  throw new Error("Only Owner may see the follow-up completion action.");
 }
 
 console.log("CM Mall dashboard checks passed.");
