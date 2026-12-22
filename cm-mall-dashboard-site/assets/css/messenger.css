@@ -190,11 +190,6 @@
   .agent-messenger.details-open { grid-template-columns:minmax(245px,285px) minmax(0,1fr); }
   .agent-messenger.details-open .messenger-details { position:absolute; z-index:12; inset:0 0 0 auto; width:min(300px,82%); box-shadow:-12px 0 34px rgba(12,34,34,.15); }
 }
-@media (max-width:420px) {
-  .role-agent .staff-brand { display:none; }
-  .role-agent #topbar-signout { width:30px; min-width:30px; padding:0; overflow:hidden; font-size:0; }
-  .role-agent #topbar-signout::before { content:"↗"; font-size:13px; }
-}
 @media (max-width:700px) {
   .role-agent { --agent-header-height:58px; }
   .role-agent .staff-brand { min-width:32px; gap:0; }
@@ -221,6 +216,11 @@
   .messenger-details { position:absolute; z-index:15; inset:0 0 0 auto; width:min(300px,86%); box-shadow:-12px 0 36px rgba(10,24,24,.16); }
   .agent-messenger.details-open .messenger-details { display:flex; }
   .agent-owner-popover { top:64px !important; right:10px !important; width:min(390px,calc(100vw - 20px)) !important; max-height:calc(100dvh - 76px) !important; }
+}
+@media (max-width:420px) {
+  .role-agent .staff-brand { display:none; }
+  .role-agent #topbar-signout { width:30px; min-width:30px; padding:0; overflow:hidden; font-size:0; }
+  .role-agent #topbar-signout::before { content:"↗"; font-size:13px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .agent-messenger *,.agent-messenger *::before,.agent-messenger *::after,.agent-owner-popover *,.agent-owner-popover *::before,.agent-owner-popover *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
