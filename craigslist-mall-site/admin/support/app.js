@@ -773,7 +773,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   }
   quickToggle.addEventListener("click",function(){setQuickRepliesPanel(!quickPanelOpen,false);});
   customerPanelClose.addEventListener("click",function(){customerPanelManualState=false;applyDetailsDrawerState();customerPanelToggle.focus();});
-  customerPanelToggle.addEventListener("click",function(){customerPanelManualState=toolsSidebar.classList.contains("hidden");applyDetailsDrawerState();if(chatMorePanel){chatMorePanel.classList.add("hidden");if(chatMoreTrigger)chatMoreTrigger.setAttribute("aria-expanded","false");}});
+  customerPanelToggle.addEventListener("click",function(){customerPanelManualState=toolsSidebar.classList.contains("hidden");applyDetailsDrawerState();customerPanelToggle.textContent=toolsSidebar.classList.contains("hidden")?"Details":"Hide details";if(chatMorePanel){chatMorePanel.classList.add("hidden");if(chatMoreTrigger)chatMoreTrigger.setAttribute("aria-expanded","false");}});
   var workspace=document.querySelector(".workspace");if(workspace)workspace.appendChild(toolsSidebar);
   var toast=document.createElement("div");toast.className="support-toast hidden";toast.setAttribute("role","status");document.body.appendChild(toast);
   var modal=document.createElement("div");modal.className="support-modal hidden";modal.innerHTML='<section class="support-modal-card" role="dialog" aria-modal="true" aria-label="Admin activity history"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Support activity history</h2><button type="button" class="support-tool-btn" id="extra-activity-close">Close</button></div><div id="extra-activity-list">Loading activity…</div></section>';document.body.appendChild(modal);
