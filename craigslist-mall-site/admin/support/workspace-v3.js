@@ -19,6 +19,7 @@
   var user = null;
   var activePage = "overview";
   var activeConversationId = "";
+  var activeConversationStayUnread = false;
   var activeAgentId = null;
   var activeInboxFilter = "open";
   var activeInboxQuery = "";
@@ -340,9 +341,16 @@
   }
 
   function setHeader(page) {
-    $("#page-title").textContent = pageLabels[page] || "Workspace";
+    var label = pageLabels[page] || "Workspace";
+    if (user.role === "agent") {
+      if (page === "overview") label = "My workspace";
+      else if (page === "inbox") label = "My conversations";
+      else if (page === "team") label = "Contact owner";
+      else if (page === "activity") label = "My activity";
+    }
+    $("#page-title").textContent = label;
     $("#page-description").textContent = pageDescriptions[page] || "";
-    $("#workspace-breadcrumb").textContent = (user.role || "support") + " / " + (pageLabels[page] || "Workspace");
+    $("#workspace-breadcrumb").textContent = (user.role || "support") + " / " + label;
   }
 
   function navigate(page, updateHistory) {
@@ -350,6 +358,7 @@
     if (allowed.indexOf(page) < 0) page = "overview";
     if (page !== "inbox" && activePage === "inbox" && activeConversationId) {
       activeConversationId = "";
+      activeConversationStayUnread = false;
       conversationLoadSequence += 1;
     }
     activePage = page;
@@ -618,6 +627,7 @@
 
   function clearConversationSelection() {
     activeConversationId = "";
+    activeConversationStayUnread = false;
     conversationLoadSequence += 1;
     var layout = $(".inbox-layout", pageContent);
     if (layout) layout.classList.remove("has-selection");
@@ -646,6 +656,7 @@
   }
 
   function selectInboxConversation(item, list, row) {
+    activeConversationStayUnread = false;
     var layout = $(".inbox-layout", pageContent);
     var mobile = isMobileInboxView();
     var alreadySelected = layout && layout.classList.contains("has-selection");
@@ -825,11 +836,17 @@
       target.replaceChildren(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
     }
     var requestSequence = ++conversationLoadSequence;
-    return api("/admin/conversations/" + encodeURIComponent(id) + "/messages?markRead=1")
+    var shouldMarkRead = !activeConversationStayUnread;
+    var messagesPath = "/admin/conversations/" + encodeURIComponent(id) + "/messages" + (shouldMarkRead ? "?markRead=1" : "");
+    return api(messagesPath)
       .then(function (data) {
         if (requestSequence !== conversationLoadSequence || activePage !== "inbox" || activeConversationId !== id) return false;
         var index = conversations.findIndex(function (row) { return row.id === id; });
-        if (index >= 0) conversations[index] = Object.assign({}, conversations[index], data.conversation, { unreadForAdmin: 0 });
+        if (index >= 0) {
+          var unreadCount = Number(conversations[index].unreadForAdmin || 0);
+          conversations[index] = Object.assign({}, conversations[index], data.conversation);
+          conversations[index].unreadForAdmin = shouldMarkRead ? 0 : unreadCount;
+        }
         renderConversationDetail(data.conversation, data.messages || [], viewState);
         updateInboxFilterCounts();
         renderConversationList(activeInboxQuery, activeInboxFilter);
@@ -905,7 +922,7 @@
         var value = assignSelect.value ? Number(assignSelect.value) : null;
         assignSelect.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/assignment", { method: "PATCH", body: JSON.stringify({ adminId: value }) })
-          .then(function () { showToast("Case ownership updated.", "success"); refreshInbox(false); })
+          .then(function () { showToast("Assignment saved.", "success"); return refreshInbox(false, true); })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () { assignSelect.disabled = false; });
       });
@@ -919,7 +936,7 @@
       priority.value = conversation.priority || "medium";
       priority.addEventListener("change", function () {
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ priority: priority.value }) })
-          .then(function () { showToast("Priority updated.", "success"); refreshInbox(false); })
+          .then(function () { showToast("Priority saved.", "success"); return refreshInbox(false, true); })
           .catch(function (error) { showToast(error.message, "error"); });
       });
       priorityField.appendChild(priority);
@@ -933,7 +950,7 @@
       var saveLabels = button("Save labels", "button button-secondary button-small", function () {
         var labels = labelInput.value.split(",").map(function (v) { return v.trim(); }).filter(Boolean).slice(0, 8);
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ labels: labels }) })
-          .then(function () { showToast("Labels updated.", "success"); refreshInbox(false); })
+          .then(function () { showToast("Labels saved.", "success"); return refreshInbox(false, true); })
           .catch(function (error) { showToast(error.message, "error"); });
       });
       labelField.append(labelInput, saveLabels);
@@ -944,20 +961,35 @@
     if (user.role !== "agent") {
       actions.appendChild(button(conversation.status === "closed" ? "Reopen case" : "Resolve case", "button " + (conversation.status === "closed" ? "button-secondary" : "button-primary"), function () {
         api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "PATCH", body: JSON.stringify({ status: conversation.status === "closed" ? "open" : "closed" }) })
-          .then(function () { showToast(conversation.status === "closed" ? "Case reopened." : "Case resolved.", "success"); refreshInbox(false); loadConversation(conversation.id); })
+          .then(function () { showToast(conversation.status === "closed" ? "Case reopened." : "Case resolved.", "success"); return refreshInbox(false, true); })
           .catch(function (error) { showToast(error.message, "error"); });
       }));
       actions.appendChild(button("Delete", "button button-danger", function () {
         confirmAction("Delete conversation?", "This permanently removes this conversation and its message history.", "Delete conversation", function () {
           api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "DELETE" })
-            .then(function () { activeConversationId = ""; showToast("Conversation deleted.", "success"); refreshInbox(false); $(".conversation-detail", pageContent).replaceChildren(emptyState("Conversation removed", "Choose another item from the queue.", "inbox")); })
+            .then(function () {
+              showToast("Conversation deleted.", "success");
+              if (isMobileInboxView() && (history.state || {}).mobileConversationView) {
+                activeConversationId = "";
+                activeConversationStayUnread = false;
+                conversationLoadSequence += 1;
+                history.back();
+              } else {
+                clearConversationSelection();
+              }
+              return refreshInbox(false);
+            })
             .catch(function (error) { showToast(error.message, "error"); });
         });
       }));
     }
     actions.appendChild(button("Mark unread", "text-button", function () {
       api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/read-state", { method: "PATCH", body: JSON.stringify({ isRead: false }) })
-        .then(function () { showToast("Marked as unread.", "success"); refreshInbox(false); })
+        .then(function () {
+          activeConversationStayUnread = true;
+          showToast("Marked as unread.", "success");
+          return refreshInbox(false, true);
+        })
         .catch(function (error) { showToast(error.message, "error"); });
     }));
     var management = node("details", "case-management");
@@ -984,7 +1016,11 @@
       if (!message || send.disabled) return;
       send.disabled = true;
       api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/messages", { method: "POST", body: JSON.stringify({ message: message }) })
-        .then(function () { reply.value = ""; loadConversation(conversation.id); refreshInbox(false); })
+        .then(function () {
+          reply.value = "";
+          activeConversationStayUnread = false;
+          return refreshInbox(false, true);
+        })
         .catch(function (error) { showToast(error.message, "error"); })
         .finally(function () { send.disabled = false; });
     });
@@ -1104,11 +1140,14 @@
       rows.forEach(function (thread) {
         var item = button("", "team-thread", function () {
           activeAgentId = Number(thread.agentId);
+          var teamLayout = $(".team-layout", pageContent);
+          if (teamLayout && isMobileInboxView()) teamLayout.classList.add("has-selection");
           $$(".team-thread", target).forEach(function (row) { row.classList.toggle("is-selected", row.dataset.id === String(activeAgentId)); });
           item.classList.add("is-selected");
           loadTeamMessages(thread, chat);
         });
         item.dataset.id = String(thread.agentId);
+        item.classList.toggle("is-selected", activeAgentId === Number(thread.agentId));
         var top = node("span", "team-thread-top");
         top.append(node("strong", "", thread.displayName || "Team member"), node("small", "presence " + (thread.peerOnline ? "online" : ""), thread.peerOnline ? "Online" : "Offline"));
         item.append(top, node("span", "team-thread-username", "@" + (thread.username || "team")), node("span", "team-thread-preview", thread.peerTyping ? "Typing…" : (thread.latestMessage || "Start a conversation")));
@@ -1127,8 +1166,9 @@
   function loadTeamMessages(thread, chat) {
     if (!thread && activeAgentId === null) return Promise.resolve(false);
     var id = Number(thread ? thread.agentId : activeAgentId);
-    var oldInput = $(".team-composer textarea", chat);
-    var oldMessages = $(".team-messages", chat);
+    var sameThread = chat.dataset.agentId === String(id);
+    var oldInput = sameThread ? $(".team-composer textarea", chat) : null;
+    var oldMessages = sameThread ? $(".team-messages", chat) : null;
     var viewState = {
       draft: oldInput ? oldInput.value : "",
       focused: !!(oldInput && document.activeElement === oldInput),
@@ -1137,7 +1177,8 @@
       scrollTop: oldMessages ? oldMessages.scrollTop : 0,
       atBottom: oldMessages ? oldMessages.scrollHeight - oldMessages.scrollTop - oldMessages.clientHeight < 72 : true
     };
-    if (!oldMessages) {
+    chat.dataset.agentId = String(id);
+    if (!sameThread) {
       chat.replaceChildren(emptyState("Loading messages", "Opening the private conversation.", "chat"));
     }
     return api("/admin/team-chat/messages?agentId=" + encodeURIComponent(id)).then(function (data) {
@@ -1172,7 +1213,7 @@
         if (!body) return;
         send.disabled = true;
         api("/admin/team-chat/messages", { method: "POST", body: JSON.stringify({ agentId: id, message: body }) })
-          .then(function () { loadTeamMessages(thread, chat); })
+          .then(function () { input.value = ""; return loadTeamMessages(thread, chat); })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () { send.disabled = false; });
       });
