@@ -188,7 +188,7 @@ if (!ownerCardSource.includes('"/admin/team-chat/threads"') ||
     !ownerCardSource.includes("POLL_MS = 3000")) {
   throw new Error("The Owner contact card must use the existing private-message API with retry-safe live updates.");
 }
-if (!messengerCssSource.includes("height: 100dvh") ||
+if (!messengerCssSource.includes("height:100dvh") ||
     !messengerCssSource.includes(":root[data-theme=\"light\"] .role-agent") ||
     !messengerCssSource.includes(":root[data-theme=\"dark\"] .role-agent") ||
     !messengerCssSource.includes(".agent-owner-popover")) {
