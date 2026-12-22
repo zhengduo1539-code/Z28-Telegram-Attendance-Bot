@@ -1415,20 +1415,20 @@
   window.addEventListener("popstate", function (event) {
     if (!user) return;
     var state = event.state || {};
+    var pages = rolePages().map(function (entry) { return entry[0]; });
     if (activePage === "inbox" && isMobileInboxView()) {
       if (state.page === "inbox" && state.mobileConversationView && state.conversationId) {
         activeConversationId = String(state.conversationId);
         var layout = $(".inbox-layout", pageContent);
         if (layout) layout.classList.add("has-selection");
         loadConversation(activeConversationId);
-      } else {
-        clearConversationSelection();
+        return;
       }
+      clearConversationSelection();
+      if (pages.indexOf(state.page) >= 0 && state.page !== "inbox") navigate(state.page, false);
       return;
     }
-    var page = state.page;
-    var pages = rolePages().map(function (entry) { return entry[0]; });
-    if (pages.indexOf(page) >= 0 && page !== activePage) navigate(page, false);
+    if (pages.indexOf(state.page) >= 0 && state.page !== activePage) navigate(state.page, false);
   });
   window.addEventListener("keydown", function (event) {
     var target = event.target;
@@ -1470,7 +1470,7 @@
         event.preventDefault();
         search.focus();
       }
-    } else if (event.key === "?" && !hasCommand && !event.altKey) {
+    } else if (activePage === "inbox" && event.key === "?" && !hasCommand && !event.altKey) {
       event.preventDefault();
       showShortcutHelp();
     }
