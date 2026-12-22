@@ -129,7 +129,15 @@ function renderNavigation() {
 function updateHeader() {
   const title = currentPage === "team"
     ? (currentUser?.role === "owner" ? "Agent Messages" : "Contact to Owner")
-    : (pageTitles[currentPage] || "Workspace");
+    : currentPage === "overview" && currentUser?.role === "admin"
+      ? "Operations desk"
+      : currentPage === "overview" && currentUser?.role === "agent"
+        ? "My workbench"
+        : currentPage === "conversations" && currentUser?.role === "agent"
+          ? "My conversations"
+          : currentPage === "followups" && currentUser?.role === "agent"
+            ? "My follow-ups"
+            : (pageTitles[currentPage] || "Workspace");
   $("#page-title").textContent = title;
   $("#breadcrumb-title").textContent = title.toUpperCase();
   $("#workspace-role").textContent = roleConfig.label.toUpperCase() + " ACCESS";
