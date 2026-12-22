@@ -2253,7 +2253,6 @@ supportChatRouter.delete("/admin/conversations/:id", async (req, res) => {
 supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
-  if (!requirePermission(auth.user, ["owner", "admin"], res)) return;
   const id = validId(req.params.id);
   const status = req.body?.status;
   if (!id || (status !== "open" && status !== "closed")) {
@@ -2268,6 +2267,7 @@ supportChatRouter.patch("/admin/conversations/:id", async (req, res) => {
   }
   const result = await conversations.updateOne({
     _id: id,
+    ...conversationScope(auth.user),
     $or: [
       { expiresAt: { $gt: now } },
       { expiresAt: { $exists: false }, draftExpiresAt: { $gt: now } },
