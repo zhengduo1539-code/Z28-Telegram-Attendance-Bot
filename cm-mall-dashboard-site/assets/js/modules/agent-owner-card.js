@@ -131,6 +131,7 @@ export function mountAgentOwnerCard(button, user) {
       state.busy = true;
       send.disabled = true;
       send.textContent = "Sending…";
+      let sent = false;
       try {
         const result = await request("/admin/team-chat/messages", {
           method: "POST",
@@ -150,13 +151,14 @@ export function mountAgentOwnerCard(button, user) {
         showToast("Private message sent.");
         send.textContent = "Send";
         send.disabled = true;
-        void refresh({ silent: true });
+        sent = true;
       } catch (error) {
         showToast(error.message || "Message could not be sent. Your draft is still available.", "error");
         send.textContent = "Retry";
         send.disabled = !input.value.trim();
       } finally {
         state.busy = false;
+        if (sent) refresh({ silent: true }).catch(() => {});
       }
     });
 
@@ -225,7 +227,7 @@ export function mountAgentOwnerCard(button, user) {
     renderComposer();
     renderMessages();
     try {
-      await refresh();
+      await refresh({ silent: true });
     } catch (error) {
       thread.replaceChildren(
         el("div", "agent-owner-card-state", error.message || "Could not connect to the Owner."),
