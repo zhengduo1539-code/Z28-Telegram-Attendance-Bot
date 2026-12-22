@@ -337,6 +337,10 @@
   function navigate(page, updateHistory) {
     var allowed = rolePages().map(function (entry) { return entry[0]; });
     if (allowed.indexOf(page) < 0) page = "overview";
+    if (page !== "inbox" && activePage === "inbox" && activeConversationId) {
+      activeConversationId = "";
+      conversationLoadSequence += 1;
+    }
     activePage = page;
     if (updateHistory !== false) {
       try { history.replaceState({ page: page }, "", location.pathname + location.search + "#" + page); } catch (_) {}
