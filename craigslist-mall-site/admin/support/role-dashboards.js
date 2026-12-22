@@ -625,6 +625,8 @@
     dashboard.classList.remove("role-admin-shell", "role-agent-shell");
     nav.innerHTML = originalOwnerNav;
     nav.style.display = "flex";
+    var ownerRoute = String(location.hash || "").replace(/^#/, "");
+    currentPage = ["dashboard", "inbox", "agent-messages", "manage-admins"].indexOf(ownerRoute) >= 0 ? ownerRoute : "dashboard";
     ownerOverviewPage.classList.remove("hidden");
     inboxPage.classList.remove("hidden");
     Object.keys(pages).forEach(function (key) { pages[key].classList.add("hidden"); });
@@ -818,9 +820,23 @@
   }
 
   nav.addEventListener("click", function (event) {
+    if (role === "owner") {
+      var ownerTarget = event.target.closest("[data-owner-page]");
+      if (ownerTarget) {
+        currentPage = ownerTarget.getAttribute("data-owner-page") || "dashboard";
+        if (currentPage === "dashboard") loadOwnerInsights();
+      }
+      return;
+    }
     var target = event.target.closest("[data-role-page]");
-    if (!target || role === "owner" || !role) return;
+    if (!target || !role) return;
     showPage(target.getAttribute("data-role-page"), true);
+  });
+  window.addEventListener("popstate", function () {
+    if (role !== "owner") return;
+    var ownerRoute = String(location.hash || "").replace(/^#/, "");
+    currentPage = ["dashboard", "inbox", "agent-messages", "manage-admins"].indexOf(ownerRoute) >= 0 ? ownerRoute : "dashboard";
+    if (currentPage === "dashboard") loadOwnerInsights();
   });
 
   function syncRole() {
