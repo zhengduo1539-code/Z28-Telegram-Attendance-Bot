@@ -147,7 +147,12 @@
   });
   window.addEventListener("resize", function () {
     updateViewportHeight();
-    if (!isMobile()) closeMobileNav(false);
+    if (!isMobile()) {
+      closeMobileNav(false);
+      nav.setAttribute("aria-hidden", "false");
+    } else {
+      nav.setAttribute("aria-hidden", String(!mobileNavOpen));
+    }
   }, { passive: true });
   if (viewport) {
     viewport.addEventListener("resize", updateViewportHeight, { passive: true });
