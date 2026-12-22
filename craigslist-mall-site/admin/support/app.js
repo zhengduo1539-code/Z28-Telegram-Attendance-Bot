@@ -384,7 +384,6 @@ function onKeyDown(e){
 
   var escapePressed=e.key==="Escape"||e.key==="Esc"||e.code==="Escape";
   if(!escapePressed)return;
-  if(quickPanelOpen){e.preventDefault();setQuickRepliesPanel(false,true);return;}
   e.preventDefault();
 
   if(deleteModal&&!hasClass(deleteModal,"hidden")){hideDeleteConfirmation();return;}
@@ -407,6 +406,7 @@ function onKeyDown(e){
 
   if(dispatchOwnerEscape("overlay"))return;
   if(window.__cmOperationsDeskCloseMobileNav&&window.__cmOperationsDeskCloseMobileNav()){e.preventDefault();return;}
+  if(quickPanelOpen){setQuickRepliesPanel(false,true);return;}
 
   // Escape clears a search filter before leaving a selected thread.
   var customerSearch=document.getElementById("search");
