@@ -1740,10 +1740,10 @@
     pollTimer = window.setInterval(function () {
       if (document.hidden || !token || modalRoot.children.length) return;
       if (activePage === "inbox") {
-        if (!sendingConversationId || sendingConversationId !== String(activeConversationId)) refreshInbox(false, false);
+        if (!requestScopes["inbox:list"] && (!sendingConversationId || sendingConversationId !== String(activeConversationId))) refreshInbox(false, false);
       } else if (activePage === "team") {
         var list = $(".team-thread-list", pageContent); var chat = $(".team-chat", pageContent);
-        if (list && chat && (!sendingTeamAgentId || sendingTeamAgentId !== activeAgentId)) loadTeamThreads(list, chat, { background: true, refreshMessages: false });
+        if (list && chat && !requestScopes["team:threads"] && (!sendingTeamAgentId || sendingTeamAgentId !== activeAgentId)) loadTeamThreads(list, chat, { background: true, refreshMessages: false });
       }
     }, 15000);
     presenceTimer = window.setInterval(function () {
