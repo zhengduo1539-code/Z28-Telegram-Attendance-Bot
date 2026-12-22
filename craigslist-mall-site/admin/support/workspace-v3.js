@@ -1,0 +1,1305 @@
+/* CM Mall Workspace — clean role-based application */
+(function () {
+  "use strict";
+
+  var API = "https://z28-telegram-attendance-bot-pcs8.onrender.com/api/support";
+  var SESSION_KEY = "cm_mall_support_admin_session";
+  var $ = function (selector, scope) { return (scope || document).querySelector(selector); };
+  var $$ = function (selector, scope) { return Array.prototype.slice.call((scope || document).querySelectorAll(selector)); };
+  var loginScreen = $("#login-screen");
+  var workspace = $("#workspace");
+  var loginForm = $("#login-form");
+  var loginButton = $("#login-submit");
+  var loginNotice = $("#login-notice");
+  var pageContent = $("#page-content");
+  var nav = $("#primary-navigation");
+  var modalRoot = $("#modal-root");
+  var toastRoot = $("#toast-region");
+  var token = readSession();
+  var user = null;
+  var activePage = "overview";
+  var activeConversationId = "";
+  var activeAgentId = null;
+  var conversations = [];
+  var staffAccounts = [];
+  var followUps = [];
+  var pollTimer = null;
+  var presenceTimer = null;
+  var inboxBusy = false;
+  var messageBusy = false;
+  var pageSequence = 0;
+  var theme = readTheme();
+
+  var pageLabels = {
+    overview: "Overview",
+    inbox: "Conversations",
+    queue: "Work allocation",
+    team: "Team room",
+    staff: "People & access",
+    insights: "Performance",
+    followups: "Follow-up planner",
+    activity: "Audit trail"
+  };
+
+  var pageDescriptions = {
+    overview: "A current view of service demand, team activity and outstanding work.",
+    inbox: "Review customer conversations and coordinate the next response.",
+    queue: "Balance active cases across the support team.",
+    team: "Private internal communication for the support team.",
+    staff: "Manage team identities and access to the workspace.",
+    insights: "Understand service volume, response performance and priority distribution.",
+    followups: "Keep scheduled customer commitments visible and actionable.",
+    activity: "Review account and customer-service actions recorded by the system."
+  };
+
+  function readSession() {
+    try { return sessionStorage.getItem(SESSION_KEY) || ""; } catch (_) { return ""; }
+  }
+
+  function saveSession(value) {
+    token = value || "";
+    try {
+      if (token) sessionStorage.setItem(SESSION_KEY, token);
+      else sessionStorage.removeItem(SESSION_KEY);
+    } catch (_) {}
+  }
+
+  function readTheme() {
+    try {
+      var stored = localStorage.getItem("cm-workspace-theme");
+      return stored === "dark" ? "dark" : "light";
+    } catch (_) { return "light"; }
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = theme;
+    var toggle = $("#theme-toggle");
+    if (toggle) {
+      toggle.textContent = theme === "dark" ? "Light appearance" : "Dark appearance";
+      toggle.setAttribute("aria-pressed", String(theme === "dark"));
+    }
+    try { localStorage.setItem("cm-workspace-theme", theme); } catch (_) {}
+  }
+
+  function api(path, options) {
+    options = options || {};
+    var headers = Object.assign({ Accept: "application/json" }, options.headers || {});
+    if (token) headers["x-admin-session"] = token;
+    if (options.body !== undefined) headers["Content-Type"] = "application/json";
+    return fetch(API + path, Object.assign({}, options, { headers: headers, cache: "no-store" }))
+      .then(function (response) {
+        var renewed = response.headers.get("x-admin-session-renewed");
+        if (renewed && token) saveSession(renewed);
+        return response.text().then(function (raw) {
+          var data = {};
+          try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = { error: raw || "Unexpected server response." }; }
+          if (!response.ok) {
+            var error = new Error(data.error || "The request could not be completed.");
+            error.status = response.status;
+            throw error;
+          }
+          return data;
+        });
+      })
+      .catch(function (error) {
+        if (error && error.status === 401 && token) {
+          saveSession("");
+          clearRuntime();
+          showLogin("Your session has expired. Sign in again to continue.", true);
+        }
+        throw error;
+      });
+  }
+
+  function clearRuntime() {
+    user = null;
+    activeConversationId = "";
+    activeAgentId = null;
+    conversations = [];
+    staffAccounts = [];
+    followUps = [];
+    if (pollTimer) window.clearInterval(pollTimer);
+    if (presenceTimer) window.clearInterval(presenceTimer);
+    pollTimer = null;
+    presenceTimer = null;
+  }
+
+  function node(tag, className, text) {
+    var item = document.createElement(tag);
+    if (className) item.className = className;
+    if (text !== undefined && text !== null) item.textContent = String(text);
+    return item;
+  }
+
+  function button(label, className, action, type) {
+    var item = node("button", className || "button", label);
+    item.type = type || "button";
+    if (action) item.addEventListener("click", action);
+    return item;
+  }
+
+  function icon(name) {
+    var paths = {
+      grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+      inbox: '<path d="M4 5h16v14H4z"/><path d="M4 13h4l2 3h4l2-3h4"/>',
+      users: '<path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7" r="3.5"/><path d="M17 11a3.5 3.5 0 0 0 0-7M17 14h1a3 3 0 0 1 3 3v3"/>',
+      chat: '<path d="M4 5.5h16v12H9l-5 3v-15Z"/><path d="M8 10h8M8 14h5"/>',
+      chart: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      activity: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+      layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+      search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/>',
+      send: '<path d="m21 3-7.2 18-3.6-7.2L3 10.2 21 3Z"/><path d="M10.2 13.8 21 3"/>',
+      check: '<path d="m5 12 4 4L19 6"/>',
+      shield: '<path d="M12 3 19 6v5c0 4.4-2.8 7.7-7 10-4.2-2.3-7-5.6-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+      refresh: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>',
+      arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+    };
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.7");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.innerHTML = paths[name] || paths.grid;
+    return svg;
+  }
+
+  function iconButton(name, label, action, className) {
+    var item = button("", className || "icon-button", action);
+    item.appendChild(icon(name));
+    item.setAttribute("aria-label", label);
+    item.title = label;
+    return item;
+  }
+
+  function formatDate(value, options) {
+    if (!value) return "—";
+    var date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "—";
+    return date.toLocaleString([], options || { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+
+  function formatTime(value) {
+    return formatDate(value, { hour: "numeric", minute: "2-digit" });
+  }
+
+  function relativeTime(value) {
+    if (!value) return "";
+    var diff = Math.max(0, Date.now() - new Date(value).getTime());
+    if (!Number.isFinite(diff)) return "";
+    var mins = Math.floor(diff / 60000);
+    if (mins < 1) return "Just now";
+    if (mins < 60) return mins + "m ago";
+    var hours = Math.floor(mins / 60);
+    if (hours < 24) return hours + "h ago";
+    return Math.floor(hours / 24) + "d ago";
+  }
+
+  function number(value) {
+    var parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed.toLocaleString() : "—";
+  }
+
+  function duration(value) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+    var mins = Number(value);
+    if (mins < 1) return "Under 1 min";
+    if (mins < 60) return Math.round(mins) + " min";
+    var hours = Math.floor(mins / 60);
+    var rest = Math.round(mins % 60);
+    return hours + "h" + (rest ? " " + rest + "m" : "");
+  }
+
+  function initials(value) {
+    var parts = String(value || "CM").trim().split(/\s+/).filter(Boolean);
+    return parts.slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join("") || "CM";
+  }
+
+  function showToast(message, kind) {
+    if (!toastRoot) return;
+    var toast = node("div", "toast " + (kind || "info"), message);
+    toast.setAttribute("role", "status");
+    toastRoot.appendChild(toast);
+    window.setTimeout(function () {
+      toast.classList.add("is-leaving");
+      window.setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 250);
+    }, 3600);
+  }
+
+  function showLogin(message, error) {
+    loginScreen.hidden = false;
+    workspace.hidden = true;
+    if (loginNotice) {
+      loginNotice.hidden = !message;
+      loginNotice.textContent = message || "";
+      loginNotice.classList.toggle("is-error", !!error);
+    }
+    if (loginButton) loginButton.disabled = false;
+    var password = $("#login-password");
+    if (password && error) password.value = "";
+  }
+
+  function showWorkspace() {
+    loginScreen.hidden = true;
+    workspace.hidden = false;
+    var title = $("#account-name");
+    var roleName = $("#account-role");
+    var avatar = $("#account-avatar");
+    if (title) title.textContent = user.displayName || user.username;
+    if (roleName) roleName.textContent = String(user.role || "agent").toUpperCase();
+    if (avatar) avatar.textContent = initials(user.displayName || user.username);
+    buildNavigation();
+    startTimers();
+    applyTheme();
+    navigate(activePage, false);
+  }
+
+  function rolePages() {
+    if (user.role === "owner") return [
+      ["overview", "grid", "Overview"],
+      ["inbox", "inbox", "Conversations"],
+      ["queue", "layers", "Work allocation"],
+      ["team", "chat", "Team room"],
+      ["staff", "users", "People & access"],
+      ["insights", "chart", "Performance"],
+      ["activity", "activity", "Audit trail"]
+    ];
+    if (user.role === "admin") return [
+      ["overview", "grid", "Overview"],
+      ["inbox", "inbox", "Conversations"],
+      ["queue", "layers", "Work allocation"],
+      ["team", "chat", "Team room"],
+      ["followups", "calendar", "Follow-up planner"],
+      ["activity", "activity", "Audit trail"]
+    ];
+    return [
+      ["overview", "grid", "My workspace"],
+      ["inbox", "inbox", "My conversations"],
+      ["team", "chat", "Contact owner"],
+      ["followups", "calendar", "Follow-up planner"],
+      ["activity", "activity", "My activity"]
+    ];
+  }
+
+  function buildNavigation() {
+    nav.innerHTML = "";
+    var groups = [];
+    var entries = rolePages();
+    groups.push({ title: "WORKSPACE", items: entries.slice(0, user.role === "owner" ? 4 : (user.role === "admin" ? 4 : 3)) });
+    if (user.role === "owner") groups.push({ title: "GOVERNANCE", items: entries.slice(4) });
+    else if (user.role === "admin") groups.push({ title: "OPERATIONS", items: entries.slice(4) });
+    else groups.push({ title: "MY SERVICE", items: entries.slice(3) });
+
+    groups.forEach(function (group) {
+      var label = node("div", "nav-section-label", group.title);
+      nav.appendChild(label);
+      group.items.forEach(function (entry) {
+        var item = button("", "nav-link", function () { navigate(entry[0], true); });
+        item.dataset.page = entry[0];
+        item.append(icon(entry[1]), node("span", "", entry[2]));
+        item.setAttribute("aria-current", "false");
+        nav.appendChild(item);
+      });
+    });
+    updateNavigation();
+  }
+
+  function updateNavigation() {
+    $$("[data-page]", nav).forEach(function (item) {
+      var active = item.dataset.page === activePage;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-current", active ? "page" : "false");
+    });
+  }
+
+  function setHeader(page) {
+    $("#page-title").textContent = pageLabels[page] || "Workspace";
+    $("#page-description").textContent = pageDescriptions[page] || "";
+    $("#workspace-breadcrumb").textContent = (user.role || "support") + " / " + (pageLabels[page] || "Workspace");
+  }
+
+  function navigate(page, updateHistory) {
+    var allowed = rolePages().map(function (entry) { return entry[0]; });
+    if (allowed.indexOf(page) < 0) page = "overview";
+    activePage = page;
+    if (updateHistory !== false) {
+      try { history.replaceState({ page: page }, "", location.pathname + location.search + "#" + page); } catch (_) {}
+    }
+    updateNavigation();
+    setHeader(page);
+    pageContent.innerHTML = "";
+    pageSequence += 1;
+    if (page === "overview") renderOverview();
+    else if (page === "inbox") renderInbox();
+    else if (page === "queue") renderQueue();
+    else if (page === "team") renderTeam();
+    else if (page === "staff") renderStaff();
+    else if (page === "insights") renderInsights();
+    else if (page === "followups") renderFollowUps();
+    else if (page === "activity") renderActivity();
+  }
+
+  function pageHeader(title, description, actions) {
+    var header = node("section", "page-heading");
+    var copy = node("div", "page-heading-copy");
+    copy.append(node("div", "eyebrow", user.role === "owner" ? "OWNER WORKSPACE" : user.role === "admin" ? "SUPPORT OPERATIONS" : "PERSONAL WORKSPACE"));
+    copy.append(node("h2", "", title), node("p", "", description));
+    header.appendChild(copy);
+    if (actions) {
+      var tools = node("div", "page-heading-actions");
+      actions.forEach(function (action) { tools.appendChild(action); });
+      header.appendChild(tools);
+    }
+    return header;
+  }
+
+  function panel(title, subtitle, className) {
+    var section = node("section", "panel" + (className ? " " + className : ""));
+    var heading = node("header", "panel-heading");
+    var copy = node("div", "");
+    copy.append(node("h3", "", title));
+    if (subtitle) copy.append(node("p", "", subtitle));
+    heading.appendChild(copy);
+    section.append(heading, node("div", "panel-body"));
+    return section;
+  }
+
+  function emptyState(title, description, glyph) {
+    var box = node("div", "empty-state");
+    var badge = node("div", "empty-state-icon");
+    badge.appendChild(icon(glyph || "grid"));
+    box.append(badge, node("strong", "", title), node("p", "", description));
+    return box;
+  }
+
+  function statCard(label, value, hint, glyph, tone) {
+    var card = node("article", "stat-card tone-" + (tone || "blue"));
+    var top = node("div", "stat-card-top");
+    top.append(node("span", "stat-label", label));
+    var symbol = node("span", "stat-icon");
+    symbol.appendChild(icon(glyph));
+    top.appendChild(symbol);
+    card.append(top, node("strong", "stat-value", value), node("small", "stat-hint", hint || ""));
+    return card;
+  }
+
+  function loadAllConversations() {
+    return api("/admin/conversations?status=all&limit=100").then(function (data) {
+      conversations = Array.isArray(data.conversations) ? data.conversations : [];
+      return data;
+    });
+  }
+
+  function loadAnalytics() {
+    return api("/admin/analytics");
+  }
+
+  function renderOverview() {
+    var header = pageHeader(
+      user.role === "agent" ? "Your service desk" : "Service overview",
+      user.role === "agent" ? "A focused view of your assigned customer work and upcoming commitments." : "A live operating picture of customer demand, team capacity and service quality.",
+      [button("Refresh data", "button button-secondary", function () { navigate("overview", false); loadOverviewData(); })]
+    );
+    var stats = node("section", "stat-grid");
+    var grid = node("section", "overview-grid");
+    var mainPanel = panel("Live work", "The latest conversations that need attention.", "overview-live-panel");
+    var sidePanel = panel("Service signals", "Important workload indicators.", "overview-signal-panel");
+    var bottomPanel = panel("Recent activity", "Latest actions across the support workspace.", "overview-activity-panel");
+    grid.append(mainPanel, sidePanel);
+    pageContent.append(header, stats, grid, bottomPanel);
+    loadOverviewData();
+  }
+
+  function loadOverviewData() {
+    var sequence = pageSequence;
+    var tasks = [loadAnalytics(), loadAllConversations(), api("/admin/activity?limit=8")];
+    if (user.role !== "agent") tasks.push(api("/admin/assignments"));
+    Promise.all(tasks).then(function (results) {
+      if (sequence !== pageSequence || activePage !== "overview") return;
+      var metrics = results[0] || {};
+      var conversationData = results[1] || {};
+      var activityData = results[2] || {};
+      var assignmentData = results[3] || {};
+      var list = conversations.slice().sort(function (a, b) { return new Date(b.lastMessageAt) - new Date(a.lastMessageAt); });
+      var stats = conversationData.stats || {};
+      var statRows = [
+        statCard("Active conversations", number(metrics.open), "Currently open", "inbox", "blue"),
+        statCard("Unread messages", number(metrics.unread), "Awaiting a response", "chat", "orange"),
+        statCard(user.role === "agent" ? "High priority" : "Unassigned work", number(user.role === "agent" ? metrics.highPriority : metrics.unassigned), user.role === "agent" ? "In your queue" : "Needs an owner", "layers", "violet"),
+        statCard("Follow-ups due", number(metrics.dueFollowUps), number(metrics.upcomingFollowUps) + " scheduled next", "clock", "green"),
+        statCard("First response", duration(metrics.averageFirstReplyMinutes), number(metrics.firstReplyCount) + " measured cases", "activity", "slate")
+      ];
+      var statTarget = $(".stat-grid", pageContent);
+      statTarget.innerHTML = "";
+      statRows.forEach(function (card) { statTarget.appendChild(card); });
+
+      var liveBody = $(".overview-live-panel .panel-body", pageContent);
+      liveBody.innerHTML = "";
+      var focus = list.filter(function (item) { return item.status === "open" && (Number(item.unreadForAdmin) > 0 || item.priority === "high" || !item.assignedAdminId); }).slice(0, 6);
+      if (!focus.length) focus = list.slice(0, 6);
+      if (!focus.length) liveBody.appendChild(emptyState("No active customer work", "New conversations will appear here when customers contact the support team.", "inbox"));
+      focus.forEach(function (item) { liveBody.appendChild(conversationRow(item, function () { activeConversationId = item.id; navigate("inbox", true); })); });
+
+      var signalBody = $(".overview-signal-panel .panel-body", pageContent);
+      signalBody.innerHTML = "";
+      var signals = [
+        ["Open workload", number(metrics.open), "blue"],
+        ["High-priority cases", number(metrics.highPriority), "orange"],
+        ["Due reminders", number(metrics.dueFollowUps), "violet"],
+        ["Upcoming reminders", number(metrics.upcomingFollowUps), "green"]
+      ];
+      if (user.role !== "agent") signals.push(["Unassigned", number(metrics.unassigned), "slate"]);
+      signals.forEach(function (row) {
+        var line = node("div", "signal-row");
+        line.append(node("span", "signal-dot " + row[2]), node("span", "signal-name", row[0]), node("strong", "", row[1]));
+        signalBody.appendChild(line);
+      });
+      if (user.role !== "agent" && assignmentData.admins) {
+        var capacity = panel("Team capacity", "Current open assignments by staff member.", "capacity-panel");
+        assignmentData.admins.slice(0, 4).forEach(function (admin) {
+          var row = node("div", "capacity-row");
+          var copy = node("div", "capacity-copy");
+          copy.append(node("strong", "", admin.name), node("small", "", number(admin.assignedCount) + " active"));
+          var bar = node("div", "capacity-track");
+          var fill = node("span", "capacity-fill");
+          fill.style.width = Math.min(100, Math.max(4, Number(admin.assignedCount || 0) * 12)) + "%";
+          bar.appendChild(fill);
+          row.append(copy, bar);
+          capacity.querySelector(".panel-body").appendChild(row);
+        });
+        grid.appendChild(capacity);
+      }
+
+      var activityBody = $(".overview-activity-panel .panel-body", pageContent);
+      activityBody.innerHTML = "";
+      var activityRows = activityData.activities || [];
+      if (!activityRows.length) activityBody.appendChild(emptyState("No activity recorded", "Workspace events will appear here.", "activity"));
+      activityRows.forEach(function (entry) { activityBody.appendChild(activityRow(entry)); });
+      $("#last-sync").textContent = "Updated " + formatTime(new Date());
+    }).catch(function (error) {
+      if (sequence === pageSequence) showToast(error.message, "error");
+    });
+  }
+
+  function activityRow(entry) {
+    var row = node("div", "activity-row");
+    var marker = node("span", "activity-marker");
+    var copy = node("div", "activity-copy");
+    copy.append(node("strong", "", entry.action || "Workspace activity"));
+    copy.append(node("small", "", (entry.adminName || "Team member") + (entry.customerName ? " · " + entry.customerName : "") + (entry.details ? " · " + entry.details : "")));
+    row.append(marker, copy, node("time", "", relativeTime(entry.createdAt)));
+    return row;
+  }
+
+  function conversationRow(item, action) {
+    var row = button("", "conversation-row", action);
+    row.dataset.id = item.id;
+    var avatar = node("span", "conversation-avatar", initials(item.customerName));
+    var copy = node("span", "conversation-copy");
+    var titleLine = node("span", "conversation-title-line");
+    titleLine.append(node("strong", "", item.customerName || "Customer"));
+    if (Number(item.unreadForAdmin) > 0) titleLine.append(node("span", "unread-pill", number(item.unreadForAdmin)));
+    var preview = node("span", "conversation-preview", item.lastMessagePreview || "No message preview");
+    var meta = node("span", "conversation-meta", (item.customerUsername ? "@" + String(item.customerUsername).replace(/^@/, "") : "Customer") + " · " + relativeTime(item.lastMessageAt));
+    copy.append(titleLine, preview, meta);
+    var side = node("span", "conversation-row-side");
+    side.append(node("span", "priority-mark " + (item.priority || "medium"), item.priority === "high" ? "High" : item.priority === "low" ? "Low" : "Normal"));
+    side.append(node("span", "row-status " + item.status, item.status === "closed" ? "Closed" : "Open"));
+    row.append(avatar, copy, side);
+    return row;
+  }
+
+  function renderInbox() {
+    var actions = [button("Reload conversations", "button button-secondary", function () { refreshInbox(true); })];
+    pageContent.appendChild(pageHeader("Customer conversations", "A unified workspace for customer history, response handling and case ownership.", actions));
+    var layout = node("section", "inbox-layout");
+    var listPane = node("section", "inbox-list-pane");
+    var listTop = node("div", "inbox-list-top");
+    listTop.append(node("strong", "", "Conversation queue"), node("span", "queue-count", "Loading"));
+    var search = node("input", "field-control inbox-search");
+    search.type = "search";
+    search.placeholder = "Search name, username or message";
+    search.setAttribute("aria-label", "Search conversations");
+    var filters = node("div", "segmented-filters");
+    ["open", "all", "closed", "unread"].forEach(function (value) {
+      var filterButton = button(value.charAt(0).toUpperCase() + value.slice(1), value === "open" ? "segment is-active" : "segment", function () {
+        $$(".segment", filters).forEach(function (el) { el.classList.toggle("is-active", el.dataset.filter === value); });
+        $$(".segment", filters).forEach(function (el) { el.setAttribute("aria-pressed", String(el.dataset.filter === value)); });
+        renderConversationList(search.value, value);
+      });
+      filterButton.dataset.filter = value;
+      filterButton.setAttribute("aria-pressed", String(value === "open"));
+      filters.appendChild(filterButton);
+    });
+    var list = node("div", "conversation-list");
+    listPane.append(listTop, search, filters, list);
+    var detail = node("section", "conversation-detail");
+    detail.appendChild(emptyState("Choose a conversation", "Select a customer from the queue to review the history and take action.", "chat"));
+    layout.append(listPane, detail);
+    pageContent.appendChild(layout);
+    search.addEventListener("input", function () {
+      var current = $(".segment.is-active", filters);
+      renderConversationList(search.value, current ? current.dataset.filter : "open");
+    });
+    refreshInbox(false).then(function () {
+      var current = activeConversationId && conversations.some(function (row) { return row.id === activeConversationId; });
+      renderConversationList(search.value, "open");
+      if (current) loadConversation(activeConversationId);
+    });
+  }
+
+  function renderConversationList(query, filter) {
+    var list = $(".conversation-list", pageContent);
+    if (!list) return;
+    list.innerHTML = "";
+    var term = String(query || "").trim().toLowerCase();
+    var rows = conversations.filter(function (item) {
+      if (filter === "open" && item.status !== "open") return false;
+      if (filter === "closed" && item.status !== "closed") return false;
+      if (filter === "unread" && Number(item.unreadForAdmin) <= 0) return false;
+      if (!term) return true;
+      return [item.customerName, item.customerUsername, item.lastMessagePreview, item.customerLanguage].join(" ").toLowerCase().indexOf(term) >= 0;
+    });
+    var count = $(".queue-count", pageContent);
+    if (count) count.textContent = number(rows.length) + " shown";
+    if (!rows.length) {
+      list.appendChild(emptyState("Nothing to show", "Try another filter or search term.", "search"));
+      return;
+    }
+    rows.forEach(function (item) {
+      var row = conversationRow(item, function () {
+        activeConversationId = item.id;
+        $$(".conversation-row", list).forEach(function (entry) { entry.classList.toggle("is-selected", entry.dataset.id === item.id); });
+        row.classList.add("is-selected");
+        loadConversation(item.id);
+      });
+      row.classList.toggle("is-selected", item.id === activeConversationId);
+      list.appendChild(row);
+    });
+  }
+
+  function refreshInbox(showMessage) {
+    if (inboxBusy) return Promise.resolve();
+    inboxBusy = true;
+    return loadAllConversations().then(function (data) {
+      if (activePage === "inbox") {
+        var filter = $(".segment.is-active", pageContent);
+        var search = $(".inbox-search", pageContent);
+        renderConversationList(search ? search.value : "", filter ? filter.dataset.filter : "open");
+      }
+      if (showMessage) showToast("Conversation queue updated.", "success");
+      return data;
+    }).catch(function (error) {
+      showToast(error.message, "error");
+    }).finally(function () { inboxBusy = false; });
+  }
+
+  function loadConversation(id) {
+    var target = $(".conversation-detail", pageContent);
+    if (!target) return;
+    target.innerHTML = "";
+    target.appendChild(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
+    if (messageBusy) return;
+    messageBusy = true;
+    api("/admin/conversations/" + encodeURIComponent(id) + "/messages?markRead=1")
+      .then(function (data) {
+        if (activePage !== "inbox" || activeConversationId !== id) return;
+        var index = conversations.findIndex(function (row) { return row.id === id; });
+        if (index >= 0) conversations[index] = Object.assign({}, conversations[index], data.conversation, { unreadForAdmin: 0 });
+        renderConversationDetail(data.conversation, data.messages || []);
+        var search = $(".inbox-search", pageContent);
+        var filter = $(".segment.is-active", pageContent);
+        renderConversationList(search ? search.value : "", filter ? filter.dataset.filter : "open");
+      })
+      .catch(function (error) {
+        if (activePage === "inbox" && activeConversationId === id) target.replaceChildren(emptyState("Conversation unavailable", error.message, "inbox"));
+      })
+      .finally(function () { messageBusy = false; });
+  }
+
+  function renderConversationDetail(conversation, messages) {
+    var target = $(".conversation-detail", pageContent);
+    if (!target) return;
+    target.innerHTML = "";
+    var head = node("header", "detail-header");
+    var identity = node("div", "detail-identity");
+    identity.append(node("span", "conversation-avatar detail-avatar", initials(conversation.customerName)));
+    var label = node("div", "");
+    label.append(node("h3", "", conversation.customerName || "Customer"));
+    label.append(node("p", "", (conversation.customerUsername ? "@" + String(conversation.customerUsername).replace(/^@/, "") : "Customer") + " · " + (conversation.customerLanguage || "en").toUpperCase()));
+    identity.appendChild(label);
+    var status = node("span", "case-status " + conversation.status, conversation.status === "closed" ? "Resolved" : "In progress");
+    head.append(identity, status);
+    target.appendChild(head);
+
+    var details = node("div", "case-summary");
+    [
+      ["Customer ID", conversation.customerId || "Not linked"],
+      ["Assigned to", conversation.assignedAdminName || "Unassigned"],
+      ["Created", formatDate(conversation.createdAt)],
+      ["Expires", formatDate(conversation.expiresAt)]
+    ].forEach(function (pair) {
+      var block = node("div", "case-summary-item");
+      block.append(node("small", "", pair[0]), node("strong", "", pair[1]));
+      details.appendChild(block);
+    });
+    target.appendChild(details);
+
+    var thread = node("div", "message-thread");
+    if (!messages.length) thread.appendChild(emptyState("No messages yet", "The customer has not sent a message.", "chat"));
+    messages.forEach(function (message) {
+      var bubble = node("article", "message-bubble " + (message.senderType === "admin" ? "from-team" : "from-customer"));
+      var meta = node("div", "message-meta");
+      meta.append(node("strong", "", message.senderName || (message.senderType === "admin" ? "Support" : "Customer")), node("time", "", formatDate(message.createdAt)));
+      bubble.append(meta, node("p", "", message.body || ""));
+      thread.appendChild(bubble);
+    });
+    target.appendChild(thread);
+
+    var canManage = user.role === "owner" || user.role === "admin";
+    var controls = node("section", "case-controls");
+    if (canManage) {
+      var assignment = node("label", "control-field");
+      assignment.append(node("span", "", "Owner"));
+      var assignSelect = node("select", "field-control");
+      assignSelect.appendChild(new Option("Unassigned", ""));
+      api("/admin/admins").then(function (data) {
+        (data.admins || []).filter(function (staff) { return staff.active !== false; }).forEach(function (staff) {
+          assignSelect.appendChild(new Option(staff.name + " · " + staff.role, String(staff.id)));
+        });
+        assignSelect.value = conversation.assignedAdminId ? String(conversation.assignedAdminId) : "";
+      }).catch(function () {});
+      assignSelect.addEventListener("change", function () {
+        var value = assignSelect.value ? Number(assignSelect.value) : null;
+        assignSelect.disabled = true;
+        api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/assignment", { method: "PATCH", body: JSON.stringify({ adminId: value }) })
+          .then(function () { showToast("Case ownership updated.", "success"); refreshInbox(false); })
+          .catch(function (error) { showToast(error.message, "error"); })
+          .finally(function () { assignSelect.disabled = false; });
+      });
+      assignment.appendChild(assignSelect);
+      controls.appendChild(assignment);
+
+      var priorityField = node("label", "control-field");
+      priorityField.append(node("span", "", "Priority"));
+      var priority = node("select", "field-control");
+      ["low", "medium", "high"].forEach(function (v) { priority.appendChild(new Option(v.charAt(0).toUpperCase() + v.slice(1), v)); });
+      priority.value = conversation.priority || "medium";
+      priority.addEventListener("change", function () {
+        api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ priority: priority.value }) })
+          .then(function () { showToast("Priority updated.", "success"); refreshInbox(false); })
+          .catch(function (error) { showToast(error.message, "error"); });
+      });
+      priorityField.appendChild(priority);
+      controls.appendChild(priorityField);
+
+      var labelField = node("label", "control-field labels-field");
+      labelField.append(node("span", "", "Labels"));
+      var labelInput = node("input", "field-control");
+      labelInput.value = (conversation.labels || []).join(", ");
+      labelInput.placeholder = "billing, verification, urgent";
+      var saveLabels = button("Save labels", "button button-secondary button-small", function () {
+        var labels = labelInput.value.split(",").map(function (v) { return v.trim(); }).filter(Boolean).slice(0, 8);
+        api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ labels: labels }) })
+          .then(function () { showToast("Labels updated.", "success"); refreshInbox(false); })
+          .catch(function (error) { showToast(error.message, "error"); });
+      });
+      labelField.append(labelInput, saveLabels);
+      controls.appendChild(labelField);
+    }
+
+    var followPanel = node("section", "follow-panel");
+    var followHead = node("div", "follow-panel-head");
+    followHead.append(node("strong", "", "Next contact"), node("small", "", conversation.followUpAt ? "Scheduled " + formatDate(conversation.followUpAt) : "No reminder set"));
+    followPanel.appendChild(followHead);
+    if (canManage && conversation.status === "open") {
+      var followForm = node("div", "follow-form");
+      var date = node("input", "field-control");
+      date.type = "datetime-local";
+      if (conversation.expiresAt) {
+        var dt = new Date(conversation.expiresAt);
+        date.max = toLocalDateTime(new Date(dt.getTime() - 60000));
+      }
+      var note = node("input", "field-control");
+      note.maxLength = 200;
+      note.placeholder = "Reminder note (optional)";
+      var schedule = button(conversation.followUpAt ? "Change reminder" : "Schedule reminder", "button button-secondary button-small", function () {
+        if (!date.value) { showToast("Choose a reminder date and time.", "error"); return; }
+        var iso = new Date(date.value).toISOString();
+        schedule.disabled = true;
+        api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/follow-up", { method: "PATCH", body: JSON.stringify({ followUpAt: iso, note: note.value }) })
+          .then(function () { showToast("Reminder saved.", "success"); refreshInbox(false); loadConversation(conversation.id); })
+          .catch(function (error) { showToast(error.message, "error"); })
+          .finally(function () { schedule.disabled = false; });
+      });
+      followForm.append(date, note, schedule);
+      if (conversation.followUpAt) followForm.appendChild(button("Clear reminder", "text-button", function () {
+        api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/follow-up", { method: "PATCH", body: JSON.stringify({ followUpAt: null }) })
+          .then(function () { showToast("Reminder cleared.", "success"); refreshInbox(false); loadConversation(conversation.id); })
+          .catch(function (error) { showToast(error.message, "error"); });
+      }));
+      followPanel.appendChild(followForm);
+    }
+    target.append(controls, followPanel);
+
+    var actions = node("footer", "detail-actions");
+    if (user.role !== "agent") {
+      actions.appendChild(button(conversation.status === "closed" ? "Reopen case" : "Resolve case", "button " + (conversation.status === "closed" ? "button-secondary" : "button-primary"), function () {
+        api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "PATCH", body: JSON.stringify({ status: conversation.status === "closed" ? "open" : "closed" }) })
+          .then(function () { showToast(conversation.status === "closed" ? "Case reopened." : "Case resolved.", "success"); refreshInbox(false); loadConversation(conversation.id); })
+          .catch(function (error) { showToast(error.message, "error"); });
+      }));
+      actions.appendChild(button("Delete", "button button-danger", function () {
+        confirmAction("Delete conversation?", "This permanently removes this conversation and its message history.", "Delete conversation", function () {
+          api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "DELETE" })
+            .then(function () { activeConversationId = ""; showToast("Conversation deleted.", "success"); refreshInbox(false); $(".conversation-detail", pageContent).replaceChildren(emptyState("Conversation removed", "Choose another item from the queue.", "inbox")); })
+            .catch(function (error) { showToast(error.message, "error"); });
+        });
+      }));
+    }
+    actions.appendChild(button("Mark unread", "text-button", function () {
+      api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/read-state", { method: "PATCH", body: JSON.stringify({ isRead: false }) })
+        .then(function () { showToast("Marked as unread.", "success"); refreshInbox(false); })
+        .catch(function (error) { showToast(error.message, "error"); });
+    }));
+    target.appendChild(actions);
+
+    var composer = node("form", "reply-composer");
+    var reply = node("textarea", "field-control");
+    reply.rows = 2;
+    reply.maxLength = 3000;
+    reply.placeholder = conversation.status === "closed" ? "Reopen the case to send a reply." : (!conversation.firstMessageAt ? "Waiting for the customer's first message." : "Write a customer response…");
+    reply.disabled = conversation.status !== "open" || !conversation.firstMessageAt;
+    var send = button("Send response", "button button-primary", null, "submit");
+    send.disabled = reply.disabled;
+    send.prepend(icon("send"));
+    composer.append(reply, send);
+    composer.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var message = reply.value.trim();
+      if (!message || send.disabled) return;
+      send.disabled = true;
+      api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/messages", { method: "POST", body: JSON.stringify({ message: message }) })
+        .then(function () { reply.value = ""; loadConversation(conversation.id); refreshInbox(false); })
+        .catch(function (error) { showToast(error.message, "error"); })
+        .finally(function () { send.disabled = false; });
+    });
+    target.appendChild(composer);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function toLocalDateTime(date) {
+    var d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return d.toISOString().slice(0, 16);
+  }
+
+  function confirmAction(title, description, confirmLabel, action) {
+    modalRoot.innerHTML = "";
+    var dialog = node("div", "modal-backdrop");
+    var card = node("section", "modal-card");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-modal", "true");
+    card.append(node("h2", "", title), node("p", "", description));
+    var footer = node("div", "modal-actions");
+    footer.append(button("Cancel", "button button-secondary", function () { modalRoot.innerHTML = ""; }));
+    footer.append(button(confirmLabel, "button button-danger", function () { modalRoot.innerHTML = ""; action(); }));
+    card.appendChild(footer);
+    dialog.appendChild(card);
+    modalRoot.appendChild(dialog);
+    footer.querySelector("button").focus();
+  }
+
+  function renderQueue() {
+    pageContent.appendChild(pageHeader("Work allocation", "Keep incoming demand balanced and make ownership clear."));
+    var summary = node("section", "stat-grid compact-stats");
+    var body = node("section", "panel queue-panel");
+    body.appendChild(node("div", "panel-body"));
+    pageContent.append(summary, body);
+    Promise.all([api("/admin/assignments"), api("/admin/admins")]).then(function (data) {
+      var assignment = data[0] || {};
+      var admins = data[1] && data[1].admins ? data[1].admins : assignment.admins || [];
+      var rows = assignment.conversations || [];
+      summary.append(
+        statCard("Open assignments", number(rows.length), "Across all support queues", "layers", "blue"),
+        statCard("Unassigned", number(assignment.unassignedCount), "Awaiting allocation", "clock", "orange"),
+        statCard("Team members", number(admins.filter(function (a) { return a.active !== false && a.role !== "owner"; }).length), "Available staff profiles", "users", "green")
+      );
+      var bodyTarget = body.querySelector(".panel-body");
+      bodyTarget.innerHTML = "";
+      if (!rows.length) {
+        bodyTarget.appendChild(emptyState("No open work", "There are no active conversations in the allocation queue.", "check"));
+        return;
+      }
+      var tableWrap = node("div", "table-scroll");
+      var table = node("table", "data-table");
+      var thead = node("thead");
+      var tr = node("tr");
+      ["Customer", "Priority", "Current owner", "Last activity", "Reassign"].forEach(function (label) { tr.appendChild(node("th", "", label)); });
+      thead.appendChild(tr);
+      var tbody = node("tbody");
+      rows.forEach(function (row) {
+        var tr = node("tr");
+        tr.append(node("td", "table-primary", row.customerName || "Customer"), node("td", "", row.priority || "medium"), node("td", "", row.assignedAdminName || "Unassigned"), node("td", "", relativeTime(row.lastMessageAt)));
+        var actionCell = node("td");
+        var select = node("select", "field-control table-select");
+        select.appendChild(new Option("Unassigned", ""));
+        admins.filter(function (admin) { return admin.active !== false; }).forEach(function (admin) { select.appendChild(new Option(admin.name + " · " + admin.role, String(admin.id))); });
+        select.value = row.assignedAdminId ? String(row.assignedAdminId) : "";
+        select.addEventListener("change", function () {
+          select.disabled = true;
+          api("/admin/conversations/" + encodeURIComponent(row.id) + "/assignment", { method: "PATCH", body: JSON.stringify({ adminId: select.value ? Number(select.value) : null }) })
+            .then(function () { showToast("Ownership reassigned.", "success"); navigate("queue", false); })
+            .catch(function (error) { showToast(error.message, "error"); })
+            .finally(function () { select.disabled = false; });
+        });
+        actionCell.appendChild(select);
+        actionCell.appendChild(button("Open", "text-button", function () { activeConversationId = row.id; navigate("inbox", true); }));
+        tr.appendChild(actionCell);
+        tbody.appendChild(tr);
+      });
+      table.append(thead, tbody);
+      tableWrap.appendChild(table);
+      bodyTarget.appendChild(tableWrap);
+    }).catch(function (error) { body.querySelector(".panel-body").appendChild(emptyState("Allocation unavailable", error.message, "layers")); });
+  }
+
+  function renderTeam() {
+    pageContent.appendChild(pageHeader(user.role === "agent" ? "Contact owner" : "Team room", "Private messages for operational handoffs, coaching and team coordination."));
+    var teamLayout = node("section", "team-layout");
+    var teamList = node("aside", "team-list");
+    var teamListHead = node("div", "team-list-head");
+    teamListHead.append(node("strong", "", user.role === "agent" ? "Owner conversation" : "Team members"));
+    teamList.appendChild(teamListHead);
+    var threads = node("div", "team-thread-list");
+    teamList.appendChild(threads);
+    var chat = node("section", "team-chat");
+    chat.appendChild(emptyState("Choose a team conversation", "Select a colleague to read and send a private message.", "chat"));
+    teamLayout.append(teamList, chat);
+    pageContent.appendChild(teamLayout);
+    api("/admin/team-chat/presence", { method: "POST", body: JSON.stringify({ online: true }) }).catch(function () {});
+    loadTeamThreads(threads, chat);
+  }
+
+  function loadTeamThreads(target, chat) {
+    api("/admin/team-chat/threads").then(function (data) {
+      var rows = data.threads || [];
+      target.innerHTML = "";
+      if (!rows.length) {
+        target.appendChild(emptyState("No team profiles", "Create or activate a support account to start a private conversation.", "users"));
+        return;
+      }
+      rows.forEach(function (thread) {
+        var item = button("", "team-thread", function () {
+          activeAgentId = Number(thread.agentId);
+          $$(".team-thread", target).forEach(function (row) { row.classList.toggle("is-selected", row.dataset.id === String(activeAgentId)); });
+          item.classList.add("is-selected");
+          loadTeamMessages(thread, chat);
+        });
+        item.dataset.id = String(thread.agentId);
+        var top = node("span", "team-thread-top");
+        top.append(node("strong", "", thread.displayName || "Team member"), node("small", "presence " + (thread.peerOnline ? "online" : ""), thread.peerOnline ? "Online" : "Offline"));
+        item.append(top, node("span", "team-thread-username", "@" + (thread.username || "team")), node("span", "team-thread-preview", thread.peerTyping ? "Typing…" : (thread.latestMessage || "Start a conversation")));
+        if (Number(thread.unread) > 0) item.appendChild(node("span", "unread-pill", number(thread.unread) + " unread"));
+        target.appendChild(item);
+        if (activeAgentId === Number(thread.agentId)) loadTeamMessages(thread, chat);
+      });
+    }).catch(function (error) { target.appendChild(emptyState("Team list unavailable", error.message, "users")); });
+  }
+
+  function loadTeamMessages(thread, chat) {
+    if (!thread && activeAgentId === null) return;
+    var id = Number(thread ? thread.agentId : activeAgentId);
+    chat.innerHTML = "";
+    chat.appendChild(emptyState("Loading messages", "Opening the private conversation.", "chat"));
+    api("/admin/team-chat/messages?agentId=" + encodeURIComponent(id)).then(function (data) {
+      if (activePage !== "team" || activeAgentId !== id) return;
+      chat.innerHTML = "";
+      var head = node("header", "team-chat-header");
+      var name = node("div", "");
+      name.append(node("strong", "", data.agent ? data.agent.displayName : "Team conversation"), node("small", "", data.peerStatus && data.peerStatus.online ? "Online now" : "Private internal thread"));
+      head.append(name);
+      if (window.matchMedia("(max-width: 760px)").matches) head.prepend(button("Back", "button button-secondary button-small", function () {
+        activeAgentId = null;
+        renderTeam();
+      }));
+      var messages = node("div", "team-messages");
+      (data.messages || []).forEach(function (message) {
+        var bubble = node("article", "team-message " + (message.isMine ? "mine" : ""));
+        bubble.append(node("small", "", (message.senderName || "Team member") + " · " + formatDate(message.createdAt)), node("p", "", message.body || ""));
+        messages.appendChild(bubble);
+      });
+      if (!(data.messages || []).length) messages.appendChild(emptyState("No messages yet", "Send the first message to start this conversation.", "chat"));
+      var form = node("form", "team-composer");
+      var input = node("textarea", "field-control");
+      input.rows = 2;
+      input.maxLength = 3000;
+      input.placeholder = "Write an internal message…";
+      var send = button("Send", "button button-primary", null, "submit");
+      send.prepend(icon("send"));
+      form.append(input, send);
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var body = input.value.trim();
+        if (!body) return;
+        send.disabled = true;
+        api("/admin/team-chat/messages", { method: "POST", body: JSON.stringify({ agentId: id, message: body }) })
+          .then(function () { loadTeamMessages(thread, chat); })
+          .catch(function (error) { showToast(error.message, "error"); })
+          .finally(function () { send.disabled = false; });
+      });
+      chat.append(head, messages, form);
+      messages.scrollTop = messages.scrollHeight;
+    }).catch(function (error) { chat.replaceChildren(emptyState("Messages unavailable", error.message, "chat")); });
+  }
+
+  function renderStaff() {
+    pageContent.appendChild(pageHeader("People & access", "Create support profiles and maintain clear account ownership.", [
+      button("Add team member", "button button-primary", function () { openStaffModal(); })
+    ]));
+    var panelTarget = panel("Team directory", "Account status, workspace role and access controls.", "staff-panel");
+    var target = panelTarget.querySelector(".panel-body");
+    target.appendChild(node("div", "loading-state", "Loading team directory…"));
+    pageContent.appendChild(panelTarget);
+    loadStaff(target);
+  }
+
+  function loadStaff(target) {
+    api("/admin/accounts").then(function (data) {
+      staffAccounts = data.accounts || [];
+      target.innerHTML = "";
+      var tableWrap = node("div", "table-scroll");
+      var table = node("table", "data-table");
+      var head = node("thead");
+      var tr = node("tr");
+      ["Person", "Login", "Role", "Status", "Joined", "Controls"].forEach(function (text) { tr.appendChild(node("th", "", text)); });
+      head.appendChild(tr);
+      var body = node("tbody");
+      staffAccounts.forEach(function (account) {
+        var row = node("tr");
+        var person = node("td", "table-person");
+        person.append(node("strong", "", account.displayName), node("small", "", account.email || "No email added"));
+        var login = node("td", "", "@" + account.username);
+        var role = node("td", "", account.role.toUpperCase());
+        var status = node("td");
+        status.appendChild(node("span", "account-state " + (account.active ? "active" : "disabled"), account.active ? "Active" : "Disabled"));
+        var created = node("td", "", formatDate(account.createdAt, { year: "numeric", month: "short", day: "numeric" }));
+        var controls = node("td", "account-controls");
+        if (account.role === "owner") {
+          controls.appendChild(node("span", "protected-label", "Protected account"));
+        } else {
+          controls.append(
+            button("Edit", "button button-secondary button-small", function () { openStaffModal(account); }),
+            button(account.active ? "Disable" : "Activate", "button button-secondary button-small", function () {
+              confirmAction(account.active ? "Disable account?" : "Activate account?", account.active ? "This account will lose access. Any active assignments will return to the Owner." : "This account will be able to sign in again.", account.active ? "Disable" : "Activate", function () {
+                api("/admin/accounts/" + encodeURIComponent(account.id), { method: "PATCH", body: JSON.stringify({ active: !account.active }) })
+                  .then(function () { showToast("Account status updated.", "success"); loadStaff(target); })
+                  .catch(function (error) { showToast(error.message, "error"); });
+              });
+            })
+          );
+        }
+        row.append(person, login, role, status, created, controls);
+        body.appendChild(row);
+      });
+      if (!staffAccounts.length) body.appendChild(node("tr", "", "No team accounts have been created."));
+      table.append(head, body);
+      tableWrap.appendChild(table);
+      target.appendChild(tableWrap);
+    }).catch(function (error) { target.replaceChildren(emptyState("Directory unavailable", error.message, "users")); });
+  }
+
+  function openStaffModal(account) {
+    var editing = !!account;
+    modalRoot.innerHTML = "";
+    var backdrop = node("div", "modal-backdrop");
+    var card = node("section", "modal-card staff-modal");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-modal", "true");
+    var head = node("header", "modal-heading");
+    head.append(node("h2", "", editing ? "Update team member" : "Create team member"), button("×", "modal-close", function () { modalRoot.innerHTML = ""; }));
+    var form = node("form", "staff-form");
+    function field(label, name, type, value, required) {
+      var wrap = node("label", "form-field");
+      wrap.append(node("span", "", label));
+      var input = node("input", "field-control");
+      input.name = name;
+      input.type = type || "text";
+      input.value = value || "";
+      input.required = !!required;
+      wrap.appendChild(input);
+      return wrap;
+    }
+    form.append(field("Display name", "displayName", "text", account && account.displayName, true));
+    if (!editing) form.append(field("Username", "username", "text", "", true));
+    form.append(field("Email address", "email", "email", account && account.email, false));
+    if (!editing) form.append(field("Temporary password", "password", "password", "", true));
+    else form.append(field("New password (optional)", "password", "password", "", false));
+    var roleField = node("label", "form-field");
+    roleField.append(node("span", "", "Workspace role"));
+    var roleSelect = node("select", "field-control");
+    roleSelect.append(new Option("Administrator", "admin"), new Option("Agent", "agent"));
+    roleSelect.value = editing ? account.role : "agent";
+    roleField.appendChild(roleSelect);
+    form.appendChild(roleField);
+    var footer = node("footer", "modal-actions");
+    footer.append(button("Cancel", "button button-secondary", function () { modalRoot.innerHTML = ""; }));
+    var save = button(editing ? "Save changes" : "Create account", "button button-primary", null, "submit");
+    footer.appendChild(save);
+    form.appendChild(footer);
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var payload = {
+        displayName: $('[name="displayName"]', form).value.trim(),
+        email: $('[name="email"]', form).value.trim(),
+        role: roleSelect.value
+      };
+      if (!editing) {
+        payload.username = $('[name="username"]', form).value.trim();
+        payload.password = $('[name="password"]', form).value;
+      } else {
+        var password = $('[name="password"]', form).value;
+        if (password) payload.password = password;
+      }
+      save.disabled = true;
+      api(editing ? "/admin/accounts/" + encodeURIComponent(account.id) : "/admin/accounts", {
+        method: editing ? "PATCH" : "POST",
+        body: JSON.stringify(payload)
+      }).then(function () {
+        modalRoot.innerHTML = "";
+        showToast(editing ? "Team profile updated." : "Team profile created.", "success");
+        var staffTarget = $(".staff-panel .panel-body", pageContent);
+        if (staffTarget) loadStaff(staffTarget);
+      }).catch(function (error) {
+        showToast(error.message, "error");
+        save.disabled = false;
+      });
+    });
+    card.append(head, node("p", "modal-description", editing ? "Changes take effect on the next authenticated request." : "Use a unique username and a password with at least six characters."), form);
+    backdrop.appendChild(card);
+    backdrop.addEventListener("click", function (event) { if (event.target === backdrop) modalRoot.innerHTML = ""; });
+    modalRoot.appendChild(backdrop);
+    $("input", form).focus();
+  }
+
+  function renderInsights() {
+    pageContent.appendChild(pageHeader("Performance", "Service-level indicators based on currently retained conversations."));
+    var stats = node("section", "stat-grid");
+    var priorityPanel = panel("Priority profile", "Distribution of cases by urgency.", "insight-priority");
+    var signalsPanel = panel("Operational indicators", "Workload and response performance.", "insight-signals");
+    var grid = node("section", "insights-grid");
+    grid.append(priorityPanel, signalsPanel);
+    pageContent.append(stats, grid);
+    loadAnalytics().then(function (data) {
+      stats.append(
+        statCard("Total conversations", number(data.total), "Currently retained", "inbox", "blue"),
+        statCard("Open", number(data.open), "In progress", "layers", "green"),
+        statCard("Closed", number(data.closed), "Resolved", "check", "slate"),
+        statCard("Unread", number(data.unread), "Awaiting response", "chat", "orange"),
+        statCard("Average first reply", duration(data.averageFirstReplyMinutes), number(data.firstReplyCount) + " measured", "activity", "violet")
+      );
+      var priority = data.byPriority || {};
+      var values = [["High", Number(priority.high || 0), "orange"], ["Medium", Number(priority.medium || 0), "blue"], ["Low", Number(priority.low || 0), "green"]];
+      var priorityBody = priorityPanel.querySelector(".panel-body");
+      priorityBody.innerHTML = "";
+      var total = Math.max(1, values.reduce(function (sum, row) { return sum + row[1]; }, 0));
+      values.forEach(function (row) {
+        var item = node("div", "distribution-row");
+        var top = node("div", "distribution-top");
+        top.append(node("span", "", row[0]), node("strong", "", number(row[1])));
+        var track = node("div", "distribution-track");
+        var fill = node("span", "distribution-fill " + row[2]);
+        fill.style.width = (row[1] / total * 100) + "%";
+        track.appendChild(fill);
+        item.append(top, track);
+        priorityBody.appendChild(item);
+      });
+      var signals = [
+        ["High-priority cases", data.highPriority],
+        ["Unassigned work", data.unassigned],
+        ["Follow-ups due", data.dueFollowUps],
+        ["Upcoming follow-ups", data.upcomingFollowUps]
+      ];
+      var signalBody = signalsPanel.querySelector(".panel-body");
+      signalBody.innerHTML = "";
+      signals.forEach(function (row) {
+        var line = node("div", "signal-row");
+        line.append(node("span", "signal-name", row[0]), node("strong", "", number(row[1])));
+        signalBody.appendChild(line);
+      });
+      if (data.generatedAt) $("#last-sync").textContent = "Updated " + formatTime(data.generatedAt);
+    }).catch(function (error) {
+      showToast(error.message, "error");
+      priorityPanel.querySelector(".panel-body").appendChild(emptyState("Performance unavailable", error.message, "chart"));
+    });
+  }
+
+  function renderFollowUps() {
+    pageContent.appendChild(pageHeader("Follow-up planner", "Review reminders scheduled against active customer cases."));
+    var area = panel("Scheduled customer commitments", "Reminders are limited to the conversation's retention window.", "followup-panel");
+    var body = area.querySelector(".panel-body");
+    body.appendChild(node("div", "loading-state", "Loading reminders…"));
+    pageContent.appendChild(area);
+    api("/admin/follow-ups").then(function (data) {
+      followUps = data.followUps || [];
+      body.innerHTML = "";
+      if (!followUps.length) {
+        body.appendChild(emptyState("No scheduled follow-ups", "Set a reminder from a customer conversation when another contact is needed.", "calendar"));
+        return;
+      }
+      followUps.forEach(function (item) {
+        var row = node("article", "followup-row");
+        var main = node("div", "followup-main");
+        main.append(node("strong", "", item.customerName || "Customer"), node("small", "", item.customerUsername ? "@" + String(item.customerUsername).replace(/^@/, "") : "Customer"));
+        var time = node("div", "followup-time");
+        var due = new Date(item.followUpAt);
+        time.append(node("strong", "", formatDate(item.followUpAt)), node("small", "", due.getTime() <= Date.now() ? "Due now" : relativeTime(item.followUpAt)));
+        var tools = node("div", "followup-actions");
+        tools.append(button("Open case", "button button-secondary button-small", function () { activeConversationId = item.id; navigate("inbox", true); }));
+        if (user.role !== "agent") {
+          tools.append(button("Complete", "button button-primary button-small", function () {
+            api("/admin/conversations/" + encodeURIComponent(item.id) + "/follow-up", { method: "PATCH", body: JSON.stringify({ followUpAt: null }) })
+              .then(function () { showToast("Reminder completed.", "success"); navigate("followups", false); })
+              .catch(function (error) { showToast(error.message, "error"); });
+          }));
+        }
+        row.append(main, time, tools);
+        if (item.followUpNote) row.appendChild(node("p", "followup-note", item.followUpNote));
+        body.appendChild(row);
+      });
+    }).catch(function (error) { body.replaceChildren(emptyState("Reminders unavailable", error.message, "calendar")); });
+  }
+
+  function renderActivity() {
+    pageContent.appendChild(pageHeader("Audit trail", "A chronological record of operational and account-management events."));
+    var area = panel("Recent activity", "Latest actions visible to your account.", "activity-panel");
+    var body = area.querySelector(".panel-body");
+    body.appendChild(node("div", "loading-state", "Loading audit events…"));
+    pageContent.appendChild(area);
+    api("/admin/activity?limit=100").then(function (data) {
+      body.innerHTML = "";
+      var rows = data.activities || [];
+      if (!rows.length) body.appendChild(emptyState("No recorded events", "Actions will appear here as the team works.", "activity"));
+      rows.forEach(function (entry) { body.appendChild(activityRow(entry)); });
+    }).catch(function (error) { body.replaceChildren(emptyState("Audit trail unavailable", error.message, "activity")); });
+  }
+
+  function startTimers() {
+    if (pollTimer) clearInterval(pollTimer);
+    if (presenceTimer) clearInterval(presenceTimer);
+    pollTimer = window.setInterval(function () {
+      if (document.hidden || !token) return;
+      if (activePage === "inbox") {
+        refreshInbox(false);
+        if (activeConversationId) loadConversation(activeConversationId);
+      } else if (activePage === "overview") {
+        loadOverviewData();
+      } else if (activePage === "team") {
+        var list = $(".team-thread-list", pageContent);
+        var chat = $(".team-chat", pageContent);
+        if (list && chat) loadTeamThreads(list, chat);
+      }
+    }, 15000);
+    presenceTimer = window.setInterval(function () {
+      if (document.hidden || !token) return;
+      api("/admin/team-chat/presence", { method: "POST", body: JSON.stringify({ online: true }) }).catch(function () {});
+    }, 20000);
+  }
+
+  function doLogout() {
+    if (token) api("/admin/team-chat/presence", { method: "POST", body: JSON.stringify({ online: false }) }).catch(function () {});
+    saveSession("");
+    clearRuntime();
+    showLogin("You have signed out.", false);
+    $("#login-username").focus();
+  }
+
+  function doLogin(event) {
+    event.preventDefault();
+    if (!loginForm.reportValidity()) return;
+    var username = $("#login-username").value.trim();
+    var password = $("#login-password").value;
+    loginButton.disabled = true;
+    loginNotice.hidden = true;
+    api("/admin/login", { method: "POST", body: JSON.stringify({ username: username, password: password }) })
+      .then(function (data) {
+        saveSession(data.session);
+        user = data.user || null;
+        if (!user || !user.role) throw new Error("Your account profile could not be loaded.");
+        activePage = "overview";
+        $("#login-password").value = "";
+        showWorkspace();
+      })
+      .catch(function (error) {
+        loginNotice.hidden = false;
+        loginNotice.classList.add("is-error");
+        loginNotice.textContent = error.message || "Unable to sign in.";
+      })
+      .finally(function () { loginButton.disabled = false; });
+  }
+
+  function restoreSession() {
+    if (!token) {
+      showLogin("", false);
+      return;
+    }
+    api("/admin/me").then(function (data) {
+      user = data.user || null;
+      if (!user) throw new Error("Your session is invalid.");
+      var hash = String(location.hash || "").replace(/^#/, "");
+      var pages = rolePages().map(function (entry) { return entry[0]; });
+      activePage = pages.indexOf(hash) >= 0 ? hash : "overview";
+      showWorkspace();
+    }).catch(function (error) {
+      saveSession("");
+      showLogin(error.message === "Failed to fetch" ? "Unable to connect to the service. Check your connection and try again." : "", false);
+    });
+  }
+
+  loginForm.addEventListener("submit", doLogin);
+  $("#logout-button").addEventListener("click", function () {
+    confirmAction("Sign out of this workspace?", "You will need your username and password to sign in again.", "Sign out", doLogout);
+  });
+  $("#refresh-button").addEventListener("click", function () {
+    if (activePage === "inbox") refreshInbox(true);
+    else navigate(activePage, false);
+  });
+  $("#theme-toggle").addEventListener("click", function () {
+    theme = theme === "dark" ? "light" : "dark";
+    applyTheme();
+  });
+  $("#sidebar-toggle").addEventListener("click", function () {
+    workspace.classList.toggle("navigation-open");
+    $("#navigation-backdrop").hidden = !workspace.classList.contains("navigation-open");
+  });
+  $("#navigation-backdrop").addEventListener("click", function () {
+    workspace.classList.remove("navigation-open");
+    $("#navigation-backdrop").hidden = true;
+  });
+  window.addEventListener("hashchange", function () {
+    if (!user) return;
+    var page = String(location.hash || "").replace(/^#/, "");
+    var pages = rolePages().map(function (entry) { return entry[0]; });
+    if (pages.indexOf(page) >= 0 && page !== activePage) navigate(page, false);
+  });
+  window.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      if (modalRoot.children.length) modalRoot.innerHTML = "";
+      else {
+        workspace.classList.remove("navigation-open");
+        $("#navigation-backdrop").hidden = true;
+      }
+    }
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && token && activePage === "inbox") refreshInbox(false);
+  });
+
+  applyTheme();
+  restoreSession();
+})();
