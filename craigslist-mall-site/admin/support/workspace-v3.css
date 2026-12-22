@@ -757,3 +757,18 @@ svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-wi
 #workspace .team-chat{position:relative;z-index:0;pointer-events:auto}
 #workspace .reply-composer textarea,
 #workspace .team-composer textarea{touch-action:pan-y}
+
+
+/* Immediate feedback while a newly selected customer thread is loading */
+#workspace .conversation-opening{
+  display:flex;flex:1 1 auto;min-height:240px;align-items:center;justify-content:center;
+  flex-direction:column;gap:9px;padding:28px;text-align:center;background:var(--surface);
+}
+#workspace .conversation-opening-spinner{
+  width:25px;height:25px;border:2px solid var(--line);border-top-color:var(--primary);
+  border-radius:50%;animation:cm-conversation-opening-spin .72s linear infinite;
+}
+#workspace .conversation-opening strong{color:var(--text);font-size:11px;font-weight:850}
+#workspace .conversation-opening p{max-width:260px;margin:0;color:var(--muted);font-size:9px;line-height:1.55}
+@keyframes cm-conversation-opening-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#workspace .conversation-opening-spinner{animation:none}}
