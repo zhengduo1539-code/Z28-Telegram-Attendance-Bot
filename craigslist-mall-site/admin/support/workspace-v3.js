@@ -40,6 +40,8 @@
   var teamMessageLoadSequence = 0;
   var pageSequence = 0;
   var theme = readTheme();
+  var requestScopes = Object.create(null);
+  var requestScopeSequence = 0;
 
   var pageLabels = {
     inbox: "Conversations",
@@ -92,15 +94,60 @@
     try { localStorage.setItem("cm-workspace-theme", theme); } catch (_) {}
   }
 
+  function beginRequestScope(name) {
+    var previous = requestScopes[name];
+    if (previous && previous.controller) previous.controller.abort();
+    var scope = { id: ++requestScopeSequence, controller: typeof AbortController === "function" ? new AbortController() : null };
+    requestScopes[name] = scope;
+    return scope;
+  }
+
+  function isCurrentRequestScope(name, scope) {
+    return !!scope && requestScopes[name] === scope;
+  }
+
+  function finishRequestScope(name, scope) {
+    if (isCurrentRequestScope(name, scope)) delete requestScopes[name];
+  }
+
+  function cancelRequestScope(name) {
+    var scope = requestScopes[name];
+    if (scope && scope.controller) scope.controller.abort();
+    delete requestScopes[name];
+  }
+
+  function cancelPageRequests(page) {
+    Object.keys(requestScopes).forEach(function (name) {
+      if (name.indexOf(page + ":") === 0) cancelRequestScope(name);
+    });
+  }
+
+  function cancelAllRequestScopes() {
+    Object.keys(requestScopes).forEach(cancelRequestScope);
+  }
+
+  function isRequestAbort(error) {
+    return !!(error && (error.isRequestAborted || error.name === "AbortError"));
+  }
+
   function api(path, options) {
     options = options || {};
+    var externalSignal = options.signal || null;
     var headers = Object.assign({ Accept: "application/json" }, options.headers || {});
     if (token) headers["x-admin-session"] = token;
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
-    var controller = !options.signal && typeof AbortController === "function" ? new AbortController() : null;
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var relayAbort = null;
+    if (controller && externalSignal) {
+      relayAbort = function () { controller.abort(); };
+      if (externalSignal.aborted) controller.abort();
+      else externalSignal.addEventListener("abort", relayAbort, { once: true });
+    }
     var timeoutId = controller ? window.setTimeout(function () { controller.abort(); }, 25000) : null;
     var requestOptions = Object.assign({}, options, { headers: headers, cache: "no-store" });
+    delete requestOptions.signal;
     if (controller) requestOptions.signal = controller.signal;
+    else if (externalSignal) requestOptions.signal = externalSignal;
     return fetch(API + path, requestOptions)
       .then(function (response) {
         var renewed = response.headers.get("x-admin-session-renewed");
@@ -117,6 +164,10 @@
         });
       })
       .catch(function (error) {
+        if (error && error.name === "AbortError" && externalSignal && externalSignal.aborted) {
+          error.isRequestAborted = true;
+          throw error;
+        }
         if (error && error.name === "AbortError") error = new Error("The server did not respond within 25 seconds. Check your connection and try again.");
         if (error && error.status === 401 && token) {
           saveSession("");
@@ -127,10 +178,11 @@
       })
       .finally(function () {
         if (timeoutId !== null) window.clearTimeout(timeoutId);
+        if (externalSignal && relayAbort) externalSignal.removeEventListener("abort", relayAbort);
       });
   }
-
   function clearRuntime() {
+    cancelAllRequestScopes();
     user = null;
     activeConversationId = "";
     activeConversationStayUnread = false;
@@ -150,7 +202,6 @@
     pollTimer = null;
     presenceTimer = null;
   }
-
   function node(tag, className, text) {
     var item = document.createElement(tag);
     if (className) item.className = className;
@@ -390,6 +441,8 @@
   function navigate(page, updateHistory) {
     var allowed = rolePages().map(function (entry) { return entry[0]; });
     if (allowed.indexOf(page) < 0) page = "inbox";
+    var previousPage = activePage;
+    if (previousPage !== page) cancelPageRequests(previousPage);
     if (page !== "inbox" && activePage === "inbox" && activeConversationId) {
       activeConversationId = "";
       activeConversationStayUnread = false;
@@ -416,7 +469,6 @@
     else if (page === "activity") pageLoad = renderActivity();
     return Promise.resolve(pageLoad);
   }
-
   function pageHeader(title, description, actions) {
     var header = node("section", "page-heading");
     var copy = node("div", "page-heading-copy");
@@ -461,13 +513,14 @@
     return card;
   }
 
-  function loadAllConversations() {
-    return api("/admin/conversations?status=all&limit=100").then(function (data) {
+  function loadAllConversations(scope) {
+    return api("/admin/conversations?status=all&limit=100", { signal: scope && scope.controller ? scope.controller.signal : undefined }).then(function (data) {
+      if (scope && !isCurrentRequestScope("inbox:list", scope)) return false;
+      if (activePage !== "inbox") return false;
       conversations = Array.isArray(data.conversations) ? data.conversations : [];
       return data;
     });
   }
-
   function loadAnalytics() {
     return api("/admin/analytics");
   }
@@ -702,8 +755,6 @@
   }
 
   function renderInbox() {
-    activeInboxFilter = "open";
-    activeInboxQuery = "";
     var toolbar = node("section", "inbox-page-tools");
     toolbar.append(button("Shortcuts", "button button-secondary shortcut-help-button", showShortcutHelp));
     var layout = node("section", "inbox-layout");
@@ -800,43 +851,23 @@
   }
 
   function refreshInbox(showMessage, refreshActiveConversation) {
-    if (inboxBusy) {
-      if (refreshActiveConversation) inboxRefreshNeedsDetail = true;
-      var pending = inboxRefreshPromise || Promise.resolve(false);
-      return pending.then(function (result) {
-        if (inboxRefreshNeedsDetail && !inboxBusy) {
-          inboxRefreshNeedsDetail = false;
-          if (activePage === "inbox") return refreshInbox(showMessage, true);
-        }
-        return result;
-      });
-    }
-    inboxBusy = true;
-    var request = loadAllConversations().then(function (data) {
-      if (activePage === "inbox") {
-        updateInboxFilterCounts();
-        renderConversationList(activeInboxQuery, activeInboxFilter);
-      }
-      if (activePage === "inbox" && refreshActiveConversation && activeConversationId && sendingConversationId !== activeConversationId) {
-        return loadConversation(activeConversationId).then(function (detailResult) {
-          return detailResult === false ? false : data;
-        });
-      }
-      return data;
-    }).then(function (data) {
+    if (activePage !== "inbox") return Promise.resolve(false);
+    var scope = beginRequestScope("inbox:list");
+    var signal = scope.controller ? scope.controller.signal : undefined;
+    return loadAllConversations(scope).then(function (data) {
+      if (data === false || !isCurrentRequestScope("inbox:list", scope) || activePage !== "inbox") return false;
+      updateInboxFilterCounts();
+      renderConversationList(activeInboxQuery, activeInboxFilter);
       if (showMessage) showToast("Conversation queue updated.", "success");
+      if (refreshActiveConversation && activeConversationId && sendingConversationId !== String(activeConversationId) && !modalRoot.children.length) {
+        return loadConversation(activeConversationId).then(function (detailResult) { return detailResult === false ? false : data; });
+      }
       return data;
     }).catch(function (error) {
-      showToast(error.message, "error");
+      if (!isRequestAbort(error) && isCurrentRequestScope("inbox:list", scope) && activePage === "inbox") showToast(error.message || "Conversation refresh failed.", "error");
       return false;
-    }).finally(function () {
-      inboxBusy = false;
-      if (inboxRefreshPromise === request) inboxRefreshPromise = null;
-    });
-    inboxRefreshPromise = request;
-    return request;
+    }).finally(function () { finishRequestScope("inbox:list", scope); });
   }
-
   function renderConversationOpening(id, target) {
     var conversation = conversations.find(function (item) { return String(item.id) === String(id); }) || {};
     var customerName = conversation.customerName || "Customer";
@@ -871,14 +902,13 @@
 
   function loadConversation(id) {
     var target = $(".conversation-detail", pageContent);
-    if (!target) return Promise.resolve(false);
-    if (String(target.dataset.conversationId || "") !== String(id)) {
-      renderConversationOpening(id, target);
-    }
+    if (!target || activePage !== "inbox" || String(activeConversationId) !== String(id)) return Promise.resolve(false);
+    if (String(target.dataset.conversationId || "") !== String(id)) renderConversationOpening(id, target);
     var shouldMarkRead = !activeConversationStayUnread;
     if (conversationLoadPromise && conversationLoadPromiseId === String(id) && conversationLoadPromiseMarksRead === shouldMarkRead) return conversationLoadPromise;
     var previousReply = $(".reply-composer textarea", target);
     var previousThread = $(".message-thread", target);
+    var labelsInput = $(".labels-field input", target);
     var viewState = {
       draft: previousReply ? previousReply.value : "",
       clientMessageId: previousReply ? (previousReply.dataset.clientMessageId || "") : "",
@@ -889,20 +919,19 @@
       threadScrollTop: previousThread ? previousThread.scrollTop : 0,
       threadAtBottom: previousThread ? previousThread.scrollHeight - previousThread.scrollTop - previousThread.clientHeight < 72 : true,
       caseManagementOpen: !!($(".case-management", target) && $(".case-management", target).open),
-      labelsDraft: $(".labels-field input", target) ? $(".labels-field input", target).value : null,
-      labelsFocused: !!($(".labels-field input", target) && document.activeElement === $(".labels-field input", target)),
-      labelsSelectionStart: $(".labels-field input", target) && typeof $(".labels-field input", target).selectionStart === "number" ? $(".labels-field input", target).selectionStart : null,
-      labelsSelectionEnd: $(".labels-field input", target) && typeof $(".labels-field input", target).selectionEnd === "number" ? $(".labels-field input", target).selectionEnd : null
+      labelsDraft: labelsInput ? labelsInput.value : null,
+      labelsFocused: !!(labelsInput && document.activeElement === labelsInput),
+      labelsSelectionStart: labelsInput && typeof labelsInput.selectionStart === "number" ? labelsInput.selectionStart : null,
+      labelsSelectionEnd: labelsInput && typeof labelsInput.selectionEnd === "number" ? labelsInput.selectionEnd : null
     };
-    if (!previousThread) {
-      target.replaceChildren(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
-    }
+    if (!previousThread) target.replaceChildren(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
     var requestSequence = ++conversationLoadSequence;
+    var scope = beginRequestScope("inbox:detail");
     var messagesPath = "/admin/conversations/" + encodeURIComponent(id) + "/messages" + (shouldMarkRead ? "?markRead=1" : "");
-    var request = api(messagesPath)
+    var request = api(messagesPath, { signal: scope.controller ? scope.controller.signal : undefined })
       .then(function (data) {
-        if (requestSequence !== conversationLoadSequence || activePage !== "inbox" || activeConversationId !== id) return false;
-        var index = conversations.findIndex(function (row) { return row.id === id; });
+        if (!isCurrentRequestScope("inbox:detail", scope) || requestSequence !== conversationLoadSequence || activePage !== "inbox" || String(activeConversationId) !== String(id) || !target.isConnected) return false;
+        var index = conversations.findIndex(function (row) { return String(row.id) === String(id); });
         if (index >= 0) {
           var unreadCount = Number(conversations[index].unreadForAdmin || 0);
           conversations[index] = Object.assign({}, conversations[index], data.conversation);
@@ -914,13 +943,10 @@
         return data;
       })
       .catch(function (error) {
-        if (requestSequence === conversationLoadSequence && activePage === "inbox" && activeConversationId === id) {
+        if (isRequestAbort(error)) return false;
+        if (isCurrentRequestScope("inbox:detail", scope) && requestSequence === conversationLoadSequence && activePage === "inbox" && String(activeConversationId) === String(id) && target.isConnected) {
           var errorView = node("div", "conversation-load-error");
-          if (isMobileInboxView()) {
-            errorView.appendChild(button("Back to conversations", "button button-secondary button-small conversation-back", function () {
-              goBackToConversationList(true);
-            }));
-          }
+          if (isMobileInboxView()) errorView.appendChild(button("Back to conversations", "button button-secondary button-small conversation-back", function () { goBackToConversationList(true); }));
           errorView.appendChild(emptyState("Conversation unavailable", error.message, "inbox"));
           delete target.dataset.conversationId;
           target.removeAttribute("aria-busy");
@@ -928,6 +954,7 @@
         }
         return false;
       }).finally(function () {
+        finishRequestScope("inbox:detail", scope);
         if (conversationLoadPromise === request) {
           conversationLoadPromise = null;
           conversationLoadPromiseId = "";
@@ -939,7 +966,6 @@
     conversationLoadPromiseMarksRead = shouldMarkRead;
     return request;
   }
-
   function renderConversationDetail(conversation, messages, viewState) {
     viewState = viewState || {};
     var target = $(".conversation-detail", pageContent);
