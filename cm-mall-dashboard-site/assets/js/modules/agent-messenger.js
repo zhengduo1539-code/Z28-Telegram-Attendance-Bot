@@ -271,7 +271,7 @@ export async function renderAgentMessenger(user) {
     input.disabled = conversation?.status !== "open";
     input.setAttribute("aria-label", "Write a customer reply");
     const send = actionButton("Send", "messenger-send-button", null, "submit");
-    send.disabled = conversation?.status !== "open";
+    send.disabled = true;
     let pendingMessageId = requestId();
     input.addEventListener("input", () => {
       input.style.height = "auto";
@@ -306,6 +306,7 @@ export async function renderAgentMessenger(user) {
       input.style.height = "auto";
       pendingMessageId = requestId();
       send.textContent = "Send";
+      send.disabled = true;
       showToast("Reply sent.");
       await refreshAfterReply();
     });
@@ -401,7 +402,8 @@ export async function renderAgentMessenger(user) {
   }
 
   function poll() {
-    if (state.polling || state.disposed || document.hidden || !root.isConnected) return;
+    if (state.polling || state.disposed || document.hidden) return;
+    if (!root.isConnected) { cleanup(); return; }
     state.polling = true;
     Promise.allSettled([
       loadList({ silent: true }),
