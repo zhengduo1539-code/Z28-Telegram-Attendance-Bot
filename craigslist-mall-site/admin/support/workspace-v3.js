@@ -37,6 +37,7 @@
   var conversationLoadPromise = null;
   var conversationLoadPromiseId = "";
   var conversationLoadPromiseMarksRead = null;
+  var teamMessageLoadSequence = 0;
   var pageSequence = 0;
   var theme = readTheme();
 
@@ -139,6 +140,7 @@
     conversationLoadPromise = null;
     conversationLoadPromiseId = "";
     conversationLoadPromiseMarksRead = null;
+    teamMessageLoadSequence += 1;
     activeAgentId = null;
     conversations = [];
     staffAccounts = [];
@@ -591,6 +593,10 @@
       detail.removeAttribute("aria-busy");
       detail.replaceChildren(emptyState("Choose a conversation", "Select a customer from the queue to review the history and take action.", "chat"));
     }
+    $$(".conversation-row", pageContent).forEach(function (row) {
+      row.classList.remove("is-selected");
+      row.setAttribute("aria-pressed", "false");
+    });
   }
 
   function writeMobileConversationHistory(id, replace) {
@@ -630,8 +636,13 @@
       return true;
     }
     activeAgentId = null;
+    teamMessageLoadSequence += 1;
     var layout = $(".team-layout", pageContent);
     if (layout) layout.classList.remove("has-selection");
+    $(".team-thread", pageContent).forEach(function (row) {
+      row.classList.remove("is-selected");
+      row.setAttribute("aria-pressed", "false");
+    });
     var chat = $(".team-chat", pageContent);
     if (chat) {
       chat.dataset.agentId = "";
@@ -648,8 +659,13 @@
     if (mobile) writeMobileConversationHistory(item.id, !!alreadySelected);
     activeConversationId = item.id;
     if (layout) layout.classList.add("has-selection");
-    $(".conversation-row", list).forEach(function (entry) { entry.classList.toggle("is-selected", entry.dataset.id === item.id); });
+    $(".conversation-row", list).forEach(function (entry) {
+      var selected = String(entry.dataset.id) === String(item.id);
+      entry.classList.toggle("is-selected", selected);
+      entry.setAttribute("aria-pressed", String(selected));
+    });
     row.classList.add("is-selected");
+    row.setAttribute("aria-pressed", "true");
     loadConversation(item.id);
   }
 
@@ -728,13 +744,6 @@
     detail.appendChild(emptyState("Choose a conversation", "Select a customer to review their message history and respond.", "chat"));
     layout.append(listPane, detail);
     pageContent.append(toolbar, layout);
-    list.addEventListener("click", function (event) {
-      var row = event.target && event.target.closest ? event.target.closest(".conversation-row") : null;
-      if (!row || !list.contains(row)) return;
-      var conversation = conversations.find(function (item) { return String(item.id) === String(row.dataset.id); });
-      if (!conversation) return;
-      selectInboxConversation(conversation, list, row);
-    });
     search.addEventListener("input", function () {
       activeInboxQuery = search.value;
       renderConversationList(activeInboxQuery, activeInboxFilter);
@@ -1251,14 +1260,9 @@
     teamList.appendChild(teamListHead);
     var threads = node("div", "team-thread-list");
     var chat = node("section", "team-chat");
-    threads.addEventListener("click", function (event) {
-      var item = event.target && event.target.closest ? event.target.closest(".team-thread") : null;
-      if (!item || !threads.contains(item)) return;
-      selectTeamThread(Number(item.dataset.id), threads, chat, item);
-    });
     teamList.appendChild(threads);
     chat.appendChild(emptyState("Choose a colleague", "Select a person to view the private message history.", "chat"));
-    if (activeAgentId !== null && isMobileInboxView()) teamLayout.classList.add("has-selection");
+    if (activeAgentId !== null) teamLayout.classList.add("has-selection");
     teamLayout.append(teamList, chat);
     pageContent.appendChild(teamLayout);
     api("/admin/team-chat/presence", { method: "POST", body: JSON.stringify({ online: true }) }).catch(function () {});
@@ -1269,8 +1273,8 @@
     if (!Number.isFinite(agentId) || agentId <= 0 || !chat || !target) return false;
     activeAgentId = agentId;
     var teamLayout = $(".team-layout", pageContent);
-    if (teamLayout && isMobileInboxView()) {
-      teamLayout.classList.add("has-selection");
+    if (teamLayout) teamLayout.classList.add("has-selection");
+    if (isMobileInboxView()) {
       var historyState = history.state || {};
       writeMobileTeamHistory(activeAgentId, !!historyState.mobileTeamConversationView);
     }
@@ -1361,10 +1365,13 @@
     };
     chat.dataset.agentId = String(id);
     if (!sameThread) {
-      chat.replaceChildren(emptyState("Loading messages", "Opening the private conversation.", "chat"));
+      var opening = emptyState("Opening conversation", "Loading the latest private messages.", "chat");
+      opening.setAttribute("aria-live", "polite");
+      chat.replaceChildren(opening);
     }
+    var requestSequence = ++teamMessageLoadSequence;
     return api("/admin/team-chat/messages?agentId=" + encodeURIComponent(id)).then(function (data) {
-      if (activePage !== "team" || activeAgentId !== id) return false;
+      if (requestSequence !== teamMessageLoadSequence || activePage !== "team" || activeAgentId !== id || chat.dataset.agentId !== String(id)) return false;
       chat.innerHTML = "";
       var head = node("header", "team-chat-header");
       var peer = data.agent || {};
@@ -1442,6 +1449,7 @@
       else messages.scrollTop = viewState.scrollTop || 0;
       return data;
     }).catch(function (error) {
+      if (requestSequence !== teamMessageLoadSequence || activePage !== "team" || activeAgentId !== id || chat.dataset.agentId !== String(id)) return false;
       var errorView = node("div", "team-load-error");
       if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
         errorView.appendChild(button("Back to team", "button button-secondary button-small", function () {
@@ -1765,6 +1773,64 @@
     });
   }
 
+  pageContent.addEventListener("click", function (event) {
+    var eventTarget = event.target && event.target.nodeType === 1
+      ? event.target
+      : event.target && event.target.parentElement;
+    if (!eventTarget || !eventTarget.closest) return;
+
+    var conversationRow = eventTarget.closest(".conversation-row");
+    if (conversationRow && pageContent.contains(conversationRow) && activePage === "inbox") {
+      var conversationList = conversationRow.closest(".conversation-list");
+      var conversation = conversations.find(function (item) {
+        return String(item.id) === String(conversationRow.dataset.id);
+      });
+      if (conversation && conversationList) {
+        selectInboxConversation(conversation, conversationList, conversationRow);
+      }
+      return;
+    }
+
+    var teamRow = eventTarget.closest(".team-thread");
+    if (teamRow && pageContent.contains(teamRow) && activePage === "team") {
+      var teamList = teamRow.closest(".team-thread-list");
+      var chat = $(".team-chat", pageContent);
+      if (teamList && chat) selectTeamThread(Number(teamRow.dataset.id), teamList, chat, teamRow);
+    }
+  }, true);
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !user) return;
+
+    if (modalRoot.children.length) {
+      modalRoot.replaceChildren();
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
+    if (activePage === "inbox" && activeConversationId) {
+      goBackToConversationList(isMobileInboxView());
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
+    if (activePage === "team" && activeAgentId !== null) {
+      goBackToTeamList(isMobileInboxView());
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
+    if (workspace.classList.contains("navigation-open")) {
+      workspace.classList.remove("navigation-open");
+      $("#navigation-backdrop").hidden = true;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+
   loginForm.addEventListener("submit", doLogin);
   $("#password-toggle").addEventListener("click", function () {
     var input = $("#login-password");
@@ -1851,23 +1917,6 @@
     var target = event.target;
     var isEditable = !!(target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)));
     var hasCommand = event.ctrlKey || event.metaKey;
-
-    if (event.key === "Escape") {
-      if (modalRoot.children.length) {
-        modalRoot.replaceChildren();
-        event.preventDefault();
-      } else if (activePage === "inbox" && activeConversationId) {
-        goBackToConversationList(isMobileInboxView());
-        event.preventDefault();
-      } else if (activePage === "team" && activeAgentId !== null) {
-        goBackToTeamList(isMobileInboxView());
-        event.preventDefault();
-      } else {
-        workspace.classList.remove("navigation-open");
-        $("#navigation-backdrop").hidden = true;
-      }
-      return;
-    }
 
     if (modalRoot.children.length) return;
 

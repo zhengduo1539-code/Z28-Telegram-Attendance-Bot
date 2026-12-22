@@ -106,10 +106,14 @@ if (!css.includes("#workspace .conversation-preview{font-size:9px") || !css.incl
 
 
 const clickDispatchChecks = [
-  [js.includes('list.addEventListener("click"') && js.includes('closest(".conversation-row")'), "Conversation rows use delegated, resilient click selection"],
-  [js.includes('threads.addEventListener("click"') && js.includes('closest(".team-thread")'), "Team Room rows use delegated, resilient click selection"],
+  [js.includes('pageContent.addEventListener("click"') && js.includes('closest(".conversation-row")'), "Conversation rows use a stable capture-phase workspace click handler"],
+  [js.includes('pageContent.addEventListener("click"') && js.includes('closest(".team-thread")'), "Team Room rows use a stable capture-phase workspace click handler"],
+  [!js.includes('list.addEventListener("click"') && !js.includes('threads.addEventListener("click"'), "Chat selection does not depend on list-level bubbling handlers"],
+  [js.includes('document.addEventListener("keydown"') && js.includes('event.key !== "Escape"') && js.includes('}, true);'), "Escape is intercepted in document capture phase"],
   [js.includes('activePage === "inbox" && activeConversationId') && js.includes('goBackToConversationList(isMobileInboxView())'), "Escape returns to the conversation list on desktop and mobile"],
-  [js.includes('activePage === "team" && activeAgentId !== null') && js.includes('goBackToTeamList(isMobileInboxView())'), "Escape returns to the Team Room list on desktop and mobile"]
+  [js.includes('activePage === "team" && activeAgentId !== null') && js.includes('goBackToTeamList(isMobileInboxView())'), "Escape returns to the Team Room list on desktop and mobile"],
+  [js.includes('row.classList.remove("is-selected")') && js.includes('row.setAttribute("aria-pressed", "false")'), "Escape clears stale selected row highlighting"],
+  [js.includes('var requestSequence = ++teamMessageLoadSequence') && js.includes('requestSequence !== teamMessageLoadSequence'), "Late Team Room responses cannot replace the currently selected thread"]
 ];
 for (const [passed, description] of clickDispatchChecks) {
   if (passed) pass(description);
@@ -156,6 +160,12 @@ for (let i = 0; i < css.length; i += 1) {
 }
 if (open !== close || comment || quote) fail("CSS structure is unbalanced (opening=" + open + ", closing=" + close + ")");
 else pass("CSS block structure is balanced (" + open + " blocks)");
+
+if (
+  css.includes("#workspace .inbox-layout:not(.has-selection) .conversation-detail") &&
+  css.includes("#workspace .team-layout:not(.has-selection) .team-chat")
+) pass("Desktop list-first layout hides inactive chat panes until a row is selected");
+else fail("Desktop list-first chat pane visibility is missing");
 
 if (process.exitCode) process.exit(process.exitCode);
 console.log("Support workspace static checks completed.");

@@ -772,3 +772,14 @@ svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-wi
 #workspace .conversation-opening p{max-width:260px;margin:0;color:var(--muted);font-size:9px;line-height:1.55}
 @keyframes cm-conversation-opening-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#workspace .conversation-opening-spinner{animation:none}}
+
+
+/* Explicit list-first navigation: open a thread only after selecting it */
+@media(min-width:761px){
+  #workspace .inbox-layout:not(.has-selection),
+  #workspace .team-layout:not(.has-selection){grid-template-columns:minmax(0,1fr)}
+  #workspace .inbox-layout:not(.has-selection) .conversation-detail,
+  #workspace .team-layout:not(.has-selection) .team-chat{display:none}
+  #workspace .inbox-layout.has-selection .conversation-detail,
+  #workspace .team-layout.has-selection .team-chat{display:flex}
+}
