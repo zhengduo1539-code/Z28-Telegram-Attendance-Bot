@@ -190,12 +190,19 @@ export async function renderAgentMessenger(user) {
         method: "PATCH",
         body: { status: nextStatus },
       });
-      showToast(nextStatus === "closed" ? "Conversation closed." : "Conversation reopened.");
+    } catch (error) {
+      showToast(error.message || "Conversation status could not be changed.", "error");
+      if (button.isConnected) button.disabled = false;
+      return;
+    }
+
+    showToast(nextStatus === "closed" ? "Conversation closed." : "Conversation reopened.");
+    try {
       await loadList({ silent: true });
       await refreshSelected({ silent: true });
       renderList();
-    } catch (error) {
-      showToast(error.message || "Conversation status could not be changed.", "error");
+    } catch {
+      showToast("Status saved, but the inbox could not refresh yet.", "warning");
     } finally {
       if (button.isConnected) button.disabled = false;
     }
