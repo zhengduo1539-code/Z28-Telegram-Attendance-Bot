@@ -303,8 +303,7 @@
 #workspace .staff-panel .panel-body,#workspace .queue-panel .panel-body{padding:17px}
 #workspace .staff-panel .data-table{min-width:780px}
 
-/* Insights, follow-ups and activity */
-#workspace .insights-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}
+/* Follow-ups and activity */
 #workspace .distribution-row{display:flex;flex-direction:column;gap:8px;padding:8px 0}
 #workspace .distribution-top{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:9px}
 #workspace .distribution-top strong{color:var(--text);font-variant-numeric:tabular-nums}
@@ -389,7 +388,7 @@
   #workspace .topbar-actions{flex-wrap:wrap;justify-content:flex-end;max-width:48%;gap:6px}
   #workspace #refresh-button{width:35px;min-width:35px;padding:0;font-size:0}
   #workspace #refresh-button svg{width:16px;height:16px}
-  #workspace #theme-toggle{display:none}
+  #workspace #theme-toggle{display:inline-flex;min-height:32px;padding:6px 8px;font-size:8px;white-space:nowrap}
   #workspace .account-chip{padding:4px;border:0;background:transparent}
   #workspace .account-chip-avatar{width:30px;height:30px}
   #workspace .account-chip-copy{display:none}
@@ -434,7 +433,6 @@
   #workspace .team-thread{padding:12px}
   #workspace .team-chat-header{flex-wrap:wrap;padding:13px}
   #workspace .team-messages{padding:13px}
-  #workspace .insights-grid{grid-template-columns:1fr}
   #workspace .followup-row{grid-template-columns:minmax(0,1fr) auto;gap:9px}
   #workspace .followup-time{grid-column:1}
   #workspace .followup-actions{grid-column:2;grid-row:1/3;flex-direction:column;align-items:stretch}
@@ -581,7 +579,6 @@
 #workspace .panel,
 #workspace .panel-body,
 #workspace .stat-grid,
-#workspace .insights-grid,
 #workspace .page-heading,
 #workspace .topbar-left,
 #workspace .topbar-actions{min-width:0}
@@ -597,15 +594,19 @@
   #workspace #page-content{
     flex:1 1 auto;
     min-height:0;
+    min-width:0;
+    max-width:100%;
     overflow-x:hidden;
     overflow-y:auto;
     padding-bottom:max(30px,env(safe-area-inset-bottom));
   }
+  #workspace .main-column,#workspace .topbar,#workspace .topbar-actions{min-width:0;max-width:100%;}
   #workspace .inbox-layout,
   #workspace .team-layout{
     height:calc(100dvh - 205px);
-    min-height:320px;
+    min-height:0;
     max-height:none;
+    max-width:100%;
   }
   #workspace .inbox-layout.has-selection .conversation-detail,
   #workspace .team-layout.has-selection .team-chat{
