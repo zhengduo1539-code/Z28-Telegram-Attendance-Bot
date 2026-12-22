@@ -115,6 +115,14 @@ for (const [passed, description] of clickDispatchChecks) {
   if (passed) pass(description);
   else fail(description + " is missing");
 }
+if (
+  js.includes("function renderConversationOpening(id, target)") &&
+  js.includes('target.dataset.conversationId') &&
+  js.includes("renderConversationOpening(id, target)") &&
+  js.includes('target.setAttribute("aria-busy", "true")') &&
+  css.includes(".conversation-opening-spinner")
+) pass("A newly selected customer chat opens immediately with a visible loading state");
+else fail("Instant customer chat opening feedback is missing");
 if (!js.includes('event.key === "Enter" && !event.shiftKey') || !js.includes('target.closest(".reply-composer, .team-composer")')) {
   fail("Enter-to-send handling is missing for the message composers");
 } else pass("Enter sends in both customer and Team Room composers");
