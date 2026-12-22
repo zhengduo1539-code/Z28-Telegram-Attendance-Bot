@@ -3,7 +3,7 @@ import { el, actionButton, initials, formatDate, showToast } from "../core/dom.j
 
 const POLL_MS = 3000;
 
-export function mountAgentOwnerCard(button, user) {
+export function mountAgentOwnerCard(button) {
   if (!button) return () => {};
 
   const state = {
@@ -12,16 +12,15 @@ export function mountAgentOwnerCard(button, user) {
     disposed: false,
     threadId: null,
     ownerName: "Workspace Owner",
-    ownerUsername: "",
     ownerOnline: false,
     messages: [],
     lastSignature: "",
     pollTimer: null,
-    focusReturn: false,
   };
 
   const card = el("section", "agent-owner-popover");
   card.hidden = true;
+  card.id = "agent-owner-message-card";
   card.setAttribute("role", "dialog");
   card.setAttribute("aria-modal", "false");
   card.setAttribute("aria-label", "Private conversation with the Owner");
@@ -129,6 +128,7 @@ export function mountAgentOwnerCard(button, user) {
       const body = input.value.trim();
       if (!body || !state.threadId || state.busy || send.disabled) return;
       state.busy = true;
+      input.disabled = true;
       send.disabled = true;
       send.textContent = "Sending…";
       let sent = false;
@@ -157,6 +157,7 @@ export function mountAgentOwnerCard(button, user) {
         send.textContent = "Retry";
         send.disabled = !input.value.trim();
       } finally {
+        input.disabled = false;
         state.busy = false;
         if (sent) refresh({ silent: true }).catch(() => {});
       }
@@ -166,44 +167,46 @@ export function mountAgentOwnerCard(button, user) {
   }
 
   async function refresh({ silent = false } = {}) {
-    if (state.disposed || state.busy) return;
-    const [threadResult] = await Promise.all([
-      request("/admin/team-chat/threads", { timeoutMs: 8000 }),
-    ]);
-    const ownerThread = (threadResult.threads || [])[0];
-    if (!ownerThread) {
-      state.threadId = null;
-      state.ownerName = "Workspace Owner";
-      setOwnerStatus(false);
+    if (state.disposed || state.busy || state.refreshing) return;
+    state.refreshing = true;
+    try {
+      const threadResult = await request("/admin/team-chat/threads", { timeoutMs: 8000 });
+      const ownerThread = (threadResult.threads || [])[0];
+      if (!ownerThread) {
+        state.threadId = null;
+        state.ownerName = "Workspace Owner";
+        setOwnerStatus(false);
+        ownerTitle.textContent = state.ownerName;
+        thread.replaceChildren(el("div", "agent-owner-card-state", "The Owner account is currently unavailable."));
+        setComposerEnabled(false);
+        return;
+      }
+
+      const requestedId = Number(ownerThread.agentId);
+      const changedThread = state.threadId !== requestedId;
+      state.threadId = requestedId;
+      state.ownerName = ownerThread.displayName || "Workspace Owner";
       ownerTitle.textContent = state.ownerName;
-      thread.replaceChildren(el("div", "agent-owner-card-state", "The Owner account is currently unavailable."));
-      setComposerEnabled(false);
-      return;
+      setOwnerStatus(ownerThread.peerOnline);
+
+      const result = await request("/admin/team-chat/messages?agentId=" + encodeURIComponent(String(requestedId)), { timeoutMs: 8000 });
+      if (state.disposed || !state.open || state.threadId !== requestedId) return;
+
+      const nextMessages = result.messages || [];
+      const nextSignature = nextMessages.map(item => String(item.id)).join("|");
+      const incoming = nextMessages.filter(item => !item.isMine && !state.messages.some(previous => String(previous.id) === String(item.id)));
+      const changed = changedThread || nextSignature !== state.lastSignature;
+      state.messages = nextMessages;
+      state.lastSignature = nextSignature;
+
+      if (changed) renderMessages(incoming.length > 0 || changedThread);
+      if (incoming.length && !silent) {
+        showToast(incoming.length === 1 ? "New private message from the Owner." : incoming.length + " new private messages from the Owner.");
+      }
+      setComposerEnabled(true);
+    } finally {
+      state.refreshing = false;
     }
-
-    const requestedId = Number(ownerThread.agentId);
-    const changedThread = state.threadId !== requestedId;
-    state.threadId = requestedId;
-    state.ownerName = ownerThread.displayName || "Workspace Owner";
-    state.ownerUsername = ownerThread.username || "";
-    ownerTitle.textContent = state.ownerName;
-    setOwnerStatus(ownerThread.peerOnline);
-
-    const result = await request("/admin/team-chat/messages?agentId=" + encodeURIComponent(String(requestedId)), { timeoutMs: 8000 });
-    if (state.disposed || !state.open || state.threadId !== requestedId) return;
-
-    const nextMessages = result.messages || [];
-    const nextSignature = nextMessages.map(item => String(item.id)).join("|");
-    const incoming = nextMessages.filter(item => !item.isMine && !state.messages.some(previous => String(previous.id) === String(item.id)));
-    const changed = changedThread || nextSignature !== state.lastSignature;
-    state.messages = nextMessages;
-    state.lastSignature = nextSignature;
-
-    if (changed) renderMessages(incoming.length > 0 || changedThread);
-    if (incoming.length && !silent) {
-      showToast(incoming.length === 1 ? "New private message from the Owner." : incoming.length + " new private messages from the Owner.");
-    }
-    setComposerEnabled(true);
   }
 
   function placeCard() {
@@ -219,7 +222,6 @@ export function mountAgentOwnerCard(button, user) {
   async function openCard() {
     if (state.disposed) return;
     state.open = true;
-    state.focusReturn = true;
     card.hidden = false;
     button.classList.add("is-open");
     button.setAttribute("aria-expanded", "true");
