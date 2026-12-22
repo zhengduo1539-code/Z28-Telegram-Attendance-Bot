@@ -161,7 +161,7 @@
     if (title) title.textContent = "CM Mall";
     if (subtitle) {
       subtitle.textContent = role === "owner"
-        ? "Owner Command Center · Executive oversight"
+        ? "Owner Control Center · Secure access"
         : role === "admin"
           ? "Operations Console · Team performance"
           : "Agent Workspace · Assigned customer care";
@@ -601,9 +601,9 @@
     ownerInsights = node("section", "owner-executive-insights");
     var head = node("header", "owner-command-header");
     var copy = node("div", "");
-    copy.append(node("div", "role-eyebrow", "GLOBAL SUPPORT OVERSIGHT"));
-    copy.append(node("h3", "", "Owner Command Center"));
-    copy.append(node("p", "", "A consolidated view of customer demand, service quality and team execution."));
+    copy.append(node("div", "role-eyebrow", "OWNER CONTROL CENTER"));
+    copy.append(node("h3", "", "Operations overview"));
+    copy.append(node("p", "", "A live view of customer conversations, service quality, response workload and team activity."));
     var updated = node("span", "owner-command-updated", "Syncing live data");
     head.append(copy, updated);
     var primaryMetrics = node("div", "owner-command-kpis");
@@ -627,6 +627,8 @@
     renderOwnerShortcuts(shortcutsBody);
     shortcuts.appendChild(shortcutsBody);
     ownerInsights.append(head, primaryMetrics, serviceMetrics, columns, shortcuts);
+    // Keep one Owner overview: remove the older static summary before rendering live insights.
+    ownerOverviewPage.replaceChildren();
     ownerOverviewPage.appendChild(ownerInsights);
     ownerInsights._primary = primaryMetrics;
     ownerInsights._signals = serviceMetrics;
