@@ -7,6 +7,7 @@ const supportDir = resolve(root, "craigslist-mall-site/admin/support");
 const htmlPath = resolve(supportDir, "index.html");
 const jsPath = resolve(supportDir, "workspace-v3.js");
 const cssPath = resolve(supportDir, "workspace-v3.css");
+const professionalCssPath = resolve(supportDir, "workspace-professional-v4.css");
 const customerWidgetPath = resolve(root, "craigslist-mall-site/customer-support.js");
 const supportApiPath = resolve(root, "artifacts/api-server/src/bot/support-chat.ts");
 
@@ -21,6 +22,7 @@ function pass(message) {
 const html = readFileSync(htmlPath, "utf8");
 const js = readFileSync(jsPath, "utf8");
 const css = readFileSync(cssPath, "utf8");
+const professionalCss = readFileSync(professionalCssPath, "utf8");
 const customerWidget = readFileSync(customerWidgetPath, "utf8");
 const supportApi = readFileSync(supportApiPath, "utf8");
 
@@ -54,6 +56,25 @@ const missingSelectors = [...selectorRefs].filter((id) => !idSet.has(id));
 if (missingSelectors.length) fail("Static selectors reference missing IDs: " + missingSelectors.join(", "));
 else pass("Static DOM selectors resolve (" + selectorRefs.size + ")");
 
+if (
+  html.indexOf("workspace-v3.css") >= 0 &&
+  html.indexOf("workspace-professional-v4.css?v=cm-ops-v4-20261222") > html.indexOf("workspace-v3.css")
+) pass("Professional workspace stylesheet loads after the unchanged base stylesheet");
+else fail("Professional workspace stylesheet is missing or loaded before the base stylesheet");
+
+if (
+  professionalCss.includes("#workspace .inbox-layout.has-selection") &&
+  professionalCss.includes("#workspace .team-layout.has-selection") &&
+  professionalCss.includes("#modal-root .modal-backdrop") &&
+  professionalCss.includes("#toast-region .toast")
+) pass("Inbox, Team Room, dialog and toast components use the new workspace system");
+else fail("Professional workspace component styles are incomplete");
+
+const professionalCssOpen = (professionalCss.match(/{/g) || []).length;
+const professionalCssClose = (professionalCss.match(/}/g) || []).length;
+if (professionalCssOpen === professionalCssClose) pass("Professional workspace CSS braces are balanced (" + professionalCssOpen + " blocks)");
+else fail("Professional workspace CSS braces are unbalanced");
+
 const refreshButtonCount = (html.match(/id=["']refresh-button["']/g) || []).length;
 const refreshLabelCount = (html.match(/>\s*Refresh\s*</g) || []).length;
 if (refreshButtonCount !== 1 || refreshLabelCount !== 1) {
@@ -79,8 +100,8 @@ const reliabilityChecks = [
   [js.includes("clientMessageId: clientMessageId") && js.includes("messageRequestId(reply, message)") && js.includes("messageRequestId(input, body)"), "Owner/Admin/Agent message clients reuse request IDs on retry"],
   [customerWidget.includes("clientMessageId: pendingCustomerMessageId") && customerWidget.includes("pendingCustomerMessageText !== message"), "Customer widget reuses request IDs for the same pending message"],
   [customerWidget.includes("refreshConversation().catch(function (error)") && customerWidget.includes("Message sent. The chat could not refresh just now; your message was saved."), "Customer refresh errors do not turn an acknowledged send into a failed send"],
-  [js.includes("refreshInbox(false, true).catch(function (error)") && js.includes("Reply sent. The inbox could not refresh just now"), "Staff inbox refresh errors preserve the successful reply result"],
-  [js.includes("Team Room refresh after acknowledged message failed:") && js.includes("Message sent. The Team Room could not refresh just now"), "Team Room refresh errors preserve the successful message result"]
+  [js.includes('return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)).then(function (refreshResult)') && js.includes('if (refreshResult === false) showToast("Reply sent.'), "Staff inbox refresh errors preserve the successful reply result"],
+  [js.includes('result === false && activePage === "team"') && js.includes('Message sent. The Team Room could not refresh just now'), "Team Room refresh errors preserve the successful message result"],
 ];
 for (const [passed, description] of reliabilityChecks) {
   if (passed) pass(description);
@@ -166,6 +187,36 @@ if (
   css.includes("#workspace .team-layout:not(.has-selection) .team-chat")
 ) pass("Desktop list-first layout hides inactive chat panes until a row is selected");
 else fail("Desktop list-first chat pane visibility is missing");
+
+
+const operationalChecks = [
+  [js.includes('!requestScopes["inbox:list"]') && js.includes('!requestScopes["team:threads"]'), "Poll timers do not abort a slower request that is still in flight"],
+  [js.includes("function beginRequestScope(name)") && js.includes("function isCurrentRequestScope(name, scope)") && js.includes("function cancelRequestScope(name)"), "Scoped request IDs invalidate stale workspace responses"],
+  [js.includes('externalSignal.addEventListener("abort", relayAbort') && js.includes("error.isRequestAborted = true"), "AbortController cancellation is propagated without user-facing request errors"],
+  [js.includes("refreshInbox(false, false)") && js.includes("loadAllConversations(scope)"), "Inbox polling refreshes queue data without reloading the selected conversation"],
+  [js.includes("function canRefreshSelectedConversation()") && js.includes("function canRefreshSelectedTeamThread()"), "Manual refresh preserves unsent drafts and focused composers"],
+  [js.includes("loadQueueData(") && js.includes("loadInsightsData(") && js.includes("loadFollowUps(") && js.includes("loadActivityEntries(") && js.includes("loadStaff("), "Secondary pages refresh their existing content regions"],
+  [js.includes("loadTeamThreads(list, chat, { background: true, refreshMessages: false })") && js.includes("options.refreshMessages !== false"), "Team polling updates roster without replacing open messages"],
+  [js.includes("function canManageCases()") && js.includes("function canManageStaff()") && js.includes("if (!canManageStaff())"), "Role-based action guards are present"],
+  [js.includes('["team", "chat", "Agent Messages"]') && js.includes('["staff", "users", "Manage Admins"]'), "Owner navigation exposes Agent Messages and Manage Admins"],
+  [js.includes("String(activeConversationId) === String(conversation.id)") && js.includes("String(activeConversationId) === deletedId"), "Late case-action responses do not overwrite or clear a different selected conversation"],
+  [js.includes('event.key !== "Escape" || event.isComposing || event.keyCode === 229') && js.includes('var expandedCase = $(".case-management[open]", pageContent)'), "Escape is IME-safe and closes secondary details before exiting a thread"],
+  [js.includes('} else if (workspace.classList.contains("navigation-open"))') && js.includes("goBackToConversationList(isMobileInboxView())") && js.includes("goBackToTeamList(isMobileInboxView())"), "Escape closes mobile navigation before leaving the active conversation"],
+  [js.includes('window.addEventListener("keydown", function (event) {') && js.includes('!event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey && !event.isComposing') && js.includes('  }, true);\n  document.addEventListener("visibilitychange"'), "Enter sends in capture phase while Shift+Enter retains newline behavior"],
+  [js.includes("Your session has been kept; retry when the service is reachable.") && js.includes('var SESSION_KEY = "cm_mall_support_admin_session"'), "Transient session failures retain the saved session"],
+  [js.includes('var API = "https://z28-telegram-attendance-bot-pcs8.onrender.com/api/support"') && js.includes('headers["x-admin-session"] = token') && js.includes('api("/admin/login"') && js.includes('api("/admin/me")') && js.includes("sessionStorage.getItem(SESSION_KEY)"), "Login API, auth header and session-storage contract are present"],
+  [professionalCss.includes("height:100dvh") && professionalCss.includes("overflow-x:hidden") && professionalCss.includes("overflow-y:auto") && professionalCss.includes("overscroll-behavior:contain"), "Workspace viewport and nested-scroll containment rules are present"],
+  [js.includes('(max-width: 767px)') && professionalCss.includes("max-width:767px"), "Inbox and Team Room mobile behavior covers widths below 768px"]
+];
+for (const [passed, description] of operationalChecks) {
+  if (passed) pass(description);
+  else fail(description + " is missing");
+}
+
+if (html.includes("workspace-professional-v4.css?v=cm-ops-v4-20261222-03")) pass("Professional stylesheet cache version is current");
+else fail("Professional stylesheet cache version is missing or stale");
+if (cssVersion === "workspace-v3-20261222-24" && jsVersion === "workspace-v3-20261222-24") pass("Base workspace CSS/JS cache versions are current and matched");
+else fail("Base workspace CSS/JS cache versions are stale or mismatched");
 
 if (process.exitCode) process.exit(process.exitCode);
 console.log("Support workspace static checks completed.");

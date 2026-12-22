@@ -40,12 +40,14 @@
   var teamMessageLoadSequence = 0;
   var pageSequence = 0;
   var theme = readTheme();
+  var requestScopes = Object.create(null);
+  var requestScopeSequence = 0;
 
   var pageLabels = {
     inbox: "Conversations",
     queue: "Work allocation",
-    team: "Team room",
-    staff: "People & access",
+    team: "Agent Messages",
+    staff: "Manage Admins",
     insights: "Performance",
     followups: "Follow-up planner",
     activity: "Audit trail"
@@ -54,8 +56,8 @@
   var pageDescriptions = {
     inbox: "Review customer conversations and coordinate the next response.",
     queue: "Balance active cases across the support team.",
-    team: "Private one-to-one messages for operational handoffs and team coordination.",
-    staff: "Manage team identities and access to the workspace.",
+    team: "Private messages for agent coordination and owner handoffs.",
+    staff: "Owner-only administration of team accounts and access.",
     insights: "Understand service volume, response performance and priority distribution.",
     followups: "Keep scheduled customer commitments visible and actionable.",
     activity: "Review account and customer-service actions recorded by the system."
@@ -92,15 +94,60 @@
     try { localStorage.setItem("cm-workspace-theme", theme); } catch (_) {}
   }
 
+  function beginRequestScope(name) {
+    var previous = requestScopes[name];
+    if (previous && previous.controller) previous.controller.abort();
+    var scope = { id: ++requestScopeSequence, controller: typeof AbortController === "function" ? new AbortController() : null };
+    requestScopes[name] = scope;
+    return scope;
+  }
+
+  function isCurrentRequestScope(name, scope) {
+    return !!scope && requestScopes[name] === scope;
+  }
+
+  function finishRequestScope(name, scope) {
+    if (isCurrentRequestScope(name, scope)) delete requestScopes[name];
+  }
+
+  function cancelRequestScope(name) {
+    var scope = requestScopes[name];
+    if (scope && scope.controller) scope.controller.abort();
+    delete requestScopes[name];
+  }
+
+  function cancelPageRequests(page) {
+    Object.keys(requestScopes).forEach(function (name) {
+      if (name.indexOf(page + ":") === 0) cancelRequestScope(name);
+    });
+  }
+
+  function cancelAllRequestScopes() {
+    Object.keys(requestScopes).forEach(cancelRequestScope);
+  }
+
+  function isRequestAbort(error) {
+    return !!(error && (error.isRequestAborted || error.name === "AbortError"));
+  }
+
   function api(path, options) {
     options = options || {};
+    var externalSignal = options.signal || null;
     var headers = Object.assign({ Accept: "application/json" }, options.headers || {});
     if (token) headers["x-admin-session"] = token;
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
-    var controller = !options.signal && typeof AbortController === "function" ? new AbortController() : null;
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var relayAbort = null;
+    if (controller && externalSignal) {
+      relayAbort = function () { controller.abort(); };
+      if (externalSignal.aborted) controller.abort();
+      else externalSignal.addEventListener("abort", relayAbort, { once: true });
+    }
     var timeoutId = controller ? window.setTimeout(function () { controller.abort(); }, 25000) : null;
     var requestOptions = Object.assign({}, options, { headers: headers, cache: "no-store" });
+    delete requestOptions.signal;
     if (controller) requestOptions.signal = controller.signal;
+    else if (externalSignal) requestOptions.signal = externalSignal;
     return fetch(API + path, requestOptions)
       .then(function (response) {
         var renewed = response.headers.get("x-admin-session-renewed");
@@ -117,6 +164,10 @@
         });
       })
       .catch(function (error) {
+        if (error && error.name === "AbortError" && externalSignal && externalSignal.aborted) {
+          error.isRequestAborted = true;
+          throw error;
+        }
         if (error && error.name === "AbortError") error = new Error("The server did not respond within 25 seconds. Check your connection and try again.");
         if (error && error.status === 401 && token) {
           saveSession("");
@@ -127,10 +178,11 @@
       })
       .finally(function () {
         if (timeoutId !== null) window.clearTimeout(timeoutId);
+        if (externalSignal && relayAbort) externalSignal.removeEventListener("abort", relayAbort);
       });
   }
-
   function clearRuntime() {
+    cancelAllRequestScopes();
     user = null;
     activeConversationId = "";
     activeConversationStayUnread = false;
@@ -150,7 +202,6 @@
     pollTimer = null;
     presenceTimer = null;
   }
-
   function node(tag, className, text) {
     var item = document.createElement(tag);
     if (className) item.className = className;
@@ -320,15 +371,15 @@
     if (user.role === "owner") return [
       ["inbox", "inbox", "Conversations"],
       ["queue", "layers", "Work allocation"],
-      ["team", "chat", "Team room"],
-      ["staff", "users", "People & access"],
+      ["team", "chat", "Agent Messages"],
+      ["staff", "users", "Manage Admins"],
       ["insights", "chart", "Performance"],
       ["activity", "activity", "Audit trail"]
     ];
     if (user.role === "admin") return [
       ["inbox", "inbox", "Conversations"],
       ["queue", "layers", "Work allocation"],
-      ["team", "chat", "Team room"],
+      ["team", "chat", "Agent Messages"],
       ["followups", "calendar", "Follow-up planner"],
       ["activity", "activity", "Audit trail"]
     ];
@@ -340,6 +391,17 @@
     ];
   }
 
+  function canAccessPage(page) {
+    return !!user && rolePages().some(function (entry) { return entry[0] === page; });
+  }
+
+  function canManageCases() {
+    return !!user && (user.role === "owner" || user.role === "admin");
+  }
+
+  function canManageStaff() {
+    return !!user && user.role === "owner";
+  }
   function buildNavigation() {
     nav.innerHTML = "";
     var groups = [];
@@ -390,6 +452,8 @@
   function navigate(page, updateHistory) {
     var allowed = rolePages().map(function (entry) { return entry[0]; });
     if (allowed.indexOf(page) < 0) page = "inbox";
+    var previousPage = activePage;
+    if (previousPage !== page) cancelPageRequests(previousPage);
     if (page !== "inbox" && activePage === "inbox" && activeConversationId) {
       activeConversationId = "";
       activeConversationStayUnread = false;
@@ -416,7 +480,6 @@
     else if (page === "activity") pageLoad = renderActivity();
     return Promise.resolve(pageLoad);
   }
-
   function pageHeader(title, description, actions) {
     var header = node("section", "page-heading");
     var copy = node("div", "page-heading-copy");
@@ -461,13 +524,14 @@
     return card;
   }
 
-  function loadAllConversations() {
-    return api("/admin/conversations?status=all&limit=100").then(function (data) {
+  function loadAllConversations(scope) {
+    return api("/admin/conversations?status=all&limit=100", { signal: scope && scope.controller ? scope.controller.signal : undefined }).then(function (data) {
+      if (scope && !isCurrentRequestScope("inbox:list", scope)) return false;
+      if (activePage !== "inbox") return false;
       conversations = Array.isArray(data.conversations) ? data.conversations : [];
       return data;
     });
   }
-
   function loadAnalytics() {
     return api("/admin/analytics");
   }
@@ -490,40 +554,47 @@
       }
       return result;
     }).catch(function (error) {
-      showToast(error.message || "Refresh failed. Please try again.", "error");
+      if (!isRequestAbort(error)) showToast(error.message || "Refresh failed. Please try again.", "error");
       return false;
     }).finally(function () {
-      if (control) {
+      if (control && control.isConnected) {
         control.disabled = false;
         control.removeAttribute("aria-busy");
         control.classList.remove("is-refreshing");
       }
     });
   }
-
-  function refreshCurrentPage(control) {
-    if (activePage === "inbox" && sendingConversationId && sendingConversationId === activeConversationId) {
-      showToast("Wait until the customer reply has finished sending.", "info");
-      return Promise.resolve(false);
-    }
-    if (activePage === "team" && sendingTeamAgentId !== null && sendingTeamAgentId === activeAgentId) {
-      showToast("Wait until the team message has finished sending.", "info");
-      return Promise.resolve(false);
-    }
-    if (modalRoot.children.length) {
-      showToast("Close the open dialog before refreshing.", "info");
-      return Promise.resolve(false);
-    }
-    var page = activePage;
-    if (page === "inbox") return runRefreshAction(control, function () { return refreshInbox(false, true); });
-    if (page === "team") return runRefreshAction(control, function () {
-      var list = $(".team-thread-list", pageContent);
-      var chat = $(".team-chat", pageContent);
-      return list && chat ? loadTeamThreads(list, chat) : false;
-    });
-    return runRefreshAction(control, function () { return navigate(page, false); });
+  function canRefreshSelectedConversation() {
+    if (!activeConversationId || modalRoot.children.length) return false;
+    var reply = $(".reply-composer textarea", pageContent);
+    var labels = $(".labels-field input", pageContent);
+    return !(reply && (reply.value.trim() || document.activeElement === reply)) && !(labels && document.activeElement === labels);
   }
 
+  function canRefreshSelectedTeamThread() {
+    if (activeAgentId === null || modalRoot.children.length) return false;
+    var input = $(".team-composer textarea", pageContent);
+    return !(input && (input.value.trim() || document.activeElement === input));
+  }
+
+  function refreshCurrentPage(control) {
+    var page = activePage;
+    return runRefreshAction(control, function () {
+      if (page !== activePage) return false;
+      if (page === "inbox") return refreshInbox(false, canRefreshSelectedConversation());
+      if (page === "team") {
+        var list = $(".team-thread-list", pageContent);
+        var chat = $(".team-chat", pageContent);
+        return list && chat ? loadTeamThreads(list, chat, { background: true, refreshMessages: canRefreshSelectedTeamThread() }) : false;
+      }
+      if (page === "queue") return loadQueueData($(".compact-stats", pageContent), $(".queue-panel .panel-body", pageContent));
+      if (page === "staff") return loadStaff($(".staff-panel .panel-body", pageContent));
+      if (page === "insights") return loadInsightsData($(".stat-grid", pageContent), $(".insight-priority .panel-body", pageContent), $(".insight-signals .panel-body", pageContent));
+      if (page === "followups") return loadFollowUps($(".followup-panel .panel-body", pageContent));
+      if (page === "activity") return loadActivityEntries($(".activity-panel .panel-body", pageContent));
+      return false;
+    });
+  }
   function activityRow(entry) {
     var row = node("div", "activity-row");
     var marker = node("span", "activity-marker");
@@ -575,12 +646,13 @@
   }
 
   function isMobileInboxView() {
-    return !!(window.matchMedia && window.matchMedia("(max-width: 760px)").matches);
+    return !!(window.matchMedia && window.matchMedia("(max-width: 767px)").matches);
   }
 
   function clearConversationSelection() {
     activeConversationId = "";
     activeConversationStayUnread = false;
+    cancelRequestScope("inbox:detail");
     conversationLoadSequence += 1;
     conversationLoadPromise = null;
     conversationLoadPromiseId = "";
@@ -636,6 +708,7 @@
       return true;
     }
     activeAgentId = null;
+    cancelRequestScope("team:messages");
     teamMessageLoadSequence += 1;
     var layout = $(".team-layout", pageContent);
     if (layout) layout.classList.remove("has-selection");
@@ -702,8 +775,6 @@
   }
 
   function renderInbox() {
-    activeInboxFilter = "open";
-    activeInboxQuery = "";
     var toolbar = node("section", "inbox-page-tools");
     toolbar.append(button("Shortcuts", "button button-secondary shortcut-help-button", showShortcutHelp));
     var layout = node("section", "inbox-layout");
@@ -748,7 +819,19 @@
       activeInboxQuery = search.value;
       renderConversationList(activeInboxQuery, activeInboxFilter);
     });
-    return refreshInbox(false).then(function () {
+    return refreshInbox(false).then(function (result) {
+      if (activePage !== "inbox" || !layout.isConnected) return false;
+      if (result === false) {
+        var queueCount = $(".queue-count", layout);
+        var conversationList = $(".conversation-list", layout);
+        if (queueCount) queueCount.textContent = "Unavailable";
+        if (conversationList && !conversationList.children.length) {
+          var failedState = emptyState("Conversations unavailable", "The queue could not be loaded. Check the connection and try again.", "inbox");
+          failedState.appendChild(button("Try again", "button button-secondary button-small", function () { refreshInbox(false, false); }));
+          conversationList.appendChild(failedState);
+        }
+        return false;
+      }
       var current = activeConversationId && conversations.some(function (row) { return row.id === activeConversationId; });
       if (!current && activeConversationId) clearConversationSelection();
       if (current) {
@@ -769,6 +852,8 @@
     var list = $(".conversation-list", pageContent);
     if (!list) return;
     var previousScrollTop = list.scrollTop;
+    var focusedRow = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".conversation-row") : null;
+    var focusedId = focusedRow ? focusedRow.dataset.id : "";
     list.innerHTML = "";
     var term = String(query || "").trim().toLowerCase();
     var rows = conversations.filter(function (item) {
@@ -797,46 +882,27 @@
       list.appendChild(row);
     });
     list.scrollTop = previousScrollTop;
+    if (focusedId) { var replacementRow = $('.conversation-row[data-id="' + focusedId + '"]', list); if (replacementRow) replacementRow.focus({ preventScroll: true }); }
   }
 
   function refreshInbox(showMessage, refreshActiveConversation) {
-    if (inboxBusy) {
-      if (refreshActiveConversation) inboxRefreshNeedsDetail = true;
-      var pending = inboxRefreshPromise || Promise.resolve(false);
-      return pending.then(function (result) {
-        if (inboxRefreshNeedsDetail && !inboxBusy) {
-          inboxRefreshNeedsDetail = false;
-          if (activePage === "inbox") return refreshInbox(showMessage, true);
-        }
-        return result;
-      });
-    }
-    inboxBusy = true;
-    var request = loadAllConversations().then(function (data) {
-      if (activePage === "inbox") {
-        updateInboxFilterCounts();
-        renderConversationList(activeInboxQuery, activeInboxFilter);
-      }
-      if (activePage === "inbox" && refreshActiveConversation && activeConversationId && sendingConversationId !== activeConversationId) {
-        return loadConversation(activeConversationId).then(function (detailResult) {
-          return detailResult === false ? false : data;
-        });
-      }
-      return data;
-    }).then(function (data) {
+    if (activePage !== "inbox") return Promise.resolve(false);
+    var scope = beginRequestScope("inbox:list");
+    var signal = scope.controller ? scope.controller.signal : undefined;
+    return loadAllConversations(scope).then(function (data) {
+      if (data === false || !isCurrentRequestScope("inbox:list", scope) || activePage !== "inbox") return false;
+      updateInboxFilterCounts();
+      renderConversationList(activeInboxQuery, activeInboxFilter);
       if (showMessage) showToast("Conversation queue updated.", "success");
+      if (refreshActiveConversation && activeConversationId && sendingConversationId !== String(activeConversationId) && !modalRoot.children.length) {
+        return loadConversation(activeConversationId).then(function (detailResult) { return detailResult === false ? false : data; });
+      }
       return data;
     }).catch(function (error) {
-      showToast(error.message, "error");
+      if (!isRequestAbort(error) && isCurrentRequestScope("inbox:list", scope) && activePage === "inbox") showToast(error.message || "Conversation refresh failed.", "error");
       return false;
-    }).finally(function () {
-      inboxBusy = false;
-      if (inboxRefreshPromise === request) inboxRefreshPromise = null;
-    });
-    inboxRefreshPromise = request;
-    return request;
+    }).finally(function () { finishRequestScope("inbox:list", scope); });
   }
-
   function renderConversationOpening(id, target) {
     var conversation = conversations.find(function (item) { return String(item.id) === String(id); }) || {};
     var customerName = conversation.customerName || "Customer";
@@ -871,14 +937,13 @@
 
   function loadConversation(id) {
     var target = $(".conversation-detail", pageContent);
-    if (!target) return Promise.resolve(false);
-    if (String(target.dataset.conversationId || "") !== String(id)) {
-      renderConversationOpening(id, target);
-    }
+    if (!target || activePage !== "inbox" || String(activeConversationId) !== String(id)) return Promise.resolve(false);
+    if (String(target.dataset.conversationId || "") !== String(id)) renderConversationOpening(id, target);
     var shouldMarkRead = !activeConversationStayUnread;
     if (conversationLoadPromise && conversationLoadPromiseId === String(id) && conversationLoadPromiseMarksRead === shouldMarkRead) return conversationLoadPromise;
     var previousReply = $(".reply-composer textarea", target);
     var previousThread = $(".message-thread", target);
+    var labelsInput = $(".labels-field input", target);
     var viewState = {
       draft: previousReply ? previousReply.value : "",
       clientMessageId: previousReply ? (previousReply.dataset.clientMessageId || "") : "",
@@ -889,20 +954,19 @@
       threadScrollTop: previousThread ? previousThread.scrollTop : 0,
       threadAtBottom: previousThread ? previousThread.scrollHeight - previousThread.scrollTop - previousThread.clientHeight < 72 : true,
       caseManagementOpen: !!($(".case-management", target) && $(".case-management", target).open),
-      labelsDraft: $(".labels-field input", target) ? $(".labels-field input", target).value : null,
-      labelsFocused: !!($(".labels-field input", target) && document.activeElement === $(".labels-field input", target)),
-      labelsSelectionStart: $(".labels-field input", target) && typeof $(".labels-field input", target).selectionStart === "number" ? $(".labels-field input", target).selectionStart : null,
-      labelsSelectionEnd: $(".labels-field input", target) && typeof $(".labels-field input", target).selectionEnd === "number" ? $(".labels-field input", target).selectionEnd : null
+      labelsDraft: labelsInput ? labelsInput.value : null,
+      labelsFocused: !!(labelsInput && document.activeElement === labelsInput),
+      labelsSelectionStart: labelsInput && typeof labelsInput.selectionStart === "number" ? labelsInput.selectionStart : null,
+      labelsSelectionEnd: labelsInput && typeof labelsInput.selectionEnd === "number" ? labelsInput.selectionEnd : null
     };
-    if (!previousThread) {
-      target.replaceChildren(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
-    }
+    if (!previousThread) target.replaceChildren(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
     var requestSequence = ++conversationLoadSequence;
+    var scope = beginRequestScope("inbox:detail");
     var messagesPath = "/admin/conversations/" + encodeURIComponent(id) + "/messages" + (shouldMarkRead ? "?markRead=1" : "");
-    var request = api(messagesPath)
+    var request = api(messagesPath, { signal: scope.controller ? scope.controller.signal : undefined })
       .then(function (data) {
-        if (requestSequence !== conversationLoadSequence || activePage !== "inbox" || activeConversationId !== id) return false;
-        var index = conversations.findIndex(function (row) { return row.id === id; });
+        if (!isCurrentRequestScope("inbox:detail", scope) || requestSequence !== conversationLoadSequence || activePage !== "inbox" || String(activeConversationId) !== String(id) || !target.isConnected) return false;
+        var index = conversations.findIndex(function (row) { return String(row.id) === String(id); });
         if (index >= 0) {
           var unreadCount = Number(conversations[index].unreadForAdmin || 0);
           conversations[index] = Object.assign({}, conversations[index], data.conversation);
@@ -914,13 +978,10 @@
         return data;
       })
       .catch(function (error) {
-        if (requestSequence === conversationLoadSequence && activePage === "inbox" && activeConversationId === id) {
+        if (isRequestAbort(error)) return false;
+        if (isCurrentRequestScope("inbox:detail", scope) && requestSequence === conversationLoadSequence && activePage === "inbox" && String(activeConversationId) === String(id) && target.isConnected) {
           var errorView = node("div", "conversation-load-error");
-          if (isMobileInboxView()) {
-            errorView.appendChild(button("Back to conversations", "button button-secondary button-small conversation-back", function () {
-              goBackToConversationList(true);
-            }));
-          }
+          if (isMobileInboxView()) errorView.appendChild(button("← Back", "button button-secondary button-small conversation-back", function () { goBackToConversationList(true); }));
           errorView.appendChild(emptyState("Conversation unavailable", error.message, "inbox"));
           delete target.dataset.conversationId;
           target.removeAttribute("aria-busy");
@@ -928,6 +989,7 @@
         }
         return false;
       }).finally(function () {
+        finishRequestScope("inbox:detail", scope);
         if (conversationLoadPromise === request) {
           conversationLoadPromise = null;
           conversationLoadPromiseId = "";
@@ -939,7 +1001,6 @@
     conversationLoadPromiseMarksRead = shouldMarkRead;
     return request;
   }
-
   function renderConversationDetail(conversation, messages, viewState) {
     viewState = viewState || {};
     var target = $(".conversation-detail", pageContent);
@@ -948,8 +1009,8 @@
     target.removeAttribute("aria-busy");
     target.innerHTML = "";
     var head = node("header", "detail-header");
-    if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
-      head.appendChild(button("Back to conversations", "button button-secondary button-small conversation-back", function () {
+    if (window.matchMedia && window.matchMedia("(max-width: 767px)").matches) {
+      head.appendChild(button("← Back", "button button-secondary button-small conversation-back", function () {
         goBackToConversationList(true);
       }));
     }
@@ -1008,10 +1069,11 @@
         showToast("Could not load the team list for assignment.", "error");
       });
       assignSelect.addEventListener("change", function () {
+        if (!canManageCases()) { assignSelect.value = conversation.assignedAdminId ? String(conversation.assignedAdminId) : ""; showToast("Your role cannot reassign cases.", "error"); return; }
         var value = assignSelect.value ? Number(assignSelect.value) : null;
         assignSelect.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/assignment", { method: "PATCH", body: JSON.stringify({ adminId: value }) })
-          .then(function () { showToast("Assignment saved.", "success"); return refreshInbox(false, true); })
+          .then(function () { showToast("Assignment saved.", "success"); return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)); })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () { assignSelect.disabled = false; });
       });
@@ -1024,9 +1086,10 @@
       ["low", "medium", "high"].forEach(function (v) { priority.appendChild(new Option(v.charAt(0).toUpperCase() + v.slice(1), v)); });
       priority.value = conversation.priority || "medium";
       priority.addEventListener("change", function () {
+        if (!canManageCases()) { showToast("Your role cannot change case priority.", "error"); return; }
         priority.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ priority: priority.value }) })
-          .then(function () { showToast("Priority saved.", "success"); return refreshInbox(false, true); })
+          .then(function () { showToast("Priority saved.", "success"); return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)); })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () { priority.disabled = false; });
       });
@@ -1039,10 +1102,11 @@
       labelInput.value = viewState.labelsDraft !== null && viewState.labelsDraft !== undefined ? viewState.labelsDraft : (conversation.labels || []).join(", ");
       labelInput.placeholder = "billing, verification, urgent";
       var saveLabels = button("Save labels", "button button-secondary button-small", function () {
+        if (!canManageCases()) { showToast("Your role cannot edit case labels.", "error"); return; }
         var labels = labelInput.value.split(",").map(function (v) { return v.trim(); }).filter(Boolean).slice(0, 8);
         saveLabels.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ labels: labels }) })
-          .then(function () { showToast("Labels saved.", "success"); return refreshInbox(false, true); })
+          .then(function () { showToast("Labels saved.", "success"); return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)); })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () { saveLabels.disabled = false; });
       });
@@ -1053,30 +1117,37 @@
     var actions = node("footer", "detail-actions");
     if (user.role !== "agent") {
       var resolveButton = button(conversation.status === "closed" ? "Reopen case" : "Resolve case", "button " + (conversation.status === "closed" ? "button-secondary" : "button-primary"), function () {
+        if (!canManageCases()) { showToast("Your role cannot change case status.", "error"); return; }
         resolveButton.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "PATCH", body: JSON.stringify({ status: conversation.status === "closed" ? "open" : "closed" }) })
-          .then(function () { showToast(conversation.status === "closed" ? "Case reopened." : "Case resolved.", "success"); return refreshInbox(false, true); })
+          .then(function () { showToast(conversation.status === "closed" ? "Case reopened." : "Case resolved.", "success"); return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)); })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () { resolveButton.disabled = false; });
       });
       actions.appendChild(resolveButton);
       actions.appendChild(button("Delete", "button button-danger", function () {
+        if (!canManageCases()) { showToast("Your role cannot delete conversations.", "error"); return; }
         confirmAction("Delete conversation?", "This permanently removes this conversation and its message history.", "Delete conversation", function () {
-          api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "DELETE" })
+          var deletedId = String(conversation.id);
+          api("/admin/conversations/" + encodeURIComponent(deletedId), { method: "DELETE" })
             .then(function () {
               showToast("Conversation deleted.", "success");
-              if (isMobileInboxView() && (history.state || {}).mobileConversationView) {
-                activeConversationId = "";
-                activeConversationStayUnread = false;
-                conversationLoadSequence += 1;
-                conversationLoadPromise = null;
-                conversationLoadPromiseId = "";
-                conversationLoadPromiseMarksRead = null;
-                history.back();
-              } else {
-                clearConversationSelection();
+              if (activePage === "inbox" && String(activeConversationId) === deletedId) {
+                var state = history.state || {};
+                if (isMobileInboxView() && state.mobileConversationView && String(state.conversationId) === deletedId) {
+                  activeConversationId = "";
+                  activeConversationStayUnread = false;
+                  cancelRequestScope("inbox:detail");
+                  conversationLoadSequence += 1;
+                  conversationLoadPromise = null;
+                  conversationLoadPromiseId = "";
+                  conversationLoadPromiseMarksRead = null;
+                  history.back();
+                } else {
+                  clearConversationSelection();
+                }
               }
-              return refreshInbox(false);
+              return activePage === "inbox" ? refreshInbox(false, false) : false;
             })
             .catch(function (error) { showToast(error.message, "error"); });
         });
@@ -1086,9 +1157,9 @@
       unreadButton.disabled = true;
       api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/read-state", { method: "PATCH", body: JSON.stringify({ isRead: false }) })
         .then(function () {
-          activeConversationStayUnread = true;
+          if (activePage === "inbox" && String(activeConversationId) === String(conversation.id)) activeConversationStayUnread = true;
           showToast("Marked as unread.", "success");
-          return refreshInbox(false, true);
+          return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id));
         })
         .catch(function (error) { showToast(error.message, "error"); })
         .finally(function () { unreadButton.disabled = false; });
@@ -1129,10 +1200,10 @@
           reply.value = "";
           clearMessageRequestId(reply);
           if (sendingConversationId === String(conversation.id)) sendingConversationId = "";
-          activeConversationStayUnread = false;
-          return refreshInbox(false, true).catch(function (error) {
-            console.warn("[CM Support] Inbox refresh after acknowledged reply failed:", error);
-            showToast("Reply sent. The inbox could not refresh just now; please refresh to confirm it.", "success");
+          if (activePage === "inbox" && String(activeConversationId) === String(conversation.id)) activeConversationStayUnread = false;
+          return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)).then(function (refreshResult) {
+            if (refreshResult === false) showToast("Reply sent. The inbox could not refresh just now; please refresh to confirm it.", "success");
+            return refreshResult;
           });
         })
         .catch(function (error) { showToast("Reply could not be confirmed by the server: " + error.message, "error"); })
@@ -1187,26 +1258,33 @@
   }
 
   function renderQueue() {
+    if (!canAccessPage("queue")) { navigate("inbox", false); return Promise.resolve(false); }
     pageContent.appendChild(pageHeader("Work allocation", "Keep incoming demand balanced and make ownership clear."));
     var summary = node("section", "stat-grid compact-stats");
     var body = node("section", "panel queue-panel");
     body.appendChild(node("div", "panel-body"));
+    var bodyTarget = body.querySelector(".panel-body");
+    bodyTarget.appendChild(node("div", "loading-state", "Loading the allocation queue…"));
     pageContent.append(summary, body);
-    return Promise.all([api("/admin/assignments"), api("/admin/admins")]).then(function (data) {
+    return loadQueueData(summary, bodyTarget);
+  }
+
+  function loadQueueData(summary, bodyTarget) {
+    if (!summary || !bodyTarget || activePage !== "queue") return Promise.resolve(false);
+    var scope = beginRequestScope("queue:data");
+    var signal = scope.controller ? scope.controller.signal : undefined;
+    return Promise.all([api("/admin/assignments", { signal: signal }), api("/admin/admins", { signal: signal })]).then(function (data) {
+      if (!isCurrentRequestScope("queue:data", scope) || activePage !== "queue" || !summary.isConnected || !bodyTarget.isConnected) return false;
       var assignment = data[0] || {};
       var admins = data[1] && data[1].admins ? data[1].admins : assignment.admins || [];
       var rows = assignment.conversations || [];
-      summary.append(
+      summary.replaceChildren(
         statCard("Open assignments", number(rows.length), "Across all support queues", "layers", "blue"),
         statCard("Unassigned", number(assignment.unassignedCount), "Awaiting allocation", "clock", "orange"),
         statCard("Team members", number(admins.filter(function (a) { return a.active !== false && a.role !== "owner"; }).length), "Available staff profiles", "users", "green")
       );
-      var bodyTarget = body.querySelector(".panel-body");
-      bodyTarget.innerHTML = "";
-      if (!rows.length) {
-        bodyTarget.appendChild(emptyState("No open work", "There are no active conversations in the allocation queue.", "check"));
-        return;
-      }
+      bodyTarget.replaceChildren();
+      if (!rows.length) { bodyTarget.appendChild(emptyState("No open work", "There are no active conversations in the allocation queue.", "check")); return data[0]; }
       var tableWrap = node("div", "table-scroll");
       var table = node("table", "data-table");
       var thead = node("thead");
@@ -1215,62 +1293,62 @@
       thead.appendChild(tr);
       var tbody = node("tbody");
       rows.forEach(function (row) {
-        var tr = node("tr");
-        tr.append(node("td", "table-primary", row.customerName || "Customer"), node("td", "", row.priority || "medium"), node("td", "", row.assignedAdminName || "Unassigned"), node("td", "", relativeTime(row.lastMessageAt)));
+        var rowNode = node("tr");
+        rowNode.append(node("td", "table-primary", row.customerName || "Customer"), node("td", "", row.priority || "medium"), node("td", "", row.assignedAdminName || "Unassigned"), node("td", "", relativeTime(row.lastMessageAt)));
         var actionCell = node("td");
         var select = node("select", "field-control table-select");
         select.appendChild(new Option("Unassigned", ""));
         admins.filter(function (admin) { return admin.active !== false; }).forEach(function (admin) { select.appendChild(new Option(admin.name + " · " + admin.role, String(admin.id))); });
         select.value = row.assignedAdminId ? String(row.assignedAdminId) : "";
         select.addEventListener("change", function () {
+          if (!canManageCases()) { select.value = row.assignedAdminId ? String(row.assignedAdminId) : ""; showToast("Your role cannot reassign cases.", "error"); return; }
+          var previousValue = row.assignedAdminId ? String(row.assignedAdminId) : "";
+          var nextValue = select.value;
           select.disabled = true;
-          api("/admin/conversations/" + encodeURIComponent(row.id) + "/assignment", { method: "PATCH", body: JSON.stringify({ adminId: select.value ? Number(select.value) : null }) })
-            .then(function () { showToast("Ownership reassigned.", "success"); navigate("queue", false); })
-            .catch(function (error) { showToast(error.message, "error"); })
-            .finally(function () { select.disabled = false; });
+          select.setAttribute("aria-busy", "true");
+          api("/admin/conversations/" + encodeURIComponent(row.id) + "/assignment", { method: "PATCH", body: JSON.stringify({ adminId: nextValue ? Number(nextValue) : null }) })
+            .then(function () { showToast("Ownership reassigned.", "success"); return loadQueueData(summary, bodyTarget); })
+            .catch(function (error) { select.value = previousValue; showToast(error.message, "error"); })
+            .finally(function () { if (select.isConnected) { select.disabled = false; select.removeAttribute("aria-busy"); } });
         });
         actionCell.appendChild(select);
-        actionCell.appendChild(button("Open", "text-button", function () { activeConversationId = row.id; navigate("inbox", true); }));
-        tr.appendChild(actionCell);
-        tbody.appendChild(tr);
+        actionCell.appendChild(button("Open", "text-button", function () { activeConversationId = String(row.id); navigate("inbox", true); }));
+        rowNode.appendChild(actionCell);
+        tbody.appendChild(rowNode);
       });
       table.append(thead, tbody);
       tableWrap.appendChild(table);
       bodyTarget.appendChild(tableWrap);
+      return data[0];
     }).catch(function (error) {
-      body.querySelector(".panel-body").appendChild(emptyState("Allocation unavailable", error.message, "layers"));
+      if (!isRequestAbort(error) && isCurrentRequestScope("queue:data", scope) && activePage === "queue") {
+        if (!bodyTarget.children.length || bodyTarget.querySelector(".loading-state")) bodyTarget.replaceChildren(emptyState("Allocation unavailable", error.message, "layers"));
+        else showToast("Could not refresh the allocation queue: " + error.message, "error");
+      }
       return false;
-    });
+    }).finally(function () { finishRequestScope("queue:data", scope); });
   }
-
   function renderTeam() {
-    pageContent.appendChild(pageHeader(
-      user.role === "agent" ? "Contact owner" : "Team room",
-      user.role === "agent" ? "A private channel to contact the Owner and coordinate customer support." : "Private one-to-one messages for clear handoffs and team coordination."
-    ));
+    if (!canAccessPage("team")) { navigate("inbox", false); return Promise.resolve(false); }
+    pageContent.appendChild(pageHeader(user.role === "agent" ? "Contact owner" : "Agent Messages", user.role === "agent" ? "A private channel to contact the Owner and coordinate customer support." : "Private one-to-one messages for clear handoffs and team coordination."));
     var teamLayout = node("section", "team-layout");
     var teamList = node("aside", "team-list");
     var teamListHead = node("div", "team-list-head");
     var headCopy = node("div", "team-list-head-copy");
-    headCopy.append(
-      node("strong", "", user.role === "agent" ? "Owner contact" : "Team members"),
-      node("small", "", "Private conversations")
-    );
+    headCopy.append(node("strong", "", user.role === "agent" ? "Owner contact" : "Team members"), node("small", "", "Private conversations"));
     teamListHead.append(headCopy, node("span", "team-list-count", "Loading…"));
     teamList.appendChild(teamListHead);
     var threads = node("div", "team-thread-list");
     var chat = node("section", "team-chat");
-    teamList.appendChild(threads);
     chat.appendChild(emptyState("Choose a colleague", "Select a person to view the private message history.", "chat"));
     if (activeAgentId !== null) teamLayout.classList.add("has-selection");
-    teamLayout.append(teamList, chat);
-    pageContent.appendChild(teamLayout);
+    teamList.appendChild(threads); teamLayout.append(teamList, chat); pageContent.appendChild(teamLayout);
     api("/admin/team-chat/presence", { method: "POST", body: JSON.stringify({ online: true }) }).catch(function () {});
-    return loadTeamThreads(threads, chat);
+    return loadTeamThreads(threads, chat, { refreshMessages: true });
   }
-
   function selectTeamThread(agentId, target, chat, selectedItem) {
     if (!Number.isFinite(agentId) || agentId <= 0 || !chat || !target) return false;
+    if (Number(activeAgentId) !== Number(agentId)) cancelRequestScope("team:messages");
     activeAgentId = agentId;
     var teamLayout = $(".team-layout", pageContent);
     if (teamLayout) teamLayout.classList.add("has-selection");
@@ -1287,34 +1365,25 @@
     return loadTeamMessages({ agentId: activeAgentId }, chat);
   }
 
-  function loadTeamThreads(target, chat) {
+  function loadTeamThreads(target, chat, options) {
+    options = options || {};
+    if (activePage !== "team" || !target || !chat) return Promise.resolve(false);
+    var scope = beginRequestScope("team:threads");
+    var signal = scope.controller ? scope.controller.signal : undefined;
     var previousScrollTop = target.scrollTop;
-    return api("/admin/team-chat/threads").then(function (data) {
+    var focusedThread = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".team-thread") : null;
+    var focusedAgentId = focusedThread ? focusedThread.dataset.id : "";
+    return api("/admin/team-chat/threads", { signal: signal }).then(function (data) {
+      if (!isCurrentRequestScope("team:threads", scope) || activePage !== "team" || !target.isConnected || !chat.isConnected) return false;
       var rows = data.threads || [];
       var onlineCount = rows.filter(function (thread) { return !!thread.peerOnline; }).length;
       var listCount = $(".team-list-count", pageContent);
       if (listCount) listCount.textContent = onlineCount + " online · " + rows.length + " total";
-      target.innerHTML = "";
+      target.replaceChildren();
       if (!rows.length) {
-        activeAgentId = null;
-        if (chat) {
-          chat.dataset.agentId = "";
-          chat.replaceChildren(emptyState("No team profiles", "Create or activate a support account to start a private conversation.", "users"));
-        }
-        var teamLayout = $(".team-layout", pageContent);
-        if (teamLayout) teamLayout.classList.remove("has-selection");
         target.appendChild(emptyState("No team profiles", "Create or activate a support account to start a private conversation.", "users"));
-        return data;
-      }
-      var messageRequests = [];
-      if (activeAgentId !== null && !rows.some(function (thread) { return Number(thread.agentId) === Number(activeAgentId); })) {
-        activeAgentId = null;
-        if (chat) {
-          chat.dataset.agentId = "";
-          chat.replaceChildren(emptyState("Choose a team conversation", "Select a colleague to read and send a private message.", "chat"));
-        }
-        var teamLayout = $(".team-layout", pageContent);
-        if (teamLayout) teamLayout.classList.remove("has-selection");
+        if (activeAgentId === null) { chat.dataset.agentId = ""; chat.replaceChildren(emptyState("No team profiles", "Create or activate a support account to start a private conversation.", "users")); var emptyLayout = $(".team-layout", pageContent); if (emptyLayout) emptyLayout.classList.remove("has-selection"); }
+        target.scrollTop = previousScrollTop; return data;
       }
       rows.forEach(function (thread) {
         var item = button("", "team-thread", null);
@@ -1324,38 +1393,35 @@
         var avatar = node("span", "team-thread-avatar", initials(thread.displayName || thread.username));
         var copy = node("span", "team-thread-copy");
         var top = node("span", "team-thread-top");
-        top.append(
-          node("strong", "", thread.displayName || "Team member"),
-          node("small", "presence " + (thread.peerOnline ? "online" : ""), thread.peerOnline ? "Online" : "Offline")
-        );
+        top.append(node("strong", "", thread.displayName || "Team member"), node("small", "presence " + (thread.peerOnline ? "online" : ""), thread.peerOnline ? "Online" : "Offline"));
         var username = node("span", "team-thread-username", "@" + (thread.username || "team"));
         var preview = node("span", "team-thread-preview", thread.peerTyping ? "Typing…" : (thread.latestMessage || "No messages yet"));
-        preview.title = preview.textContent;
-        copy.append(top, username, preview);
-        item.append(avatar, copy);
+        preview.title = preview.textContent; copy.append(top, username, preview); item.append(avatar, copy);
         if (Number(thread.unread) > 0) item.appendChild(node("span", "team-unread-pill", number(thread.unread)));
         target.appendChild(item);
-        if (activeAgentId === Number(thread.agentId) && sendingTeamAgentId !== activeAgentId) messageRequests.push(loadTeamMessages(thread, chat));
       });
       target.scrollTop = previousScrollTop;
-      return Promise.all(messageRequests).then(function (results) {
-        return results.some(function (result) { return result === false; }) ? false : data;
-      });
+      if (focusedAgentId) { var focusedReplacement = $('.team-thread[data-id="' + focusedAgentId + '"]', target); if (focusedReplacement) focusedReplacement.focus({ preventScroll: true }); }
+      var selectedThread = rows.find(function (thread) { return Number(thread.agentId) === Number(activeAgentId); });
+      if (selectedThread && options.refreshMessages !== false && sendingTeamAgentId !== activeAgentId) return loadTeamMessages(selectedThread, chat).then(function (result) { return result === false ? false : data; });
+      return data;
     }).catch(function (error) {
-      target.appendChild(emptyState("Team list unavailable", error.message, "users"));
+      if (!isRequestAbort(error) && isCurrentRequestScope("team:threads", scope) && activePage === "team") {
+        if (!target.children.length) target.appendChild(emptyState("Team list unavailable", error.message, "users"));
+        else showToast("Could not refresh the team list: " + error.message, "error");
+      }
       return false;
-    });
+    }).finally(function () { finishRequestScope("team:threads", scope); });
   }
-
   function loadTeamMessages(thread, chat) {
     if (!thread && activeAgentId === null) return Promise.resolve(false);
     var id = Number(thread ? thread.agentId : activeAgentId);
+    if (activePage !== "team" || Number(activeAgentId) !== id || !chat || !chat.isConnected) return Promise.resolve(false);
     var sameThread = chat.dataset.agentId === String(id);
     var oldInput = sameThread ? $(".team-composer textarea", chat) : null;
     var oldMessages = sameThread ? $(".team-messages", chat) : null;
     var viewState = {
-      draft: oldInput ? oldInput.value : "",
-      clientMessageId: oldInput ? (oldInput.dataset.clientMessageId || "") : "",
+      draft: oldInput ? oldInput.value : "", clientMessageId: oldInput ? (oldInput.dataset.clientMessageId || "") : "",
       clientMessageText: oldInput ? (oldInput.dataset.clientMessageText || "") : "",
       focused: !!(oldInput && document.activeElement === oldInput),
       selectionStart: oldInput && typeof oldInput.selectionStart === "number" ? oldInput.selectionStart : null,
@@ -1364,107 +1430,67 @@
       atBottom: oldMessages ? oldMessages.scrollHeight - oldMessages.scrollTop - oldMessages.clientHeight < 72 : true
     };
     chat.dataset.agentId = String(id);
-    if (!sameThread) {
-      var opening = emptyState("Opening conversation", "Loading the latest private messages.", "chat");
-      opening.setAttribute("aria-live", "polite");
-      chat.replaceChildren(opening);
-    }
+    if (!sameThread) { var opening = emptyState("Opening conversation", "Loading the latest private messages.", "chat"); opening.setAttribute("aria-live", "polite"); chat.replaceChildren(opening); }
     var requestSequence = ++teamMessageLoadSequence;
-    return api("/admin/team-chat/messages?agentId=" + encodeURIComponent(id)).then(function (data) {
-      if (requestSequence !== teamMessageLoadSequence || activePage !== "team" || activeAgentId !== id || chat.dataset.agentId !== String(id)) return false;
-      chat.innerHTML = "";
+    var scope = beginRequestScope("team:messages");
+    return api("/admin/team-chat/messages?agentId=" + encodeURIComponent(id), { signal: scope.controller ? scope.controller.signal : undefined }).then(function (data) {
+      if (!isCurrentRequestScope("team:messages", scope) || requestSequence !== teamMessageLoadSequence || activePage !== "team" || Number(activeAgentId) !== id || chat.dataset.agentId !== String(id) || !chat.isConnected) return false;
+      chat.replaceChildren();
       var head = node("header", "team-chat-header");
-      var peer = data.agent || {};
-      var peerName = peer.displayName || "Team conversation";
+      var peer = data.agent || {}; var peerName = peer.displayName || "Team conversation";
       var peerStatus = node("small", "", data.peerStatus && data.peerStatus.online ? "Online now · Private conversation" : "Offline · Private conversation");
-      var name = node("div", "team-chat-header-copy");
-      name.append(node("strong", "", peerName), peerStatus);
+      var name = node("div", "team-chat-header-copy"); name.append(node("strong", "", peerName), peerStatus);
       head.append(node("span", "team-chat-avatar", initials(peerName)), name);
-      if (window.matchMedia("(max-width: 760px)").matches) head.prepend(button("Back to team", "button button-secondary button-small", function () {
-        goBackToTeamList(true);
-      }));
+      if (window.matchMedia("(max-width: 767px)").matches) head.prepend(button("← Back", "button button-secondary button-small", function () { goBackToTeamList(true); }));
       var messages = node("div", "team-messages");
       (data.messages || []).forEach(function (message) {
         var bubble = node("article", "team-message " + (message.isMine ? "mine" : ""));
-        bubble.append(node("small", "", (message.senderName || "Team member") + " · " + formatDate(message.createdAt)), node("p", "", message.body || ""));
-        messages.appendChild(bubble);
+        bubble.append(node("small", "", (message.senderName || "Team member") + " · " + formatDate(message.createdAt)), node("p", "", message.body || "")); messages.appendChild(bubble);
       });
       if (!(data.messages || []).length) messages.appendChild(emptyState("No messages yet", "Send the first message to start this conversation.", "chat"));
-      var form = node("form", "team-composer");
-      var input = node("textarea", "field-control");
-      input.rows = 2;
-      input.maxLength = 3000;
-      input.placeholder = "Write an internal message…";
-      var send = button("Send", "button button-primary", null, "submit");
-      send.prepend(icon("send"));
-      form.append(input, send);
+      var form = node("form", "team-composer"); var input = node("textarea", "field-control");
+      input.rows = 2; input.maxLength = 3000; input.placeholder = "Write an internal message…";
+      var send = button("Send", "button button-primary", null, "submit"); send.prepend(icon("send")); form.append(input, send);
       form.addEventListener("submit", function (event) {
-        event.preventDefault();
-        var body = input.value.trim();
-        if (!body) return;
-        var clientMessageId = messageRequestId(input, body);
-        send.disabled = true;
-        input.disabled = true;
-        sendingTeamAgentId = id;
-        api("/admin/team-chat/messages", {
-          method: "POST",
-          body: JSON.stringify({ agentId: id, message: body, clientMessageId: clientMessageId })
-        })
+        event.preventDefault(); var body = input.value.trim(); if (!body || send.disabled) return;
+        var clientMessageId = messageRequestId(input, body); send.disabled = true; input.disabled = true; sendingTeamAgentId = id;
+        api("/admin/team-chat/messages", { method: "POST", body: JSON.stringify({ agentId: id, message: body, clientMessageId: clientMessageId }) })
           .then(function () {
-            input.value = "";
-            clearMessageRequestId(input);
+            input.value = ""; clearMessageRequestId(input);
             if (sendingTeamAgentId === id) sendingTeamAgentId = null;
-            var currentChat = $(".team-chat", pageContent) || chat;
-            return loadTeamMessages(thread, currentChat).then(function (result) {
-              if (result !== false && activePage === "team" && activeAgentId === id) {
-                var nextInput = $(".team-composer textarea", currentChat);
-                if (nextInput) nextInput.focus({ preventScroll: true });
+            if (activePage !== "team" || Number(activeAgentId) !== id) return true;
+            var currentChat = $(".team-chat", pageContent);
+            if (!currentChat) return true;
+            return loadTeamMessages({ agentId: id }, currentChat).then(function (result) {
+              if (result === false && activePage === "team" && Number(activeAgentId) === id) {
+                showToast("Message sent. The Team Room could not refresh just now; refresh the thread to confirm it.", "success");
+                return false;
               }
+              if (result !== false && activePage === "team" && Number(activeAgentId) === id) { var nextInput = $(".team-composer textarea", currentChat); if (nextInput) nextInput.focus({ preventScroll: true }); }
               return result;
-            }).catch(function (error) {
-              console.warn("[CM Support] Team Room refresh after acknowledged message failed:", error);
-              showToast("Message sent. The Team Room could not refresh just now; refresh the thread to confirm it.", "success");
             });
           })
           .catch(function (error) { showToast("Message could not be confirmed by the server: " + error.message, "error"); })
-          .finally(function () {
-            if (sendingTeamAgentId === id) sendingTeamAgentId = null;
-            send.disabled = false;
-            input.disabled = false;
-          });
+          .finally(function () { if (sendingTeamAgentId === id) sendingTeamAgentId = null; if (send.isConnected) send.disabled = false; if (input.isConnected) input.disabled = false; });
       });
-      chat.append(head, messages, form);
-      input.value = viewState.draft || "";
-      if (viewState.clientMessageId) {
-        input.dataset.clientMessageId = viewState.clientMessageId;
-        input.dataset.clientMessageText = viewState.clientMessageText;
-      }
-      if (viewState.focused && !input.disabled) {
-        input.focus({ preventScroll: true });
-        if (viewState.selectionStart !== null && viewState.selectionEnd !== null) {
-          try { input.setSelectionRange(viewState.selectionStart, viewState.selectionEnd); } catch (_) {}
-        }
-      }
-      if (viewState.atBottom) messages.scrollTop = messages.scrollHeight;
-      else messages.scrollTop = viewState.scrollTop || 0;
+      chat.append(head, messages, form); input.value = viewState.draft || "";
+      if (viewState.clientMessageId) { input.dataset.clientMessageId = viewState.clientMessageId; input.dataset.clientMessageText = viewState.clientMessageText; }
+      if (viewState.focused && !input.disabled) { input.focus({ preventScroll: true }); if (viewState.selectionStart !== null && viewState.selectionEnd !== null) { try { input.setSelectionRange(viewState.selectionStart, viewState.selectionEnd); } catch (_) {} } }
+      if (viewState.atBottom) messages.scrollTop = messages.scrollHeight; else messages.scrollTop = viewState.scrollTop || 0;
       return data;
     }).catch(function (error) {
-      if (requestSequence !== teamMessageLoadSequence || activePage !== "team" || activeAgentId !== id || chat.dataset.agentId !== String(id)) return false;
-      var errorView = node("div", "team-load-error");
-      if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
-        errorView.appendChild(button("Back to team", "button button-secondary button-small", function () {
-          activeAgentId = null;
-          renderTeam();
-        }));
+      if (isRequestAbort(error)) return false;
+      if (isCurrentRequestScope("team:messages", scope) && requestSequence === teamMessageLoadSequence && activePage === "team" && Number(activeAgentId) === id && chat.dataset.agentId === String(id) && chat.isConnected) {
+        var errorView = node("div", "team-load-error");
+        if (window.matchMedia && window.matchMedia("(max-width: 767px)").matches) errorView.appendChild(button("← Back", "button button-secondary button-small", function () { goBackToTeamList(true); }));
+        errorView.appendChild(emptyState("Messages unavailable", error.message, "chat")); chat.replaceChildren(errorView);
       }
-      errorView.appendChild(emptyState("Messages unavailable", error.message, "chat"));
-      chat.replaceChildren(errorView);
       return false;
-    });
+    }).finally(function () { finishRequestScope("team:messages", scope); });
   }
-
   function renderStaff() {
-    pageContent.appendChild(pageHeader("People & access", "Create support profiles and maintain clear account ownership.", [
+    if (!canManageStaff() || !canAccessPage("staff")) { navigate("inbox", false); return Promise.resolve(false); }
+    pageContent.appendChild(pageHeader("Manage Admins", "Create support profiles and maintain clear account ownership.", [
       button("Add team member", "button button-primary", function () { openStaffModal(); })
     ]));
     var panelTarget = panel("Team directory", "Account status, workspace role and access controls.", "staff-panel");
@@ -1473,16 +1499,18 @@
     pageContent.appendChild(panelTarget);
     return loadStaff(target);
   }
-
   function loadStaff(target) {
-    return api("/admin/accounts").then(function (data) {
+    if (!canManageStaff() || activePage !== "staff" || !target) return Promise.resolve(false);
+    var scope = beginRequestScope("staff:directory");
+    return api("/admin/accounts", { signal: scope.controller ? scope.controller.signal : undefined }).then(function (data) {
+      if (!isCurrentRequestScope("staff:directory", scope) || activePage !== "staff" || !target.isConnected) return false;
       staffAccounts = data.accounts || [];
-      target.innerHTML = "";
+      target.replaceChildren();
       var tableWrap = node("div", "table-scroll");
       var table = node("table", "data-table");
       var head = node("thead");
       var tr = node("tr");
-      ["Person", "Login", "Role", "Status", "Joined", "Controls"].forEach(function (text) { tr.appendChild(node("th", "", text)); });
+      ["Person", "Login", "Role", "Status", "Joined", "Controls"].forEach(function (label) { tr.appendChild(node("th", "", label)); });
       head.appendChild(tr);
       var body = node("tbody");
       staffAccounts.forEach(function (account) {
@@ -1495,107 +1523,88 @@
         status.appendChild(node("span", "account-state " + (account.active ? "active" : "disabled"), account.active ? "Active" : "Disabled"));
         var created = node("td", "", formatDate(account.createdAt, { year: "numeric", month: "short", day: "numeric" }));
         var controls = node("td", "account-controls");
-        if (account.role === "owner") {
-          controls.appendChild(node("span", "protected-label", "Protected account"));
-        } else {
+        if (account.role === "owner") controls.appendChild(node("span", "protected-label", "Protected account"));
+        else {
           controls.append(
             button("Edit", "button button-secondary button-small", function () { openStaffModal(account); }),
-            button(account.active ? "Disable" : "Activate", "button button-secondary button-small", function () {
-              confirmAction(account.active ? "Disable account?" : "Activate account?", account.active ? "This account will lose access. Any active assignments will return to the Owner." : "This account will be able to sign in again.", account.active ? "Disable" : "Activate", function () {
-                api("/admin/accounts/" + encodeURIComponent(account.id), { method: "PATCH", body: JSON.stringify({ active: !account.active }) })
-                  .then(function () { showToast("Account status updated.", "success"); loadStaff(target); })
-                  .catch(function (error) { showToast(error.message, "error"); });
+            (function () {
+              var toggle = button(account.active ? "Disable" : "Activate", "button button-secondary button-small", function () {
+                if (!canManageStaff()) { showToast("Only the Owner can manage team accounts.", "error"); return; }
+                confirmAction(account.active ? "Disable account?" : "Activate account?", account.active ? "This account will lose access. Any active assignments will return to the Owner." : "This account will be able to sign in again.", account.active ? "Disable" : "Activate", function () {
+                  toggle.disabled = true; toggle.setAttribute("aria-busy", "true");
+                  api("/admin/accounts/" + encodeURIComponent(account.id), { method: "PATCH", body: JSON.stringify({ active: !account.active }) })
+                    .then(function () { showToast("Account status updated.", "success"); return loadStaff(target); })
+                    .catch(function (error) { showToast(error.message, "error"); })
+                    .finally(function () { if (toggle.isConnected) { toggle.disabled = false; toggle.removeAttribute("aria-busy"); } });
+                });
               });
-            })
+              return toggle;
+            })()
           );
         }
         row.append(person, login, role, status, created, controls);
         body.appendChild(row);
       });
       if (!staffAccounts.length) body.appendChild(node("tr", "", "No team accounts have been created."));
-      table.append(head, body);
-      tableWrap.appendChild(table);
-      target.appendChild(tableWrap);
+      table.append(head, body); tableWrap.appendChild(table); target.appendChild(tableWrap);
+      return data;
     }).catch(function (error) {
-      target.replaceChildren(emptyState("Directory unavailable", error.message, "users"));
+      if (!isRequestAbort(error) && isCurrentRequestScope("staff:directory", scope) && activePage === "staff") {
+        if (!target.children.length || target.querySelector(".loading-state")) target.replaceChildren(emptyState("Directory unavailable", error.message, "users"));
+        else showToast("Could not refresh the team directory: " + error.message, "error");
+      }
       return false;
-    });
+    }).finally(function () { finishRequestScope("staff:directory", scope); });
   }
-
   function openStaffModal(account) {
+    if (!canManageStaff()) { showToast("Only the Owner can manage team accounts.", "error"); return; }
     var editing = !!account;
     modalRoot.innerHTML = "";
     var backdrop = node("div", "modal-backdrop");
     var card = node("section", "modal-card staff-modal");
-    card.setAttribute("role", "dialog");
-    card.setAttribute("aria-modal", "true");
+    card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
     var head = node("header", "modal-heading");
-    head.append(node("h2", "", editing ? "Update team member" : "Create team member"), button("×", "modal-close", function () { modalRoot.innerHTML = ""; }));
+    head.append(node("h2", "", editing ? "Update team member" : "Create team member"), button("×", "modal-close", function () { modalRoot.replaceChildren(); }));
     var form = node("form", "staff-form");
     function field(label, name, type, value, required) {
-      var wrap = node("label", "form-field");
-      wrap.append(node("span", "", label));
-      var input = node("input", "field-control");
-      input.name = name;
-      input.type = type || "text";
-      input.value = value || "";
-      input.required = !!required;
-      wrap.appendChild(input);
-      return wrap;
+      var wrap = node("label", "form-field"); wrap.append(node("span", "", label));
+      var input = node("input", "field-control"); input.name = name; input.type = type || "text"; input.value = value || ""; input.required = !!required;
+      if (name === "password") { input.minLength = 6; input.autocomplete = "new-password"; }
+      wrap.appendChild(input); return wrap;
     }
     form.append(field("Display name", "displayName", "text", account && account.displayName, true));
     if (!editing) form.append(field("Username", "username", "text", "", true));
     form.append(field("Email address", "email", "email", account && account.email, false));
     if (!editing) form.append(field("Temporary password", "password", "password", "", true));
     else form.append(field("New password (optional)", "password", "password", "", false));
-    var roleField = node("label", "form-field");
-    roleField.append(node("span", "", "Workspace role"));
+    var roleField = node("label", "form-field"); roleField.append(node("span", "", "Workspace role"));
     var roleSelect = node("select", "field-control");
     roleSelect.append(new Option("Administrator", "admin"), new Option("Agent", "agent"));
-    roleSelect.value = editing ? account.role : "agent";
-    roleField.appendChild(roleSelect);
-    form.appendChild(roleField);
+    roleSelect.value = editing ? account.role : "agent"; roleField.appendChild(roleSelect); form.appendChild(roleField);
     var footer = node("footer", "modal-actions");
-    footer.append(button("Cancel", "button button-secondary", function () { modalRoot.innerHTML = ""; }));
+    footer.append(button("Cancel", "button button-secondary", function () { modalRoot.replaceChildren(); }));
     var save = button(editing ? "Save changes" : "Create account", "button button-primary", null, "submit");
-    footer.appendChild(save);
-    form.appendChild(footer);
+    footer.appendChild(save); form.appendChild(footer);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      var payload = {
-        displayName: $('[name="displayName"]', form).value.trim(),
-        email: $('[name="email"]', form).value.trim(),
-        role: roleSelect.value
-      };
-      if (!editing) {
-        payload.username = $('[name="username"]', form).value.trim();
-        payload.password = $('[name="password"]', form).value;
-      } else {
-        var password = $('[name="password"]', form).value;
-        if (password) payload.password = password;
-      }
-      save.disabled = true;
-      api(editing ? "/admin/accounts/" + encodeURIComponent(account.id) : "/admin/accounts", {
-        method: editing ? "PATCH" : "POST",
-        body: JSON.stringify(payload)
-      }).then(function () {
-        modalRoot.innerHTML = "";
-        showToast(editing ? "Team profile updated." : "Team profile created.", "success");
-        var staffTarget = $(".staff-panel .panel-body", pageContent);
-        if (staffTarget) loadStaff(staffTarget);
-      }).catch(function (error) {
-        showToast(error.message, "error");
-        save.disabled = false;
-      });
+      if (!canManageStaff()) { showToast("Only the Owner can manage team accounts.", "error"); return; }
+      if (!form.reportValidity()) return;
+      var payload = { displayName: $('[name="displayName"]', form).value.trim(), email: $('[name="email"]', form).value.trim(), role: roleSelect.value };
+      if (!editing) { payload.username = $('[name="username"]', form).value.trim(); payload.password = $('[name="password"]', form).value; }
+      else { var password = $('[name="password"]', form).value; if (password) payload.password = password; }
+      save.disabled = true; save.setAttribute("aria-busy", "true");
+      api(editing ? "/admin/accounts/" + encodeURIComponent(account.id) : "/admin/accounts", { method: editing ? "PATCH" : "POST", body: JSON.stringify(payload) })
+        .then(function () { modalRoot.replaceChildren(); showToast(editing ? "Team profile updated." : "Team profile created.", "success"); var staffTarget = $(".staff-panel .panel-body", pageContent); if (staffTarget) loadStaff(staffTarget); })
+        .catch(function (error) { showToast(error.message, "error"); save.disabled = false; save.removeAttribute("aria-busy"); });
     });
     card.append(head, node("p", "modal-description", editing ? "Changes take effect on the next authenticated request." : "Use a unique username and a password with at least six characters."), form);
     backdrop.appendChild(card);
-    backdrop.addEventListener("click", function (event) { if (event.target === backdrop) modalRoot.innerHTML = ""; });
+    backdrop.addEventListener("click", function (event) { if (event.target === backdrop) modalRoot.replaceChildren(); });
     modalRoot.appendChild(backdrop);
     $("input", form).focus();
   }
-
   function renderInsights() {
+    if (!canAccessPage("insights")) { navigate("inbox", false); return Promise.resolve(false); }
     pageContent.appendChild(pageHeader("Performance", "Service-level indicators based on currently retained conversations."));
     var stats = node("section", "stat-grid");
     var priorityPanel = panel("Priority profile", "Distribution of cases by urgency.", "insight-priority");
@@ -1603,8 +1612,15 @@
     var grid = node("section", "insights-grid");
     grid.append(priorityPanel, signalsPanel);
     pageContent.append(stats, grid);
-    return loadAnalytics().then(function (data) {
-      stats.append(
+    return loadInsightsData(stats, priorityPanel.querySelector(".panel-body"), signalsPanel.querySelector(".panel-body"));
+  }
+
+  function loadInsightsData(stats, priorityBody, signalBody) {
+    if (!stats || !priorityBody || !signalBody || activePage !== "insights") return Promise.resolve(false);
+    var scope = beginRequestScope("insights:data");
+    return api("/admin/analytics", { signal: scope.controller ? scope.controller.signal : undefined }).then(function (data) {
+      if (!isCurrentRequestScope("insights:data", scope) || activePage !== "insights" || !stats.isConnected) return false;
+      stats.replaceChildren(
         statCard("Total conversations", number(data.total), "Currently retained", "inbox", "blue"),
         statCard("Open", number(data.open), "In progress", "layers", "green"),
         statCard("Closed", number(data.closed), "Resolved", "check", "slate"),
@@ -1613,8 +1629,7 @@
       );
       var priority = data.byPriority || {};
       var values = [["High", Number(priority.high || 0), "orange"], ["Medium", Number(priority.medium || 0), "blue"], ["Low", Number(priority.low || 0), "green"]];
-      var priorityBody = priorityPanel.querySelector(".panel-body");
-      priorityBody.innerHTML = "";
+      priorityBody.replaceChildren();
       var total = Math.max(1, values.reduce(function (sum, row) { return sum + row[1]; }, 0));
       values.forEach(function (row) {
         var item = node("div", "distribution-row");
@@ -1623,44 +1638,43 @@
         var track = node("div", "distribution-track");
         var fill = node("span", "distribution-fill " + row[2]);
         fill.style.width = (row[1] / total * 100) + "%";
-        track.appendChild(fill);
-        item.append(top, track);
-        priorityBody.appendChild(item);
+        track.appendChild(fill); item.append(top, track); priorityBody.appendChild(item);
       });
-      var signals = [
-        ["High-priority cases", data.highPriority],
-        ["Unassigned work", data.unassigned],
-        ["Follow-ups due", data.dueFollowUps],
-        ["Upcoming follow-ups", data.upcomingFollowUps]
-      ];
-      var signalBody = signalsPanel.querySelector(".panel-body");
-      signalBody.innerHTML = "";
+      var signals = [["High-priority cases", data.highPriority], ["Unassigned work", data.unassigned], ["Follow-ups due", data.dueFollowUps], ["Upcoming follow-ups", data.upcomingFollowUps]];
+      signalBody.replaceChildren();
       signals.forEach(function (row) {
         var line = node("div", "signal-row");
         line.append(node("span", "signal-name", row[0]), node("strong", "", number(row[1])));
         signalBody.appendChild(line);
       });
       if (data.generatedAt) $("#last-sync").textContent = "Updated " + formatTime(data.generatedAt);
+      return data;
     }).catch(function (error) {
-      showToast(error.message, "error");
-      priorityPanel.querySelector(".panel-body").appendChild(emptyState("Performance unavailable", error.message, "chart"));
+      if (!isRequestAbort(error) && isCurrentRequestScope("insights:data", scope) && activePage === "insights") {
+        if (!priorityBody.children.length) priorityBody.appendChild(emptyState("Performance unavailable", error.message, "chart"));
+        else showToast("Could not refresh performance data: " + error.message, "error");
+      }
       return false;
-    });
+    }).finally(function () { finishRequestScope("insights:data", scope); });
   }
-
   function renderFollowUps() {
+    if (!canAccessPage("followups")) { navigate("inbox", false); return Promise.resolve(false); }
     pageContent.appendChild(pageHeader("Follow-up planner", "Review and complete reminders already scheduled for customer cases."));
     var area = panel("Scheduled customer commitments", "Reminders are limited to the conversation's retention window.", "followup-panel");
     var body = area.querySelector(".panel-body");
     body.appendChild(node("div", "loading-state", "Loading reminders…"));
     pageContent.appendChild(area);
-    return api("/admin/follow-ups").then(function (data) {
+    return loadFollowUps(body);
+  }
+
+  function loadFollowUps(body) {
+    if (!body || activePage !== "followups") return Promise.resolve(false);
+    var scope = beginRequestScope("followups:list");
+    return api("/admin/follow-ups", { signal: scope.controller ? scope.controller.signal : undefined }).then(function (data) {
+      if (!isCurrentRequestScope("followups:list", scope) || activePage !== "followups" || !body.isConnected) return false;
       followUps = data.followUps || [];
-      body.innerHTML = "";
-      if (!followUps.length) {
-        body.appendChild(emptyState("No outstanding reminders", "There are no scheduled customer reminders to review.", "calendar"));
-        return;
-      }
+      body.replaceChildren();
+      if (!followUps.length) { body.appendChild(emptyState("No outstanding reminders", "There are no scheduled customer reminders to review.", "calendar")); return data; }
       followUps.forEach(function (item) {
         var row = node("article", "followup-row");
         var main = node("div", "followup-main");
@@ -1669,52 +1683,69 @@
         var due = new Date(item.followUpAt);
         time.append(node("strong", "", formatDate(item.followUpAt)), node("small", "", due.getTime() <= Date.now() ? "Due now" : relativeTime(item.followUpAt)));
         var tools = node("div", "followup-actions");
-        tools.append(button("Open case", "button button-secondary button-small", function () { activeConversationId = item.id; navigate("inbox", true); }));
+        tools.append(button("Open case", "button button-secondary button-small", function () { activeConversationId = String(item.id); navigate("inbox", true); }));
         if (user.role !== "agent") {
-          tools.append(button("Complete", "button button-primary button-small", function () {
+          var complete = button("Complete", "button button-primary button-small", function () {
+            if (!canManageCases()) { showToast("Your role cannot complete follow-ups.", "error"); return; }
+            complete.disabled = true; complete.setAttribute("aria-busy", "true");
             api("/admin/conversations/" + encodeURIComponent(item.id) + "/follow-up", { method: "PATCH", body: JSON.stringify({ followUpAt: null }) })
-              .then(function () { showToast("Reminder completed.", "success"); navigate("followups", false); })
-              .catch(function (error) { showToast(error.message, "error"); });
-          }));
+              .then(function () { showToast("Reminder completed.", "success"); return loadFollowUps(body); })
+              .catch(function (error) { showToast(error.message, "error"); })
+              .finally(function () { if (complete.isConnected) { complete.disabled = false; complete.removeAttribute("aria-busy"); } });
+          });
+          tools.append(complete);
         }
         row.append(main, time, tools);
         if (item.followUpNote) row.appendChild(node("p", "followup-note", item.followUpNote));
         body.appendChild(row);
       });
+      return data;
     }).catch(function (error) {
-      body.replaceChildren(emptyState("Reminders unavailable", error.message, "calendar"));
+      if (!isRequestAbort(error) && isCurrentRequestScope("followups:list", scope) && activePage === "followups") {
+        if (!body.children.length || body.querySelector(".loading-state")) body.replaceChildren(emptyState("Reminders unavailable", error.message, "calendar"));
+        else showToast("Could not refresh reminders: " + error.message, "error");
+      }
       return false;
-    });
+    }).finally(function () { finishRequestScope("followups:list", scope); });
   }
-
   function renderActivity() {
+    if (!canAccessPage("activity")) { navigate("inbox", false); return Promise.resolve(false); }
     pageContent.appendChild(pageHeader("Audit trail", "A chronological record of operational and account-management events."));
     var area = panel("Recent activity", "Latest actions visible to your account.", "activity-panel");
     var body = area.querySelector(".panel-body");
     body.appendChild(node("div", "loading-state", "Loading audit events…"));
     pageContent.appendChild(area);
-    return api("/admin/activity?limit=100").then(function (data) {
-      body.innerHTML = "";
+    return loadActivityEntries(body);
+  }
+
+  function loadActivityEntries(body) {
+    if (!body || activePage !== "activity") return Promise.resolve(false);
+    var scope = beginRequestScope("activity:list");
+    return api("/admin/activity?limit=100", { signal: scope.controller ? scope.controller.signal : undefined }).then(function (data) {
+      if (!isCurrentRequestScope("activity:list", scope) || activePage !== "activity" || !body.isConnected) return false;
+      body.replaceChildren();
       var rows = data.activities || [];
       if (!rows.length) body.appendChild(emptyState("No recorded events", "Actions will appear here as the team works.", "activity"));
       rows.forEach(function (entry) { body.appendChild(activityRow(entry)); });
+      return data;
     }).catch(function (error) {
-      body.replaceChildren(emptyState("Audit trail unavailable", error.message, "activity"));
+      if (!isRequestAbort(error) && isCurrentRequestScope("activity:list", scope) && activePage === "activity") {
+        if (!body.children.length || body.querySelector(".loading-state")) body.replaceChildren(emptyState("Audit trail unavailable", error.message, "activity"));
+        else showToast("Could not refresh the audit trail: " + error.message, "error");
+      }
       return false;
-    });
+    }).finally(function () { finishRequestScope("activity:list", scope); });
   }
-
   function startTimers() {
     if (pollTimer) clearInterval(pollTimer);
     if (presenceTimer) clearInterval(presenceTimer);
     pollTimer = window.setInterval(function () {
-      if (document.hidden || !token) return;
+      if (document.hidden || !token || modalRoot.children.length) return;
       if (activePage === "inbox") {
-        refreshInbox(false, sendingConversationId !== activeConversationId);
+        if (!requestScopes["inbox:list"] && (!sendingConversationId || sendingConversationId !== String(activeConversationId))) refreshInbox(false, false);
       } else if (activePage === "team") {
-        var list = $(".team-thread-list", pageContent);
-        var chat = $(".team-chat", pageContent);
-        if (list && chat) loadTeamThreads(list, chat);
+        var list = $(".team-thread-list", pageContent); var chat = $(".team-chat", pageContent);
+        if (list && chat && !requestScopes["team:threads"] && (!sendingTeamAgentId || sendingTeamAgentId !== activeAgentId)) loadTeamThreads(list, chat, { background: true, refreshMessages: false });
       }
     }, 15000);
     presenceTimer = window.setInterval(function () {
@@ -1722,7 +1753,6 @@
       api("/admin/team-chat/presence", { method: "POST", body: JSON.stringify({ online: true }) }).catch(function () {});
     }, 20000);
   }
-
   function doLogout() {
     if (token) api("/admin/team-chat/presence", { method: "POST", body: JSON.stringify({ online: false }) }).catch(function () {});
     saveSession("");
@@ -1756,20 +1786,17 @@
   }
 
   function restoreSession() {
-    if (!token) {
-      showLogin("", false);
-      return;
-    }
+    if (!token) { showLogin("", false); return; }
     api("/admin/me").then(function (data) {
       user = data.user || null;
-      if (!user) throw new Error("Your session is invalid.");
+      if (!user) throw new Error("Your session profile could not be verified.");
       var hash = String(location.hash || "").replace(/^#/, "");
       var pages = rolePages().map(function (entry) { return entry[0]; });
       activePage = pages.indexOf(hash) >= 0 ? hash : "inbox";
       showWorkspace();
     }).catch(function (error) {
-      saveSession("");
-      showLogin(error.message === "Failed to fetch" ? "Unable to connect to the service. Check your connection and try again." : error.message, false);
+      if (error && error.status === 401) { saveSession(""); clearRuntime(); showLogin("Your session has expired. Sign in again to continue.", true); return; }
+      showLogin(error && error.message === "Failed to fetch" ? "Unable to verify your saved session because the service is temporarily unavailable. Your session has been kept; retry when the service is reachable." : "Your saved session could not be verified: " + (error.message || "Please retry."), true);
     });
   }
 
@@ -1800,35 +1827,35 @@
   }, true);
 
   document.addEventListener("keydown", function (event) {
-    if (event.key !== "Escape" || !user) return;
+    if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || !user) return;
+    var handled = false;
 
     if (modalRoot.children.length) {
       modalRoot.replaceChildren();
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-
-    if (activePage === "inbox" && activeConversationId) {
-      goBackToConversationList(isMobileInboxView());
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-
-    if (activePage === "team" && activeAgentId !== null) {
-      goBackToTeamList(isMobileInboxView());
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-
-    if (workspace.classList.contains("navigation-open")) {
+      handled = true;
+    } else if (workspace.classList.contains("navigation-open")) {
       workspace.classList.remove("navigation-open");
       $("#navigation-backdrop").hidden = true;
-      event.preventDefault();
-      event.stopPropagation();
+      handled = true;
+    } else {
+      var drawer = $(".details-drawer.is-open, [data-drawer-open=\"true\"]", workspace);
+      var expandedCase = $(".case-management[open]", pageContent);
+      if (drawer) {
+        drawer.classList.remove("is-open");
+        drawer.setAttribute("aria-hidden", "true");
+        handled = true;
+      } else if (expandedCase) {
+        expandedCase.open = false;
+        handled = true;
+      } else if (activePage === "inbox" && activeConversationId) {
+        goBackToConversationList(isMobileInboxView());
+        handled = true;
+      } else if (activePage === "team" && activeAgentId !== null) {
+        goBackToTeamList(isMobileInboxView());
+        handled = true;
+      }
     }
+    if (handled) { event.preventDefault(); event.stopPropagation(); }
   }, true);
 
   loginForm.addEventListener("submit", doLogin);
@@ -1920,7 +1947,7 @@
 
     if (modalRoot.children.length) return;
 
-    if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.isComposing && event.keyCode !== 229) {
+    if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey && !event.isComposing && event.keyCode !== 229) {
       var composer = target && target.closest ? target.closest(".reply-composer, .team-composer") : null;
       var composerInput = composer && $("textarea", composer);
       var send = composer && $("button[type='submit']", composer);
@@ -1945,7 +1972,7 @@
       event.preventDefault();
       showShortcutHelp();
     }
-  });
+  }, true);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && token && activePage === "inbox") refreshInbox(false);
   });
