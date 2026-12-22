@@ -437,7 +437,7 @@ export async function renderAgentMessenger(user) {
   await loadList();
   if (!state.selectedId) renderList();
 
-  cleanupOwnerCard = mountAgentOwnerCard(document.querySelector("#agent-owner-contact"), user);
+  cleanupOwnerCard = mountAgentOwnerCard(document.querySelector("#agent-owner-contact"));
   const timer = window.setInterval(poll, POLL_INTERVAL_MS);
   const onVisibility = () => { if (!document.hidden) poll(); };
   const cleanup = () => {
