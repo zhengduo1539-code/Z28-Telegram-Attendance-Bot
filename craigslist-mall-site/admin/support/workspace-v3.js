@@ -137,6 +137,8 @@
     user = null;
     activeConversationId = "";
     activeConversationStayUnread = false;
+    sendingConversationId = "";
+    sendingTeamAgentId = null;
     conversationLoadSequence += 1;
     conversationLoadPromise = null;
     conversationLoadPromiseId = "";
@@ -1220,6 +1222,7 @@
     teamList.appendChild(threads);
     var chat = node("section", "team-chat");
     chat.appendChild(emptyState("Choose a team conversation", "Select a colleague to read and send a private message.", "chat"));
+    if (activeAgentId !== null && isMobileInboxView()) teamLayout.classList.add("has-selection");
     teamLayout.append(teamList, chat);
     pageContent.appendChild(teamLayout);
     api("/admin/team-chat/presence", { method: "POST", body: JSON.stringify({ online: true }) }).catch(function () {});
