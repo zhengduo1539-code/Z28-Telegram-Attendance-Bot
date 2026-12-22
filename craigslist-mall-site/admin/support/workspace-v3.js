@@ -28,6 +28,9 @@
   var pollTimer = null;
   var presenceTimer = null;
   var inboxBusy = false;
+  var inboxRefreshPromise = null;
+  var overviewLoadPromise = null;
+  var overviewLoadSequence = -1;
   var conversationLoadSequence = 0;
   var pageSequence = 0;
   var theme = readTheme();
@@ -90,7 +93,11 @@
     var headers = Object.assign({ Accept: "application/json" }, options.headers || {});
     if (token) headers["x-admin-session"] = token;
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
-    return fetch(API + path, Object.assign({}, options, { headers: headers, cache: "no-store" }))
+    var controller = !options.signal && typeof AbortController === "function" ? new AbortController() : null;
+    var timeoutId = controller ? window.setTimeout(function () { controller.abort(); }, 25000) : null;
+    var requestOptions = Object.assign({}, options, { headers: headers, cache: "no-store" });
+    if (controller) requestOptions.signal = controller.signal;
+    return fetch(API + path, requestOptions)
       .then(function (response) {
         var renewed = response.headers.get("x-admin-session-renewed");
         if (renewed && token) saveSession(renewed);
@@ -106,12 +113,16 @@
         });
       })
       .catch(function (error) {
+        if (error && error.name === "AbortError") error = new Error("The server did not respond within 25 seconds. Check your connection and try again.");
         if (error && error.status === 401 && token) {
           saveSession("");
           clearRuntime();
           showLogin("Your session has expired. Sign in again to continue.", true);
         }
         throw error;
+      })
+      .finally(function () {
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
       });
   }
 
@@ -349,14 +360,16 @@
     setHeader(page);
     pageContent.innerHTML = "";
     pageSequence += 1;
-    if (page === "overview") renderOverview();
-    else if (page === "inbox") renderInbox();
-    else if (page === "queue") renderQueue();
-    else if (page === "team") renderTeam();
-    else if (page === "staff") renderStaff();
-    else if (page === "insights") renderInsights();
-    else if (page === "followups") renderFollowUps();
-    else if (page === "activity") renderActivity();
+    var pageLoad = null;
+    if (page === "overview") pageLoad = renderOverview();
+    else if (page === "inbox") pageLoad = renderInbox();
+    else if (page === "queue") pageLoad = renderQueue();
+    else if (page === "team") pageLoad = renderTeam();
+    else if (page === "staff") pageLoad = renderStaff();
+    else if (page === "insights") pageLoad = renderInsights();
+    else if (page === "followups") pageLoad = renderFollowUps();
+    else if (page === "activity") pageLoad = renderActivity();
+    return Promise.resolve(pageLoad);
   }
 
   function pageHeader(title, description, actions) {
@@ -414,11 +427,47 @@
     return api("/admin/analytics");
   }
 
+  function runRefreshAction(control, action) {
+    if (control && control.disabled) return Promise.resolve(false);
+    if (control) {
+      control.disabled = true;
+      control.setAttribute("aria-busy", "true");
+      control.classList.add("is-refreshing");
+    }
+    var request;
+    try { request = action(); }
+    catch (error) { request = Promise.reject(error); }
+    return Promise.resolve(request).then(function (result) {
+      if (result !== false) {
+        var sync = $("#last-sync");
+        if (sync) sync.textContent = "Updated " + formatTime(new Date());
+        showToast("Page refreshed.", "success");
+      }
+      return result;
+    }).catch(function (error) {
+      showToast(error.message || "Refresh failed. Please try again.", "error");
+      return false;
+    }).finally(function () {
+      if (control) {
+        control.disabled = false;
+        control.removeAttribute("aria-busy");
+        control.classList.remove("is-refreshing");
+      }
+    });
+  }
+
+  function refreshCurrentPage(control) {
+    var page = activePage;
+    if (page === "inbox") return runRefreshAction(control, function () { return refreshInbox(false); });
+    if (page === "overview") return runRefreshAction(control, function () { return loadOverviewData(); });
+    return runRefreshAction(control, function () { return navigate(page, false); });
+  }
+
   function renderOverview() {
     var header = pageHeader(
       user.role === "agent" ? "Your service desk" : "Service overview",
       user.role === "agent" ? "A focused view of your assigned customer work and upcoming commitments." : "A live operating picture of customer demand, team capacity and service quality.",
-      [button("Refresh data", "button button-secondary", function () { navigate("overview", false); })]
+      [button("Refresh data", "button button-secondary", function () { refreshCurrentPage(this); })]
     );
     var stats = node("section", "stat-grid");
     var grid = node("section", "overview-grid");
@@ -431,15 +480,17 @@
   }
 
   function loadOverviewData() {
+    if (overviewLoadPromise && overviewLoadSequence === pageSequence) return overviewLoadPromise;
     var sequence = pageSequence;
     var tasks = [loadAnalytics(), loadAllConversations(), api("/admin/activity?limit=8")];
     if (user.role !== "agent") tasks.push(api("/admin/assignments"));
-    Promise.all(tasks).then(function (results) {
+    var request = Promise.all(tasks).then(function (results) {
       if (sequence !== pageSequence || activePage !== "overview") return;
       var metrics = results[0] || {};
       var conversationData = results[1] || {};
       var activityData = results[2] || {};
       var assignmentData = results[3] || {};
+      var overviewGrid = $(".overview-grid", pageContent);
       var list = conversations.slice().sort(function (a, b) { return new Date(b.lastMessageAt) - new Date(a.lastMessageAt); });
       var stats = conversationData.stats || {};
       var statRows = [
@@ -487,7 +538,7 @@
           row.append(copy, bar);
           capacity.querySelector(".panel-body").appendChild(row);
         });
-        grid.appendChild(capacity);
+        if (overviewGrid) overviewGrid.appendChild(capacity);
       }
 
       var activityBody = $(".overview-activity-panel .panel-body", pageContent);
@@ -498,7 +549,16 @@
       $("#last-sync").textContent = "Updated " + formatTime(new Date());
     }).catch(function (error) {
       if (sequence === pageSequence) showToast(error.message, "error");
+      return false;
+    }).finally(function () {
+      if (overviewLoadPromise === request) {
+        overviewLoadPromise = null;
+        overviewLoadSequence = -1;
+      }
     });
+    overviewLoadPromise = request;
+    overviewLoadSequence = sequence;
+    return request;
   }
 
   function activityRow(entry) {
@@ -633,7 +693,7 @@
     var toolbarActions = node("div", "inbox-page-actions");
     toolbarActions.append(
       button("Shortcuts", "button button-secondary shortcut-help-button", showShortcutHelp),
-      button("Refresh", "button button-secondary", function () { refreshInbox(true); })
+      button("Refresh", "button button-secondary", function () { refreshCurrentPage(this); })
     );
     toolbar.append(toolbarCopy, toolbarActions);
     var layout = node("section", "inbox-layout");
@@ -676,7 +736,7 @@
       activeInboxQuery = search.value;
       renderConversationList(activeInboxQuery, activeInboxFilter);
     });
-    refreshInbox(false).then(function () {
+    return refreshInbox(false).then(function () {
       var current = activeConversationId && conversations.some(function (row) { return row.id === activeConversationId; });
       if (current) {
         layout.classList.add("has-selection");
@@ -723,9 +783,9 @@
   }
 
   function refreshInbox(showMessage) {
-    if (inboxBusy) return Promise.resolve();
+    if (inboxBusy) return inboxRefreshPromise || Promise.resolve(false);
     inboxBusy = true;
-    return loadAllConversations().then(function (data) {
+    var request = loadAllConversations().then(function (data) {
       if (activePage === "inbox") {
         updateInboxFilterCounts();
         renderConversationList(activeInboxQuery, activeInboxFilter);
@@ -734,7 +794,13 @@
       return data;
     }).catch(function (error) {
       showToast(error.message, "error");
-    }).finally(function () { inboxBusy = false; });
+      return false;
+    }).finally(function () {
+      inboxBusy = false;
+      if (inboxRefreshPromise === request) inboxRefreshPromise = null;
+    });
+    inboxRefreshPromise = request;
+    return request;
   }
 
   function loadConversation(id) {
@@ -932,7 +998,7 @@
     var body = node("section", "panel queue-panel");
     body.appendChild(node("div", "panel-body"));
     pageContent.append(summary, body);
-    Promise.all([api("/admin/assignments"), api("/admin/admins")]).then(function (data) {
+    return Promise.all([api("/admin/assignments"), api("/admin/admins")]).then(function (data) {
       var assignment = data[0] || {};
       var admins = data[1] && data[1].admins ? data[1].admins : assignment.admins || [];
       var rows = assignment.conversations || [];
@@ -994,11 +1060,11 @@
     teamLayout.append(teamList, chat);
     pageContent.appendChild(teamLayout);
     api("/admin/team-chat/presence", { method: "POST", body: JSON.stringify({ online: true }) }).catch(function () {});
-    loadTeamThreads(threads, chat);
+    return loadTeamThreads(threads, chat);
   }
 
   function loadTeamThreads(target, chat) {
-    api("/admin/team-chat/threads").then(function (data) {
+    return api("/admin/team-chat/threads").then(function (data) {
       var rows = data.threads || [];
       target.innerHTML = "";
       if (!rows.length) {
@@ -1077,11 +1143,11 @@
     var target = panelTarget.querySelector(".panel-body");
     target.appendChild(node("div", "loading-state", "Loading team directory…"));
     pageContent.appendChild(panelTarget);
-    loadStaff(target);
+    return loadStaff(target);
   }
 
   function loadStaff(target) {
-    api("/admin/accounts").then(function (data) {
+    return api("/admin/accounts").then(function (data) {
       staffAccounts = data.accounts || [];
       target.innerHTML = "";
       var tableWrap = node("div", "table-scroll");
@@ -1206,7 +1272,7 @@
     var grid = node("section", "insights-grid");
     grid.append(priorityPanel, signalsPanel);
     pageContent.append(stats, grid);
-    loadAnalytics().then(function (data) {
+    return loadAnalytics().then(function (data) {
       stats.append(
         statCard("Total conversations", number(data.total), "Currently retained", "inbox", "blue"),
         statCard("Open", number(data.open), "In progress", "layers", "green"),
@@ -1256,7 +1322,7 @@
     var body = area.querySelector(".panel-body");
     body.appendChild(node("div", "loading-state", "Loading reminders…"));
     pageContent.appendChild(area);
-    api("/admin/follow-ups").then(function (data) {
+    return api("/admin/follow-ups").then(function (data) {
       followUps = data.followUps || [];
       body.innerHTML = "";
       if (!followUps.length) {
@@ -1292,7 +1358,7 @@
     var body = area.querySelector(".panel-body");
     body.appendChild(node("div", "loading-state", "Loading audit events…"));
     pageContent.appendChild(area);
-    api("/admin/activity?limit=100").then(function (data) {
+    return api("/admin/activity?limit=100").then(function (data) {
       body.innerHTML = "";
       var rows = data.activities || [];
       if (!rows.length) body.appendChild(emptyState("No recorded events", "Actions will appear here as the team works.", "activity"));
@@ -1395,8 +1461,7 @@
     confirmAction("Sign out of this workspace?", "You will need your username and password to sign in again.", "Sign out", doLogout);
   });
   $("#refresh-button").addEventListener("click", function () {
-    if (activePage === "inbox") refreshInbox(true);
-    else navigate(activePage, false);
+    refreshCurrentPage(this);
   });
   $("#theme-toggle").addEventListener("click", function () {
     theme = theme === "dark" ? "light" : "dark";
