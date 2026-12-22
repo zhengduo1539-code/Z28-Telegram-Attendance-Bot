@@ -348,3 +348,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+/* Final deterministic overlays and composer anchoring */
+body.ops-nav-open{overflow:hidden!important}
+#dashboard .composer{position:relative}
+@media(max-width:767px){
+  #dashboard .composer{position:sticky}
+  #dashboard #support-owner-nav[aria-hidden="true"]{visibility:hidden;pointer-events:none}
+  body.ops-nav-open #dashboard #support-owner-nav[aria-hidden="false"]{visibility:visible;pointer-events:auto}
+}
