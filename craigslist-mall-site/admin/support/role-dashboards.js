@@ -827,7 +827,7 @@
       ".role-nav-brand{display:grid;place-items:center;width:39px;height:39px;margin:3px 0 22px;border:1px solid var(--role-line);border-radius:11px;background:var(--role-brand);color:#fff;font-size:12px;font-weight:950;letter-spacing:-.5px}",
       ".role-nav-caption{padding:0 10px 8px;color:var(--role-muted);font-size:8px;font-weight:900;letter-spacing:1.25px}",
       ".role-nav-button{justify-content:flex-start!important;gap:9px!important;min-height:42px!important;margin:2px 0;padding:8px 10px!important;border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:var(--role-muted)!important;text-align:left!important}",
-      ".role-nav-button.active{border-color:var(--role-line)!important;background:var(--role-active)!important;color:var(--role-text)!important;box-shadow:none!important}.role-nav-button:hover{background:var(--role-hover)!important;color:var(--role-text)!important}.role-nav-button:focus-visible,.role-button:focus-visible,.role-action-row:focus-visible,.role-search:focus-visible,.role-assignment-select:focus-visible{outline:2px solid var(--role-accent)!important;outline-offset:2px!important}",
+      ".role-nav-button.active{border-color:var(--role-line)!important;background:var(--role-active)!important;color:var(--role-text)!important;box-shadow:none!important}.role-nav-button:hover{background:var(--role-hover)!important;color:var(--role-text)!important}.role-nav-button:focus-visible,.role-button:focus-visible,.role-action-row:focus-visible,.role-search:focus-visible,.role-assignment-select:focus-visible,.owner-command-shortcut:focus-visible,.owner-recent-row:focus-visible{outline:2px solid var(--role-accent)!important;outline-offset:2px!important}",
       ".role-nav-glyph{display:grid;place-items:center;width:26px;height:26px;flex:0 0 26px;border:1px solid var(--role-line);border-radius:7px;background:var(--role-row);color:var(--role-accent);font-size:7px;font-weight:950;letter-spacing:.1px}",
       ".role-nav-label{min-width:0;flex:1;font-size:9px;font-weight:780}.role-nav-count{display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--role-accent);color:#fff;font-size:8px;font-weight:900}.role-nav-count[hidden]{display:none!important}",
       ".role-nav-footer{display:flex;align-items:center;gap:8px;margin-top:auto;padding:12px 9px 4px;border-top:1px solid var(--role-line);color:var(--role-muted);font-size:8px}",
@@ -951,6 +951,7 @@
       }
     }).finally(function () {
       authCheckBusy = false;
+      if ((dashboard.dataset.supportRole || "") !== nextRole) window.setTimeout(syncRole, 0);
     });
   }
 
