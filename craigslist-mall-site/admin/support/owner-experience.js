@@ -13,6 +13,13 @@
   var baseTitle = document.title;
   var baseSubtitle = "Operations Desk · Secure access";
   var subtitle = document.querySelector("#dashboard .topbrand p");
+  var ownerSubtitle = "Owner workspace · Secure operations";
+  if (subtitle) {
+    var subtitleObserver = new MutationObserver(function () {
+      if (isOwner() && subtitle.textContent !== ownerSubtitle) subtitle.textContent = ownerSubtitle;
+    });
+    subtitleObserver.observe(subtitle, { childList: true, characterData: true, subtree: true });
+  }
 
   function isOwner() {
     return dashboard.classList.contains("owner-dashboard") &&
