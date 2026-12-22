@@ -627,8 +627,12 @@
     nav.style.display = "flex";
     var ownerRoute = String(location.hash || "").replace(/^#/, "");
     currentPage = ["dashboard", "inbox", "agent-messages", "manage-admins"].indexOf(ownerRoute) >= 0 ? ownerRoute : "dashboard";
-    ownerOverviewPage.classList.remove("hidden");
-    inboxPage.classList.remove("hidden");
+    ownerOverviewPage.classList.toggle("hidden", currentPage !== "dashboard");
+    inboxPage.classList.toggle("hidden", currentPage !== "inbox");
+    var ownerAgentPage = document.getElementById("support-owner-agent-page");
+    var ownerAdminPage = document.getElementById("support-owner-admin-page");
+    if (ownerAgentPage) ownerAgentPage.classList.toggle("hidden", currentPage !== "agent-messages");
+    if (ownerAdminPage) ownerAdminPage.classList.toggle("hidden", currentPage !== "manage-admins");
     Object.keys(pages).forEach(function (key) { pages[key].classList.add("hidden"); });
     var subtitle = document.querySelector("#dashboard .topbrand p");
     if (subtitle) subtitle.textContent = "Owner Command Center · Executive oversight";
