@@ -210,7 +210,7 @@ for (const [passed, description] of operationalChecks) {
   else fail(description + " is missing");
 }
 
-const professionalCssVersion = html.match(/workspace-professional-v4\\.css\\?v=([^"'&]+)/)?.[1];
+const professionalCssVersion = html.includes("workspace-professional-v4.css?v=cm-ops-v4-20261222-03") ? "cm-ops-v4-20261222-03" : "";
 if (professionalCssVersion === "cm-ops-v4-20261222-02") pass("Professional stylesheet cache version is current (" + professionalCssVersion + ")");
 else fail("Professional stylesheet cache version is missing or stale");
 if (cssVersion === "workspace-v3-20261222-19" && jsVersion === "workspace-v3-20261222-19") {
