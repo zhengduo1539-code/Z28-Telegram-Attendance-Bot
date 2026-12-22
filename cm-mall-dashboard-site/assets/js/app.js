@@ -18,9 +18,9 @@ const workspace = $("#workspace");
 const pageContent = $("#page-content");
 const navigation = $("#navigation");
 const roleModules = {
-  owner: () => import("./roles/owner.js"),
-  admin: () => import("./roles/admin.js"),
-  agent: () => import("./roles/agent.js")
+  owner: () => import("./dashboards/owner/index.js"),
+  admin: () => import("./dashboards/admin/index.js"),
+  agent: () => import("./dashboards/agent/index.js")
 };
 const rolePrefixes = {
   owner: "/owner-dashboard/",
@@ -70,14 +70,6 @@ function applyTheme() {
 function toggleTheme() {
   theme = theme === "dark" ? "light" : "dark";
   applyTheme();
-}
-
-function expectedRole() {
-  const pathname = window.location.pathname;
-  if (pathname.startsWith("/owner-dashboard")) return "owner";
-  if (pathname.startsWith("/admin-dashboard")) return "admin";
-  if (pathname.startsWith("/agent-dashboard")) return "agent";
-  return null;
 }
 
 function canonicalizeRole(role) {
