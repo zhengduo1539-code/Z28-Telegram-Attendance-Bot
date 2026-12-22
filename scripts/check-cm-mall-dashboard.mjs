@@ -49,7 +49,8 @@ const jsFiles = allFiles.filter(file => extname(file) === ".js");
 for (const file of jsFiles) {
   const checked = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (checked.status !== 0) {
-    throw new Error("JavaScript syntax failed for " + relative(siteRoot, file) + "\n" + checked.stderr + checked.stdout);
+    throw new Error("JavaScript syntax failed for " + relative(siteRoot, file) + "
+" + checked.stderr + checked.stdout);
   }
 }
 
