@@ -23,7 +23,7 @@ export async function renderFollowups(user) {
       const meta = el("div", "row-meta");
       meta.append(statePill(item.status === "open" ? "Open" : "Closed", item.status === "open" ? "success" : "neutral"), el("time", "", formatDate(item.followUpAt)));
       row.append(marker, copy, meta);
-      if (["owner", "admin"].includes(user.role)) {
+      if (user.role === "owner") {
         const complete = actionButton("Complete", "button button-secondary", async () => {
           complete.disabled = true;
           try {
