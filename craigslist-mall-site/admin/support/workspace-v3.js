@@ -76,6 +76,14 @@
     } catch (_) {}
   }
 
+  function createClientMessageId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID().replace(/-/g, "");
+    }
+    return "cm-" + Date.now().toString(36) + "-" +
+      Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  }
+
   function readTheme() {
     try {
       var stored = localStorage.getItem("cm-workspace-theme");
@@ -903,6 +911,8 @@
     var previousThread = $(".message-thread", target);
     var viewState = {
       draft: previousReply ? previousReply.value : "",
+      pendingMessageId: previousReply ? previousReply.dataset.pendingMessageId || "" : "",
+      pendingMessageBody: previousReply ? previousReply.dataset.pendingMessageBody || "" : "",
       replyFocused: !!(previousReply && document.activeElement === previousReply),
       selectionStart: previousReply && typeof previousReply.selectionStart === "number" ? previousReply.selectionStart : null,
       selectionEnd: previousReply && typeof previousReply.selectionEnd === "number" ? previousReply.selectionEnd : null,
@@ -1121,6 +1131,8 @@
 
     var composer = node("form", "reply-composer");
     var reply = node("textarea", "field-control");
+    reply.dataset.pendingMessageId = viewState.pendingMessageId || "";
+    reply.dataset.pendingMessageBody = viewState.pendingMessageBody || "";
     reply.rows = 2;
     reply.maxLength = 3000;
     reply.placeholder = conversation.status === "closed" ? "Reopen the case to send a reply." : (!conversation.firstMessageAt ? "Waiting for the customer's first message." : "Write a customer response…");
@@ -1133,12 +1145,19 @@
       event.preventDefault();
       var message = reply.value.trim();
       if (!message || send.disabled) return;
+      if (!reply.dataset.pendingMessageId || reply.dataset.pendingMessageBody !== message) {
+        reply.dataset.pendingMessageId = createClientMessageId();
+        reply.dataset.pendingMessageBody = message;
+      }
+      var clientMessageId = reply.dataset.pendingMessageId;
       send.disabled = true;
       reply.disabled = true;
       sendingConversationId = String(conversation.id);
-      api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/messages", { method: "POST", body: JSON.stringify({ message: message }) })
+      api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/messages", { method: "POST", body: JSON.stringify({ message: message, clientMessageId: clientMessageId }) })
         .then(function () {
           reply.value = "";
+          reply.dataset.pendingMessageId = "";
+          reply.dataset.pendingMessageBody = "";
           if (sendingConversationId === String(conversation.id)) sendingConversationId = "";
           activeConversationStayUnread = false;
           return refreshInbox(false, true);
@@ -1331,6 +1350,8 @@
     var oldMessages = sameThread ? $(".team-messages", chat) : null;
     var viewState = {
       draft: oldInput ? oldInput.value : "",
+      pendingMessageId: oldInput ? oldInput.dataset.pendingMessageId || "" : "",
+      pendingMessageBody: oldInput ? oldInput.dataset.pendingMessageBody || "" : "",
       focused: !!(oldInput && document.activeElement === oldInput),
       selectionStart: oldInput && typeof oldInput.selectionStart === "number" ? oldInput.selectionStart : null,
       selectionEnd: oldInput && typeof oldInput.selectionEnd === "number" ? oldInput.selectionEnd : null,
@@ -1360,6 +1381,8 @@
       if (!(data.messages || []).length) messages.appendChild(emptyState("No messages yet", "Send the first message to start this conversation.", "chat"));
       var form = node("form", "team-composer");
       var input = node("textarea", "field-control");
+      input.dataset.pendingMessageId = viewState.pendingMessageId || "";
+      input.dataset.pendingMessageBody = viewState.pendingMessageBody || "";
       input.rows = 2;
       input.maxLength = 3000;
       input.placeholder = "Write an internal message…";
@@ -1370,12 +1393,19 @@
         event.preventDefault();
         var body = input.value.trim();
         if (!body) return;
+        if (!input.dataset.pendingMessageId || input.dataset.pendingMessageBody !== body) {
+          input.dataset.pendingMessageId = createClientMessageId();
+          input.dataset.pendingMessageBody = body;
+        }
+        var clientMessageId = input.dataset.pendingMessageId;
         send.disabled = true;
         input.disabled = true;
         sendingTeamAgentId = id;
-        api("/admin/team-chat/messages", { method: "POST", body: JSON.stringify({ agentId: id, message: body }) })
+        api("/admin/team-chat/messages", { method: "POST", body: JSON.stringify({ agentId: id, message: body, clientMessageId: clientMessageId }) })
           .then(function () {
             input.value = "";
+            input.dataset.pendingMessageId = "";
+            input.dataset.pendingMessageBody = "";
             if (sendingTeamAgentId === id) sendingTeamAgentId = null;
             var currentChat = $(".team-chat", pageContent) || chat;
             return loadTeamMessages(thread, currentChat).then(function (result) {
