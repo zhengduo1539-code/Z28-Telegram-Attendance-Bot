@@ -37,11 +37,7 @@ export async function renderTeam(user) {
     knownMessageIds = new Set(messages.map(message => String(message.id)));
   }
 
-  function roleLabel(value) {
-    if (value === "owner") return "OWNER";
-    if (value !== "owner") return "AGENT";
-    return "ADMIN";
-  }
+  function roleLabel(value) { return value === "owner" ? "OWNER" : "AGENT"; }
 
   function messageList() {
     const thread = el("div", "message-thread");
@@ -84,7 +80,7 @@ export async function renderTeam(user) {
         user.role === "owner" ? "No active team members" : "Owner contact unavailable",
         user.role === "owner"
           ? "Active Agent accounts will appear here."
-          : "The Owner account is not currently available. Contact your workspace administrator."
+          : "The Owner account is not currently available. Contact the Owner."
       ));
     }
     threads.forEach(item => {
