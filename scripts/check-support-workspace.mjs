@@ -77,7 +77,10 @@ const reliabilityChecks = [
   [supportApi.includes("cm_support_message_idempotency") && supportApi.includes("cm_support_team_message_idempotency"), "Unique idempotency indexes exist for customer/admin and Team Room messages"],
   [supportApi.includes("parseClientMessageId") && supportApi.includes("clientMessageId"), "API validates optional message request IDs"],
   [js.includes("clientMessageId: clientMessageId") && js.includes("messageRequestId(reply, message)") && js.includes("messageRequestId(input, body)"), "Owner/Admin/Agent message clients reuse request IDs on retry"],
-  [customerWidget.includes("clientMessageId: pendingCustomerMessageId") && customerWidget.includes("pendingCustomerMessageText !== message"), "Customer widget reuses request IDs for the same pending message"]
+  [customerWidget.includes("clientMessageId: pendingCustomerMessageId") && customerWidget.includes("pendingCustomerMessageText !== message"), "Customer widget reuses request IDs for the same pending message"],
+  [customerWidget.includes("refreshConversation().catch(function (error)") && customerWidget.includes("Message sent. The chat could not refresh just now; your message was saved."), "Customer refresh errors do not turn an acknowledged send into a failed send"],
+  [js.includes("refreshInbox(false, true).catch(function (error)") && js.includes("Reply sent. The inbox could not refresh just now"), "Staff inbox refresh errors preserve the successful reply result"],
+  [js.includes("Team Room refresh after acknowledged message failed:") && js.includes("Message sent. The Team Room could not refresh just now"), "Team Room refresh errors preserve the successful message result"]
 ];
 for (const [passed, description] of reliabilityChecks) {
   if (passed) pass(description);
