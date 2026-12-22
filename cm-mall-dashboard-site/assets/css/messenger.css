@@ -190,7 +190,12 @@
   .agent-messenger.details-open { grid-template-columns:minmax(245px,285px) minmax(0,1fr); }
   .agent-messenger.details-open .messenger-details { position:absolute; z-index:12; inset:0 0 0 auto; width:min(300px,82%); box-shadow:-12px 0 34px rgba(12,34,34,.15); }
 }
-@media (max-width:420px) {\n  .role-agent .staff-brand { display:none; }\n  .role-agent #topbar-signout { width:30px; min-width:30px; padding:0; overflow:hidden; font-size:0; }\n  .role-agent #topbar-signout::before { content:"↗"; font-size:13px; }\n}\n@media (max-width:700px) {
+@media (max-width:420px) {
+  .role-agent .staff-brand { display:none; }
+  .role-agent #topbar-signout { width:30px; min-width:30px; padding:0; overflow:hidden; font-size:0; }
+  .role-agent #topbar-signout::before { content:"↗"; font-size:13px; }
+}
+@media (max-width:700px) {
   .role-agent { --agent-header-height:58px; }
   .role-agent .staff-brand { min-width:32px; gap:0; }
   .role-agent .staff-brand-copy { display:none; }
