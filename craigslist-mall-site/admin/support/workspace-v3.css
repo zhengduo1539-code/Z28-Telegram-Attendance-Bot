@@ -523,3 +523,33 @@ svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-wi
   .reply-composer{gap:7px;padding:9px}
   .reply-composer .button{width:auto;min-width:112px}
 }
+
+
+/* Keyboard shortcut guide */
+.inbox-page-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.shortcut-help-list{display:flex;flex-direction:column;gap:0}
+.shortcut-help-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:10px}
+.shortcut-help-row:last-child{border-bottom:0}
+.shortcut-key{flex:0 0 auto;padding:5px 8px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:6px;background:var(--surface-soft);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;font-weight:800;white-space:nowrap}
+.shortcut-help-card{width:min(470px,100%)}
+.conversation-back{flex:0 0 auto;min-height:38px}
+@media(max-width:760px){
+  .inbox-page-actions{gap:6px}
+  .inbox-page-actions .button{min-height:42px}
+  .conversation-back{min-height:44px;margin-right:4px}
+  .detail-header{flex-wrap:wrap}
+  .detail-identity{min-width:0;flex:1}
+}
+@media(max-width:520px){
+  .shortcut-help-button{display:none}
+  .inbox-page-actions .button{padding:7px 9px}
+}
+@media(pointer:coarse){
+  .button,.icon-button,.segment,.text-button{min-height:44px;touch-action:manipulation}
+  .icon-button{width:44px;height:44px}
+  .field-control,.inbox-search{min-height:44px}
+  .conversation-row{min-height:80px}
+  .conversation-back{min-height:44px}
+  .reply-composer .button{min-height:46px}
+  .text-button{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px}
+}
