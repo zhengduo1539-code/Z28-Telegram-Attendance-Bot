@@ -235,6 +235,29 @@
     return Number.isFinite(parsed) ? parsed.toLocaleString() : "—";
   }
 
+  function createClientMessageId() {
+    var bytes = new Uint8Array(32);
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    return Array.from(bytes).map(function (value) { return value.toString(16).padStart(2, "0"); }).join("");
+  }
+
+  function messageRequestId(field, body) {
+    if (!field.dataset.clientMessageId || field.dataset.clientMessageText !== body) {
+      field.dataset.clientMessageId = createClientMessageId();
+      field.dataset.clientMessageText = body;
+    }
+    return field.dataset.clientMessageId;
+  }
+
+  function clearMessageRequestId(field) {
+    delete field.dataset.clientMessageId;
+    delete field.dataset.clientMessageText;
+  }
+
   function duration(value) {
     if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
     var mins = Number(value);
@@ -903,6 +926,8 @@
     var previousThread = $(".message-thread", target);
     var viewState = {
       draft: previousReply ? previousReply.value : "",
+      clientMessageId: previousReply ? (previousReply.dataset.clientMessageId || "") : "",
+      clientMessageText: previousReply ? (previousReply.dataset.clientMessageText || "") : "",
       replyFocused: !!(previousReply && document.activeElement === previousReply),
       selectionStart: previousReply && typeof previousReply.selectionStart === "number" ? previousReply.selectionStart : null,
       selectionEnd: previousReply && typeof previousReply.selectionEnd === "number" ? previousReply.selectionEnd : null,
@@ -1133,12 +1158,17 @@
       event.preventDefault();
       var message = reply.value.trim();
       if (!message || send.disabled) return;
+      var clientMessageId = messageRequestId(reply, message);
       send.disabled = true;
       reply.disabled = true;
       sendingConversationId = String(conversation.id);
-      api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/messages", { method: "POST", body: JSON.stringify({ message: message }) })
+      api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/messages", {
+        method: "POST",
+        body: JSON.stringify({ message: message, clientMessageId: clientMessageId })
+      })
         .then(function () {
           reply.value = "";
+          clearMessageRequestId(reply);
           if (sendingConversationId === String(conversation.id)) sendingConversationId = "";
           activeConversationStayUnread = false;
           return refreshInbox(false, true);
@@ -1152,6 +1182,10 @@
     });
     target.appendChild(composer);
     reply.value = viewState.draft || "";
+    if (viewState.clientMessageId) {
+      reply.dataset.clientMessageId = viewState.clientMessageId;
+      reply.dataset.clientMessageText = viewState.clientMessageText;
+    }
     var currentLabelsInput = $(".labels-field input", target);
     if (viewState.labelsFocused && currentLabelsInput) {
       currentLabelsInput.focus({ preventScroll: true });
@@ -1331,6 +1365,8 @@
     var oldMessages = sameThread ? $(".team-messages", chat) : null;
     var viewState = {
       draft: oldInput ? oldInput.value : "",
+      clientMessageId: oldInput ? (oldInput.dataset.clientMessageId || "") : "",
+      clientMessageText: oldInput ? (oldInput.dataset.clientMessageText || "") : "",
       focused: !!(oldInput && document.activeElement === oldInput),
       selectionStart: oldInput && typeof oldInput.selectionStart === "number" ? oldInput.selectionStart : null,
       selectionEnd: oldInput && typeof oldInput.selectionEnd === "number" ? oldInput.selectionEnd : null,
@@ -1370,12 +1406,17 @@
         event.preventDefault();
         var body = input.value.trim();
         if (!body) return;
+        var clientMessageId = messageRequestId(input, body);
         send.disabled = true;
         input.disabled = true;
         sendingTeamAgentId = id;
-        api("/admin/team-chat/messages", { method: "POST", body: JSON.stringify({ agentId: id, message: body }) })
+        api("/admin/team-chat/messages", {
+          method: "POST",
+          body: JSON.stringify({ agentId: id, message: body, clientMessageId: clientMessageId })
+        })
           .then(function () {
             input.value = "";
+            clearMessageRequestId(input);
             if (sendingTeamAgentId === id) sendingTeamAgentId = null;
             var currentChat = $(".team-chat", pageContent) || chat;
             return loadTeamMessages(thread, currentChat).then(function (result) {
@@ -1395,6 +1436,10 @@
       });
       chat.append(head, messages, form);
       input.value = viewState.draft || "";
+      if (viewState.clientMessageId) {
+        input.dataset.clientMessageId = viewState.clientMessageId;
+        input.dataset.clientMessageText = viewState.clientMessageText;
+      }
       if (viewState.focused && !input.disabled) {
         input.focus({ preventScroll: true });
         if (viewState.selectionStart !== null && viewState.selectionEnd !== null) {
