@@ -406,6 +406,7 @@ function onKeyDown(e){
   }
 
   if(dispatchOwnerEscape("overlay"))return;
+  if(window.__cmOperationsDeskCloseMobileNav&&window.__cmOperationsDeskCloseMobileNav()){e.preventDefault();return;}
 
   // Escape clears a search filter before leaving a selected thread.
   var customerSearch=document.getElementById("search");
@@ -512,7 +513,7 @@ deleteConfirm.addEventListener("click",function(){
       if(deletingActive){deleteButton.disabled=false;}
     });
 });
-function handleError(err){if(err.status===401){leave(true);showNotice(loginNotice,"Your admin session has expired. Please sign in again.",true);return;}if(err.status===403){showNotice(notice,"Access denied: "+(err.message||"You do not have permission to perform this action."),true);console.warn("[CM Mall Admin API] HTTP 403:",err.responseBody||err.message);return;}showNotice(notice,err.message,true);}
+function handleError(err){if(err.status===401){showNotice(notice,"Your session could not be validated for this action. Your workspace is unchanged; sign out and sign in again only if the problem continues.",true);console.warn("[CM Mall Admin API] HTTP 401:",err.responseBody||err.message);return;}if(err.status===403){showNotice(notice,"Access denied: "+(err.message||"You do not have permission to perform this action."),true);console.warn("[CM Mall Admin API] HTTP 403:",err.responseBody||err.message);return;}showNotice(notice,err.message,true);}
 if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("/admin/me").then(function(d){currentAdminUser=d.user||null;document.dispatchEvent(new Event("support-admin-authenticated"));enter(resumeId);}).catch(function(err){leave(true);showNotice(loginNotice,err.message||"Your admin session has expired. Please sign in again.",true);});}
 
 /* CM Mall support productivity tools */
@@ -748,7 +749,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
      }else fallbackCopyCustomerId(value);
    });
   var assignment=document.createElement("select");assignment.className="support-assignment-select";assignment.setAttribute("aria-label","Assign conversation to Agent");assignment.style.maxWidth="170px";assignment.innerHTML='<option value="">Unassigned</option>';chatActions.insertBefore(assignment,chatActions.firstChild);
-  var customerPanelToggle=document.createElement("button");customerPanelToggle.type="button";customerPanelToggle.className="chat-header-tool details-toggle";customerPanelToggle.textContent="Details";customerPanelToggle.title="Open Customer Panel";customerPanelToggle.setAttribute("aria-label","Open Customer Panel");customerPanelToggle.setAttribute("aria-controls","cm-customer-panel");customerPanelToggle.setAttribute("aria-expanded","false");customerPanelToggle.hidden=true;chatActions.appendChild(customerPanelToggle);
+  var customerPanelToggle=document.createElement("button");customerPanelToggle.type="button";customerPanelToggle.className="chat-header-tool details-toggle";customerPanelToggle.textContent="Details";customerPanelToggle.title="Open Customer Panel";customerPanelToggle.setAttribute("aria-label","Open Customer Panel");customerPanelToggle.setAttribute("aria-controls","cm-customer-panel");customerPanelToggle.setAttribute("aria-expanded","false");customerPanelToggle.hidden=true;
   var quick=document.createElement("div");quick.className="support-quick-replies";quick.innerHTML='<div class="support-quick-heading"><span>Saved replies</span><span id="extra-quick-count">0 / 30 saved</span></div><input type="search" id="extra-quick-search" maxlength="80" placeholder="Search saved replies…" aria-label="Search saved replies"><select id="extra-quick-select" aria-label="Choose a quick reply"><option value="">Choose a saved reply…</option></select><div class="support-quick-actions"><button type="button" class="support-tool-btn" id="extra-quick-edit" disabled>Edit selected</button><button type="button" class="support-tool-btn" id="extra-quick-delete" disabled>Delete selected</button></div><div class="support-quick-editor"><input id="extra-quick-new" maxlength="300" placeholder="Save a new quick reply…" aria-label="New quick reply"><div class="support-quick-editor-footer"><span id="extra-quick-length">0 / 300</span><div><button type="button" class="support-tool-btn hidden" id="extra-quick-cancel">Cancel</button><button type="button" class="support-tool-btn" id="extra-quick-save">Save reply</button></div></div><p class="support-quick-hint">Built-in replies are protected. Your custom replies can be edited or deleted.</p></div>';
    var toolsSidebar=document.createElement("aside");toolsSidebar.id="cm-customer-panel";toolsSidebar.className="support-tools-sidebar hidden";toolsSidebar.setAttribute("aria-label","Customer Panel");toolsSidebar.innerHTML='<div class="support-sidebar-heading"><span>Customer Panel</span></div>';
   var customerPanelClose=document.createElement("button");customerPanelClose.type="button";customerPanelClose.className="support-sidebar-close";customerPanelClose.textContent="Close";customerPanelClose.setAttribute("aria-label","Close Customer Panel");toolsSidebar.querySelector(".support-sidebar-heading").appendChild(customerPanelClose);
@@ -772,7 +773,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   }
   quickToggle.addEventListener("click",function(){setQuickRepliesPanel(!quickPanelOpen,false);});
   customerPanelClose.addEventListener("click",function(){customerPanelManualState=false;applyDetailsDrawerState();customerPanelToggle.focus();});
-  customerPanelToggle.addEventListener("click",function(){customerPanelManualState=toolsSidebar.classList.contains("hidden");applyDetailsDrawerState();});
+  customerPanelToggle.addEventListener("click",function(){customerPanelManualState=toolsSidebar.classList.contains("hidden");applyDetailsDrawerState();if(chatMorePanel){chatMorePanel.classList.add("hidden");if(chatMoreTrigger)chatMoreTrigger.setAttribute("aria-expanded","false");}});
   var workspace=document.querySelector(".workspace");if(workspace)workspace.appendChild(toolsSidebar);
   var toast=document.createElement("div");toast.className="support-toast hidden";toast.setAttribute("role","status");document.body.appendChild(toast);
   var modal=document.createElement("div");modal.className="support-modal hidden";modal.innerHTML='<section class="support-modal-card" role="dialog" aria-modal="true" aria-label="Admin activity history"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Support activity history</h2><button type="button" class="support-tool-btn" id="extra-activity-close">Close</button></div><div id="extra-activity-list">Loading activity…</div></section>';document.body.appendChild(modal);
@@ -1538,6 +1539,9 @@ var inboxToggle=document.createElement("button");
   chatMorePanel=document.createElement("div");
   chatMorePanel.className="chat-more-panel hidden";
   chatMorePanel.setAttribute("role","menu");
+  customerPanelToggle.setAttribute("role","menuitem");
+  customerPanelToggle.classList.add("chat-more-details");
+  chatMorePanel.appendChild(customerPanelToggle);
   if(deleteButton){
     deleteButton.classList.add("chat-more-delete");
     deleteButton.setAttribute("role","menuitem");
@@ -1547,7 +1551,7 @@ var inboxToggle=document.createElement("button");
   chatMoreWrap.append(chatMoreTrigger,chatMorePanel);
   chatActions.insertBefore(inboxToggle,assignment);
   chatActions.append(chatMoreWrap);
-  var customerPanelManualState=null,customerPanelConversationId="";
+  var customerPanelManualState=false,customerPanelConversationId="";
   function getCustomerPanelAvailableWidth(){
     var ownerDeck=document.getElementById("support-owner-page-deck");
     var target=dashboard.classList.contains("owner-dashboard")&&ownerDeck?ownerDeck:workspace;
@@ -1556,7 +1560,7 @@ var inboxToggle=document.createElement("button");
   }
   function applyDetailsDrawerState(){
     var selectedId=activeId||"";
-    if(selectedId!==customerPanelConversationId){customerPanelConversationId=selectedId;customerPanelManualState=null;}
+    if(selectedId!==customerPanelConversationId){customerPanelConversationId=selectedId;customerPanelManualState=false;}
     var wideThreshold=dashboard.classList.contains("owner-dashboard")?1100:1200;
     var wideLayout=getCustomerPanelAvailableWidth()>=wideThreshold;
     var visible=!!selectedId&&(customerPanelManualState===null?wideLayout:customerPanelManualState);
@@ -1582,8 +1586,11 @@ var inboxToggle=document.createElement("button");
   function updateChatHeaderActions(){
     var role=currentAdminUser&&currentAdminUser.role?currentAdminUser.role:"";
     var canDelete=role!=="agent"&&!!activeId&&deleteButton&&!deleteButton.hidden&&!deleteButton.classList.contains("hidden");
-    chatMoreWrap.classList.toggle("hidden",!canDelete);
-    if(!canDelete){
+    var hasActiveConversation=!!activeId;
+    chatMoreWrap.classList.toggle("hidden",!hasActiveConversation);
+    if(customerPanelToggle){customerPanelToggle.hidden=!hasActiveConversation;customerPanelToggle.textContent=toolsSidebar&&!hasClass(toolsSidebar,"hidden")?"Hide details":"Details";}
+    if(deleteButton){deleteButton.hidden=!canDelete;deleteButton.classList.toggle("hidden",!canDelete);}
+    if(!hasActiveConversation){
       chatMorePanel.classList.add("hidden");
       chatMoreTrigger.setAttribute("aria-expanded","false");
     }
