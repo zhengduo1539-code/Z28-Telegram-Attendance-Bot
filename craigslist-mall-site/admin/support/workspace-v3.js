@@ -458,16 +458,20 @@
 
   function refreshCurrentPage(control) {
     var page = activePage;
-    if (page === "inbox") return runRefreshAction(control, function () { return refreshInbox(false); });
+    if (page === "inbox") return runRefreshAction(control, function () { return refreshInbox(false, true); });
     if (page === "overview") return runRefreshAction(control, function () { return loadOverviewData(); });
+    if (page === "team") return runRefreshAction(control, function () {
+      var list = $(".team-thread-list", pageContent);
+      var chat = $(".team-chat", pageContent);
+      return list && chat ? loadTeamThreads(list, chat) : false;
+    });
     return runRefreshAction(control, function () { return navigate(page, false); });
   }
 
   function renderOverview() {
     var header = pageHeader(
       user.role === "agent" ? "Your service desk" : "Service overview",
-      user.role === "agent" ? "A focused view of your assigned customer work and upcoming commitments." : "A live operating picture of customer demand, team capacity and service quality.",
-      [button("Refresh data", "button button-secondary", function () { refreshCurrentPage(this); })]
+      user.role === "agent" ? "A focused view of your assigned customer work and upcoming commitments." : "A live operating picture of customer demand, team capacity and service quality."
     );
     var stats = node("section", "stat-grid");
     var grid = node("section", "overview-grid");
@@ -476,7 +480,7 @@
     var bottomPanel = panel("Recent activity", "Latest actions across the support workspace.", "overview-activity-panel");
     grid.append(mainPanel, sidePanel);
     pageContent.append(header, stats, grid, bottomPanel);
-    loadOverviewData();
+    return loadOverviewData();
   }
 
   function loadOverviewData() {
@@ -688,14 +692,7 @@
     activeInboxFilter = "open";
     activeInboxQuery = "";
     var toolbar = node("section", "inbox-page-tools");
-    var toolbarCopy = node("div", "inbox-toolbar-copy");
-    toolbarCopy.append(node("strong", "", "Customer inbox"), node("small", "", "Review conversations and respond without distractions."));
-    var toolbarActions = node("div", "inbox-page-actions");
-    toolbarActions.append(
-      button("Shortcuts", "button button-secondary shortcut-help-button", showShortcutHelp),
-      button("Refresh", "button button-secondary", function () { refreshCurrentPage(this); })
-    );
-    toolbar.append(toolbarCopy, toolbarActions);
+    toolbar.append(button("Shortcuts", "button button-secondary shortcut-help-button", showShortcutHelp));
     var layout = node("section", "inbox-layout");
     var listPane = node("section", "inbox-list-pane");
     var listTop = node("div", "inbox-list-top");
@@ -754,6 +751,7 @@
   function renderConversationList(query, filter) {
     var list = $(".conversation-list", pageContent);
     if (!list) return;
+    var previousScrollTop = list.scrollTop;
     list.innerHTML = "";
     var term = String(query || "").trim().toLowerCase();
     var rows = conversations.filter(function (item) {
@@ -771,6 +769,7 @@
       var emptyTitle = term ? "No matching conversations" : filter === "open" ? "No open conversations" : filter === "unread" ? "All caught up" : "No conversations yet";
       var emptyDescription = term ? "Try a different customer name, username or message." : filter === "unread" ? "There are no unread customer messages right now." : "Conversations that match this view will appear here.";
       list.appendChild(emptyState(emptyTitle, emptyDescription, "search"));
+      list.scrollTop = previousScrollTop;
       return;
     }
     rows.forEach(function (item) {
@@ -780,9 +779,10 @@
       row.classList.toggle("is-selected", item.id === activeConversationId);
       list.appendChild(row);
     });
+    list.scrollTop = previousScrollTop;
   }
 
-  function refreshInbox(showMessage) {
+  function refreshInbox(showMessage, refreshActiveConversation) {
     if (inboxBusy) return inboxRefreshPromise || Promise.resolve(false);
     inboxBusy = true;
     var request = loadAllConversations().then(function (data) {
@@ -790,6 +790,11 @@
         updateInboxFilterCounts();
         renderConversationList(activeInboxQuery, activeInboxFilter);
       }
+      if (activePage === "inbox" && refreshActiveConversation && activeConversationId) {
+        return loadConversation(activeConversationId).then(function () { return data; });
+      }
+      return data;
+    }).then(function (data) {
       if (showMessage) showToast("Conversation queue updated.", "success");
       return data;
     }).catch(function (error) {
@@ -805,25 +810,41 @@
 
   function loadConversation(id) {
     var target = $(".conversation-detail", pageContent);
-    if (!target) return;
-    target.innerHTML = "";
-    target.appendChild(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
+    if (!target) return Promise.resolve(false);
+    var previousReply = $(".reply-composer textarea", target);
+    var previousThread = $(".message-thread", target);
+    var viewState = {
+      draft: previousReply ? previousReply.value : "",
+      replyFocused: !!(previousReply && document.activeElement === previousReply),
+      selectionStart: previousReply && typeof previousReply.selectionStart === "number" ? previousReply.selectionStart : null,
+      selectionEnd: previousReply && typeof previousReply.selectionEnd === "number" ? previousReply.selectionEnd : null,
+      threadScrollTop: previousThread ? previousThread.scrollTop : 0,
+      threadAtBottom: previousThread ? previousThread.scrollHeight - previousThread.scrollTop - previousThread.clientHeight < 72 : true
+    };
+    if (!previousThread) {
+      target.replaceChildren(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
+    }
     var requestSequence = ++conversationLoadSequence;
-    api("/admin/conversations/" + encodeURIComponent(id) + "/messages?markRead=1")
+    return api("/admin/conversations/" + encodeURIComponent(id) + "/messages?markRead=1")
       .then(function (data) {
-        if (requestSequence !== conversationLoadSequence || activePage !== "inbox" || activeConversationId !== id) return;
+        if (requestSequence !== conversationLoadSequence || activePage !== "inbox" || activeConversationId !== id) return false;
         var index = conversations.findIndex(function (row) { return row.id === id; });
         if (index >= 0) conversations[index] = Object.assign({}, conversations[index], data.conversation, { unreadForAdmin: 0 });
-        renderConversationDetail(data.conversation, data.messages || []);
+        renderConversationDetail(data.conversation, data.messages || [], viewState);
         updateInboxFilterCounts();
         renderConversationList(activeInboxQuery, activeInboxFilter);
+        return data;
       })
       .catch(function (error) {
-        if (requestSequence === conversationLoadSequence && activePage === "inbox" && activeConversationId === id) target.replaceChildren(emptyState("Conversation unavailable", error.message, "inbox"));
+        if (requestSequence === conversationLoadSequence && activePage === "inbox" && activeConversationId === id) {
+          target.replaceChildren(emptyState("Conversation unavailable", error.message, "inbox"));
+        }
+        return false;
       });
   }
 
-  function renderConversationDetail(conversation, messages) {
+  function renderConversationDetail(conversation, messages, viewState) {
+    viewState = viewState || {};
     var target = $(".conversation-detail", pageContent);
     if (!target) return;
     target.innerHTML = "";
@@ -871,7 +892,7 @@
     var controls = node("section", "case-controls");
     if (canManage) {
       var assignment = node("label", "control-field");
-      assignment.append(node("span", "", "Owner"));
+      assignment.append(node("span", "", "Assigned to"));
       var assignSelect = node("select", "field-control");
       assignSelect.appendChild(new Option("Unassigned", ""));
       api("/admin/admins").then(function (data) {
@@ -941,7 +962,7 @@
     }));
     var management = node("details", "case-management");
     var managementSummary = node("summary", "case-management-summary");
-    managementSummary.append(node("span", "", "Case management"), node("small", "", "Assignment, priority and case actions"));
+    managementSummary.append(node("span", "", "Case management"), node("small", "", canManage ? "Assignment, priority and case actions" : "Conversation status and read actions"));
     var managementContent = node("div", "case-management-content");
     managementContent.append(controls, actions);
     management.append(managementSummary, managementContent);
@@ -968,7 +989,15 @@
         .finally(function () { send.disabled = false; });
     });
     target.appendChild(composer);
-    thread.scrollTop = thread.scrollHeight;
+    reply.value = viewState.draft || "";
+    if (viewState.replyFocused && !reply.disabled) {
+      reply.focus({ preventScroll: true });
+      if (viewState.selectionStart !== null && viewState.selectionEnd !== null) {
+        try { reply.setSelectionRange(viewState.selectionStart, viewState.selectionEnd); } catch (_) {}
+      }
+    }
+    if (viewState.threadAtBottom !== false) thread.scrollTop = thread.scrollHeight;
+    else thread.scrollTop = viewState.threadScrollTop || 0;
   }
 
   function toLocalDateTime(date) {
@@ -1064,6 +1093,7 @@
   }
 
   function loadTeamThreads(target, chat) {
+    var previousScrollTop = target.scrollTop;
     return api("/admin/team-chat/threads").then(function (data) {
       var rows = data.threads || [];
       target.innerHTML = "";
@@ -1086,15 +1116,31 @@
         target.appendChild(item);
         if (activeAgentId === Number(thread.agentId)) loadTeamMessages(thread, chat);
       });
-    }).catch(function (error) { target.appendChild(emptyState("Team list unavailable", error.message, "users")); });
+      target.scrollTop = previousScrollTop;
+      return data;
+    }).catch(function (error) {
+      target.appendChild(emptyState("Team list unavailable", error.message, "users"));
+      return false;
+    });
   }
 
   function loadTeamMessages(thread, chat) {
-    if (!thread && activeAgentId === null) return;
+    if (!thread && activeAgentId === null) return Promise.resolve(false);
     var id = Number(thread ? thread.agentId : activeAgentId);
-    chat.innerHTML = "";
-    chat.appendChild(emptyState("Loading messages", "Opening the private conversation.", "chat"));
-    api("/admin/team-chat/messages?agentId=" + encodeURIComponent(id)).then(function (data) {
+    var oldInput = $(".team-composer textarea", chat);
+    var oldMessages = $(".team-messages", chat);
+    var viewState = {
+      draft: oldInput ? oldInput.value : "",
+      focused: !!(oldInput && document.activeElement === oldInput),
+      selectionStart: oldInput && typeof oldInput.selectionStart === "number" ? oldInput.selectionStart : null,
+      selectionEnd: oldInput && typeof oldInput.selectionEnd === "number" ? oldInput.selectionEnd : null,
+      scrollTop: oldMessages ? oldMessages.scrollTop : 0,
+      atBottom: oldMessages ? oldMessages.scrollHeight - oldMessages.scrollTop - oldMessages.clientHeight < 72 : true
+    };
+    if (!oldMessages) {
+      chat.replaceChildren(emptyState("Loading messages", "Opening the private conversation.", "chat"));
+    }
+    return api("/admin/team-chat/messages?agentId=" + encodeURIComponent(id)).then(function (data) {
       if (activePage !== "team" || activeAgentId !== id) return;
       chat.innerHTML = "";
       var head = node("header", "team-chat-header");
@@ -1131,8 +1177,20 @@
           .finally(function () { send.disabled = false; });
       });
       chat.append(head, messages, form);
-      messages.scrollTop = messages.scrollHeight;
-    }).catch(function (error) { chat.replaceChildren(emptyState("Messages unavailable", error.message, "chat")); });
+      input.value = viewState.draft || "";
+      if (viewState.focused && !input.disabled) {
+        input.focus({ preventScroll: true });
+        if (viewState.selectionStart !== null && viewState.selectionEnd !== null) {
+          try { input.setSelectionRange(viewState.selectionStart, viewState.selectionEnd); } catch (_) {}
+        }
+      }
+      if (viewState.atBottom) messages.scrollTop = messages.scrollHeight;
+      else messages.scrollTop = viewState.scrollTop || 0;
+      return data;
+    }).catch(function (error) {
+      chat.replaceChildren(emptyState("Messages unavailable", error.message, "chat"));
+      return false;
+    });
   }
 
   function renderStaff() {
@@ -1372,8 +1430,7 @@
     pollTimer = window.setInterval(function () {
       if (document.hidden || !token) return;
       if (activePage === "inbox") {
-        refreshInbox(false);
-        if (activeConversationId) loadConversation(activeConversationId);
+        refreshInbox(false, true);
       } else if (activePage === "overview") {
         loadOverviewData();
       } else if (activePage === "team") {
