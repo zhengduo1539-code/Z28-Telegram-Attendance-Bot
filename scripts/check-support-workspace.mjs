@@ -7,6 +7,7 @@ const supportDir = resolve(root, "craigslist-mall-site/admin/support");
 const htmlPath = resolve(supportDir, "index.html");
 const jsPath = resolve(supportDir, "workspace-v3.js");
 const cssPath = resolve(supportDir, "workspace-v3.css");
+const professionalCssPath = resolve(supportDir, "workspace-professional-v4.css");
 const customerWidgetPath = resolve(root, "craigslist-mall-site/customer-support.js");
 const supportApiPath = resolve(root, "artifacts/api-server/src/bot/support-chat.ts");
 
@@ -21,6 +22,7 @@ function pass(message) {
 const html = readFileSync(htmlPath, "utf8");
 const js = readFileSync(jsPath, "utf8");
 const css = readFileSync(cssPath, "utf8");
+const professionalCss = readFileSync(professionalCssPath, "utf8");
 const customerWidget = readFileSync(customerWidgetPath, "utf8");
 const supportApi = readFileSync(supportApiPath, "utf8");
 
@@ -53,6 +55,25 @@ for (const match of js.matchAll(/getElementById\(\s*(["'])([A-Za-z][\w-]*)\1\s*\
 const missingSelectors = [...selectorRefs].filter((id) => !idSet.has(id));
 if (missingSelectors.length) fail("Static selectors reference missing IDs: " + missingSelectors.join(", "));
 else pass("Static DOM selectors resolve (" + selectorRefs.size + ")");
+
+if (
+  html.indexOf("workspace-v3.css") >= 0 &&
+  html.indexOf("workspace-professional-v4.css?v=cm-ops-v4-20261222") > html.indexOf("workspace-v3.css")
+) pass("Professional workspace stylesheet loads after the unchanged base stylesheet");
+else fail("Professional workspace stylesheet is missing or loaded before the base stylesheet");
+
+if (
+  professionalCss.includes("#workspace .inbox-layout.has-selection") &&
+  professionalCss.includes("#workspace .team-layout.has-selection") &&
+  professionalCss.includes("#modal-root .modal-backdrop") &&
+  professionalCss.includes("#toast-region .toast")
+) pass("Inbox, Team Room, dialog and toast components use the new workspace system");
+else fail("Professional workspace component styles are incomplete");
+
+const professionalCssOpen = (professionalCss.match(/{/g) || []).length;
+const professionalCssClose = (professionalCss.match(/}/g) || []).length;
+if (professionalCssOpen === professionalCssClose) pass("Professional workspace CSS braces are balanced (" + professionalCssOpen + " blocks)");
+else fail("Professional workspace CSS braces are unbalanced");
 
 const refreshButtonCount = (html.match(/id=["']refresh-button["']/g) || []).length;
 const refreshLabelCount = (html.match(/>\s*Refresh\s*</g) || []).length;
