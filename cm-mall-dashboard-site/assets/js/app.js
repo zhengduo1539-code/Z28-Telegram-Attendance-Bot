@@ -1,0 +1,311 @@
+import { request, getSession } from "./core/api.js";
+import { signIn, getCurrentUser, signOut } from "./core/auth.js";
+import {
+  el, actionButton, navGlyph, loadingState, errorState, showToast, setBusy
+} from "./core/dom.js";
+import { renderOverview } from "./modules/overview.js";
+import { renderConversations } from "./modules/conversations.js";
+import { renderWorkload } from "./modules/workload.js";
+import { renderFollowups } from "./modules/followups.js";
+import { renderTeam } from "./modules/team.js";
+import { renderAccounts } from "./modules/accounts.js";
+import { renderActivity } from "./modules/activity.js";
+
+const $ = selector => document.querySelector(selector);
+const boot = $("#boot-screen");
+const loginLayout = $("#login-layout");
+const workspace = $("#workspace");
+const pageContent = $("#page-content");
+const navigation = $("#navigation");
+const roleModules = {
+  owner: () => import("./dashboards/owner/index.js"),
+  admin: () => import("./dashboards/admin/index.js"),
+  agent: () => import("./dashboards/agent/index.js")
+};
+const rolePrefixes = {
+  owner: "/owner-dashboard/",
+  admin: "/admin-dashboard/",
+  agent: "/agent-dashboard/"
+};
+const pageTitles = {
+  overview: "Overview",
+  conversations: "Conversations",
+  workload: "Work allocation",
+  followups: "Follow-ups",
+  team: "Team messages",
+  accounts: "Team access",
+  activity: "Activity history"
+};
+const pageRenderers = {
+  overview: (user, app) => renderOverview(user, app.navigate),
+  conversations: (user, app) => renderConversations(user, app),
+  workload: user => renderWorkload(user),
+  followups: user => renderFollowups(user),
+  team: user => renderTeam(user),
+  accounts: user => renderAccounts(user),
+  activity: user => renderActivity(user)
+};
+
+let currentUser = null;
+let roleConfig = null;
+let currentPage = "overview";
+let presenceTimer = null;
+let theme = readTheme();
+
+function readTheme() {
+  try { return localStorage.getItem("cm-mall-dashboard-theme") === "dark" ? "dark" : "light"; }
+  catch { return "light"; }
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+  const loginTheme = $("#theme-login");
+  if (loginTheme) loginTheme.textContent = theme === "dark" ? "Use light theme" : "Use dark theme";
+  const toggle = $("#theme-toggle");
+  if (toggle) toggle.setAttribute("aria-label", theme === "dark" ? "Use light theme" : "Use dark theme");
+  try { localStorage.setItem("cm-mall-dashboard-theme", theme); } catch { /* Theme remains active in memory. */ }
+}
+
+function toggleTheme() {
+  theme = theme === "dark" ? "light" : "dark";
+  applyTheme();
+}
+
+function canonicalizeRole(role) {
+  const target = rolePrefixes[role];
+  if (!target) throw new Error("This account has no supported dashboard role.");
+  const current = window.location.pathname;
+  const suffix = window.location.hash || "";
+  if (current !== target && current !== target.slice(0, -1)) {
+    window.location.replace(target + suffix);
+    return false;
+  }
+  return true;
+}
+
+function showLogin(message = "") {
+  stopPresence();
+  currentUser = null;
+  roleConfig = null;
+  boot.hidden = true;
+  workspace.hidden = true;
+  loginLayout.hidden = false;
+  $("#login-message").textContent = message;
+  $("#login-password").value = "";
+  applyTheme();
+}
+
+function renderNavigation() {
+  navigation.replaceChildren();
+  for (const section of roleConfig.sections) {
+    navigation.appendChild(el("div", "navigation-group", section.group));
+    for (const page of section.pages) {
+      const item = actionButton("", "nav-link" + (page.id === currentPage ? " is-active" : ""), () => navigate(page.id));
+      item.append(el("span", "nav-glyph", navGlyph(page.id)), el("span", "", page.label));
+      item.setAttribute("aria-current", page.id === currentPage ? "page" : "false");
+      navigation.appendChild(item);
+    }
+  }
+}
+
+function updateHeader() {
+  const title = pageTitles[currentPage] || "Workspace";
+  $("#page-title").textContent = title;
+  $("#breadcrumb-title").textContent = title.toUpperCase();
+  $("#workspace-role").textContent = roleConfig.label.toUpperCase() + " ACCESS";
+  $("#sidebar-name").textContent = currentUser.displayName || currentUser.username;
+  $("#sidebar-role").textContent = roleConfig.label;
+  $("#sidebar-avatar").textContent = initials(currentUser.displayName || currentUser.username);
+  $("#topbar-user").textContent = currentUser.displayName || currentUser.username;
+  renderNavigation();
+}
+
+function initials(value) {
+  return String(value || "CM").trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase() || "CM";
+}
+
+function permittedPages() {
+  return roleConfig.sections.flatMap(section => section.pages.map(page => page.id));
+}
+
+function closeMobileNavigation() {
+  workspace.classList.remove("navigation-open");
+  $("#mobile-scrim").hidden = true;
+  $("#mobile-menu").setAttribute("aria-expanded", "false");
+}
+
+async function navigate(page, options = {}) {
+  if (!permittedPages().includes(page)) {
+    showToast("This dashboard role does not have access to that section.", "error");
+    return;
+  }
+  currentPage = page;
+  updateHeader();
+  closeMobileNavigation();
+  if (options.updateHash !== false) {
+    const nextHash = "#" + page;
+    if (window.location.hash !== nextHash) window.history.replaceState(null, "", nextHash);
+  }
+  await loadPage();
+}
+
+async function loadPage() {
+  setBusy(true);
+  pageContent.replaceChildren(loadingState("Loading " + (pageTitles[currentPage] || "workspace").toLowerCase()));
+  try {
+    const renderer = pageRenderers[currentPage];
+    if (!renderer) throw new Error("This workspace section is not available.");
+    const nextView = await renderer(currentUser, { navigate });
+    if (currentUser) pageContent.replaceChildren(nextView);
+  } catch (error) {
+    if (error?.status === 401) return;
+    pageContent.replaceChildren(errorState(error, loadPage));
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function enterWorkspace(user) {
+  if (!roleModules[user.role]) {
+    showLogin("This account role is not supported by the workspace.");
+    return;
+  }
+  if (!canonicalizeRole(user.role)) return;
+  const loaded = await roleModules[user.role]();
+  roleConfig = loaded.default;
+  currentUser = user;
+  boot.hidden = true;
+  loginLayout.hidden = true;
+  workspace.hidden = false;
+  workspace.classList.remove("navigation-open");
+  currentPage = permittedPages().includes(window.location.hash.slice(1))
+    ? window.location.hash.slice(1)
+    : roleConfig.landingPage;
+  updateHeader();
+  startPresence();
+  await navigate(currentPage, { updateHash: true });
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+  const username = $("#login-username").value.trim();
+  const password = $("#login-password").value;
+  const submit = $("#login-submit");
+  if (!username || !password) return;
+  submit.disabled = true;
+  submit.querySelector("span").textContent = "Signing in…";
+  $("#login-message").textContent = "";
+  try {
+    const user = await signIn(username, password);
+    $("#login-password").value = "";
+    await enterWorkspace(user);
+  } catch (error) {
+    $("#login-message").textContent = error.message || "Sign in failed. Check your details and try again.";
+  } finally {
+    submit.disabled = false;
+    submit.querySelector("span").textContent = "Sign in";
+  }
+}
+
+async function restoreSession() {
+  if (!getSession()) {
+    showLogin();
+    return;
+  }
+  try {
+    const user = await getCurrentUser();
+    await enterWorkspace(user);
+  } catch (error) {
+    if (error?.status === 401) showLogin("Your session has expired. Sign in again to continue.");
+    else showLogin(error.message || "The service could not validate your session. Try again when the service is reachable.");
+  }
+}
+
+function endWorkspace() {
+  stopPresence();
+  signOut();
+  currentPage = "overview";
+  showLogin("You have signed out.");
+}
+
+function sendPresence(online) {
+  if (!getSession()) return;
+  request("/admin/team-chat/presence", {
+    method: "POST",
+    body: { online },
+    timeoutMs: 7000
+  }).catch(() => {});
+}
+
+function startPresence() {
+  stopPresence();
+  const ping = () => {
+    if (document.hidden || !currentUser) return;
+    sendPresence(true);
+  };
+  ping();
+  presenceTimer = window.setInterval(ping, 20000);
+}
+
+function stopPresence() {
+  if (presenceTimer) window.clearInterval(presenceTimer);
+  presenceTimer = null;
+  if (getSession()) sendPresence(false);
+}
+
+function wireControls() {
+  $("#login-form").addEventListener("submit", handleLogin);
+  $("#theme-login").addEventListener("click", toggleTheme);
+  $("#theme-toggle").addEventListener("click", toggleTheme);
+  $("#refresh-page").addEventListener("click", loadPage);
+  $("#sidebar-signout").addEventListener("click", endWorkspace);
+  $("#topbar-signout").addEventListener("click", endWorkspace);
+  $("#mobile-menu").addEventListener("click", () => {
+    workspace.classList.toggle("navigation-open");
+    const open = workspace.classList.contains("navigation-open");
+    $("#mobile-scrim").hidden = !open;
+    $("#mobile-menu").setAttribute("aria-expanded", String(open));
+  });
+  $("#mobile-scrim").addEventListener("click", closeMobileNavigation);
+  $("#dialog-close").addEventListener("click", () => $("#app-dialog").close());
+  $("#app-dialog").addEventListener("click", event => {
+    if (event.target === $("#app-dialog")) $("#app-dialog").close();
+  });
+  window.addEventListener("hashchange", () => {
+    if (!currentUser) return;
+    const page = window.location.hash.slice(1);
+    if (permittedPages().includes(page) && page !== currentPage) navigate(page, { updateHash: false });
+  });
+  window.addEventListener("cm-dashboard:session-expired", () => {
+    stopPresence();
+    showLogin("Your session has expired or your account access has changed. Sign in again.");
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!currentUser) return;
+    if (document.hidden) {
+      if (presenceTimer) window.clearInterval(presenceTimer);
+      presenceTimer = null;
+    } else startPresence();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
+    if ($("#app-dialog").open) {
+      $("#app-dialog").close();
+      event.preventDefault();
+      return;
+    }
+    if (workspace.classList.contains("navigation-open")) {
+      closeMobileNavigation();
+      event.preventDefault();
+      return;
+    }
+    const target = event.target;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+  }, true);
+  window.addEventListener("pagehide", () => sendPresence(false));
+}
+
+applyTheme();
+wireControls();
+restoreSession();
