@@ -127,9 +127,9 @@ if (!css.includes("#workspace .conversation-preview{font-size:9px") || !css.incl
 
 
 const clickDispatchChecks = [
-  [js.includes('pageContent.addEventListener("click"') && js.includes('closest(".conversation-row")'), "Conversation rows use a stable capture-phase workspace click handler"],
-  [js.includes('pageContent.addEventListener("click"') && js.includes('closest(".team-thread")'), "Team Room rows use a stable capture-phase workspace click handler"],
-  [!js.includes('list.addEventListener("click"') && !js.includes('threads.addEventListener("click"'), "Chat selection does not depend on list-level bubbling handlers"],
+  [js.includes('row.addEventListener("click"') && js.includes("selectInboxConversation(currentItem, list, row)"), "Inbox rows own a direct one-click selection callback"],
+  [js.includes('item.addEventListener("click"') && js.includes("selectTeamThread(Number(item.dataset.id), target, chat, item)"), "Agent Messages rows own a direct one-click selection callback"],
+  [!js.includes('pageContent.addEventListener("click"') && !js.includes('list.addEventListener("click"') && !js.includes('threads.addEventListener("click"'), "Chat selection does not depend on delegated or list-level click handlers"],
   [js.includes('document.addEventListener("keydown"') && js.includes('event.key !== "Escape"') && js.includes('}, true);'), "Escape is intercepted in document capture phase"],
   [js.includes('activePage === "inbox" && activeConversationId') && js.includes('goBackToConversationList(isMobileInboxView())'), "Escape returns to the conversation list on desktop and mobile"],
   [js.includes('activePage === "team" && activeAgentId !== null') && js.includes('goBackToTeamList(isMobileInboxView())'), "Escape returns to the Team Room list on desktop and mobile"],
@@ -195,7 +195,7 @@ const operationalChecks = [
   [js.includes('externalSignal.addEventListener("abort", relayAbort') && js.includes("error.isRequestAborted = true"), "AbortController cancellation is propagated without user-facing request errors"],
   [js.includes("refreshInbox(false, false)") && js.includes("loadAllConversations(scope)"), "Inbox polling refreshes queue data without reloading the selected conversation"],
   [js.includes("function canRefreshSelectedConversation()") && js.includes("function canRefreshSelectedTeamThread()"), "Manual refresh preserves unsent drafts and focused composers"],
-  [js.includes("loadQueueData(") && js.includes("loadInsightsData(") && js.includes("loadFollowUps(") && js.includes("loadActivityEntries(") && js.includes("loadStaff("), "Secondary pages refresh their existing content regions"],
+  [js.includes("loadQueueData(") && js.includes("loadFollowUps(") && js.includes("loadActivityEntries(") && js.includes("loadStaff("), "Secondary pages refresh their existing content regions"],
   [js.includes("loadTeamThreads(list, chat, { background: true, refreshMessages: false })") && js.includes("options.refreshMessages !== false"), "Team polling updates roster without replacing open messages"],
   [js.includes("function canManageCases()") && js.includes("function canManageStaff()") && js.includes("if (!canManageStaff())"), "Role-based action guards are present"],
   [js.includes('["team", "chat", "Agent Messages"]') && js.includes('["staff", "users", "Manage Admins"]'), "Owner navigation exposes Agent Messages and Manage Admins"],
@@ -213,10 +213,21 @@ for (const [passed, description] of operationalChecks) {
   else fail(description + " is missing");
 }
 
-if (html.includes("workspace-professional-v4.css?v=cm-ops-v4-20261222-03")) pass("Professional stylesheet cache version is current");
+if (html.includes("workspace-professional-v4.css?v=cm-ops-v4-20261222-04")) pass("Professional stylesheet cache version is current");
 else fail("Professional stylesheet cache version is missing or stale");
-if (cssVersion === "workspace-v3-20261222-24" && jsVersion === "workspace-v3-20261222-24") pass("Base workspace CSS/JS cache versions are current and matched");
+if (cssVersion === "workspace-v3-20261222-25" && jsVersion === "workspace-v3-20261222-25") pass("Base workspace CSS/JS cache versions are current and matched");
 else fail("Base workspace CSS/JS cache versions are stale or mismatched");
 
+const frontendFiles = { html, js, css, professionalCss };
+for (const [fileName, content] of Object.entries(frontendFiles)) {
+  for (const term of ["Performance", "Insights", "Analytics"]) {
+    const count = (content.match(new RegExp(term, "gi")) || []).length;
+    if (count) fail(fileName + " retains " + count + " occurrence(s) of " + term);
+  }
+}
+if (js.includes("/admin/analytics") || js.includes("renderInsights") || js.includes("loadInsightsData") || js.includes("loadAnalytics")) fail("Reporting route or API loader has reappeared");
+else pass("Reporting route and API loader stay absent");
+if (js.includes('var SESSION_KEY = "cm_mall_support_admin_session"') && js.includes('headers["x-admin-session"] = token') && js.includes('api("/admin/login"') && js.includes('api("/admin/me")')) pass("Login endpoints, session key and session header remain unchanged");
+else fail("Login/session contract changed");
 if (process.exitCode) process.exit(process.exitCode);
 console.log("Support workspace static checks completed.");

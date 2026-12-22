@@ -38,6 +38,7 @@
   var conversationLoadPromiseId = "";
   var conversationLoadPromiseMarksRead = null;
   var teamMessageLoadSequence = 0;
+  var teamThreadSelectionVersion = 0;
   var pageSequence = 0;
   var theme = readTheme();
   var requestScopes = Object.create(null);
@@ -48,7 +49,6 @@
     queue: "Work allocation",
     team: "Agent Messages",
     staff: "Manage Admins",
-    insights: "Performance",
     followups: "Follow-up planner",
     activity: "Audit trail"
   };
@@ -58,7 +58,6 @@
     queue: "Balance active cases across the support team.",
     team: "Private messages for agent coordination and owner handoffs.",
     staff: "Owner-only administration of team accounts and access.",
-    insights: "Understand service volume, response performance and priority distribution.",
     followups: "Keep scheduled customer commitments visible and actionable.",
     activity: "Review account and customer-service actions recorded by the system."
   };
@@ -84,9 +83,11 @@
 
   function applyTheme() {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
     var toggle = $("#theme-toggle");
     if (toggle) {
-      toggle.textContent = theme === "dark" ? "Light appearance" : "Dark appearance";
+      var compactThemeLabel = window.matchMedia && window.matchMedia("(max-width: 767px)").matches;
+      toggle.textContent = theme === "dark" ? (compactThemeLabel ? "Light" : "Light appearance") : (compactThemeLabel ? "Dark" : "Dark appearance");
       toggle.setAttribute("aria-pressed", String(theme === "dark"));
     }
     var loginToggle = $("#login-theme-toggle");
@@ -193,6 +194,7 @@
     conversationLoadPromiseId = "";
     conversationLoadPromiseMarksRead = null;
     teamMessageLoadSequence += 1;
+    teamThreadSelectionVersion += 1;
     activeAgentId = null;
     conversations = [];
     staffAccounts = [];
@@ -373,7 +375,6 @@
       ["queue", "layers", "Work allocation"],
       ["team", "chat", "Agent Messages"],
       ["staff", "users", "Manage Admins"],
-      ["insights", "chart", "Performance"],
       ["activity", "activity", "Audit trail"]
     ];
     if (user.role === "admin") return [
@@ -475,7 +476,6 @@
     else if (page === "queue") pageLoad = renderQueue();
     else if (page === "team") pageLoad = renderTeam();
     else if (page === "staff") pageLoad = renderStaff();
-    else if (page === "insights") pageLoad = renderInsights();
     else if (page === "followups") pageLoad = renderFollowUps();
     else if (page === "activity") pageLoad = renderActivity();
     return Promise.resolve(pageLoad);
@@ -532,10 +532,6 @@
       return data;
     });
   }
-  function loadAnalytics() {
-    return api("/admin/analytics");
-  }
-
   function runRefreshAction(control, action) {
     if (control && control.disabled) return Promise.resolve(false);
     if (control) {
@@ -589,7 +585,6 @@
       }
       if (page === "queue") return loadQueueData($(".compact-stats", pageContent), $(".queue-panel .panel-body", pageContent));
       if (page === "staff") return loadStaff($(".staff-panel .panel-body", pageContent));
-      if (page === "insights") return loadInsightsData($(".stat-grid", pageContent), $(".insight-priority .panel-body", pageContent), $(".insight-signals .panel-body", pageContent));
       if (page === "followups") return loadFollowUps($(".followup-panel .panel-body", pageContent));
       if (page === "activity") return loadActivityEntries($(".activity-panel .panel-body", pageContent));
       return false;
@@ -708,6 +703,7 @@
       return true;
     }
     activeAgentId = null;
+    teamThreadSelectionVersion += 1;
     cancelRequestScope("team:messages");
     teamMessageLoadSequence += 1;
     var layout = $(".team-layout", pageContent);
@@ -879,6 +875,10 @@
       var selected = String(item.id) === String(activeConversationId);
       row.classList.toggle("is-selected", selected);
       row.setAttribute("aria-pressed", String(selected));
+      row.addEventListener("click", function () {
+        var currentItem = conversations.find(function (entry) { return String(entry.id) === String(row.dataset.id); });
+        if (currentItem && list.contains(row) && activePage === "inbox") selectInboxConversation(currentItem, list, row);
+      });
       list.appendChild(row);
     });
     list.scrollTop = previousScrollTop;
@@ -913,6 +913,7 @@
     target.setAttribute("aria-busy", "true");
 
     var header = node("header", "detail-header");
+    if (isMobileInboxView()) header.appendChild(button("← Back", "button button-secondary button-small conversation-back", function () { goBackToConversationList(true); }));
     var identity = node("div", "detail-identity");
     identity.append(
       node("span", "conversation-avatar detail-avatar", initials(customerName)),
@@ -1349,6 +1350,7 @@
   function selectTeamThread(agentId, target, chat, selectedItem) {
     if (!Number.isFinite(agentId) || agentId <= 0 || !chat || !target) return false;
     if (Number(activeAgentId) !== Number(agentId)) cancelRequestScope("team:messages");
+    teamThreadSelectionVersion += 1;
     activeAgentId = agentId;
     var teamLayout = $(".team-layout", pageContent);
     if (teamLayout) teamLayout.classList.add("has-selection");
@@ -1368,6 +1370,7 @@
   function loadTeamThreads(target, chat, options) {
     options = options || {};
     if (activePage !== "team" || !target || !chat) return Promise.resolve(false);
+    var selectionVersion = teamThreadSelectionVersion;
     var scope = beginRequestScope("team:threads");
     var signal = scope.controller ? scope.controller.signal : undefined;
     var previousScrollTop = target.scrollTop;
@@ -1398,10 +1401,14 @@
         var preview = node("span", "team-thread-preview", thread.peerTyping ? "Typing…" : (thread.latestMessage || "No messages yet"));
         preview.title = preview.textContent; copy.append(top, username, preview); item.append(avatar, copy);
         if (Number(thread.unread) > 0) item.appendChild(node("span", "team-unread-pill", number(thread.unread)));
+        item.addEventListener("click", function () {
+          if (target.contains(item) && activePage === "team") selectTeamThread(Number(item.dataset.id), target, chat, item);
+        });
         target.appendChild(item);
       });
       target.scrollTop = previousScrollTop;
       if (focusedAgentId) { var focusedReplacement = $('.team-thread[data-id="' + focusedAgentId + '"]', target); if (focusedReplacement) focusedReplacement.focus({ preventScroll: true }); }
+      if (selectionVersion !== teamThreadSelectionVersion) return data;
       var selectedThread = rows.find(function (thread) { return Number(thread.agentId) === Number(activeAgentId); });
       if (selectedThread && options.refreshMessages !== false && sendingTeamAgentId !== activeAgentId) return loadTeamMessages(selectedThread, chat).then(function (result) { return result === false ? false : data; });
       return data;
@@ -1603,60 +1610,6 @@
     modalRoot.appendChild(backdrop);
     $("input", form).focus();
   }
-  function renderInsights() {
-    if (!canAccessPage("insights")) { navigate("inbox", false); return Promise.resolve(false); }
-    pageContent.appendChild(pageHeader("Performance", "Service-level indicators based on currently retained conversations."));
-    var stats = node("section", "stat-grid");
-    var priorityPanel = panel("Priority profile", "Distribution of cases by urgency.", "insight-priority");
-    var signalsPanel = panel("Operational indicators", "Workload and response performance.", "insight-signals");
-    var grid = node("section", "insights-grid");
-    grid.append(priorityPanel, signalsPanel);
-    pageContent.append(stats, grid);
-    return loadInsightsData(stats, priorityPanel.querySelector(".panel-body"), signalsPanel.querySelector(".panel-body"));
-  }
-
-  function loadInsightsData(stats, priorityBody, signalBody) {
-    if (!stats || !priorityBody || !signalBody || activePage !== "insights") return Promise.resolve(false);
-    var scope = beginRequestScope("insights:data");
-    return api("/admin/analytics", { signal: scope.controller ? scope.controller.signal : undefined }).then(function (data) {
-      if (!isCurrentRequestScope("insights:data", scope) || activePage !== "insights" || !stats.isConnected) return false;
-      stats.replaceChildren(
-        statCard("Total conversations", number(data.total), "Currently retained", "inbox", "blue"),
-        statCard("Open", number(data.open), "In progress", "layers", "green"),
-        statCard("Closed", number(data.closed), "Resolved", "check", "slate"),
-        statCard("Unread", number(data.unread), "Awaiting response", "chat", "orange"),
-        statCard("Average first reply", duration(data.averageFirstReplyMinutes), number(data.firstReplyCount) + " measured", "activity", "violet")
-      );
-      var priority = data.byPriority || {};
-      var values = [["High", Number(priority.high || 0), "orange"], ["Medium", Number(priority.medium || 0), "blue"], ["Low", Number(priority.low || 0), "green"]];
-      priorityBody.replaceChildren();
-      var total = Math.max(1, values.reduce(function (sum, row) { return sum + row[1]; }, 0));
-      values.forEach(function (row) {
-        var item = node("div", "distribution-row");
-        var top = node("div", "distribution-top");
-        top.append(node("span", "", row[0]), node("strong", "", number(row[1])));
-        var track = node("div", "distribution-track");
-        var fill = node("span", "distribution-fill " + row[2]);
-        fill.style.width = (row[1] / total * 100) + "%";
-        track.appendChild(fill); item.append(top, track); priorityBody.appendChild(item);
-      });
-      var signals = [["High-priority cases", data.highPriority], ["Unassigned work", data.unassigned], ["Follow-ups due", data.dueFollowUps], ["Upcoming follow-ups", data.upcomingFollowUps]];
-      signalBody.replaceChildren();
-      signals.forEach(function (row) {
-        var line = node("div", "signal-row");
-        line.append(node("span", "signal-name", row[0]), node("strong", "", number(row[1])));
-        signalBody.appendChild(line);
-      });
-      if (data.generatedAt) $("#last-sync").textContent = "Updated " + formatTime(data.generatedAt);
-      return data;
-    }).catch(function (error) {
-      if (!isRequestAbort(error) && isCurrentRequestScope("insights:data", scope) && activePage === "insights") {
-        if (!priorityBody.children.length) priorityBody.appendChild(emptyState("Performance unavailable", error.message, "chart"));
-        else showToast("Could not refresh performance data: " + error.message, "error");
-      }
-      return false;
-    }).finally(function () { finishRequestScope("insights:data", scope); });
-  }
   function renderFollowUps() {
     if (!canAccessPage("followups")) { navigate("inbox", false); return Promise.resolve(false); }
     pageContent.appendChild(pageHeader("Follow-up planner", "Review and complete reminders already scheduled for customer cases."));
@@ -1800,35 +1753,11 @@
     });
   }
 
-  pageContent.addEventListener("click", function (event) {
-    var eventTarget = event.target && event.target.nodeType === 1
-      ? event.target
-      : event.target && event.target.parentElement;
-    if (!eventTarget || !eventTarget.closest) return;
-
-    var conversationRow = eventTarget.closest(".conversation-row");
-    if (conversationRow && pageContent.contains(conversationRow) && activePage === "inbox") {
-      var conversationList = conversationRow.closest(".conversation-list");
-      var conversation = conversations.find(function (item) {
-        return String(item.id) === String(conversationRow.dataset.id);
-      });
-      if (conversation && conversationList) {
-        selectInboxConversation(conversation, conversationList, conversationRow);
-      }
-      return;
-    }
-
-    var teamRow = eventTarget.closest(".team-thread");
-    if (teamRow && pageContent.contains(teamRow) && activePage === "team") {
-      var teamList = teamRow.closest(".team-thread-list");
-      var chat = $(".team-chat", pageContent);
-      if (teamList && chat) selectTeamThread(Number(teamRow.dataset.id), teamList, chat, teamRow);
-    }
-  }, true);
-
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || !user) return;
     var handled = false;
+    var escapeTarget = event.target;
+    var escapeInEditor = !!(escapeTarget && (escapeTarget.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(escapeTarget.tagName)));
 
     if (modalRoot.children.length) {
       modalRoot.replaceChildren();
@@ -1837,6 +1766,8 @@
       workspace.classList.remove("navigation-open");
       $("#navigation-backdrop").hidden = true;
       handled = true;
+    } else if (escapeInEditor) {
+      return;
     } else {
       var drawer = $(".details-drawer.is-open, [data-drawer-open=\"true\"]", workspace);
       var expandedCase = $(".case-management[open]", pageContent);
@@ -1919,6 +1850,7 @@
     }
     if (activePage === "team" && isMobileInboxView()) {
       if (state.page === "team" && state.mobileTeamConversationView && state.agentId) {
+        teamThreadSelectionVersion += 1;
         activeAgentId = Number(state.agentId);
         var teamLayout = $(".team-layout", pageContent);
         if (teamLayout) teamLayout.classList.add("has-selection");

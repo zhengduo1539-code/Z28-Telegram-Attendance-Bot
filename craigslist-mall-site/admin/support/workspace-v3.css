@@ -306,8 +306,7 @@ svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-wi
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:12px;margin-top:8px;border-top:1px solid var(--line)}
 .modal-actions button{min-width:90px}
 
-/* Insights, reminders and activity */
-.insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+/* Follow-ups and activity */
 .distribution-row{display:flex;flex-direction:column;gap:7px;margin:3px 0 9px}
 .distribution-top{display:flex;justify-content:space-between;color:var(--muted);font-size:9px}
 .distribution-top strong{color:var(--text);font-size:10px}
@@ -385,7 +384,7 @@ svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-wi
   .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .stat-card{padding:11px}
   .stat-value{margin-top:10px;font-size:22px}
-  .overview-grid,.insights-grid{grid-template-columns:minmax(0,1fr)}
+  .overview-grid{grid-template-columns:minmax(0,1fr)}
   .capacity-panel .panel-body{grid-template-columns:repeat(2,minmax(0,1fr))}
   .inbox-layout{grid-template-columns:minmax(0,1fr);grid-template-rows: minmax(0,1fr)}
   .inbox-list-pane{border-right:0}
