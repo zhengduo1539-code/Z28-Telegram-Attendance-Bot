@@ -121,13 +121,40 @@ try {
 const conversationSource = readFileSync(resolve(siteRoot, "assets/js/modules/conversations.js"), "utf8");
 const teamSource = readFileSync(resolve(siteRoot, "assets/js/modules/team.js"), "utf8");
 const followupSource = readFileSync(resolve(siteRoot, "assets/js/modules/followups.js"), "utf8");
-for (const [name, source] of [["customer replies", conversationSource], ["team messages", teamSource]]) {
-  if (!source.includes("let pendingMessageId = requestId()") || !source.includes("clientMessageId: pendingMessageId")) {
-    throw new Error(name + " must retain an idempotency key across retry attempts.");
-  }
-  if (!source.includes("message sent, but") && !source.includes("Reply sent, but")) {
-    throw new Error(name + " must report a successful send separately from a failed refresh.");
-  }
+const ownerEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/owner/index.js"), "utf8");
+const adminEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/admin/index.js"), "utf8");
+const agentEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/agent/index.js"), "utf8");
+const supportChatSource = readFileSync(resolve(repositoryRoot, "artifacts/api-server/src/bot/support-chat.ts"), "utf8");
+if (!ownerEntrySource.includes('label: "Agent Messages"')) throw new Error("Owner navigation must label the private staff inbox Agent Messages.");
+if (!adminEntrySource.includes('label: "Contact to Owner"') || !agentEntrySource.includes('label: "Contact to Owner"')) {
+  throw new Error("Admin and Agent navigation must expose Contact to Owner.");
+}
+if (!teamSource.includes('user.role === "owner" ? "Agent Messages" : "Contact to Owner"')) {
+  throw new Error("The private messaging page heading must match the authenticated role.");
+}
+if (!teamSource.includes("const LIVE_REFRESH_MS = 2500") || !teamSource.includes("window.setInterval")) {
+  throw new Error("Private messages must refresh automatically without a page reload.");
+}
+if (!supportChatSource.includes('const staffId = auth.user.role === "owner" ? requestedId : auth.user.id;')) {
+  throw new Error("Non-owner accounts must be pinned to their own private Owner thread.");
+}
+if (!supportChatSource.includes('senderId: { $in: [ownerAccount.adminId, staffAccount.adminId] }')) {
+  throw new Error("Private thread reads must be restricted to the Owner and one staff participant.");
+}
+if (!supportChatSource.includes('readByOwner: auth.user.role === "owner"') || !supportChatSource.includes('readByAgent: auth.user.role !== "owner"')) {
+  throw new Error("Private message read receipts must be initialized for the correct recipient.");
+}
+if (!conversationSource.includes("let pendingMessageId = requestId()") || !conversationSource.includes("clientMessageId: pendingMessageId")) {
+  throw new Error("Customer replies must retain an idempotency key across retry attempts.");
+}
+if (!conversationSource.includes("Reply sent, but")) {
+  throw new Error("Customer replies must report a successful send separately from a failed refresh.");
+}
+if (!teamSource.includes("let pendingMessageId = requestId()") || !teamSource.includes("clientMessageId: pendingMessageId")) {
+  throw new Error("Private team messages must retain an idempotency key across retry attempts.");
+}
+if (!teamSource.includes('showToast("Private message sent.")') || !teamSource.includes("New private message from ")) {
+  throw new Error("Private team messages must confirm sends and notify recipients of incoming messages.");
 }
 if (!followupSource.includes('if (["owner", "admin"].includes(user.role))')) {
   throw new Error("Only Owner and Admin may see the follow-up completion action.");

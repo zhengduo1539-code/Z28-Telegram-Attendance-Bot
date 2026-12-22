@@ -32,7 +32,7 @@ const pageTitles = {
   conversations: "Conversations",
   workload: "Work allocation",
   followups: "Follow-ups",
-  team: "Team messages",
+  team: "Agent Messages",
   accounts: "Team access",
   activity: "Activity history"
 };
@@ -110,7 +110,9 @@ function renderNavigation() {
 }
 
 function updateHeader() {
-  const title = pageTitles[currentPage] || "Workspace";
+  const title = currentPage === "team"
+    ? (currentUser?.role === "owner" ? "Agent Messages" : "Contact to Owner")
+    : (pageTitles[currentPage] || "Workspace");
   $("#page-title").textContent = title;
   $("#breadcrumb-title").textContent = title.toUpperCase();
   $("#workspace-role").textContent = roleConfig.label.toUpperCase() + " ACCESS";
@@ -152,7 +154,10 @@ async function navigate(page, options = {}) {
 
 async function loadPage() {
   setBusy(true);
-  pageContent.replaceChildren(loadingState("Loading " + (pageTitles[currentPage] || "workspace").toLowerCase()));
+  const loadingTitle = currentPage === "team" && currentUser?.role !== "owner"
+    ? "Contact to Owner"
+    : (pageTitles[currentPage] || "workspace");
+  pageContent.replaceChildren(loadingState("Loading " + loadingTitle.toLowerCase()));
   try {
     const renderer = pageRenderers[currentPage];
     if (!renderer) throw new Error("This workspace section is not available.");

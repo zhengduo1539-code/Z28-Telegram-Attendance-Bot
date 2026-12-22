@@ -215,6 +215,11 @@ a { color: inherit; }
 .team-chat-head { display: flex; align-items: center; gap: 10px; padding: 13px 15px; border-bottom: 1px solid var(--border); }
 .team-chat-head strong { font-size: 11px; }
 .team-chat-head small { margin-left: auto; color: var(--muted); font-size: 9px; }
+.team-live-status { padding: 6px 15px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 9px; }
+.team-live-status.is-disconnected { color: var(--danger); }
+.team-message-stamp { display: flex; justify-content: flex-end; align-items: center; gap: 7px; margin-top: 6px; color: var(--subtle); font-size: 8px; }
+.message-bubble .team-message-stamp time { display: inline; margin: 0; color: inherit; font-size: inherit; text-align: right; }
+.team-message-receipt { color: var(--muted); font-size: 8px; }
 .list-stack { display: grid; }
 .list-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .list-card:last-child { border-bottom: 0; }
