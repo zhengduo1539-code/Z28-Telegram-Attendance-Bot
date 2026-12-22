@@ -335,7 +335,7 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
         required: ["adminId", "role", "lastSeenAt", "expiresAt"],
         properties: {
           adminId: { bsonType: ["int", "long", "double"], minimum: 1 },
-          role: { enum: ["owner", "admin"] },
+          role: { enum: ["owner", "admin", "agent"] },
           lastSeenAt: { bsonType: "date" },
           expiresAt: { bsonType: "date" },
           typingThreadId: { bsonType: "string", maxLength: 32 },
