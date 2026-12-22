@@ -142,7 +142,7 @@
   .role-agent #page-title { font-size: 14px; }
   .role-agent .staff-brand { min-width: 33px; gap: 0; }
   .role-agent .staff-brand .brand-symbol { width: 30px; height: 30px; }
-  .role-agent .topbar-user, .role-agent #topbar-signout, .role-agent #refresh-page { display: none; }
+  .role-agent .topbar-user, .role-agent #refresh-page { display: none; }\n  .role-agent #topbar-signout { display: inline-flex; min-height: 30px; padding: 0 7px; font-size: 9px; }
   .role-agent #theme-toggle { width: 30px; height: 30px; }
   .role-agent #agent-owner-contact { min-height: 30px; padding: 0 8px; font-size: 9px; }
   .agent-messenger { position: relative; display: block; }
