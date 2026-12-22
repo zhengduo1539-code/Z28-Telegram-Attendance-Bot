@@ -82,6 +82,41 @@ const apiSource = readFileSync(resolve(siteRoot, "assets/js/core/api.js"), "utf8
 if (!apiSource.includes('const API_ROOT = "/api/support"')) {
   throw new Error("Dashboard must call the existing same-origin Support API.");
 }
+if (!apiSource.includes('window.crypto.randomUUID().replaceAll("-", "").toLowerCase()')) {
+  throw new Error("Message request IDs must be normalized to the Support API's hexadecimal format.");
+}
+
+// Exercise both supported browser crypto paths against the backend's 32–64 hex contract.
+const originalWindowDescriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
+const originalSessionStorageDescriptor = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+const testSessionStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+try {
+  Object.defineProperty(globalThis, "sessionStorage", { configurable: true, writable: true, value: testSessionStorage });
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    writable: true,
+    value: {
+      crypto: { randomUUID: () => "550e8400-e29b-41d4-a716-446655440000" },
+      sessionStorage: testSessionStorage
+    }
+  });
+  const { requestId } = await import(new URL("../cm-mall-dashboard-site/assets/js/core/api.js", import.meta.url));
+  const uuidPathId = requestId();
+  if (uuidPathId !== "550e8400e29b41d4a716446655440000" || !/^[a-f0-9]{32,64}$/i.test(uuidPathId)) {
+    throw new Error("crypto.randomUUID() must produce a valid 32-character hexadecimal message ID.");
+  }
+
+  globalThis.window.crypto = { getRandomValues: bytes => { bytes.fill(0xab); return bytes; } };
+  const fallbackId = requestId();
+  if (fallbackId !== "ab".repeat(16) || !/^[a-f0-9]{32,64}$/i.test(fallbackId)) {
+    throw new Error("The getRandomValues fallback must produce a valid hexadecimal message ID.");
+  }
+} finally {
+  if (originalWindowDescriptor) Object.defineProperty(globalThis, "window", originalWindowDescriptor);
+  else delete globalThis.window;
+  if (originalSessionStorageDescriptor) Object.defineProperty(globalThis, "sessionStorage", originalSessionStorageDescriptor);
+  else delete globalThis.sessionStorage;
+}
 
 const conversationSource = readFileSync(resolve(siteRoot, "assets/js/modules/conversations.js"), "utf8");
 const teamSource = readFileSync(resolve(siteRoot, "assets/js/modules/team.js"), "utf8");
@@ -102,4 +137,4 @@ if (followupSource.includes('const complete = actionButton("Complete"') && !foll
 }
 
 console.log("CM Mall dashboard checks passed.");
-console.log("Verified " + jsFiles.length + " JavaScript modules, asset references, role entry points and API mount.");
+console.log("Verified " + jsFiles.length + " JavaScript modules, asset references, request ID contract, role entry points and API mount.");
