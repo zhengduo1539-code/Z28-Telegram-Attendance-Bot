@@ -19,15 +19,19 @@ export async function renderTeam(user) {
   let liveStatusNode = null;
   let liveTimer = null;
   let knownMessageIds = new Set();
+  let loadSequence = 0;
 
   async function loadThread() {
-    if (selectedId === null) {
+    const sequence = ++loadSequence;
+    const requestedThreadId = selectedId;
+    if (requestedThreadId === null) {
       messages = [];
       peerStatus = {};
       knownMessageIds = new Set();
       return;
     }
-    const data = await request("/admin/team-chat/messages?agentId=" + encodeURIComponent(String(selectedId)));
+    const data = await request("/admin/team-chat/messages?agentId=" + encodeURIComponent(String(requestedThreadId)));
+    if (sequence !== loadSequence || requestedThreadId !== selectedId) return;
     messages = data.messages || [];
     peerStatus = data.peerStatus || {};
     knownMessageIds = new Set(messages.map(message => String(message.id)));
@@ -87,14 +91,18 @@ export async function renderTeam(user) {
       const id = Number(item.agentId);
       const row = actionButton("", "team-roster-item" + (id === Number(selectedId) ? " is-selected" : ""), async () => {
         if (id === Number(selectedId)) return;
+        const previousId = selectedId;
         selectedId = id;
         row.disabled = true;
         try {
           await loadThread();
+          if (selectedId !== id) return;
           refreshRoster();
           replaceChat();
         } catch (error) {
+          selectedId = previousId;
           showToast(error.message || "Private conversation could not be loaded.", "error");
+          refreshRoster();
         } finally {
           row.disabled = false;
         }
