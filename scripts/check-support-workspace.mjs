@@ -213,7 +213,7 @@ for (const [passed, description] of operationalChecks) {
 
 if (html.includes("workspace-professional-v4.css?v=cm-ops-v4-20261222-03")) pass("Professional stylesheet cache version is current");
 else fail("Professional stylesheet cache version is missing or stale");
-if (cssVersion === "workspace-v3-20261222-20" && jsVersion === "workspace-v3-20261222-20") pass("Base workspace CSS/JS cache versions are current and matched");
+if (cssVersion === "workspace-v3-20261222-21" && jsVersion === "workspace-v3-20261222-21") pass("Base workspace CSS/JS cache versions are current and matched");
 else fail("Base workspace CSS/JS cache versions are stale or mismatched");
 
 if (process.exitCode) process.exit(process.exitCode);
