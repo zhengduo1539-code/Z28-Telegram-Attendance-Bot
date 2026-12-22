@@ -1073,7 +1073,7 @@
         var value = assignSelect.value ? Number(assignSelect.value) : null;
         assignSelect.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/assignment", { method: "PATCH", body: JSON.stringify({ adminId: value }) })
-          .then(function () { showToast("Assignment saved.", "success"); return refreshInbox(false, true); })
+          .then(function () { showToast("Assignment saved.", "success"); return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)); })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () { assignSelect.disabled = false; });
       });
@@ -1089,7 +1089,7 @@
         if (!canManageCases()) { showToast("Your role cannot change case priority.", "error"); return; }
         priority.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ priority: priority.value }) })
-          .then(function () { showToast("Priority saved.", "success"); return refreshInbox(false, true); })
+          .then(function () { showToast("Priority saved.", "success"); return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)); })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () { priority.disabled = false; });
       });
@@ -1106,7 +1106,7 @@
         var labels = labelInput.value.split(",").map(function (v) { return v.trim(); }).filter(Boolean).slice(0, 8);
         saveLabels.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ labels: labels }) })
-          .then(function () { showToast("Labels saved.", "success"); return refreshInbox(false, true); })
+          .then(function () { showToast("Labels saved.", "success"); return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)); })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () { saveLabels.disabled = false; });
       });
@@ -1120,7 +1120,7 @@
         if (!canManageCases()) { showToast("Your role cannot change case status.", "error"); return; }
         resolveButton.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "PATCH", body: JSON.stringify({ status: conversation.status === "closed" ? "open" : "closed" }) })
-          .then(function () { showToast(conversation.status === "closed" ? "Case reopened." : "Case resolved.", "success"); return refreshInbox(false, true); })
+          .then(function () { showToast(conversation.status === "closed" ? "Case reopened." : "Case resolved.", "success"); return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)); })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () { resolveButton.disabled = false; });
       });
@@ -1128,21 +1128,26 @@
       actions.appendChild(button("Delete", "button button-danger", function () {
         if (!canManageCases()) { showToast("Your role cannot delete conversations.", "error"); return; }
         confirmAction("Delete conversation?", "This permanently removes this conversation and its message history.", "Delete conversation", function () {
-          api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "DELETE" })
+          var deletedId = String(conversation.id);
+          api("/admin/conversations/" + encodeURIComponent(deletedId), { method: "DELETE" })
             .then(function () {
               showToast("Conversation deleted.", "success");
-              if (isMobileInboxView() && (history.state || {}).mobileConversationView) {
-                activeConversationId = "";
-                activeConversationStayUnread = false;
-                conversationLoadSequence += 1;
-                conversationLoadPromise = null;
-                conversationLoadPromiseId = "";
-                conversationLoadPromiseMarksRead = null;
-                history.back();
-              } else {
-                clearConversationSelection();
+              if (activePage === "inbox" && String(activeConversationId) === deletedId) {
+                var state = history.state || {};
+                if (isMobileInboxView() && state.mobileConversationView && String(state.conversationId) === deletedId) {
+                  activeConversationId = "";
+                  activeConversationStayUnread = false;
+                  cancelRequestScope("inbox:detail");
+                  conversationLoadSequence += 1;
+                  conversationLoadPromise = null;
+                  conversationLoadPromiseId = "";
+                  conversationLoadPromiseMarksRead = null;
+                  history.back();
+                } else {
+                  clearConversationSelection();
+                }
               }
-              return refreshInbox(false);
+              return activePage === "inbox" ? refreshInbox(false, false) : false;
             })
             .catch(function (error) { showToast(error.message, "error"); });
         });
@@ -1152,9 +1157,9 @@
       unreadButton.disabled = true;
       api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/read-state", { method: "PATCH", body: JSON.stringify({ isRead: false }) })
         .then(function () {
-          activeConversationStayUnread = true;
+          if (activePage === "inbox" && String(activeConversationId) === String(conversation.id)) activeConversationStayUnread = true;
           showToast("Marked as unread.", "success");
-          return refreshInbox(false, true);
+          return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id));
         })
         .catch(function (error) { showToast(error.message, "error"); })
         .finally(function () { unreadButton.disabled = false; });
@@ -1195,8 +1200,8 @@
           reply.value = "";
           clearMessageRequestId(reply);
           if (sendingConversationId === String(conversation.id)) sendingConversationId = "";
-          activeConversationStayUnread = false;
-          return refreshInbox(false, true).catch(function (error) {
+          if (activePage === "inbox" && String(activeConversationId) === String(conversation.id)) activeConversationStayUnread = false;
+          return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)).catch(function (error) {
             console.warn("[CM Support] Inbox refresh after acknowledged reply failed:", error);
             showToast("Reply sent. The inbox could not refresh just now; please refresh to confirm it.", "success");
           });
