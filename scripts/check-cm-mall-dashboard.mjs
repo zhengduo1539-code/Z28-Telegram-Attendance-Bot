@@ -152,7 +152,7 @@ if (!messengerCssSource.includes(".agent-messenger") ||
     !messengerCssSource.includes(".messenger-sidebar") ||
     !messengerCssSource.includes(".messenger-thread") ||
     !messengerCssSource.includes(".messenger-composer") ||
-    !messengerCssSource.includes("@media (max-width: 700px)")) {
+    !messengerCssSource.includes("@media (max-width:700px)")) {
   throw new Error("The Agent messenger layout must include a chat list, thread, composer and mobile view.");
 }
 if (!agentMessengerSource.includes("POLL_INTERVAL_MS = 3000") ||
