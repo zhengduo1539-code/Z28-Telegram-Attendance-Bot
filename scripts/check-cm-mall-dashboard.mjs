@@ -12,15 +12,16 @@ const requiredFiles = [
   "assets/css/app.css",
   "assets/css/responsive.css",
   "assets/css/staff.css",
+  "assets/css/messenger.css",
   "assets/js/app.js",
   "assets/js/core/api.js",
   "assets/js/core/auth.js",
   "assets/js/core/dom.js",
   "assets/js/dashboards/owner/index.js",
-  "assets/js/dashboards/admin/index.js",
   "assets/js/dashboards/agent/index.js",
   "assets/js/modules/overview.js",
   "assets/js/modules/conversations.js",
+  "assets/js/modules/agent-messenger.js",
   "assets/js/modules/workload.js",
   "assets/js/modules/followups.js",
   "assets/js/modules/team.js",
@@ -65,17 +66,17 @@ for (const file of jsFiles) {
 }
 
 const html = readFileSync(resolve(siteRoot, "index.html"), "utf8");
-for (const asset of ["./assets/css/tokens.css", "./assets/css/app.css", "./assets/css/responsive.css", "./assets/css/staff.css", "./assets/js/app.js"]) {
+for (const asset of ["./assets/css/tokens.css", "./assets/css/app.css", "./assets/css/responsive.css", "./assets/css/staff.css", "./assets/css/messenger.css", "./assets/js/app.js"]) {
   if (!html.includes(asset) || !existsSync(resolve(siteRoot, asset))) {
     throw new Error("HTML asset reference is missing: " + asset);
   }
 }
 
 const appSource = readFileSync(resolve(repositoryRoot, "artifacts/api-server/src/app.ts"), "utf8");
-for (const route of ["/owner-dashboard", "/admin-dashboard", "/agent-dashboard"]) {
+for (const route of ["/owner-dashboard", "/agent-dashboard"]) {
   if (!appSource.includes(route)) throw new Error("Missing static dashboard mount: " + route);
 }
-if (!appSource.includes('app.use("/api/support", supportChatRouter)')) {
+if (!appSource.includes('app.use("/admin-dashboard", (_req, res) => res.redirect(308, "/agent-dashboard/"))')) {\n  throw new Error("The retired Admin dashboard path must redirect to the Agent customer inbox.");\n}\nif (!appSource.includes('app.use("/api/support", supportChatRouter)')) {
   throw new Error("Existing support API route was unexpectedly changed.");
 }
 
@@ -123,35 +124,61 @@ const conversationSource = readFileSync(resolve(siteRoot, "assets/js/modules/con
 const teamSource = readFileSync(resolve(siteRoot, "assets/js/modules/team.js"), "utf8");
 const followupSource = readFileSync(resolve(siteRoot, "assets/js/modules/followups.js"), "utf8");
 const ownerEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/owner/index.js"), "utf8");
-const adminEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/admin/index.js"), "utf8");
 const dashboardAppSource = readFileSync(resolve(siteRoot, "assets/js/app.js"), "utf8");
-const staffOverviewSource = readFileSync(resolve(siteRoot, "assets/js/modules/overview.js"), "utf8");
 const staffCssSource = readFileSync(resolve(siteRoot, "assets/css/staff.css"), "utf8");
+const messengerCssSource = readFileSync(resolve(siteRoot, "assets/css/messenger.css"), "utf8");
+const agentMessengerSource = readFileSync(resolve(siteRoot, "assets/js/modules/agent-messenger.js"), "utf8");
+const accountsSource = readFileSync(resolve(siteRoot, "assets/js/modules/accounts.js"), "utf8");
 const agentEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/agent/index.js"), "utf8");
 const supportChatSource = readFileSync(resolve(repositoryRoot, "artifacts/api-server/src/bot/support-chat.ts"), "utf8");
 if (!html.includes('id="staff-nav-wrap"') || !html.includes('id="staff-navigation"')) {
   throw new Error("The separate staff navigation mount must exist in the dashboard shell.");
 }
-if (!dashboardAppSource.includes('workspace.classList.add("staff-workspace")') ||
-    !dashboardAppSource.includes('workspace.classList.add("role-" + user.role)') ||
-    !dashboardAppSource.includes('const isStaff = currentUser?.role === "admin" || currentUser?.role === "agent"')) {
-  throw new Error("Admin and Agent must use the compact staff shell while Owner retains the original navigation.");
+if (!dashboardAppSource.includes("renderAgentMessenger") ||
+    !dashboardAppSource.includes('user.role === "agent" ? renderAgentMessenger(user, app) : renderConversations(user, app)') ||
+    dashboardAppSource.includes('import("./dashboards/admin/index.js")')) {
+  throw new Error("Agent must open the dedicated messenger UI, with no Admin dashboard entry.");
 }
-if (!staffCssSource.includes(".staff-workspace .sidebar { display: none !important; }") ||
-    !staffCssSource.includes(".staff-workspace.role-admin") ||
-    !staffCssSource.includes(".staff-workspace.role-agent") ||
-    !staffCssSource.includes(".staff-overview-layout")) {
-  throw new Error("Staff styling must separate Admin and Agent from the Owner dashboard and support both themes.");
+if (!dashboardAppSource.includes('const isAgent = currentUser?.role === "agent"') ||
+    !dashboardAppSource.includes('staffLabel.textContent = currentUser.role === "agent" ? "CUSTOMER SERVICE" : ""')) {
+  throw new Error("The Agent shell must be a focused customer-service workspace.");
 }
-if (!staffOverviewSource.includes("function renderStaffOverview") ||
-    !staffOverviewSource.includes('if (user.role !== "owner")') ||
-    !staffOverviewSource.includes("My priority queue") ||
-    !staffOverviewSource.includes("Operations desk")) {
-  throw new Error("Admin and Agent must receive the focused staff overview, not the Owner operations overview.");
+if (!messengerCssSource.includes(".agent-messenger") ||
+    !messengerCssSource.includes(".messenger-sidebar") ||
+    !messengerCssSource.includes(".messenger-thread") ||
+    !messengerCssSource.includes(".messenger-composer") ||
+    !messengerCssSource.includes("@media (max-width: 700px)")) {
+  throw new Error("The Agent messenger layout must include a chat list, thread, composer and mobile view.");
 }
-if (!ownerEntrySource.includes('label: "Agent Messages"')) throw new Error("Owner navigation must label the private staff inbox Agent Messages.");
-if (!adminEntrySource.includes('label: "Contact to Owner"') || !agentEntrySource.includes('label: "Contact to Owner"')) {
-  throw new Error("Admin and Agent navigation must expose Contact to Owner.");
+if (!agentMessengerSource.includes("POLL_INTERVAL_MS = 3000") ||
+    !agentMessengerSource.includes("/admin/conversations?status=all&limit=100") ||
+    !agentMessengerSource.includes("/messages?markRead=1") ||
+    !agentMessengerSource.includes("clientMessageId: pendingMessageId") ||
+    !agentMessengerSource.includes("showToast(\"Reply sent.")")) {
+  throw new Error("Agent customer conversations must support live refresh, read state and retry-safe replies.");
+}
+if (!staffCssSource.includes(".staff-workspace .sidebar { display: none !important; }")) {
+  throw new Error("The Owner and Agent shells must remain visually separated.");
+}
+if (!ownerEntrySource.includes('label: "Agent Messages"')) {
+  throw new Error("Owner navigation must retain the Agent Messages page.");
+}
+if (!agentEntrySource.includes('landingPage: "conversations"') ||
+    !agentEntrySource.includes('id: "conversations", label: "Inbox"') ||
+    !agentEntrySource.includes('id: "team", label: "Contact Owner"') ||
+    agentEntrySource.includes('id: "overview"') ||
+    agentEntrySource.includes('id: "followups"')) {
+  throw new Error("Agent navigation must contain only Inbox and Contact Owner.");
+}
+if (!accountsSource.includes('role: "agent"') ||
+    accountsSource.includes('{ value: "admin", label: "Admin" }') ||
+    accountsSource.includes('"Admin or Agent"')) {
+  throw new Error("Owner account management must create Agent accounts only.");
+}
+if (!supportChatSource.includes('role: account.role === "owner" ? "owner" : "agent"') ||
+    !supportChatSource.includes('const staffType = req.body?.role === "agent" ? "agent" : "";') ||
+    !supportChatSource.includes('if (role !== "agent")')) {
+  throw new Error("All non-owner accounts must be exposed as Agent with Agent-only provisioning.");
 }
 if (!teamSource.includes('user.role === "owner" ? "Agent Messages" : "Contact to Owner"')) {
   throw new Error("The private messaging page heading must match the authenticated role.");
