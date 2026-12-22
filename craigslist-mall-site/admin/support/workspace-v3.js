@@ -20,7 +20,9 @@
   var activePage = "overview";
   var activeConversationId = "";
   var activeConversationStayUnread = false;
+  var sendingConversationId = "";
   var activeAgentId = null;
+  var sendingTeamAgentId = null;
   var activeInboxFilter = "open";
   var activeInboxQuery = "";
   var conversations = [];
@@ -481,6 +483,14 @@
   }
 
   function refreshCurrentPage(control) {
+    if (activePage === "inbox" && sendingConversationId && sendingConversationId === activeConversationId) {
+      showToast("Wait until the customer reply has finished sending.", "info");
+      return Promise.resolve(false);
+    }
+    if (activePage === "team" && sendingTeamAgentId !== null && sendingTeamAgentId === activeAgentId) {
+      showToast("Wait until the team message has finished sending.", "info");
+      return Promise.resolve(false);
+    }
     if (modalRoot.children.length) {
       showToast("Close the open dialog before refreshing.", "info");
       return Promise.resolve(false);
@@ -835,7 +845,7 @@
         updateInboxFilterCounts();
         renderConversationList(activeInboxQuery, activeInboxFilter);
       }
-      if (activePage === "inbox" && refreshActiveConversation && activeConversationId) {
+      if (activePage === "inbox" && refreshActiveConversation && activeConversationId && sendingConversationId !== activeConversationId) {
         return loadConversation(activeConversationId).then(function () { return data; });
       }
       return data;
@@ -1087,14 +1097,17 @@
       if (!message || send.disabled) return;
       send.disabled = true;
       reply.disabled = true;
+      sendingConversationId = String(conversation.id);
       api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/messages", { method: "POST", body: JSON.stringify({ message: message }) })
         .then(function () {
           reply.value = "";
+          if (sendingConversationId === String(conversation.id)) sendingConversationId = "";
           activeConversationStayUnread = false;
           return refreshInbox(false, true);
         })
         .catch(function (error) { showToast(error.message, "error"); })
         .finally(function () {
+          if (sendingConversationId === String(conversation.id)) sendingConversationId = "";
           send.disabled = false;
           reply.disabled = conversation.status !== "open" || !conversation.firstMessageAt;
         });
@@ -1255,7 +1268,7 @@
         item.append(top, node("span", "team-thread-username", "@" + (thread.username || "team")), node("span", "team-thread-preview", thread.peerTyping ? "Typing…" : (thread.latestMessage || "Start a conversation")));
         if (Number(thread.unread) > 0) item.appendChild(node("span", "unread-pill", number(thread.unread) + " unread"));
         target.appendChild(item);
-        if (activeAgentId === Number(thread.agentId)) messageRequests.push(loadTeamMessages(thread, chat));
+        if (activeAgentId === Number(thread.agentId) && sendingTeamAgentId !== activeAgentId) messageRequests.push(loadTeamMessages(thread, chat));
       });
       target.scrollTop = previousScrollTop;
       return Promise.all(messageRequests).then(function (results) {
@@ -1317,10 +1330,16 @@
         if (!body) return;
         send.disabled = true;
         input.disabled = true;
+        sendingTeamAgentId = id;
         api("/admin/team-chat/messages", { method: "POST", body: JSON.stringify({ agentId: id, message: body }) })
-          .then(function () { input.value = ""; return loadTeamMessages(thread, chat); })
+          .then(function () {
+            input.value = "";
+            if (sendingTeamAgentId === id) sendingTeamAgentId = null;
+            return loadTeamMessages(thread, chat);
+          })
           .catch(function (error) { showToast(error.message, "error"); })
           .finally(function () {
+            if (sendingTeamAgentId === id) sendingTeamAgentId = null;
             send.disabled = false;
             input.disabled = false;
           });
@@ -1589,7 +1608,7 @@
     pollTimer = window.setInterval(function () {
       if (document.hidden || !token) return;
       if (activePage === "inbox") {
-        refreshInbox(false, true);
+        refreshInbox(false, sendingConversationId !== activeConversationId);
       } else if (activePage === "overview") {
         loadOverviewData();
       } else if (activePage === "team") {
