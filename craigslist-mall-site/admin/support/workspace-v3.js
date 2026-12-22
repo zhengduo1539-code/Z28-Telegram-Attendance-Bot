@@ -1171,9 +1171,12 @@
           clearMessageRequestId(reply);
           if (sendingConversationId === String(conversation.id)) sendingConversationId = "";
           activeConversationStayUnread = false;
-          return refreshInbox(false, true);
+          return refreshInbox(false, true).catch(function (error) {
+            console.warn("[CM Support] Inbox refresh after acknowledged reply failed:", error);
+            showToast("Reply sent. The inbox could not refresh just now; please refresh to confirm it.", "success");
+          });
         })
-        .catch(function (error) { showToast(error.message, "error"); })
+        .catch(function (error) { showToast("Reply could not be confirmed by the server: " + error.message, "error"); })
         .finally(function () {
           if (sendingConversationId === String(conversation.id)) sendingConversationId = "";
           send.disabled = false;
@@ -1425,9 +1428,12 @@
                 if (nextInput) nextInput.focus({ preventScroll: true });
               }
               return result;
+            }).catch(function (error) {
+              console.warn("[CM Support] Team Room refresh after acknowledged message failed:", error);
+              showToast("Message sent. The Team Room could not refresh just now; refresh the thread to confirm it.", "success");
             });
           })
-          .catch(function (error) { showToast(error.message, "error"); })
+          .catch(function (error) { showToast("Message could not be confirmed by the server: " + error.message, "error"); })
           .finally(function () {
             if (sendingTeamAgentId === id) sendingTeamAgentId = null;
             send.disabled = false;
