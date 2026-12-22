@@ -1201,9 +1201,9 @@
           clearMessageRequestId(reply);
           if (sendingConversationId === String(conversation.id)) sendingConversationId = "";
           if (activePage === "inbox" && String(activeConversationId) === String(conversation.id)) activeConversationStayUnread = false;
-          return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)).catch(function (error) {
-            console.warn("[CM Support] Inbox refresh after acknowledged reply failed:", error);
-            showToast("Reply sent. The inbox could not refresh just now; please refresh to confirm it.", "success");
+          return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)).then(function (refreshResult) {
+            if (refreshResult === false) showToast("Reply sent. The inbox could not refresh just now; please refresh to confirm it.", "success");
+            return refreshResult;
           });
         })
         .catch(function (error) { showToast("Reply could not be confirmed by the server: " + error.message, "error"); })
@@ -1462,10 +1462,12 @@
             var currentChat = $(".team-chat", pageContent);
             if (!currentChat) return true;
             return loadTeamMessages({ agentId: id }, currentChat).then(function (result) {
+              if (result === false && activePage === "team" && Number(activeAgentId) === id) {
+                showToast("Message sent. The Team Room could not refresh just now; refresh the thread to confirm it.", "success");
+                return false;
+              }
               if (result !== false && activePage === "team" && Number(activeAgentId) === id) { var nextInput = $(".team-composer textarea", currentChat); if (nextInput) nextInput.focus({ preventScroll: true }); }
               return result;
-            }).catch(function (error) {
-              if (!isRequestAbort(error)) { console.warn("[CM Support] Team Room refresh after acknowledged message failed:", error); showToast("Message sent. The Team Room could not refresh just now; refresh the thread to confirm it.", "success"); }
             });
           })
           .catch(function (error) { showToast("Message could not be confirmed by the server: " + error.message, "error"); })
