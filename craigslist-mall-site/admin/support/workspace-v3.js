@@ -652,6 +652,7 @@
   function clearConversationSelection() {
     activeConversationId = "";
     activeConversationStayUnread = false;
+    cancelRequestScope("inbox:detail");
     conversationLoadSequence += 1;
     conversationLoadPromise = null;
     conversationLoadPromiseId = "";
@@ -707,6 +708,7 @@
       return true;
     }
     activeAgentId = null;
+    cancelRequestScope("team:messages");
     teamMessageLoadSequence += 1;
     var layout = $(".team-layout", pageContent);
     if (layout) layout.classList.remove("has-selection");
@@ -838,6 +840,8 @@
     var list = $(".conversation-list", pageContent);
     if (!list) return;
     var previousScrollTop = list.scrollTop;
+    var focusedRow = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".conversation-row") : null;
+    var focusedId = focusedRow ? focusedRow.dataset.id : "";
     list.innerHTML = "";
     var term = String(query || "").trim().toLowerCase();
     var rows = conversations.filter(function (item) {
@@ -866,6 +870,7 @@
       list.appendChild(row);
     });
     list.scrollTop = previousScrollTop;
+    if (focusedId) { var replacementRow = $('.conversation-row[data-id="' + focusedId + '"]', list); if (replacementRow) replacementRow.focus({ preventScroll: true }); }
   }
 
   function refreshInbox(showMessage, refreshActiveConversation) {
@@ -1052,6 +1057,7 @@
         showToast("Could not load the team list for assignment.", "error");
       });
       assignSelect.addEventListener("change", function () {
+        if (!canManageCases()) { assignSelect.value = conversation.assignedAdminId ? String(conversation.assignedAdminId) : ""; showToast("Your role cannot reassign cases.", "error"); return; }
         var value = assignSelect.value ? Number(assignSelect.value) : null;
         assignSelect.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/assignment", { method: "PATCH", body: JSON.stringify({ adminId: value }) })
@@ -1068,6 +1074,7 @@
       ["low", "medium", "high"].forEach(function (v) { priority.appendChild(new Option(v.charAt(0).toUpperCase() + v.slice(1), v)); });
       priority.value = conversation.priority || "medium";
       priority.addEventListener("change", function () {
+        if (!canManageCases()) { showToast("Your role cannot change case priority.", "error"); return; }
         priority.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ priority: priority.value }) })
           .then(function () { showToast("Priority saved.", "success"); return refreshInbox(false, true); })
@@ -1083,6 +1090,7 @@
       labelInput.value = viewState.labelsDraft !== null && viewState.labelsDraft !== undefined ? viewState.labelsDraft : (conversation.labels || []).join(", ");
       labelInput.placeholder = "billing, verification, urgent";
       var saveLabels = button("Save labels", "button button-secondary button-small", function () {
+        if (!canManageCases()) { showToast("Your role cannot edit case labels.", "error"); return; }
         var labels = labelInput.value.split(",").map(function (v) { return v.trim(); }).filter(Boolean).slice(0, 8);
         saveLabels.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ labels: labels }) })
@@ -1097,6 +1105,7 @@
     var actions = node("footer", "detail-actions");
     if (user.role !== "agent") {
       var resolveButton = button(conversation.status === "closed" ? "Reopen case" : "Resolve case", "button " + (conversation.status === "closed" ? "button-secondary" : "button-primary"), function () {
+        if (!canManageCases()) { showToast("Your role cannot change case status.", "error"); return; }
         resolveButton.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "PATCH", body: JSON.stringify({ status: conversation.status === "closed" ? "open" : "closed" }) })
           .then(function () { showToast(conversation.status === "closed" ? "Case reopened." : "Case resolved.", "success"); return refreshInbox(false, true); })
@@ -1105,6 +1114,7 @@
       });
       actions.appendChild(resolveButton);
       actions.appendChild(button("Delete", "button button-danger", function () {
+        if (!canManageCases()) { showToast("Your role cannot delete conversations.", "error"); return; }
         confirmAction("Delete conversation?", "This permanently removes this conversation and its message history.", "Delete conversation", function () {
           api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "DELETE" })
             .then(function () {
@@ -1321,6 +1331,7 @@
   }
   function selectTeamThread(agentId, target, chat, selectedItem) {
     if (!Number.isFinite(agentId) || agentId <= 0 || !chat || !target) return false;
+    if (Number(activeAgentId) !== Number(agentId)) cancelRequestScope("team:messages");
     activeAgentId = agentId;
     var teamLayout = $(".team-layout", pageContent);
     if (teamLayout) teamLayout.classList.add("has-selection");
