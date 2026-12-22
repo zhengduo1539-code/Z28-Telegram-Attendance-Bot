@@ -890,44 +890,96 @@ supportChatRouter.get("/admin/team-chat/threads", async (req, res) => {
   if (!auth) return;
   const { adminAccounts, teamMessages, teamPresence } = await getCollections();
   const now = new Date();
-  const agents = auth.user.role === "owner"
-    ? await adminAccounts.find({ role: "admin" }).sort({ createdAt: 1, adminId: 1 }).toArray()
-    : auth.user.role === "admin"
-      ? await adminAccounts.find({ role: "admin", staffType: "agent", active: true }).sort({ createdAt: 1, adminId: 1 }).toArray()
-      : [auth.account];
-  const ownerAccount = await adminAccounts.findOne({ role: "owner", active: true });
+  const ownerAccount = auth.user.role === "owner"
+    ? auth.account
+    : await adminAccounts.findOne({ role: "owner", active: true });
+
+  if (!ownerAccount) {
+    res.status(503).json({ error: "The workspace Owner account is unavailable." });
+    return;
+  }
+
   const activePresence = await teamPresence.find({ expiresAt: { $gt: now } }).toArray();
   const presenceByAdmin = new Map<number, SupportTeamPresence>();
   for (const entry of activePresence) presenceByAdmin.set(entry.adminId, entry);
-  const ownerPresence = ownerAccount ? presenceByAdmin.get(ownerAccount.adminId) : undefined;
 
-  const threads = await Promise.all(agents.map(async (agent) => {
-    const threadId = String(agent.adminId);
-    const latest = await teamMessages.find({ threadId }).sort({ createdAt: -1 }).limit(1).next();
-    const unread = await teamMessages.countDocuments(auth.user.role !== "agent"
-      ? { threadId, senderRole: { $in: ["admin", "agent"] }, senderId: { $ne: auth.user.id }, readByOwner: false }
-      : { threadId, senderRole: { $in: ["owner", "admin"] }, readByAgent: false });
-    const agentPresence = presenceByAdmin.get(agent.adminId);
-    const agentOnline = !!agentPresence;
-    const ownerOnline = !!ownerPresence;
-    const agentTyping = !!(agentPresence?.typingThreadId === threadId && agentPresence.typingUntil && agentPresence.typingUntil.getTime() > now.getTime());
-    const ownerTyping = !!(ownerPresence?.typingThreadId === threadId && ownerPresence.typingUntil && ownerPresence.typingUntil.getTime() > now.getTime());
-    return {
-      agentId: agent.adminId,
-      displayName: agent.displayName,
-      username: agent.username,
-      active: agent.active,
+  let threads: Array<Record<string, unknown>>;
+  if (auth.user.role === "owner") {
+    // Owner can see one private thread per active staff account. No employee can
+    // read another employee's thread through the corresponding messages endpoint.
+    const staffAccounts = await adminAccounts.find({ role: "admin", active: true })
+      .sort({ staffType: 1, createdAt: 1, adminId: 1 }).toArray();
+
+    threads = await Promise.all(staffAccounts.map(async (staff) => {
+      const threadId = String(staff.adminId);
+      const [latest, unread] = await Promise.all([
+        teamMessages.find({
+          threadId,
+          senderId: { $in: [ownerAccount.adminId, staff.adminId] },
+        }).sort({ createdAt: -1 }).limit(1).next(),
+        teamMessages.countDocuments({
+          threadId,
+          senderId: staff.adminId,
+          senderRole: { $in: ["admin", "agent"] },
+          readByOwner: false,
+        }),
+      ]);
+      const staffPresence = presenceByAdmin.get(staff.adminId);
+      const staffTyping = !!(
+        staffPresence?.typingThreadId === threadId &&
+        staffPresence.typingUntil &&
+        staffPresence.typingUntil.getTime() > now.getTime()
+      );
+      return {
+        agentId: staff.adminId,
+        displayName: staff.displayName,
+        username: staff.username,
+        roleLabel: staff.staffType === "agent" ? "Agent" : "Admin",
+        active: staff.active,
+        latestMessage: latest?.body || "",
+        latestAt: latest?.createdAt.toISOString() || null,
+        unread,
+        peerOnline: !!staffPresence,
+        peerTyping: staffTyping,
+      };
+    }));
+  } else {
+    // Admin and Agent accounts receive exactly one destination: their own Owner
+    // conversation. The requested thread ID is never accepted from these roles.
+    const staffAccount = auth.account;
+    const threadId = String(staffAccount.adminId);
+    const ownerPresence = presenceByAdmin.get(ownerAccount.adminId);
+    const [latest, unread] = await Promise.all([
+      teamMessages.find({
+        threadId,
+        senderId: { $in: [ownerAccount.adminId, staffAccount.adminId] },
+      }).sort({ createdAt: -1 }).limit(1).next(),
+      teamMessages.countDocuments({
+        threadId,
+        senderId: ownerAccount.adminId,
+        senderRole: "owner",
+        readByAgent: false,
+      }),
+    ]);
+    const ownerTyping = !!(
+      ownerPresence?.typingThreadId === threadId &&
+      ownerPresence.typingUntil &&
+      ownerPresence.typingUntil.getTime() > now.getTime()
+    );
+    threads = [{
+      agentId: staffAccount.adminId,
+      displayName: ownerAccount.displayName || "Owner",
+      username: ownerAccount.username,
+      roleLabel: "Owner",
+      active: true,
       latestMessage: latest?.body || "",
       latestAt: latest?.createdAt.toISOString() || null,
       unread,
-      agentOnline,
-      agentTyping,
-      ownerOnline,
-      ownerTyping,
-      peerOnline: auth.user.role !== "agent" ? agentOnline : ownerOnline,
-      peerTyping: auth.user.role !== "agent" ? agentTyping : ownerTyping,
-    };
-  }));
+      peerOnline: !!ownerPresence,
+      peerTyping: ownerTyping,
+    }];
+  }
+
   res.setHeader("Cache-Control", "no-store");
   res.json({ threads });
 });
@@ -963,15 +1015,25 @@ supportChatRouter.post("/admin/team-chat/typing", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const requestedId = Number(req.body?.agentId);
-  const agentId = auth.user.role === "agent" ? auth.user.id : requestedId;
+  const staffId = auth.user.role === "owner" ? requestedId : auth.user.id;
   const isTyping = req.body?.isTyping;
-  if (!Number.isSafeInteger(agentId) || agentId <= 0 || typeof isTyping !== "boolean") {
-    res.status(400).json({ error: "Provide a valid conversation and typing state." });
+  if (!Number.isSafeInteger(staffId) || staffId <= 0 || typeof isTyping !== "boolean") {
+    res.status(400).json({ error: "Provide a valid private conversation and typing state." });
     return;
   }
+
   const { adminAccounts, teamPresence } = await getCollections();
-  const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin", active: true });
-  if (!agent || (auth.user.role === "admin" && agent.staffType !== "agent")) { res.status(404).json({ error: "Active Agent account not found." }); return; }
+  const staffAccount = auth.user.role === "owner"
+    ? await adminAccounts.findOne({ adminId: staffId, role: "admin", active: true })
+    : auth.account;
+  const ownerAccount = auth.user.role === "owner"
+    ? auth.account
+    : await adminAccounts.findOne({ role: "owner", active: true });
+  if (!staffAccount || !ownerAccount) {
+    res.status(404).json({ error: "The private Owner conversation is unavailable." });
+    return;
+  }
+
   const now = new Date();
   await teamPresence.updateOne(
     { adminId: auth.user.id },
@@ -981,7 +1043,7 @@ supportChatRouter.post("/admin/team-chat/typing", async (req, res) => {
         role: auth.user.role,
         lastSeenAt: now,
         expiresAt: new Date(now.getTime() + TEAM_ONLINE_TTL_MS),
-        ...(isTyping ? { typingThreadId: String(agentId), typingUntil: new Date(now.getTime() + TEAM_TYPING_TTL_MS) } : {}),
+        ...(isTyping ? { typingThreadId: String(staffAccount.adminId), typingUntil: new Date(now.getTime() + TEAM_TYPING_TTL_MS) } : {}),
       },
       ...(!isTyping ? { $unset: { typingThreadId: "", typingUntil: "" } } : {}),
     },
@@ -995,32 +1057,66 @@ supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   const requestedId = Number(req.query.agentId);
-  const agentId = auth.user.role === "agent" ? auth.user.id : requestedId;
-  if (!Number.isSafeInteger(agentId) || agentId <= 0) {
-    res.status(400).json({ error: "Choose a valid Agent conversation." });
+  const staffId = auth.user.role === "owner" ? requestedId : auth.user.id;
+  if (!Number.isSafeInteger(staffId) || staffId <= 0) {
+    res.status(400).json({ error: "Choose a valid private conversation." });
     return;
   }
+
   const { adminAccounts, teamMessages, teamPresence } = await getCollections();
-  const agentFilter: Filter<SupportAdminAccount> = auth.user.role === "admin"
-    ? { adminId: agentId, role: "admin", staffType: "agent", active: true }
-    : { adminId: agentId, role: "admin" };
-  const agent = await adminAccounts.findOne(agentFilter);
-  if (!agent || (auth.user.role === "agent" && agent.adminId !== auth.user.id)) { res.status(404).json({ error: "Agent conversation not found." }); return; }
-  const threadId = String(agentId);
-  const items = await teamMessages.find({ threadId }).sort({ createdAt: 1 }).limit(300).toArray();
-  if (auth.user.role !== "agent") {
-    await teamMessages.updateMany({ threadId, senderRole: { $in: ["admin", "owner", "agent"] }, senderId: { $ne: auth.user.id }, readByOwner: false }, { $set: { readByOwner: true } });
-  } else {
-    await teamMessages.updateMany({ threadId, senderRole: { $in: ["owner", "admin"] }, readByAgent: false }, { $set: { readByAgent: true } });
+  const staffAccount = auth.user.role === "owner"
+    ? await adminAccounts.findOne({ adminId: staffId, role: "admin", active: true })
+    : auth.account;
+  const ownerAccount = auth.user.role === "owner"
+    ? auth.account
+    : await adminAccounts.findOne({ role: "owner", active: true });
+  if (!staffAccount || !ownerAccount) {
+    res.status(404).json({ error: "The private Owner conversation was not found." });
+    return;
   }
-  const ownerAccount = await adminAccounts.findOne({ role: "owner", active: true });
-  const peerId = auth.user.role === "agent" ? ownerAccount?.adminId : agent.adminId;
-  const peerPresence = peerId ? await teamPresence.findOne({ adminId: peerId, expiresAt: { $gt: new Date() } }) : null;
+
+  const threadId = String(staffAccount.adminId);
+  // Filter by both participants, not only threadId. This also prevents legacy
+  // messages from an earlier shared Admin-to-Agent workflow leaking into DMs.
+  const participantFilter = {
+    threadId,
+    senderId: { $in: [ownerAccount.adminId, staffAccount.adminId] },
+  };
+  const items = await teamMessages.find(participantFilter).sort({ createdAt: 1 }).limit(300).toArray();
+
+  if (auth.user.role === "owner") {
+    await teamMessages.updateMany({
+      threadId,
+      senderId: staffAccount.adminId,
+      senderRole: { $in: ["admin", "agent"] },
+      readByOwner: false,
+    }, { $set: { readByOwner: true } });
+  } else {
+    await teamMessages.updateMany({
+      threadId,
+      senderId: ownerAccount.adminId,
+      senderRole: "owner",
+      readByAgent: false,
+    }, { $set: { readByAgent: true } });
+  }
+
+  const peerId = auth.user.role === "owner" ? staffAccount.adminId : ownerAccount.adminId;
+  const peerPresence = await teamPresence.findOne({ adminId: peerId, expiresAt: { $gt: new Date() } });
   const now = new Date();
-  const peerTyping = !!(peerPresence?.typingThreadId === threadId && peerPresence.typingUntil && peerPresence.typingUntil.getTime() > now.getTime());
+  const peerTyping = !!(
+    peerPresence?.typingThreadId === threadId &&
+    peerPresence.typingUntil &&
+    peerPresence.typingUntil.getTime() > now.getTime()
+  );
+
   res.setHeader("Cache-Control", "no-store");
   res.json({
-    agent: { id: agent.adminId, displayName: agent.displayName, username: agent.username },
+    agent: {
+      id: staffAccount.adminId,
+      displayName: staffAccount.displayName,
+      username: staffAccount.username,
+      role: staffAccount.staffType === "agent" ? "agent" : "admin",
+    },
     peerStatus: {
       online: !!peerPresence,
       typing: peerTyping,
@@ -1035,7 +1131,7 @@ supportChatRouter.get("/admin/team-chat/messages", async (req, res) => {
       createdAt: item.createdAt.toISOString(),
       isMine: item.senderId === auth.user.id,
       seenByRecipient: item.senderId === auth.user.id
-        ? (item.senderRole === "owner" || item.senderRole === "admin" ? item.readByAgent : item.readByOwner)
+        ? (auth.user.role === "owner" ? item.readByAgent : item.readByOwner)
         : null,
     })),
   });
@@ -1046,19 +1142,26 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
   if (!auth) return;
   const body = cleanText(req.body?.message, 3000);
   const requestedId = Number(req.body?.agentId);
-  const agentId = auth.user.role === "agent" ? auth.user.id : requestedId;
+  const staffId = auth.user.role === "owner" ? requestedId : auth.user.id;
   const clientMessageId = parseClientMessageId(req.body?.clientMessageId);
-  if (!body || body.length > 3000 || !Number.isSafeInteger(agentId) || agentId <= 0 || clientMessageId === null) {
-    res.status(400).json({ error: "Enter a message, choose a valid Agent and provide a valid message request ID." });
+  if (!body || body.length > 3000 || !Number.isSafeInteger(staffId) || staffId <= 0 || clientMessageId === null) {
+    res.status(400).json({ error: "Enter a message and provide a valid private message request ID." });
     return;
   }
+
   const { adminAccounts, teamMessages, teamPresence } = await getCollections();
-  const agent = await adminAccounts.findOne({ adminId: agentId, role: "admin", active: true });
-  if (!agent || (auth.user.role === "admin" && agent.staffType !== "agent")) {
-    res.status(404).json({ error: "Active Agent account not found." });
+  const staffAccount = auth.user.role === "owner"
+    ? await adminAccounts.findOne({ adminId: staffId, role: "admin", active: true })
+    : auth.account;
+  const ownerAccount = auth.user.role === "owner"
+    ? auth.account
+    : await adminAccounts.findOne({ role: "owner", active: true });
+  if (!staffAccount || !ownerAccount) {
+    res.status(404).json({ error: "The private Owner conversation was not found." });
     return;
   }
-  const threadId = String(agentId);
+
+  const threadId = String(staffAccount.adminId);
   const serializeTeamMessage = (message: SupportTeamMessage) => ({
     id: message._id.toHexString(),
     senderId: message.senderId,
@@ -1067,7 +1170,7 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
     body: message.body,
     createdAt: message.createdAt.toISOString(),
     isMine: message.senderId === auth.user.id,
-    seenByRecipient: message.senderRole === "agent" ? message.readByOwner : message.readByAgent,
+    seenByRecipient: message.senderRole === "owner" ? message.readByAgent : message.readByOwner,
   });
 
   if (clientMessageId) {
@@ -1086,15 +1189,16 @@ supportChatRouter.post("/admin/team-chat/messages", async (req, res) => {
   const now = new Date();
   const message: SupportTeamMessage = {
     _id: new ObjectId(),
-    agentId,
+    agentId: staffAccount.adminId,
     threadId,
     senderId: auth.user.id,
     senderRole: auth.user.role,
     senderName: auth.user.first_name,
     body,
     createdAt: now,
-    readByOwner: auth.user.role !== "agent",
-    readByAgent: auth.user.role === "agent",
+    // Messages from staff are unread by Owner; Owner messages are unread by staff.
+    readByOwner: auth.user.role === "owner",
+    readByAgent: auth.user.role !== "owner",
     ...(clientMessageId ? { clientMessageId } : {}),
   };
   try {
