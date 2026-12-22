@@ -819,7 +819,19 @@
       activeInboxQuery = search.value;
       renderConversationList(activeInboxQuery, activeInboxFilter);
     });
-    return refreshInbox(false).then(function () {
+    return refreshInbox(false).then(function (result) {
+      if (activePage !== "inbox" || !layout.isConnected) return false;
+      if (result === false) {
+        var queueCount = $(".queue-count", layout);
+        var conversationList = $(".conversation-list", layout);
+        if (queueCount) queueCount.textContent = "Unavailable";
+        if (conversationList && !conversationList.children.length) {
+          var failedState = emptyState("Conversations unavailable", "The queue could not be loaded. Check the connection and try again.", "inbox");
+          failedState.appendChild(button("Try again", "button button-secondary button-small", function () { refreshInbox(false, false); }));
+          conversationList.appendChild(failedState);
+        }
+        return false;
+      }
       var current = activeConversationId && conversations.some(function (row) { return row.id === activeConversationId; });
       if (!current && activeConversationId) clearConversationSelection();
       if (current) {
