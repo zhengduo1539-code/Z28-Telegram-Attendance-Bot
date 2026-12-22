@@ -822,7 +822,10 @@
     agentPage.classList.toggle("hidden", page !== "agent-messages");
     adminPage.classList.toggle("hidden", page !== "manage-admins");
     var legacyOverlay = document.getElementById("support-team-chat-overlay");
-    if (legacyOverlay) legacyOverlay.classList.add("hidden");
+    if (legacyOverlay) {
+      legacyOverlay.classList.add("hidden");
+      legacyOverlay.classList.remove("owner-team-chat-page");
+    }
     Array.prototype.forEach.call(nav.querySelectorAll("[data-owner-page]"), function (button) {
       var active = button.getAttribute("data-owner-page") === page;
       button.classList.toggle("active", active);
@@ -839,6 +842,10 @@
       if (!accountsLoaded) loadAccounts(false);
     }
   }
+
+  // Single entry point for all programmatic Owner page navigation.
+  window.CMMallOwnerDashboard = window.CMMallOwnerDashboard || {};
+  window.CMMallOwnerDashboard.navigate = setPage;
 
   function applyRole(user) {
     var nextUser = user && user.role ? user : null;
