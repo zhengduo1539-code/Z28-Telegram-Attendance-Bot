@@ -689,6 +689,7 @@
       role = nextRole;
       currentUser = user;
       if (nextRole === "owner") {
+        if (changed) currentPage = "dashboard";
         dashboard.classList.remove("role-admin-shell", "role-agent-shell");
         setHeaderIdentity();
         restoreOwnerWorkspace();
@@ -867,6 +868,22 @@
 
   installStyles();
   ensurePages();
+  function enforceStaffPageVisibility() {
+    if (role !== "admin" && role !== "agent") return;
+    inboxPage.classList.toggle("hidden", currentPage !== "inbox");
+    ownerOverviewPage.classList.add("hidden");
+    Object.keys(pages).forEach(function (key) {
+      pages[key].classList.toggle("hidden", key !== currentPage);
+    });
+  }
+  var pageVisibilityObserver = new MutationObserver(function () {
+    if (role === "admin" || role === "agent") enforceStaffPageVisibility();
+  });
+  pageVisibilityObserver.observe(inboxPage, { attributes: true, attributeFilter: ["class"] });
+  pageVisibilityObserver.observe(ownerOverviewPage, { attributes: true, attributeFilter: ["class"] });
+  Object.keys(pages).forEach(function (key) {
+    pageVisibilityObserver.observe(pages[key], { attributes: true, attributeFilter: ["class"] });
+  });
   document.addEventListener("support-admin-authenticated", syncRole);
   var observer = new MutationObserver(syncRole);
   observer.observe(dashboard, { attributes: true, attributeFilter: ["data-support-role"] });
