@@ -105,17 +105,6 @@ function renderNavigation() {
 
   if (isAgent) return;
 
-  if (false) {
-    const pages = roleConfig.sections.flatMap(section => section.pages);
-    for (const page of pages) {
-      const item = actionButton("", "staff-nav-link" + (page.id === currentPage ? " is-active" : ""), () => navigate(page.id));
-      item.append(el("span", "staff-nav-glyph", navGlyph(page.id)), el("span", "", page.label));
-      item.setAttribute("aria-current", page.id === currentPage ? "page" : "false");
-      staffNavigation.appendChild(item);
-    }
-    return;
-  }
-
   for (const section of roleConfig.sections) {
     navigation.appendChild(el("div", "navigation-group", section.group));
     for (const page of section.pages) {
