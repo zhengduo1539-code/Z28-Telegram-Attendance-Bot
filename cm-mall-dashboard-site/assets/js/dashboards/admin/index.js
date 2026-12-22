@@ -9,7 +9,7 @@ export default {
       { id: "workload", label: "Work allocation" },
       { id: "followups", label: "Follow-ups" }
     ]},
-    { group: "COLLABORATION", pages: [{ id: "team", label: "Agent messages" }] },
+    { group: "COLLABORATION", pages: [{ id: "team", label: "Contact to Owner" }] },
     { group: "GOVERNANCE", pages: [{ id: "activity", label: "Activity history" }] }
   ]
 };
