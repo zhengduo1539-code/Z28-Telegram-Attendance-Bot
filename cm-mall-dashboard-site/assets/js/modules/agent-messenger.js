@@ -349,6 +349,11 @@ export async function renderAgentMessenger(user) {
       if (!composerHost.querySelector(".messenger-closed-notice")) {
         composerHost.appendChild(el("div", "messenger-closed-notice", "This conversation is closed. Contact the Owner if it needs to be reopened."));
       }
+    } else if (input) {
+      input.disabled = false;
+      input.placeholder = "Message customer…";
+      if (send) send.disabled = !input.value.trim();
+      composerHost.querySelector(".messenger-closed-notice")?.remove();
     }
   }
 
@@ -420,7 +425,7 @@ export async function renderAgentMessenger(user) {
     if (!root.isConnected) { cleanup(); return; }
     state.polling = true;
     Promise.allSettled([
-      loadList({ silent: true }),
+      loadList(),
       state.selectedId ? refreshSelected({ silent: true }) : Promise.resolve(),
     ]).finally(() => { state.polling = false; });
   }
