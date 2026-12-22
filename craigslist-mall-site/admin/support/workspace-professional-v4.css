@@ -499,3 +499,151 @@
   #modal-root .modal-card{width:100%;max-height:88dvh;padding:18px;border-radius:16px 16px 12px 12px}
   #toast-region{top:10px;right:10px;width:min(360px,calc(100vw - 20px))}
 }
+
+/* Operational hardening — bounded viewport, nested scrolling and compact mobile drill-down */
+#workspace{
+  height:100dvh;
+  min-height:100vh;
+  min-width:0;
+  overflow:hidden;
+}
+#workspace .main-column{
+  height:100dvh;
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+}
+#workspace .topbar{flex:0 0 auto;min-width:0}
+#workspace #page-content{
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+#workspace .inbox-layout,
+#workspace .team-layout{
+  height:calc(100dvh - 230px);
+  min-height:420px;
+}
+#workspace .inbox-list-pane,
+#workspace .conversation-detail,
+#workspace .team-list,
+#workspace .team-chat{
+  min-height:0;
+  overflow:hidden;
+}
+#workspace .inbox-list-pane,
+#workspace .team-list{display:flex;flex-direction:column}
+#workspace .conversation-list,
+#workspace .team-thread-list{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#workspace .conversation-detail,
+#workspace .team-chat{
+  height:100%;
+  max-height:none;
+}
+#workspace .message-thread,
+#workspace .team-messages{
+  flex:1 1 auto;
+  min-height:0;
+  max-height:none;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#workspace .staff-panel .panel-body,
+#workspace .queue-panel .panel-body{
+  max-height:calc(100dvh - 270px);
+  min-height:0;
+  overflow:auto;
+  align-items:stretch;
+  overscroll-behavior:contain;
+}
+#workspace .table-scroll{
+  max-width:100%;
+  max-height:calc(100dvh - 330px);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#workspace .data-table thead th{
+  position:sticky;
+  top:0;
+  z-index:2;
+}
+#workspace .panel,
+#workspace .panel-body,
+#workspace .stat-grid,
+#workspace .insights-grid,
+#workspace .page-heading,
+#workspace .topbar-left,
+#workspace .topbar-actions{min-width:0}
+#workspace .followup-row,
+#workspace .activity-row{min-width:0}
+@media(max-width:900px){
+  #workspace{height:100dvh;min-height:100dvh;overflow:hidden}
+  #workspace .main-column{height:100dvh;min-height:0}
+  #workspace .sidebar{height:100dvh;min-height:0}
+}
+@media(max-width:760px){
+  #workspace .topbar{flex:0 0 auto;min-width:0}
+  #workspace #page-content{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    padding-bottom:max(30px,env(safe-area-inset-bottom));
+  }
+  #workspace .inbox-layout,
+  #workspace .team-layout{
+    height:calc(100dvh - 205px);
+    min-height:320px;
+    max-height:none;
+  }
+  #workspace .inbox-layout.has-selection .conversation-detail,
+  #workspace .team-layout.has-selection .team-chat{
+    height:100%;
+    min-height:0;
+    max-height:none;
+    overflow:hidden;
+  }
+  #workspace .inbox-layout.has-selection .message-thread,
+  #workspace .team-layout.has-selection .team-messages{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+  }
+  #workspace .staff-panel .panel-body,
+  #workspace .queue-panel .panel-body{
+    max-height:none;
+    overflow:visible;
+  }
+  #workspace .table-scroll{
+    max-height:calc(100dvh - 245px);
+    overflow:auto;
+  }
+  #workspace .data-table{min-width:680px}
+  #workspace .followup-row{grid-template-columns:minmax(0,1fr) auto}
+  #workspace .page-heading-copy,
+  #workspace .page-heading-actions{width:100%;min-width:0}
+  #workspace .topbar-left,
+  #workspace .topbar-actions{min-width:0}
+  #workspace .topbar-left>div{min-width:0}
+  #workspace .topbar h1,
+  #workspace #page-description{overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  #workspace .topbar{gap:6px}
+  #workspace .topbar-left{gap:6px}
+  #workspace .topbar-actions{gap:4px}
+  #workspace #logout-button{padding:5px 6px}
+  #workspace .inbox-layout,
+  #workspace .team-layout{height:calc(100dvh - 190px)}
+}
