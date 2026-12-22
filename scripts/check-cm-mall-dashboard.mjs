@@ -177,7 +177,7 @@ if (!agentEntrySource.includes('landingPage: "conversations"') ||
 }
 if (!html.includes('class="agent-contact-button" id="agent-owner-contact"') ||
     !ownerCardSource.includes('mountAgentOwnerCard') ||
-    !agentMessengerSource.includes('mountAgentOwnerCard(document.querySelector("#agent-owner-contact"), user)') ||
+    !agentMessengerSource.includes('mountAgentOwnerCard(document.querySelector("#agent-owner-contact"))') ||
     dashboardAppSource.includes('navigate(currentPage === "team" ? "conversations" : "team")')) {
   throw new Error("Contact Owner must open the private message card without changing pages.");
 }
