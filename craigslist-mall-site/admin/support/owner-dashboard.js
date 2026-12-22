@@ -1118,4 +1118,64 @@ document.head.appendChild(cmOwnerThemeStyle);
   ].join("\n");
   document.head.appendChild(cmDesignAStyle);
 
+  // Final Owner Customer Inbox layout. Container queries use the actual page-deck
+  // width, not the device viewport, so the inbox remains usable beside the nav.
+  var cmOwnerInboxResponsiveFix=document.createElement("style");
+  cmOwnerInboxResponsiveFix.id="cm-owner-inbox-responsive-final";
+  cmOwnerInboxResponsiveFix.textContent=[
+    "#dashboard.owner-dashboard #support-owner-page-deck{container-name:cm-owner-page;container-type:inline-size;min-width:0!important;max-width:100%!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;min-height:0!important;max-width:100%!important;overflow:hidden!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page>.stats{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .workspace{min-width:0!important;max-width:100%!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .workspace>.inbox,#dashboard.owner-dashboard #support-owner-inbox-page .workspace>.chat{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .workspace>.inbox{width:auto!important;min-height:0!important;height:100%!important;overflow:hidden!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .workspace>.chat{width:auto!important;min-height:0!important;height:100%!important;overflow:hidden!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .inbox-head{flex:0 0 auto!important;min-width:0!important;max-width:100%!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .list{flex:1 1 auto!important;min-height:0!important;min-width:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .chat-head{flex:0 0 auto!important;min-width:0!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .chat-identity,#dashboard.owner-dashboard #support-owner-inbox-page .chat-customer-details{min-width:0!important;max-width:100%!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .messages{flex:1 1 auto!important;min-width:0!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .composer{flex:0 0 auto!important;min-width:0!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .composer textarea{flex:1 1 0!important;min-width:0!important;max-width:100%!important}",
+    "@container cm-owner-page (max-width:900px){",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .workspace{display:grid!important;grid-template-columns:minmax(190px,31%) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;min-width:0!important;min-height:0!important;overflow:hidden!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .workspace>.inbox{grid-column:1!important;grid-row:1!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .workspace>.chat{grid-column:2!important;grid-row:1!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .chat-head{flex-wrap:wrap!important;align-items:flex-start!important;gap:7px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .chat-identity{flex:1 1 160px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .chat-actions{flex:1 1 100%!important;width:100%!important;max-width:100%!important;flex-wrap:wrap!important;justify-content:flex-end!important}",
+    "#dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace{grid-template-rows:minmax(230px,1fr) minmax(145px,30dvh)!important;overflow:auto!important}",
+    "#dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace>.chat{grid-column:2!important;grid-row:1!important}",
+    "#dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace>.support-tools-sidebar:not(.hidden){display:flex!important;position:relative!important;inset:auto!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:145px!important;max-height:30dvh!important;overflow-x:hidden!important;overflow-y:auto!important;border:0!important;border-top:1px solid var(--border-subtle)!important;border-radius:0!important;box-shadow:none!important}",
+    "}",
+    "@container cm-owner-page (max-width:620px){",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .workspace{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;min-width:0!important;min-height:0!important;overflow:hidden!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .workspace>.inbox,#dashboard.owner-dashboard #support-owner-inbox-page .workspace>.chat{grid-column:1!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:0!important}",
+    "#dashboard.owner-dashboard:not(.conversation-open) #support-owner-inbox-page .workspace>.inbox{display:flex!important;border-right:0!important}",
+    "#dashboard.owner-dashboard:not(.conversation-open) #support-owner-inbox-page .workspace>.chat{display:none!important}",
+    "#dashboard.owner-dashboard.conversation-open #support-owner-inbox-page .workspace>.inbox{display:none!important}",
+    "#dashboard.owner-dashboard.conversation-open #support-owner-inbox-page .workspace>.chat{display:flex!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .mobile-back{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:54px!important;min-height:32px!important;font-size:9px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .chat-head{flex-wrap:wrap!important;gap:6px!important;padding:10px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .chat-identity{flex:1 1 150px!important;min-width:0!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .chat-actions{display:flex!important;flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:5px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .inbox-head{padding:10px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .filters{flex-wrap:wrap!important;gap:5px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .filters .filter{flex:1 1 62px!important;min-width:0!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .quick-filters{grid-template-columns:minmax(0,1fr)!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .language-filter{width:100%!important;min-width:0!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats{gap:4px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat{gap:4px!important;min-width:0!important;padding:7px 4px!important;min-height:50px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat-icon{flex:0 0 21px!important;width:21px!important;height:21px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat-icon svg{width:13px!important;height:13px!important;min-width:13px!important;min-height:13px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat strong{font-size:15px!important;margin-top:2px!important}",
+    "#dashboard.owner-dashboard #support-owner-inbox-page .stats .stat span:not(.stat-icon){font-size:7px!important;line-height:1.2!important;overflow-wrap:anywhere!important}",
+    "#dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace{grid-template-rows:minmax(0,1fr) minmax(130px,28dvh)!important;overflow:auto!important}",
+    "#dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace>.chat{grid-column:1!important;grid-row:1!important}",
+    "#dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace>.support-tools-sidebar:not(.hidden){display:flex!important;position:relative!important;inset:auto!important;grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:130px!important;max-height:28dvh!important;overflow-x:hidden!important;overflow-y:auto!important;border:0!important;border-top:1px solid var(--border-subtle)!important;border-radius:0!important;box-shadow:none!important}",
+    "}"
+  ].join("\n");
+  document.head.appendChild(cmOwnerInboxResponsiveFix);
+
+
 })();

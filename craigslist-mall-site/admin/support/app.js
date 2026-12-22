@@ -382,7 +382,9 @@ function onKeyDown(e){
     }
   }
 
-  if(e.key!=="Escape")return;
+  var escapePressed=e.key==="Escape"||e.key==="Esc"||e.code==="Escape";
+  if(!escapePressed)return;
+  if(quickPanelOpen){e.preventDefault();setQuickRepliesPanel(false,true);return;}
   e.preventDefault();
 
   if(deleteModal&&!hasClass(deleteModal,"hidden")){hideDeleteConfirmation();return;}
@@ -415,6 +417,15 @@ function onKeyDown(e){
     return;
   }
   if(dispatchOwnerEscape("search"))return;
+
+  // Dismiss the Customer Panel before Escape leaves the selected conversation.
+  if(activeId&&toolsSidebar&&!hasClass(toolsSidebar,"hidden")){
+    e.preventDefault();
+    customerPanelManualState=false;
+    applyDetailsDrawerState();
+    if(customerPanelToggle&&!customerPanelToggle.hidden)customerPanelToggle.focus();
+    return;
+  }
   if(dispatchOwnerEscape("thread"))return;
 
   if(!teamChatOverlay.classList.contains("hidden")){
@@ -423,15 +434,24 @@ function onKeyDown(e){
     if(teamSelectedAgentId!==null){teamClearSelectedThread(true);return;}
   }
 
-  if(activeId){
+  if(activeId||dashboard.classList.contains("conversation-open")){
     var focused=document.activeElement;
     if(focused&&typeof focused.blur==="function"&&(focused===reply||/^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName)||focused.isContentEditable))focused.blur();
     var previousId=activeId;
     clearSelection();
     var items=list.querySelectorAll(".item-main");
     var focusTarget=null;
-    for(var i=0;i<items.length;i++){if(items[i].getAttribute("data-conversation-id")===previousId){focusTarget=items[i];break;}}
-    if(!focusTarget)focusTarget=items[0]||null;
+    for(var i=0;i<items.length;i++){
+      if(previousId&&items[i].getAttribute("data-conversation-id")===previousId&&items[i].getClientRects().length){
+        focusTarget=items[i];
+        break;
+      }
+    }
+    if(!focusTarget){
+      for(var visibleIndex=0;visibleIndex<items.length;visibleIndex++){
+        if(items[visibleIndex].getClientRects().length){focusTarget=items[visibleIndex];break;}
+      }
+    }
     if(focusTarget)focusTarget.focus();
     return;
   }
@@ -439,8 +459,23 @@ function onKeyDown(e){
   var activeElement=document.activeElement;
   if(activeElement&&typeof activeElement.blur==="function"&&dashboard.contains(activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(activeElement.tagName))activeElement.blur();
 }
-window.addEventListener("keydown", onKeyDown, true);
-window.addEventListener("pagehide",function(){window.removeEventListener("keydown",onKeyDown,true);});
+// Keep one capture-phase keyboard handler and restore it after a BFCache page return.
+var dashboardKeyHandlerProperty="__cmSupportDashboardKeydownHandler";
+function bindDashboardKeyHandler(){
+  var previousHandler=window[dashboardKeyHandlerProperty];
+  if(previousHandler===onKeyDown)return;
+  if(typeof previousHandler==="function")window.removeEventListener("keydown",previousHandler,true);
+  window[dashboardKeyHandlerProperty]=onKeyDown;
+  window.addEventListener("keydown",onKeyDown,true);
+}
+function unbindDashboardKeyHandler(){
+  if(window[dashboardKeyHandlerProperty]!==onKeyDown)return;
+  window.removeEventListener("keydown",onKeyDown,true);
+  window[dashboardKeyHandlerProperty]=null;
+}
+bindDashboardKeyHandler();
+window.addEventListener("pageshow",bindDashboardKeyHandler);
+window.addEventListener("pagehide",unbindDashboardKeyHandler);
 deleteConfirm.addEventListener("click",function(){
   if(!deleteTargetId||deletePending)return;
   var id=deleteTargetId;
@@ -713,10 +748,31 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
      }else fallbackCopyCustomerId(value);
    });
   var assignment=document.createElement("select");assignment.className="support-assignment-select";assignment.setAttribute("aria-label","Assign conversation to Agent");assignment.style.maxWidth="170px";assignment.innerHTML='<option value="">Unassigned</option>';chatActions.insertBefore(assignment,chatActions.firstChild);
+  var customerPanelToggle=document.createElement("button");customerPanelToggle.type="button";customerPanelToggle.className="chat-header-tool details-toggle";customerPanelToggle.textContent="Details";customerPanelToggle.title="Open Customer Panel";customerPanelToggle.setAttribute("aria-label","Open Customer Panel");customerPanelToggle.setAttribute("aria-controls","cm-customer-panel");customerPanelToggle.setAttribute("aria-expanded","false");customerPanelToggle.hidden=true;chatActions.appendChild(customerPanelToggle);
   var quick=document.createElement("div");quick.className="support-quick-replies";quick.innerHTML='<div class="support-quick-heading"><span>Saved replies</span><span id="extra-quick-count">0 / 30 saved</span></div><input type="search" id="extra-quick-search" maxlength="80" placeholder="Search saved replies…" aria-label="Search saved replies"><select id="extra-quick-select" aria-label="Choose a quick reply"><option value="">Choose a saved reply…</option></select><div class="support-quick-actions"><button type="button" class="support-tool-btn" id="extra-quick-edit" disabled>Edit selected</button><button type="button" class="support-tool-btn" id="extra-quick-delete" disabled>Delete selected</button></div><div class="support-quick-editor"><input id="extra-quick-new" maxlength="300" placeholder="Save a new quick reply…" aria-label="New quick reply"><div class="support-quick-editor-footer"><span id="extra-quick-length">0 / 300</span><div><button type="button" class="support-tool-btn hidden" id="extra-quick-cancel">Cancel</button><button type="button" class="support-tool-btn" id="extra-quick-save">Save reply</button></div></div><p class="support-quick-hint">Built-in replies are protected. Your custom replies can be edited or deleted.</p></div>';
-   var toolsSidebar=document.createElement("aside");toolsSidebar.className="support-tools-sidebar hidden";toolsSidebar.setAttribute("aria-label","Conversation tools");toolsSidebar.innerHTML='<div class="support-sidebar-heading"><span>Quick Replies &amp; Details</span></div>';
-  toolsSidebar.appendChild(quick);
+   var toolsSidebar=document.createElement("aside");toolsSidebar.id="cm-customer-panel";toolsSidebar.className="support-tools-sidebar hidden";toolsSidebar.setAttribute("aria-label","Customer Panel");toolsSidebar.innerHTML='<div class="support-sidebar-heading"><span>Customer Panel</span></div>';
+  var customerPanelClose=document.createElement("button");customerPanelClose.type="button";customerPanelClose.className="support-sidebar-close";customerPanelClose.textContent="Close";customerPanelClose.setAttribute("aria-label","Close Customer Panel");toolsSidebar.querySelector(".support-sidebar-heading").appendChild(customerPanelClose);
+  profile.querySelector(".support-profile-heading").textContent="Customer Details";
   toolsSidebar.appendChild(profile);
+  var quickToolbar=document.createElement("div");quickToolbar.className="support-composer-toolbar";
+  var quickToggle=document.createElement("button");quickToggle.type="button";quickToggle.className="support-quick-toggle";quickToggle.textContent="Quick replies";quickToggle.setAttribute("aria-controls","support-quick-replies-panel");quickToggle.setAttribute("aria-expanded","false");
+  var quickToolbarCount=document.createElement("span");quickToolbarCount.className="support-quick-count";quickToolbarCount.id="extra-quick-toolbar-count";quickToolbarCount.textContent="16 saved";
+  quickToolbar.append(quickToggle,quickToolbarCount);
+  quick.id="support-quick-replies-panel";quick.setAttribute("aria-label","Quick replies");quick.classList.add("hidden");
+  replyForm.insertBefore(quickToolbar,reply);replyForm.insertBefore(quick,reply);
+  var quickPanelOpen=false;
+  function setQuickRepliesPanel(open,restoreFocus){
+    quickPanelOpen=!!open;
+    quick.classList.toggle("hidden",!quickPanelOpen);
+    quickToggle.setAttribute("aria-expanded",String(quickPanelOpen));
+    quickToggle.classList.toggle("active",quickPanelOpen);
+    quickToggle.textContent=quickPanelOpen?"Close quick replies":"Quick replies";
+    if(quickPanelOpen){quickSearch.focus();}
+    else if(restoreFocus)quickToggle.focus();
+  }
+  quickToggle.addEventListener("click",function(){setQuickRepliesPanel(!quickPanelOpen,false);});
+  customerPanelClose.addEventListener("click",function(){customerPanelManualState=false;applyDetailsDrawerState();customerPanelToggle.focus();});
+  customerPanelToggle.addEventListener("click",function(){customerPanelManualState=toolsSidebar.classList.contains("hidden");applyDetailsDrawerState();});
   var workspace=document.querySelector(".workspace");if(workspace)workspace.appendChild(toolsSidebar);
   var toast=document.createElement("div");toast.className="support-toast hidden";toast.setAttribute("role","status");document.body.appendChild(toast);
   var modal=document.createElement("div");modal.className="support-modal hidden";modal.innerHTML='<section class="support-modal-card" role="dialog" aria-modal="true" aria-label="Admin activity history"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Admin activity history</h2><button type="button" class="support-tool-btn" id="extra-activity-close">Close</button></div><div id="extra-activity-list">Loading activity…</div></section>';document.body.appendChild(modal);
@@ -814,6 +870,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     quickSelect.value=keep;
     if(quickSelect.value!==keep)quickSelect.value="";
     quickCount.textContent=query?(defaults.length+custom.length)+" of "+items.length+" shown":items.length+" / 30 saved";
+    if(quickToolbarCount)quickToolbarCount.textContent=items.length+" saved";
     updateQuickControls();
   }
   renderQuick();
@@ -859,6 +916,8 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   }
   quickSave.addEventListener("click",saveQuickReply);
   quickInput.addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();saveQuickReply();}});
+  quickSelect.addEventListener("change",function(){if(quickPanelOpen)setQuickRepliesPanel(false,false);});
+  document.addEventListener("pointerdown",function(event){if(quickPanelOpen&&!replyForm.contains(event.target))setQuickRepliesPanel(false,false);});
 
   function showToast(message,placement,tone){var fromTop=placement==="top";toast.classList.toggle("is-top-notice",fromTop);toast.classList.remove("is-visible","hidden","is-success","is-warning","is-message","is-info");window.clearTimeout(showToast.timer);window.clearTimeout(showToast.hideTimer);if(fromTop){var kind=tone==="success"?"success":(tone==="warning"?"warning":(tone==="message"?"message":"info"));toast.classList.add("is-"+kind);var icon=document.createElement("span");icon.className="support-toast-icon";icon.setAttribute("aria-hidden","true");if(kind==="message"){var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");var path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M21 11.5a8.4 8.4 0 0 1-8.9 8.4 8.7 8.7 0 0 1-3.8-.9L3 20l1.4-4.8a8.4 8.4 0 1 1 16.6-3.7Z");svg.appendChild(path);icon.appendChild(svg);}else{icon.textContent=kind==="success"?"✓":(kind==="warning"?"!":"i");}var copy=document.createElement("span");copy.className="support-toast-copy";var title=document.createElement("span");title.className="support-toast-title";title.textContent=kind==="success"?"ALERTS ENABLED":(kind==="warning"?"NOTIFICATION ATTENTION":(kind==="message"?"NEW CUSTOMER MESSAGE":"ALERTS PAUSED"));var detail=document.createElement("span");detail.className="support-toast-message";detail.textContent=message;copy.append(title,detail);toast.replaceChildren(icon,copy);}else{toast.textContent=message;}if(fromTop)window.requestAnimationFrame(function(){toast.classList.add("is-visible");});showToast.timer=window.setTimeout(function(){if(fromTop){toast.classList.remove("is-visible");showToast.hideTimer=window.setTimeout(function(){toast.classList.add("hidden");},340);}else{toast.classList.add("hidden");}},5500);}
   function langName(code){return ({en:"English",es:"Español",fr:"Français",am:"Amharic",om:"Afaan Oromoo",ar:"العربية"})[code]||"English";}
@@ -896,7 +955,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var originalOpenConversation=openConversation;
   openConversation=function(id,silent){var result=originalOpenConversation(id,silent);result.then(function(){if(activeId===id){toolsSidebar.classList.remove("hidden");var c=activeConversationData&&activeConversationData.id===id?activeConversationData:conversations.find(function(x){return x.id===id;});if(c)refreshConversationExtras(c);}});return result;};
   var originalClearSelection=clearSelection;
-  clearSelection=function(){originalClearSelection();profileExpiryAt=null;renderProfileExpiryCountdown();toolsSidebar.classList.add("hidden");profile.classList.add("hidden");assignment.value="";assignment.disabled=true;};
+  clearSelection=function(){originalClearSelection();setQuickRepliesPanel(false,false);profileExpiryAt=null;renderProfileExpiryCountdown();toolsSidebar.classList.add("hidden");profile.classList.add("hidden");assignment.value="";assignment.disabled=true;};
   function loadHealth(){api("/admin/health").then(function(d){health.classList.remove("degraded");health.textContent="System healthy · DB "+d.databaseLatencyMs+" ms";health.title="Backend and MongoDB connected";}).catch(function(){health.classList.add("degraded");health.textContent="System issue";health.title="Backend or MongoDB is unavailable";});}
   loadHealth();window.setInterval(function(){if(!document.hidden)loadHealth();},30000);
   activityButton.addEventListener("click",function(){modal.classList.remove("hidden");var target=document.getElementById("extra-activity-list");target.textContent="Loading activity…";api("/admin/activity?limit=60").then(function(d){target.innerHTML="";(d.activities||[]).forEach(function(a){var row=document.createElement("div");row.className="support-activity-row";var main=document.createElement("div");main.textContent=a.adminName+" · "+a.action+(a.customerName?" · "+a.customerName:"");var small=document.createElement("small");small.textContent=new Date(a.createdAt).toLocaleString()+(a.details?" · "+a.details:"");row.append(main,small);target.appendChild(row);});if(!target.children.length)target.textContent="No activity recorded yet.";}).catch(function(e){target.textContent=e.message;});});
@@ -1487,10 +1546,26 @@ var inboxToggle=document.createElement("button");
   chatMoreWrap.append(chatMoreTrigger,chatMorePanel);
   chatActions.insertBefore(inboxToggle,assignment);
   chatActions.append(chatMoreWrap);
+  var customerPanelManualState=null,customerPanelConversationId="";
+  function getCustomerPanelAvailableWidth(){
+    var ownerDeck=document.getElementById("support-owner-page-deck");
+    var target=dashboard.classList.contains("owner-dashboard")&&ownerDeck?ownerDeck:workspace;
+    var width=target&&target.getBoundingClientRect?target.getBoundingClientRect().width:0;
+    return width||window.innerWidth||0;
+  }
   function applyDetailsDrawerState(){
-    var visible=!!activeId;
+    var selectedId=activeId||"";
+    if(selectedId!==customerPanelConversationId){customerPanelConversationId=selectedId;customerPanelManualState=null;}
+    var wideThreshold=dashboard.classList.contains("owner-dashboard")?1100:1200;
+    var wideLayout=getCustomerPanelAvailableWidth()>=wideThreshold;
+    var visible=!!selectedId&&(customerPanelManualState===null?wideLayout:customerPanelManualState);
     toolsSidebar.classList.toggle("hidden",!visible);
     dashboard.classList.toggle("details-open",visible);
+    customerPanelToggle.hidden=!selectedId;
+    customerPanelToggle.classList.toggle("active",visible);
+    customerPanelToggle.setAttribute("aria-expanded",String(visible));
+    customerPanelToggle.title=visible?"Close Customer Panel":"Open Customer Panel";
+    customerPanelToggle.setAttribute("aria-label",customerPanelToggle.title);
   }
   function setIsDetailsOpen(){
     applyDetailsDrawerState();
@@ -2033,4 +2108,36 @@ inboxLayoutPolish.textContent += "\n  /* Responsive layout authority: three pane
 document.head.appendChild(inboxLayoutPolish);
 
 
+
+/* Final responsive authority for the non-Owner Customer Inbox.
+   The 768–800px range previously used a stacked workspace without the
+   matching list/thread visibility rules. */
+var cmSupportResponsiveInboxFix=document.createElement("style");
+cmSupportResponsiveInboxFix.id="cm-support-responsive-inbox-final";
+cmSupportResponsiveInboxFix.textContent=[
+  "#dashboard:not(.owner-dashboard) .workspace{min-width:0!important;max-width:100%!important}",
+  "#dashboard:not(.owner-dashboard) .workspace>.inbox,#dashboard:not(.owner-dashboard) .workspace>.chat{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}",
+  "@media(min-width:801px) and (max-width:1100px){#dashboard:not(.owner-dashboard) .workspace{grid-template-columns:minmax(190px,31%) minmax(0,1fr)!important}#dashboard:not(.owner-dashboard) .workspace>.inbox{width:auto!important;min-width:0!important;max-width:none!important}#dashboard:not(.owner-dashboard) .workspace>.chat{grid-column:2!important;min-width:0!important;width:auto!important}}",
+  "@media(max-width:800px){",
+  "#dashboard:not(.owner-dashboard) .workspace{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;min-width:0!important;min-height:calc(100dvh - 178px)!important;height:auto!important;max-height:none!important;overflow:hidden!important}",
+  "#dashboard:not(.owner-dashboard) .workspace>.inbox,#dashboard:not(.owner-dashboard) .workspace>.chat{grid-column:1!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:none!important}",
+  "#dashboard:not(.owner-dashboard):not(.conversation-open) .workspace>.inbox{display:flex!important;border-right:0!important}",
+  "#dashboard:not(.owner-dashboard):not(.conversation-open) .workspace>.chat{display:none!important}",
+  "#dashboard:not(.owner-dashboard).conversation-open .workspace>.inbox{display:none!important}",
+  "#dashboard:not(.owner-dashboard).conversation-open .workspace>.chat{display:flex!important;overflow:hidden!important}",
+  "#dashboard:not(.owner-dashboard) .chat-head{min-width:0!important;flex-wrap:wrap!important;gap:7px!important}",
+  "#dashboard:not(.owner-dashboard) .chat-identity{flex:1 1 150px!important;min-width:0!important}",
+  "#dashboard:not(.owner-dashboard) .chat-actions{flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;justify-content:flex-end!important;flex-wrap:wrap!important}",
+  "#dashboard:not(.owner-dashboard) .mobile-back{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:54px!important;min-height:32px!important;font-size:9px!important}",
+  "#dashboard:not(.owner-dashboard) .messages{flex:1 1 auto!important;min-width:0!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain}",
+  "#dashboard:not(.owner-dashboard) .composer{flex:0 0 auto!important;min-width:0!important}",
+  "#dashboard:not(.owner-dashboard) .composer textarea{flex:1 1 0!important;min-width:0!important;max-width:100%!important}",
+  "}"
+].join("\n");
+document.head.appendChild(cmSupportResponsiveInboxFix);
+
 })();
+var cmCustomerPanelComposerStyle=document.createElement("style");
+cmCustomerPanelComposerStyle.id="cm-customer-panel-composer-layout";
+cmCustomerPanelComposerStyle.textContent="\n/* Customer Inbox composition: contextual Customer Panel and composer-based Quick Replies. */\n#dashboard .support-composer-toolbar{\n  display:flex!important;align-items:center!important;gap:8px!important;\n  flex:0 0 100%!important;width:100%!important;min-width:0!important;\n}\n#dashboard .support-quick-toggle{\n  display:inline-flex;align-items:center;justify-content:center;min-height:30px;\n  padding:6px 10px;border:1px solid var(--border-control);border-radius:8px;\n  background:var(--bg-elevated);color:var(--text-primary);font-size:10px;font-weight:800;\n}\n#dashboard .support-quick-toggle:hover,#dashboard .support-quick-toggle.active{\n  border-color:var(--accent);background:var(--accent-soft);color:var(--text-primary);\n}\n#dashboard .support-quick-count{color:var(--text-muted);font-size:9px;font-weight:700}\n#dashboard .composer{display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;gap:8px 10px!important}\n#dashboard .composer>.support-quick-replies{\n  display:flex;flex:0 0 100%!important;flex-direction:column!important;align-items:stretch!important;\n  gap:9px!important;width:100%!important;max-width:100%!important;min-width:0!important;\n  max-height:min(40dvh,340px)!important;overflow-x:hidden!important;overflow-y:auto!important;\n  margin:0!important;padding:12px!important;border:1px solid var(--border-subtle)!important;\n  border-radius:11px!important;background:var(--bg-elevated)!important;box-shadow:0 8px 22px rgba(0,0,0,.12);\n}\n#dashboard .composer>.support-quick-replies.hidden{display:none!important}\n#dashboard .composer>.support-quick-replies .support-quick-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}\n#dashboard .composer>.support-quick-replies input,\n#dashboard .composer>.support-quick-replies select{\n  width:100%!important;max-width:none!important;min-width:0!important;height:36px!important;\n  min-height:36px!important;flex:0 0 auto!important;padding:7px 9px!important;\n}\n#dashboard .composer>.support-quick-replies .support-quick-actions{\n  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;\n}\n#dashboard .composer>.support-quick-replies .support-quick-actions button{\n  width:100%!important;min-width:0!important;min-height:32px!important;\n}\n#dashboard .composer>.support-quick-replies .support-quick-editor{\n  display:flex;flex-direction:column;gap:8px;padding-top:9px;border-top:1px solid var(--border-control)\n}\n#dashboard .composer #reply{flex:1 1 220px!important;width:auto!important;min-width:0!important;max-width:100%!important}\n#dashboard .composer #send{flex:0 0 auto!important;min-width:88px}\n#dashboard:not(.conversation-open) .support-composer-toolbar{display:none!important}\n#dashboard .support-tools-sidebar>.support-sidebar-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}\n#dashboard .support-tools-sidebar>.support-sidebar-heading>span{flex:1 1 auto!important;min-width:0!important;font-size:11px!important;font-weight:850!important}\n#dashboard .support-tools-sidebar .support-profile.support-customer-card{margin:12px!important}\n#dashboard .support-tools-sidebar .support-profile-heading{font-size:10px!important}\n#dashboard .chat-actions .details-toggle{min-width:64px!important}\n#dashboard .chat-actions .details-toggle[hidden]{display:none!important}\n@media(max-width:620px){\n  #dashboard .composer{gap:7px!important}\n  #dashboard .composer>.support-quick-replies{max-height:min(34dvh,280px)!important;padding:10px!important}\n  #dashboard .composer #reply{flex:1 1 calc(100% - 98px)!important;min-height:44px}\n  #dashboard .composer #send{min-width:84px!important}\n  #dashboard .support-tools-sidebar>.support-sidebar-heading{min-height:42px!important;padding:8px 11px!important}\n}\n@container cm-owner-page (max-width:1100px){\n  #dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace{\n    display:grid!important;grid-template-columns:minmax(180px,31%) minmax(0,1fr)!important;\n    grid-template-rows:minmax(220px,1fr) minmax(140px,30dvh)!important;\n    overflow:auto!important;min-width:0!important;\n  }\n  #dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace>.support-tools-sidebar:not(.hidden){\n    display:flex!important;position:relative!important;inset:auto!important;\n    grid-column:1/-1!important;grid-row:2!important;width:100%!important;\n    min-width:0!important;max-width:100%!important;height:auto!important;\n    min-height:140px!important;max-height:30dvh!important;overflow:auto!important;\n    border:0!important;border-top:1px solid var(--border-subtle)!important;\n  }\n}\n@container cm-owner-page (max-width:620px){\n  #dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace{\n    grid-template-columns:minmax(0,1fr)!important;\n    grid-template-rows:minmax(0,1fr) minmax(130px,28dvh)!important;\n  }\n  #dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace>.chat{grid-column:1!important;grid-row:1!important}\n  #dashboard.owner-dashboard.details-open #support-owner-inbox-page .workspace>.support-tools-sidebar:not(.hidden){grid-column:1!important;grid-row:2!important;min-height:130px!important;max-height:28dvh!important}\n}";
+document.head.appendChild(cmCustomerPanelComposerStyle);
