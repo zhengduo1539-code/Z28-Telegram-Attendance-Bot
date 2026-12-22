@@ -64,7 +64,12 @@ function applyTheme() {
   const loginTheme = $("#theme-login");
   if (loginTheme) loginTheme.textContent = theme === "dark" ? "Use light theme" : "Use dark theme";
   const toggle = $("#theme-toggle");
-  if (toggle) toggle.setAttribute("aria-label", theme === "dark" ? "Use light theme" : "Use dark theme");
+  if (toggle) {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    toggle.textContent = theme === "dark" ? "☀" : "☾";
+    toggle.setAttribute("aria-label", "Switch to " + nextTheme + " theme");
+    toggle.title = "Switch to " + nextTheme + " theme";
+  }
   try { localStorage.setItem("cm-mall-dashboard-theme", theme); } catch { /* Theme remains active in memory. */ }
 }
 
@@ -134,7 +139,8 @@ function updateHeader() {
   const ownerContact = $("#agent-owner-contact");
   if (ownerContact) {
     ownerContact.hidden = currentUser.role !== "agent";
-    ownerContact.textContent = currentPage === "team" ? "Back to Inbox" : "Contact Owner";
+    ownerContact.textContent = "Contact Owner";
+    ownerContact.setAttribute("aria-haspopup", "dialog");
   }
   renderNavigation();
 }
@@ -284,10 +290,6 @@ function wireControls() {
   $("#refresh-page").addEventListener("click", loadPage);
   $("#sidebar-signout").addEventListener("click", endWorkspace);
   $("#topbar-signout").addEventListener("click", endWorkspace);
-  $("#agent-owner-contact")?.addEventListener("click", () => {
-    if (currentUser?.role !== "agent") return;
-    navigate(currentPage === "team" ? "conversations" : "team");
-  });
   $("#mobile-menu").addEventListener("click", () => {
     workspace.classList.toggle("navigation-open");
     const open = workspace.classList.contains("navigation-open");
