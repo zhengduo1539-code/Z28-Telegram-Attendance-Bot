@@ -87,6 +87,23 @@ for (const [passed, description] of reliabilityChecks) {
   else fail(description + " is missing");
 }
 
+
+const navigationBlock = js.match(/function rolePages\(\) \{[\s\S]*?\n  \}/)?.[0] || "";
+if (/overview/i.test(navigationBlock) || /\["overview"/.test(js)) fail("Overview is still exposed as a workspace page");
+else pass("Overview is removed from role navigation");
+if (!js.includes('var activePage = "inbox";') || !js.includes('pages.indexOf(hash) >= 0 ? hash : "inbox"')) {
+  fail("Conversations is not the default workspace landing page");
+} else pass("Conversations is the default workspace landing page");
+if (!html.includes('<section class="login-screen" id="login-screen">') || !html.includes('id="login-form"')) {
+  fail("Existing secure login surface is missing");
+} else pass("Existing login surface remains present");
+if (!js.includes('node("span", "team-thread-avatar"') || !js.includes('node("span", "team-unread-pill"')) {
+  fail("Team Room roster clarity elements are missing");
+} else pass("Team Room roster identity and unread indicators are present");
+if (!css.includes("#workspace .conversation-row-preview") && (!css.includes("#workspace .conversation-preview{font-size:9px") || !css.includes("#workspace .team-thread-avatar"))) {
+  fail("Conversations / Team Room clarity styles are missing");
+} else pass("Conversations and Team Room readability styles are present");
+
 let open = 0;
 let close = 0;
 let quote = null;
