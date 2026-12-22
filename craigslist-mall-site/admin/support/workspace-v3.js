@@ -1011,11 +1011,14 @@
 
     var actions = node("footer", "detail-actions");
     if (user.role !== "agent") {
-      actions.appendChild(button(conversation.status === "closed" ? "Reopen case" : "Resolve case", "button " + (conversation.status === "closed" ? "button-secondary" : "button-primary"), function () {
+      var resolveButton = button(conversation.status === "closed" ? "Reopen case" : "Resolve case", "button " + (conversation.status === "closed" ? "button-secondary" : "button-primary"), function () {
+        resolveButton.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "PATCH", body: JSON.stringify({ status: conversation.status === "closed" ? "open" : "closed" }) })
           .then(function () { showToast(conversation.status === "closed" ? "Case reopened." : "Case resolved.", "success"); return refreshInbox(false, true); })
-          .catch(function (error) { showToast(error.message, "error"); });
-      }));
+          .catch(function (error) { showToast(error.message, "error"); })
+          .finally(function () { resolveButton.disabled = false; });
+      });
+      actions.appendChild(resolveButton);
       actions.appendChild(button("Delete", "button button-danger", function () {
         confirmAction("Delete conversation?", "This permanently removes this conversation and its message history.", "Delete conversation", function () {
           api("/admin/conversations/" + encodeURIComponent(conversation.id), { method: "DELETE" })
@@ -1038,15 +1041,18 @@
         });
       }));
     }
-    actions.appendChild(button("Mark unread", "text-button", function () {
+    var unreadButton = button("Mark unread", "text-button", function () {
+      unreadButton.disabled = true;
       api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/read-state", { method: "PATCH", body: JSON.stringify({ isRead: false }) })
         .then(function () {
           activeConversationStayUnread = true;
           showToast("Marked as unread.", "success");
           return refreshInbox(false, true);
         })
-        .catch(function (error) { showToast(error.message, "error"); });
-    }));
+        .catch(function (error) { showToast(error.message, "error"); })
+        .finally(function () { unreadButton.disabled = false; });
+    });
+    actions.appendChild(unreadButton);
     var management = node("details", "case-management");
     var managementSummary = node("summary", "case-management-summary");
     managementSummary.append(node("span", "", "Case management"), node("small", "", canManage ? "Assignment, priority and case actions" : "Conversation status and read actions"));
@@ -1070,6 +1076,7 @@
       var message = reply.value.trim();
       if (!message || send.disabled) return;
       send.disabled = true;
+      reply.disabled = true;
       api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/messages", { method: "POST", body: JSON.stringify({ message: message }) })
         .then(function () {
           reply.value = "";
@@ -1077,7 +1084,10 @@
           return refreshInbox(false, true);
         })
         .catch(function (error) { showToast(error.message, "error"); })
-        .finally(function () { send.disabled = false; });
+        .finally(function () {
+          send.disabled = false;
+          reply.disabled = conversation.status !== "open" || !conversation.firstMessageAt;
+        });
     });
     target.appendChild(composer);
     reply.value = viewState.draft || "";
@@ -1265,7 +1275,7 @@
       var name = node("div", "");
       name.append(node("strong", "", data.agent ? data.agent.displayName : "Team conversation"), node("small", "", data.peerStatus && data.peerStatus.online ? "Online now" : "Private internal thread"));
       head.append(name);
-      if (window.matchMedia("(max-width: 760px)").matches) head.prepend(button("Back", "button button-secondary button-small", function () {
+      if (window.matchMedia("(max-width: 760px)").matches) head.prepend(button("Back to team", "button button-secondary button-small", function () {
         activeAgentId = null;
         renderTeam();
       }));
@@ -1289,10 +1299,14 @@
         var body = input.value.trim();
         if (!body) return;
         send.disabled = true;
+        input.disabled = true;
         api("/admin/team-chat/messages", { method: "POST", body: JSON.stringify({ agentId: id, message: body }) })
           .then(function () { input.value = ""; return loadTeamMessages(thread, chat); })
           .catch(function (error) { showToast(error.message, "error"); })
-          .finally(function () { send.disabled = false; });
+          .finally(function () {
+            send.disabled = false;
+            input.disabled = false;
+          });
       });
       chat.append(head, messages, form);
       input.value = viewState.draft || "";
