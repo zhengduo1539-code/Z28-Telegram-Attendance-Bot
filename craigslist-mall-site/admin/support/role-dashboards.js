@@ -732,7 +732,7 @@
     var teamButton = document.getElementById("support-team-chat-button");
     if (teamButton) {
       var label = teamButton.querySelector("span");
-      if (label) label.textContent = isAdmin ? "Team messages" : "Contact Owner";
+      if (label) label.textContent = isAdmin ? "Team Messages" : "Contact Owner";
       teamButton.classList.toggle("role-team-contact", !isAdmin);
     }
     var page = String(location.hash || "").replace(/^#workspace-/, "").replace(/^#/, "");
