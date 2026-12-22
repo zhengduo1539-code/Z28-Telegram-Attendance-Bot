@@ -356,3 +356,26 @@ body.ops-nav-open{overflow:hidden!important}
   #dashboard #support-owner-nav[aria-hidden="true"]{visibility:hidden;pointer-events:none}
   body.ops-nav-open #dashboard #support-owner-nav[aria-hidden="false"]{visibility:visible;pointer-events:auto}
 }
+/* Scroll ownership for the Owner pages: the page deck scrolls, never a clipped parent. */
+#dashboard.owner-dashboard #support-owner-page-deck{
+  min-width:0!important;min-height:0!important;height:100%!important;max-height:100%!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+}
+#dashboard.owner-dashboard #support-owner-admin-page{
+  display:flex!important;flex:1 0 auto!important;flex-direction:column!important;
+  min-height:100%!important;height:auto!important;overflow:visible!important;
+}
+#dashboard.owner-dashboard #support-owner-admin-page .support-admin-page-grid{
+  min-height:0!important;height:auto!important;overflow:visible!important;
+}
+@media(max-width:767px){
+  #dashboard.owner-dashboard #support-owner-page-deck{
+    height:100%!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+  }
+  #dashboard.owner-dashboard #support-owner-admin-page{
+    min-height:100%!important;height:auto!important;overflow:visible!important;
+  }
+  #dashboard.owner-dashboard #support-owner-admin-page .support-admin-page-grid{
+    min-height:0!important;height:auto!important;overflow:visible!important;
+  }
+}
