@@ -100,8 +100,8 @@ const reliabilityChecks = [
   [js.includes("clientMessageId: clientMessageId") && js.includes("messageRequestId(reply, message)") && js.includes("messageRequestId(input, body)"), "Owner/Admin/Agent message clients reuse request IDs on retry"],
   [customerWidget.includes("clientMessageId: pendingCustomerMessageId") && customerWidget.includes("pendingCustomerMessageText !== message"), "Customer widget reuses request IDs for the same pending message"],
   [customerWidget.includes("refreshConversation().catch(function (error)") && customerWidget.includes("Message sent. The chat could not refresh just now; your message was saved."), "Customer refresh errors do not turn an acknowledged send into a failed send"],
-  [js.includes("refreshInbox(false, true).catch(function (error)") && js.includes("Reply sent. The inbox could not refresh just now"), "Staff inbox refresh errors preserve the successful reply result"],
-  [js.includes("Team Room refresh after acknowledged message failed:") && js.includes("Message sent. The Team Room could not refresh just now"), "Team Room refresh errors preserve the successful message result"]
+  [js.includes('return refreshInbox(false, activePage === "inbox" && String(activeConversationId) === String(conversation.id)).then(function (refreshResult)') && js.includes('if (refreshResult === false) showToast("Reply sent.'), "Staff inbox refresh errors preserve the successful reply result"],
+  [js.includes('result === false && activePage === "team"') && js.includes('Message sent. The Team Room could not refresh just now'), "Team Room refresh errors preserve the successful message result"],
 ];
 for (const [passed, description] of reliabilityChecks) {
   if (passed) pass(description);
@@ -215,7 +215,7 @@ for (const [passed, description] of operationalChecks) {
 
 if (html.includes("workspace-professional-v4.css?v=cm-ops-v4-20261222-03")) pass("Professional stylesheet cache version is current");
 else fail("Professional stylesheet cache version is missing or stale");
-if (cssVersion === "workspace-v3-20261222-23" && jsVersion === "workspace-v3-20261222-23") pass("Base workspace CSS/JS cache versions are current and matched");
+if (cssVersion === "workspace-v3-20261222-24" && jsVersion === "workspace-v3-20261222-24") pass("Base workspace CSS/JS cache versions are current and matched");
 else fail("Base workspace CSS/JS cache versions are stale or mismatched");
 
 if (process.exitCode) process.exit(process.exitCode);
