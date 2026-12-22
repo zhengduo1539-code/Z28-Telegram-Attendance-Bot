@@ -17,6 +17,8 @@ const loginLayout = $("#login-layout");
 const workspace = $("#workspace");
 const pageContent = $("#page-content");
 const navigation = $("#navigation");
+const staffNavigation = $("#staff-navigation");
+const staffNavWrap = $("#staff-nav-wrap");
 const roleModules = {
   owner: () => import("./dashboards/owner/index.js"),
   admin: () => import("./dashboards/admin/index.js"),
@@ -97,7 +99,22 @@ function showLogin(message = "") {
 }
 
 function renderNavigation() {
+  const isStaff = currentUser?.role === "admin" || currentUser?.role === "agent";
+  if (staffNavWrap) staffNavWrap.hidden = !isStaff;
   navigation.replaceChildren();
+  if (staffNavigation) staffNavigation.replaceChildren();
+
+  if (isStaff) {
+    const pages = roleConfig.sections.flatMap(section => section.pages);
+    for (const page of pages) {
+      const item = actionButton("", "staff-nav-link" + (page.id === currentPage ? " is-active" : ""), () => navigate(page.id));
+      item.append(el("span", "staff-nav-glyph", navGlyph(page.id)), el("span", "", page.label));
+      item.setAttribute("aria-current", page.id === currentPage ? "page" : "false");
+      staffNavigation.appendChild(item);
+    }
+    return;
+  }
+
   for (const section of roleConfig.sections) {
     navigation.appendChild(el("div", "navigation-group", section.group));
     for (const page of section.pages) {
@@ -120,6 +137,8 @@ function updateHeader() {
   $("#sidebar-role").textContent = roleConfig.label;
   $("#sidebar-avatar").textContent = initials(currentUser.displayName || currentUser.username);
   $("#topbar-user").textContent = currentUser.displayName || currentUser.username;
+  const staffLabel = $("#staff-brand-label");
+  if (staffLabel) staffLabel.textContent = currentUser.role === "admin" ? "ADMIN DESK" : currentUser.role === "agent" ? "AGENT DESK" : "";
   renderNavigation();
 }
 
@@ -183,7 +202,9 @@ async function enterWorkspace(user) {
   boot.hidden = true;
   loginLayout.hidden = true;
   workspace.hidden = false;
-  workspace.classList.remove("navigation-open");
+  workspace.classList.remove("navigation-open", "staff-workspace", "role-owner", "role-admin", "role-agent");
+  workspace.classList.add("role-" + user.role);
+  if (user.role === "admin" || user.role === "agent") workspace.classList.add("staff-workspace");
   currentPage = permittedPages().includes(window.location.hash.slice(1))
     ? window.location.hash.slice(1)
     : roleConfig.landingPage;
