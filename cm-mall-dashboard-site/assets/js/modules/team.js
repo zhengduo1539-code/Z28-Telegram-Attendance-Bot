@@ -70,6 +70,7 @@ export async function renderTeam(user) {
       input.maxLength = 3000;
       input.placeholder = "Write a private team message…";
       input.setAttribute("aria-label", "Team message");
+      let pendingMessageId = requestId();
       const foot = el("div", "composer-foot");
       foot.append(el("small", "", "Private message"));
       const send = actionButton("Send message", "button button-primary", null, "submit");
@@ -90,15 +91,26 @@ export async function renderTeam(user) {
         try {
           await request("/admin/team-chat/messages", {
             method: "POST",
-            body: { agentId: selectedId, message, clientMessageId: requestId() }
+            body: { agentId: selectedId, message, clientMessageId: pendingMessageId }
           });
-          showToast("Team message sent.");
-          await loadThread();
-          render();
         } catch (error) {
           showToast(error.message || "Message could not be sent.", "error");
           send.disabled = false;
           send.textContent = "Retry message";
+          return;
+        }
+
+        // Do not resend a confirmed message just because the subsequent refresh failed.
+        input.value = "";
+        pendingMessageId = requestId();
+        showToast("Team message sent.");
+        send.disabled = true;
+        send.textContent = "Sent";
+        try {
+          await loadThread();
+          render();
+        } catch {
+          showToast("Team message sent, but this thread could not refresh. Reopen the thread to verify it.", "warning");
         }
       });
       chat.append(header, thread, composer);

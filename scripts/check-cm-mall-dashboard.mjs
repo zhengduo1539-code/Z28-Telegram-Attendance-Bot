@@ -83,5 +83,23 @@ if (!apiSource.includes('const API_ROOT = "/api/support"')) {
   throw new Error("Dashboard must call the existing same-origin Support API.");
 }
 
+const conversationSource = readFileSync(resolve(siteRoot, "assets/js/modules/conversations.js"), "utf8");
+const teamSource = readFileSync(resolve(siteRoot, "assets/js/modules/team.js"), "utf8");
+const followupSource = readFileSync(resolve(siteRoot, "assets/js/modules/followups.js"), "utf8");
+for (const [name, source] of [["customer replies", conversationSource], ["team messages", teamSource]]) {
+  if (!source.includes("let pendingMessageId = requestId()") || !source.includes("clientMessageId: pendingMessageId")) {
+    throw new Error(name + " must retain an idempotency key across retry attempts.");
+  }
+  if (!source.includes("message sent, but") && !source.includes("Reply sent, but")) {
+    throw new Error(name + " must report a successful send separately from a failed refresh.");
+  }
+}
+if (!followupSource.includes('if (["owner", "admin"].includes(user.role))')) {
+  throw new Error("Only Owner and Admin may see the follow-up completion action.");
+}
+if (followupSource.includes('const complete = actionButton("Complete"') && !followupSource.includes('if (["owner", "admin"].includes(user.role))')) {
+  throw new Error("Agent follow-up completion controls must remain hidden.");
+}
+
 console.log("CM Mall dashboard checks passed.");
 console.log("Verified " + jsFiles.length + " JavaScript modules, asset references, role entry points and API mount.");

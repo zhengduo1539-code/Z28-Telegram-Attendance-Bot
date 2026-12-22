@@ -14,7 +14,9 @@ export async function renderConversations(user, app) {
     selectedId: "",
     conversation: null,
     messages: [],
-    loadingDetail: false
+    loadingDetail: false,
+    detailSequence: 0,
+    detailError: null
   };
 
   async function loadList() {
@@ -26,21 +28,28 @@ export async function renderConversations(user, app) {
   }
 
   async function loadDetail(id) {
+    const sequence = ++state.detailSequence;
     state.selectedId = String(id);
     state.loadingDetail = true;
+    state.detailError = null;
     state.conversation = null;
     state.messages = [];
     render();
     try {
       const result = await request("/admin/conversations/" + encodeURIComponent(id) + "/messages?markRead=1");
-      if (state.selectedId !== String(id)) return;
+      if (sequence !== state.detailSequence || state.selectedId !== String(id)) return;
       state.conversation = result.conversation;
       state.messages = result.messages || [];
       const item = state.items.find(entry => String(entry.id) === String(id));
       if (item) item.unreadForAdmin = 0;
+    } catch (error) {
+      if (sequence === state.detailSequence) state.detailError = error;
+      throw error;
     } finally {
-      state.loadingDetail = false;
-      render();
+      if (sequence === state.detailSequence) {
+        state.loadingDetail = false;
+        render();
+      }
     }
   }
 
@@ -67,9 +76,12 @@ export async function renderConversations(user, app) {
         });
         closeDialog();
         showToast("Follow-up reminder saved.");
-        await loadDetail(conversation.id);
-        await loadList();
-        render();
+        try {
+          await loadList();
+          await loadDetail(conversation.id);
+        } catch {
+          showToast("Reminder saved, but the conversation view could not refresh yet.", "warning");
+        }
       } catch (error) {
         showToast(error.message || "The reminder could not be saved.", "error");
         save.disabled = false;
@@ -199,7 +211,8 @@ export async function renderConversations(user, app) {
             method: "PATCH", body: { priority: priority.value }
           });
           showToast("Case priority updated.");
-          await loadDetail(conversation.id);
+          try { await loadDetail(conversation.id); }
+          catch { showToast("Priority saved, but the case view could not refresh yet.", "warning"); }
         } catch (error) {
           showToast(error.message || "Priority could not be updated.", "error");
           priority.value = conversation.priority || "medium";
@@ -230,8 +243,12 @@ export async function renderConversations(user, app) {
               method: "PATCH", body: { adminId: assign.value ? Number(assign.value) : null }
             });
             showToast("Conversation assignment updated.");
-            await loadList();
-            await loadDetail(conversation.id);
+            try {
+              await loadList();
+              await loadDetail(conversation.id);
+            } catch {
+              showToast("Assignment saved, but the conversation view could not refresh yet.", "warning");
+            }
           } catch (error) {
             showToast(error.message || "Assignment could not be updated.", "error");
             assign.value = conversation.assignedAdminId ? String(conversation.assignedAdminId) : "";
@@ -256,8 +273,19 @@ export async function renderConversations(user, app) {
       panel.appendChild(emptyState("Select a conversation", "Choose a customer from the queue to review the conversation and respond."));
       return panel;
     }
-    if (state.loadingDetail || !state.conversation) {
+    if (state.loadingDetail) {
       panel.appendChild(emptyState("Loading conversation", "Retrieving the latest messages and customer details."));
+      return panel;
+    }
+    if (state.detailError) {
+      panel.appendChild(emptyState("Conversation could not be loaded", state.detailError.message || "The service could not retrieve this conversation."));
+      panel.appendChild(actionButton("Retry", "button button-secondary", () => {
+        loadDetail(state.selectedId).catch(error => showToast(error.message || "Conversation could not be opened.", "error"));
+      }));
+      return panel;
+    }
+    if (!state.conversation) {
+      panel.appendChild(emptyState("Select a conversation", "Choose a customer from the queue to review the conversation and respond."));
       return panel;
     }
     const conversation = state.conversation;
@@ -292,6 +320,7 @@ export async function renderConversations(user, app) {
     input.placeholder = conversation.status === "open" ? "Write a reply to the customer…" : "Reopen this conversation before replying.";
     input.disabled = conversation.status !== "open";
     input.setAttribute("aria-label", "Customer reply");
+    let pendingMessageId = requestId();
     const foot = el("div", "composer-foot");
     foot.append(el("small", "", "Enter to send · Shift + Enter for a new line"));
     const send = actionButton("Send reply", "button button-primary", null, "submit");
@@ -312,16 +341,27 @@ export async function renderConversations(user, app) {
       send.textContent = "Sending…";
       try {
         await request("/admin/conversations/" + encodeURIComponent(conversation.id) + "/messages", {
-          method: "POST", body: { message, clientMessageId: requestId() }
+          method: "POST", body: { message, clientMessageId: pendingMessageId }
         });
-        showToast("Reply sent.");
-        input.value = "";
-        await loadList();
-        await loadDetail(conversation.id);
       } catch (error) {
         showToast(error.message || "The reply could not be sent. Your message remains in the composer.", "error");
         send.disabled = false;
         send.textContent = "Retry reply";
+        return;
+      }
+
+      // The server confirmed the send. Clear the draft and rotate the idempotency key
+      // before any secondary refresh request can fail.
+      input.value = "";
+      pendingMessageId = requestId();
+      showToast("Reply sent.");
+      send.disabled = false;
+      send.textContent = "Send reply";
+      try {
+        await loadList();
+        await loadDetail(conversation.id);
+      } catch {
+        showToast("Reply sent, but the conversation view could not refresh yet.", "warning");
       }
     });
     panel.append(header, thread, composer);
