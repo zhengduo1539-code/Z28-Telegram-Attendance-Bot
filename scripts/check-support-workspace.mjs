@@ -217,5 +217,34 @@ if (cssVersion === "workspace-v3-20261222-19" && jsVersion === "workspace-v3-202
   pass("Workspace base CSS/JS cache versions are current and matched (" + cssVersion + ")");
 } else fail("Workspace base CSS/JS cache versions are stale or mismatched");
 
+
+const operationalChecks = [
+  [js.includes("function beginRequestScope(name)") && js.includes("function isCurrentRequestScope(name, scope)") && js.includes("function cancelRequestScope(name)"), "Scoped request IDs invalidate stale workspace responses"],
+  [js.includes('externalSignal.addEventListener("abort", relayAbort') && js.includes("error.isRequestAborted = true"), "AbortController cancellation is propagated without user-facing request errors"],
+  [js.includes("refreshInbox(false, false)") && js.includes("loadAllConversations(scope)") && js.includes("renderConversationList(activeInboxQuery, activeInboxFilter)"), "Inbox polling refreshes the list without rebuilding the selected conversation"],
+  [js.includes("function canRefreshSelectedConversation()") && js.includes("function canRefreshSelectedTeamThread()"), "Manual refresh protects focused composers and unsent drafts"],
+  [js.includes("loadQueueData(") && js.includes("loadInsightsData(") && js.includes("loadFollowUps(") && js.includes("loadActivityEntries(") && js.includes("loadStaff("), "Secondary pages refresh existing content targets instead of re-navigating"],
+  [js.includes("loadTeamThreads(list, chat, { background: true, refreshMessages: false })") && js.includes("options.refreshMessages !== false"), "Team polling updates the roster without replacing the open message thread"],
+  [js.includes("function canManageCases()") && js.includes("function canManageStaff()") && js.includes("if (!canManageStaff())"), "Owner/Admin/Agent workflows have explicit UI action guards"],
+  [js.includes('["team", "chat", "Agent Messages"]') && js.includes('["staff", "users", "Manage Admins"]'), "Owner navigation exposes Agent Messages and Manage Admins"],
+  [js.includes('event.key !== "Escape" || event.isComposing || event.keyCode === 229') && js.includes('var expandedCase = $(".case-management[open]", pageContent)'), "Escape is IME-safe and closes secondary details before exiting a thread"],
+  [js.includes('} else if (workspace.classList.contains("navigation-open"))') && js.includes("goBackToConversationList(isMobileInboxView())") && js.includes("goBackToTeamList(isMobileInboxView())"), "Escape closes mobile navigation before leaving the active conversation"],
+  [js.includes('window.addEventListener("keydown", function (event) {') && js.includes('!event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey && !event.isComposing') && js.includes('  }, true);\n  document.addEventListener("visibilitychange"'), "Enter-to-send is capture-phase and IME-safe; Shift+Enter remains a newline"],
+  [js.includes("Your session has been kept; retry when the service is reachable.") && js.includes('var SESSION_KEY = "cm_mall_support_admin_session"'), "Transient session-validation errors retain the existing saved session"],
+  [js.includes('var API = "https://z28-telegram-attendance-bot-pcs8.onrender.com/api/support"') && js.includes('headers["x-admin-session"] = token') && js.includes('api("/admin/login"') && js.includes('api("/admin/me")') && js.includes("sessionStorage.getItem(SESSION_KEY)"), "Login endpoints, session header and session-storage key remain unchanged"],
+  [professionalCss.includes("height:100dvh") && professionalCss.includes("overflow-x:hidden") && professionalCss.includes("overflow-y:auto") && professionalCss.includes("overscroll-behavior:contain"), "Workspace uses bounded viewport and nested-scroll containment"],
+  [js.includes('(max-width: 767px)') && professionalCss.includes("max-width:767px"), "Inbox and Team Room drill-down uses the requested under-768px breakpoint"]
+];
+for (const [passed, description] of operationalChecks) {
+  if (passed) pass(description);
+  else fail(description + " is missing");
+}
+
+const professionalCssVersion = html.match(/workspace-professional-v4\\.css\\?v=([^"'&]+)/)?.[1];
+if (professionalCssVersion === "cm-ops-v4-20261222-03") pass("Professional stylesheet cache version is current (" + professionalCssVersion + ")");
+else fail("Professional stylesheet cache version is missing or stale");
+if (cssVersion === "workspace-v3-20261222-20" && jsVersion === "workspace-v3-20261222-20") {
+  pass("Workspace base CSS/JS cache versions are current and matched (" + cssVersion + ")");
+} else fail("Workspace base CSS/JS cache versions are stale or mismatched");
 if (process.exitCode) process.exit(process.exitCode);
 console.log("Support workspace static checks completed.");
