@@ -771,38 +771,6 @@
       controls.appendChild(labelField);
     }
 
-    var followPanel = node("section", "follow-panel");
-    var followHead = node("div", "follow-panel-head");
-    followHead.append(node("strong", "", "Next contact"), node("small", "", conversation.followUpAt ? "Scheduled " + formatDate(conversation.followUpAt) : "No reminder set"));
-    followPanel.appendChild(followHead);
-    if (canManage && conversation.status === "open") {
-      var followForm = node("div", "follow-form");
-      var date = node("input", "field-control");
-      date.type = "datetime-local";
-      if (conversation.expiresAt) {
-        var dt = new Date(conversation.expiresAt);
-        date.max = toLocalDateTime(new Date(dt.getTime() - 60000));
-      }
-      var note = node("input", "field-control");
-      note.maxLength = 200;
-      note.placeholder = "Reminder note (optional)";
-      var schedule = button(conversation.followUpAt ? "Change reminder" : "Schedule reminder", "button button-secondary button-small", function () {
-        if (!date.value) { showToast("Choose a reminder date and time.", "error"); return; }
-        var iso = new Date(date.value).toISOString();
-        schedule.disabled = true;
-        api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/follow-up", { method: "PATCH", body: JSON.stringify({ followUpAt: iso, note: note.value }) })
-          .then(function () { showToast("Reminder saved.", "success"); refreshInbox(false); loadConversation(conversation.id); })
-          .catch(function (error) { showToast(error.message, "error"); })
-          .finally(function () { schedule.disabled = false; });
-      });
-      followForm.append(date, note, schedule);
-      if (conversation.followUpAt) followForm.appendChild(button("Clear reminder", "text-button", function () {
-        api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/follow-up", { method: "PATCH", body: JSON.stringify({ followUpAt: null }) })
-          .then(function () { showToast("Reminder cleared.", "success"); refreshInbox(false); loadConversation(conversation.id); })
-          .catch(function (error) { showToast(error.message, "error"); });
-      }));
-      followPanel.appendChild(followForm);
-    }
     var actions = node("footer", "detail-actions");
     if (user.role !== "agent") {
       actions.appendChild(button(conversation.status === "closed" ? "Reopen case" : "Resolve case", "button " + (conversation.status === "closed" ? "button-secondary" : "button-primary"), function () {
@@ -825,9 +793,9 @@
     }));
     var management = node("details", "case-management");
     var managementSummary = node("summary", "case-management-summary");
-    managementSummary.append(node("span", "", "Case management"), node("small", "", "Assignment, priority, follow-up and case actions"));
+    managementSummary.append(node("span", "", "Case management"), node("small", "", "Assignment, priority and case actions"));
     var managementContent = node("div", "case-management-content");
-    managementContent.append(controls, followPanel, actions);
+    managementContent.append(controls, actions);
     management.append(managementSummary, managementContent);
     target.appendChild(management);
 
