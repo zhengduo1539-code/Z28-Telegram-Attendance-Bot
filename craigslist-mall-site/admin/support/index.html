@@ -950,6 +950,7 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
 }
 </style>
 <link rel="stylesheet" href="operations-desk.css?v=ops-desk-utility-20261222-1" data-ops-stylesheet>
+<link rel="stylesheet" href="owner-workspace-redesign.css?v=owner-console-20261222-1" data-owner-redesign-stylesheet>
 </head>
 <body>
 <section class="login-wrap" id="login-view">
@@ -972,34 +973,75 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
     <div class="top-actions"><span class="muted" id="connection">Secure session</span><button class="quiet theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Dark mode</button><button class="quiet refresh-button" id="refresh" type="button" aria-label="Refresh conversations" title="Refresh conversations" aria-busy="false"><svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2"/></svg><span id="refresh-label">Refresh</span></button><button class="quiet" id="logout">Sign out</button></div>
   </header>
   <div id="support-owner-shell" class="support-owner-shell hidden">
-    <nav id="support-owner-nav" class="support-owner-nav" aria-label="Owner dashboard pages">
+    <nav id="support-owner-nav" class="support-owner-nav" aria-label="Owner Control Center navigation">
+      <div class="owner-console-rail-brand">
+        <span class="owner-console-rail-logo" aria-hidden="true">CM</span>
+        <span class="owner-console-rail-brand-copy"><strong>CM MALL</strong><small>OWNER CONSOLE</small></span>
+      </div>
       <div class="support-owner-nav-heading">WORKSPACE</div>
-      <button type="button" class="support-owner-nav-item active" data-owner-page="dashboard" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg><span>Dashboard</span></button>
+      <button type="button" class="support-owner-nav-item active" data-owner-page="dashboard" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect></svg><span>Overview</span></button>
       <button type="button" class="support-owner-nav-item" data-owner-page="inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 13h5"></path></svg><span>Customer Inbox</span></button>
       <button type="button" class="support-owner-nav-item" data-owner-page="agent-messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4z"></path><path d="M8 9h8M8 13h5"></path></svg><span>Agent Messages</span><span class="support-owner-nav-badge" id="support-owner-agent-unread" hidden></span></button>
-      <button type="button" class="support-owner-nav-item" data-owner-page="manage-admins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0M17 8h4M19 6v4M17 16h4"></path></svg><span>Manage admins</span></button>
+      <div class="support-owner-nav-heading">ADMINISTRATION</div>
+      <button type="button" class="support-owner-nav-item" data-owner-page="manage-admins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0M17 8h4M19 6v4M17 16h4"></path></svg><span>Manage Admins</span></button>
+      <div class="owner-console-rail-footer">
+        <span class="owner-console-rail-status" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.3c0 4.1-2.8 7.1-7 9.2-4.2-2.1-7-5.1-7-9.2V6l7-2.5Z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+        <span class="owner-console-rail-footer-copy"><strong>Owner access</strong><small>Restricted management workspace</small></span>
+        <span class="owner-console-rail-footer-dot" aria-label="Owner workspace active"></span>
+      </div>
     </nav>
     <div id="support-owner-page-deck" class="support-owner-page-deck">
       <section id="support-owner-dashboard-page" class="support-owner-page">
-        <div class="owner-overview-header"><div><span class="owner-overview-eyebrow">WORKSPACE OVERVIEW</span><h2>Dashboard</h2><p>Monitor customer support activity from one place.</p></div><span class="owner-overview-updated" id="owner-overview-updated">Waiting for data…</span></div>
-        <section class="owner-overview-kpis" aria-label="Support performance summary">
-          <article class="owner-overview-kpi"><span class="owner-overview-kpi-label">Conversations</span><strong id="overview-stat-all">—</strong><small>Total received</small></article>
-          <article class="owner-overview-kpi"><span class="owner-overview-kpi-label">Unread</span><strong id="overview-stat-unread">—</strong><small>Awaiting a reply</small></article>
-          <article class="owner-overview-kpi"><span class="owner-overview-kpi-label">Open</span><strong id="overview-stat-open">—</strong><small>In progress</small></article>
-          <article class="owner-overview-kpi"><span class="owner-overview-kpi-label">Online</span><strong id="overview-stat-online">—</strong><small>Customers online</small></article>
-          <article class="owner-overview-kpi"><span class="owner-overview-kpi-label">Closed</span><strong id="overview-stat-closed">—</strong><small>Resolved conversations</small></article>
+        <div class="owner-console-pagebar">
+          <div class="owner-console-heading">
+            <div class="owner-console-breadcrumb">OWNER CONTROL CENTER <span>/</span> OVERVIEW</div>
+            <h2>Operations overview</h2>
+            <p>A clear view of customer activity, response workload, and your support team.</p>
+          </div>
+          <div class="owner-console-live" aria-live="polite">
+            <span class="owner-console-live-dot" aria-hidden="true"></span>
+            <span class="owner-console-live-copy"><strong>WORKSPACE STATUS</strong><small id="owner-overview-updated">Waiting for data…</small></span>
+          </div>
+        </div>
+        <section class="owner-console-kpis" aria-label="Support performance summary">
+          <article class="owner-console-kpi" data-tone="green">
+            <div class="owner-console-kpi-top"><span class="owner-console-kpi-label">Conversations</span><span class="owner-console-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 13h5"></path></svg></span></div>
+            <div class="owner-console-kpi-bottom"><strong id="overview-stat-all">—</strong><small>All received</small></div>
+          </article>
+          <article class="owner-console-kpi" data-tone="violet">
+            <div class="owner-console-kpi-top"><span class="owner-console-kpi-label">Unread</span><span class="owner-console-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"></rect><path d="m4.5 7 7.5 6 7.5-6M18.5 3.5v4M16.5 5.5h4"></path></svg></span></div>
+            <div class="owner-console-kpi-bottom"><strong id="overview-stat-unread">—</strong><small>Awaiting a reply</small></div>
+          </article>
+          <article class="owner-console-kpi" data-tone="blue">
+            <div class="owner-console-kpi-top"><span class="owner-console-kpi-label">Open</span><span class="owner-console-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8.5h16v10H4z"></path><path d="M4 8.5 7 5h10l3 3.5M8 13h8"></path></svg></span></div>
+            <div class="owner-console-kpi-bottom"><strong id="overview-stat-open">—</strong><small>In progress</small></div>
+          </article>
+          <article class="owner-console-kpi" data-tone="amber">
+            <div class="owner-console-kpi-top"><span class="owner-console-kpi-label">Online</span><span class="owner-console-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0M17 8.5l2 2 3-3.5"></path></svg></span></div>
+            <div class="owner-console-kpi-bottom"><strong id="overview-stat-online">—</strong><small>Customers online</small></div>
+          </article>
+          <article class="owner-console-kpi" data-tone="red">
+            <div class="owner-console-kpi-top"><span class="owner-console-kpi-label">Closed</span><span class="owner-console-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5h16v12H4z"></path><path d="M3 7.5 5 4h14l2 3.5M8 12h8M10 16h4"></path></svg></span></div>
+            <div class="owner-console-kpi-bottom"><strong id="overview-stat-closed">—</strong><small>Resolved</small></div>
+          </article>
         </section>
-        <div class="owner-overview-grid">
-          <section class="owner-overview-card owner-overview-activity"><div class="owner-overview-card-heading"><div><h3>Recent conversations</h3><p>Latest customer activity</p></div><button type="button" class="owner-overview-link" data-overview-page="inbox">View inbox</button></div><div class="owner-overview-activity-list" id="overview-recent-activity"><div class="owner-overview-empty">Loading recent conversations…</div></div></section>
-          <section class="owner-overview-card owner-overview-actions"><div class="owner-overview-card-heading"><div><h3>Quick actions</h3><p>Go directly to a workspace</p></div></div>
-            <button type="button" class="owner-overview-action" data-overview-page="inbox"><span class="owner-overview-action-icon">01</span><span><strong>Open Customer Inbox</strong><small>Review and respond to customers</small></span><span class="owner-overview-arrow">→</span></button>
-            <button type="button" class="owner-overview-action" data-overview-page="agent-messages"><span class="owner-overview-action-icon">02</span><span><strong>Agent Messages</strong><small>Coordinate with support agents</small></span><span class="owner-overview-arrow">→</span></button>
-            <button type="button" class="owner-overview-action" data-overview-page="manage-admins"><span class="owner-overview-action-icon">03</span><span><strong>Manage admins</strong><small>Manage support account access</small></span><span class="owner-overview-arrow">→</span></button>
-            <div class="owner-overview-security"><span class="owner-overview-security-dot"></span><span><strong>Secure admin session</strong><small>Dashboard access is protected by your active session.</small></span></div>
+        <div class="owner-console-main-grid">
+          <section class="owner-console-card owner-overview-activity">
+            <div class="owner-console-card-heading"><div><h3>Recent customer activity</h3><p>The latest conversations across your support desk</p></div><button type="button" class="owner-console-link" data-overview-page="inbox">Open inbox</button></div>
+            <div class="owner-overview-activity-list" id="overview-recent-activity"><div class="owner-overview-empty">Loading recent conversations…</div></div>
+          </section>
+          <section class="owner-console-card">
+            <div class="owner-console-card-heading"><div><h3>Workspace shortcuts</h3><p>Go straight to key management areas</p></div></div>
+            <div class="owner-console-actions">
+              <button type="button" class="owner-console-action" data-overview-page="inbox"><span class="owner-console-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 13h5"></path></svg></span><span class="owner-console-action-copy"><strong>Customer Inbox</strong><small>Review, assign, and respond to customers</small></span><span class="owner-console-action-arrow" aria-hidden="true">›</span></button>
+              <button type="button" class="owner-console-action" data-overview-page="agent-messages"><span class="owner-console-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4z"></path><path d="M8 9h8M8 13h5"></path></svg></span><span class="owner-console-action-copy"><strong>Agent Messages</strong><small>Communicate privately with support agents</small></span><span class="owner-console-action-arrow" aria-hidden="true">›</span></button>
+              <button type="button" class="owner-console-action" data-overview-page="manage-admins"><span class="owner-console-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0M17 8h4M19 6v4M17 16h4"></path></svg></span><span class="owner-console-action-copy"><strong>Manage Admins</strong><small>Create accounts and control team access</small></span><span class="owner-console-action-arrow" aria-hidden="true">›</span></button>
+            </div>
+            <div class="owner-console-access"><span class="owner-console-access-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 10V7a6 6 0 0 1 12 0v3"></path><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M12 14v3"></path></svg></span><span class="owner-console-access-copy"><strong>Protected Owner workspace</strong><small>Account and permission controls are available only to authenticated Owner accounts.</small></span></div>
           </section>
         </div>
       </section>
-      <section id="support-owner-inbox-page" class="support-owner-page">
+            <section id="support-owner-inbox-page" class="support-owner-page">
   <section class="stats" aria-label="Support overview">
     <button type="button" class="stat stat-all" data-kpi-filter="all" aria-label="Show all conversations" aria-pressed="false" title="Total conversations">
       <span class="stat-icon stat-icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 5.5h16v11H9l-5 3v-14Z"></path><path d="M8 9h8M8 13h5"></path></svg></span>
@@ -1096,4 +1138,5 @@ body{background:var(--bg-app)!important;color:var(--text-primary)!important}
 <script src="owner-dashboard.js?v=ops-desk-utility-20261222-1" defer></script>
 <script src="role-dashboards.js?v=ops-desk-utility-20261222-1" defer></script>
 <script src="operations-desk.js?v=ops-desk-utility-20261222-1" defer></script>
+<script src="owner-workspace-redesign.js?v=owner-console-20261222-1" defer></script>
 </body></html>
