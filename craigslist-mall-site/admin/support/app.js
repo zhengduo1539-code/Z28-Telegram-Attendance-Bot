@@ -714,7 +714,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   var composer=document.getElementById("reply-form");
   if(!topActions||!chatActions||!chatHead||!messagePane||!composer)return;
   var health=document.createElement("span");health.className="support-health";health.textContent="System healthy";health.title="Backend and MongoDB status";topActions.insertBefore(health,topActions.firstChild);
-  var activityButton=document.createElement("button");activityButton.type="button";activityButton.className="inbox-activity-button";activityButton.textContent="Activity";activityButton.title="Open administrator activity history";activityButton.setAttribute("aria-label","Open administrator activity history");var inboxTitle=document.querySelector(".inbox-title");if(inboxTitle)inboxTitle.appendChild(activityButton);
+  var activityButton=document.createElement("button");activityButton.type="button";activityButton.className="inbox-activity-button";activityButton.textContent="Activity";activityButton.title="Open support activity history";activityButton.setAttribute("aria-label","Open support activity history");var inboxTitle=document.querySelector(".inbox-title");if(inboxTitle)inboxTitle.appendChild(activityButton);
   var adminIdentity=document.createElement("span");adminIdentity.id="support-admin-identity";adminIdentity.className="support-admin-identity hidden";
   var adminManageButton=document.createElement("button");adminManageButton.id="support-manage-admins";adminManageButton.type="button";adminManageButton.className="quiet hidden";adminManageButton.textContent="Manage admins";adminManageButton.setAttribute("aria-label","Manage administrator accounts");
   var logoutButton=document.getElementById("logout");if(logoutButton){topActions.insertBefore(adminIdentity,logoutButton);}else{topActions.appendChild(adminIdentity);}
@@ -775,7 +775,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   customerPanelToggle.addEventListener("click",function(){customerPanelManualState=toolsSidebar.classList.contains("hidden");applyDetailsDrawerState();});
   var workspace=document.querySelector(".workspace");if(workspace)workspace.appendChild(toolsSidebar);
   var toast=document.createElement("div");toast.className="support-toast hidden";toast.setAttribute("role","status");document.body.appendChild(toast);
-  var modal=document.createElement("div");modal.className="support-modal hidden";modal.innerHTML='<section class="support-modal-card" role="dialog" aria-modal="true" aria-label="Admin activity history"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Admin activity history</h2><button type="button" class="support-tool-btn" id="extra-activity-close">Close</button></div><div id="extra-activity-list">Loading activity…</div></section>';document.body.appendChild(modal);
+  var modal=document.createElement("div");modal.className="support-modal hidden";modal.innerHTML='<section class="support-modal-card" role="dialog" aria-modal="true" aria-label="Admin activity history"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Support activity history</h2><button type="button" class="support-tool-btn" id="extra-activity-close">Close</button></div><div id="extra-activity-list">Loading activity…</div></section>';document.body.appendChild(modal);
   var adminModal=document.createElement("section");
   adminModal.id="support-admin-create-panel";
   adminModal.className="support-admin-page-panel";
@@ -1314,7 +1314,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
     teamChatUnread.textContent=unread>99?"99+":String(unread);
     teamChatUnread.style.display=unread===0?"none":"inline-grid";
     teamChatButton.classList.toggle("has-unread",unread>0);
-    teamChatButton.setAttribute("aria-label",(currentAdminUser&&currentAdminUser.role!=="agent"?"Agent Messages":"Contact to Owner")+(unread>0?", "+unread+" unread messages":""));
+    teamChatButton.setAttribute("aria-label",(currentAdminUser?(currentAdminUser.role==="owner"?"Agent Messages":currentAdminUser.role==="admin"?"Team Messages":"Contact to Owner"):"Private messages")+(unread>0?", "+unread+" unread messages":""));
     teamChatButton.title=unread>0?unread+" unread message"+(unread===1?"":"s"):"Open private messages";
     if(ownerAgentNavBadge){
       ownerAgentNavBadge.textContent=unread>99?"99+":String(unread);
@@ -1416,11 +1416,12 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
         teamSend.disabled=!teamSelectedAgentId||teamBusy;
       });
   }
+  function currentUserRoleLabel(){return currentAdminUser&&currentAdminUser.role==="admin"?"Team Messages":"Agent Messages";}
   function teamOpen(){
     if(!currentAdminUser)return;
     var isOwner=currentAdminUser.role==="owner";
     if(isOwner){
-      teamChatLabel.textContent="Agent Messages";
+      teamChatLabel.textContent=currentUserRoleLabel();
       teamChatOverlay.classList.add("owner-team-chat-page");
       navigateOwnerPage("agent-messages");
       // Owner should always land on the Agent list, never an automatically
@@ -1437,7 +1438,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
       if(subtitle)subtitle.textContent="Select an Agent to view messages.";
     }
     teamChatOverlay.classList.toggle("agent-view",currentAdminUser.role==="agent");
-    document.getElementById("team-chat-title").textContent=currentAdminUser.role!=="agent"?"Agent Messages":"Contact to Owner";
+    document.getElementById("team-chat-title").textContent=currentAdminUser.role==="owner"?"Agent Messages":currentAdminUser.role==="admin"?"Team Messages":"Contact to Owner";
     var closeControl=document.getElementById("team-chat-close");
     if(closeControl){
       closeControl.textContent=isOwner?"Back to Inbox":"Close";
@@ -1502,7 +1503,7 @@ if(token){var resumeId=sessionStorage.getItem(ACTIVE_CONVERSATION_KEY)||"";api("
   // Polling only reads thread summaries; it marks messages read only after opening
   // the selected conversation.
   document.addEventListener("support-admin-authenticated",function(){
-    teamChatLabel.textContent=currentAdminUser&&currentAdminUser.role!=="agent"?"Agent Messages":"Contact to Owner";
+    teamChatLabel.textContent=currentAdminUser?(currentAdminUser.role==="owner"?"Agent Messages":currentAdminUser.role==="admin"?"Team Messages":"Contact to Owner"):"Private messages";
     teamStartPresence();
     teamLoadThreads(false);
     if(!teamPoll){
