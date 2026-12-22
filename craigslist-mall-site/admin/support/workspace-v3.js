@@ -30,11 +30,13 @@
   var presenceTimer = null;
   var inboxBusy = false;
   var inboxRefreshPromise = null;
+  var inboxRefreshNeedsDetail = false;
   var overviewLoadPromise = null;
   var overviewLoadSequence = -1;
   var conversationLoadSequence = 0;
   var conversationLoadPromise = null;
   var conversationLoadPromiseId = "";
+  var conversationLoadPromiseMarksRead = null;
   var pageSequence = 0;
   var theme = readTheme();
 
@@ -748,6 +750,7 @@
     });
     return refreshInbox(false).then(function () {
       var current = activeConversationId && conversations.some(function (row) { return row.id === activeConversationId; });
+      if (!current && activeConversationId) clearConversationSelection();
       if (current) {
         layout.classList.add("has-selection");
         if (isMobileInboxView()) {
@@ -797,7 +800,17 @@
   }
 
   function refreshInbox(showMessage, refreshActiveConversation) {
-    if (inboxBusy) return inboxRefreshPromise || Promise.resolve(false);
+    if (inboxBusy) {
+      if (refreshActiveConversation) inboxRefreshNeedsDetail = true;
+      var pending = inboxRefreshPromise || Promise.resolve(false);
+      return pending.then(function (result) {
+        if (inboxRefreshNeedsDetail && !inboxBusy && activePage === "inbox") {
+          inboxRefreshNeedsDetail = false;
+          return refreshInbox(showMessage, true);
+        }
+        return result;
+      });
+    }
     inboxBusy = true;
     var request = loadAllConversations().then(function (data) {
       if (activePage === "inbox") {
@@ -825,7 +838,8 @@
   function loadConversation(id) {
     var target = $(".conversation-detail", pageContent);
     if (!target) return Promise.resolve(false);
-    if (conversationLoadPromise && conversationLoadPromiseId === String(id)) return conversationLoadPromise;
+    var shouldMarkRead = !activeConversationStayUnread;
+    if (conversationLoadPromise && conversationLoadPromiseId === String(id) && conversationLoadPromiseMarksRead === shouldMarkRead) return conversationLoadPromise;
     var previousReply = $(".reply-composer textarea", target);
     var previousThread = $(".message-thread", target);
     var viewState = {
@@ -840,7 +854,6 @@
       target.replaceChildren(emptyState("Loading conversation", "Retrieving the latest messages and case details.", "chat"));
     }
     var requestSequence = ++conversationLoadSequence;
-    var shouldMarkRead = !activeConversationStayUnread;
     var messagesPath = "/admin/conversations/" + encodeURIComponent(id) + "/messages" + (shouldMarkRead ? "?markRead=1" : "");
     var request = api(messagesPath)
       .then(function (data) {
@@ -865,10 +878,12 @@
         if (conversationLoadPromise === request) {
           conversationLoadPromise = null;
           conversationLoadPromiseId = "";
+          conversationLoadPromiseMarksRead = null;
         }
       });
     conversationLoadPromise = request;
     conversationLoadPromiseId = String(id);
+    conversationLoadPromiseMarksRead = shouldMarkRead;
     return request;
   }
 
@@ -923,13 +938,20 @@
       var assignment = node("label", "control-field");
       assignment.append(node("span", "", "Assigned to"));
       var assignSelect = node("select", "field-control");
-      assignSelect.appendChild(new Option("Unassigned", ""));
+      assignSelect.disabled = true;
+      assignSelect.appendChild(new Option("Loading team…", ""));
       api("/admin/admins").then(function (data) {
+        assignSelect.replaceChildren(new Option("Unassigned", ""));
         (data.admins || []).filter(function (staff) { return staff.active !== false; }).forEach(function (staff) {
           assignSelect.appendChild(new Option(staff.name + " · " + staff.role, String(staff.id)));
         });
         assignSelect.value = conversation.assignedAdminId ? String(conversation.assignedAdminId) : "";
-      }).catch(function () {});
+        assignSelect.disabled = false;
+      }).catch(function () {
+        assignSelect.replaceChildren(new Option("Team unavailable", ""));
+        assignSelect.disabled = true;
+        showToast("Could not load the team list for assignment.", "error");
+      });
       assignSelect.addEventListener("change", function () {
         var value = assignSelect.value ? Number(assignSelect.value) : null;
         assignSelect.disabled = true;
@@ -947,9 +969,11 @@
       ["low", "medium", "high"].forEach(function (v) { priority.appendChild(new Option(v.charAt(0).toUpperCase() + v.slice(1), v)); });
       priority.value = conversation.priority || "medium";
       priority.addEventListener("change", function () {
+        priority.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ priority: priority.value }) })
           .then(function () { showToast("Priority saved.", "success"); return refreshInbox(false, true); })
-          .catch(function (error) { showToast(error.message, "error"); });
+          .catch(function (error) { showToast(error.message, "error"); })
+          .finally(function () { priority.disabled = false; });
       });
       priorityField.appendChild(priority);
       controls.appendChild(priorityField);
@@ -961,9 +985,11 @@
       labelInput.placeholder = "billing, verification, urgent";
       var saveLabels = button("Save labels", "button button-secondary button-small", function () {
         var labels = labelInput.value.split(",").map(function (v) { return v.trim(); }).filter(Boolean).slice(0, 8);
+        saveLabels.disabled = true;
         api("/admin/conversations/" + encodeURIComponent(conversation.id) + "/metadata", { method: "PATCH", body: JSON.stringify({ labels: labels }) })
           .then(function () { showToast("Labels saved.", "success"); return refreshInbox(false, true); })
-          .catch(function (error) { showToast(error.message, "error"); });
+          .catch(function (error) { showToast(error.message, "error"); })
+          .finally(function () { saveLabels.disabled = false; });
       });
       labelField.append(labelInput, saveLabels);
       controls.appendChild(labelField);
@@ -1172,7 +1198,9 @@
         if (activeAgentId === Number(thread.agentId)) messageRequests.push(loadTeamMessages(thread, chat));
       });
       target.scrollTop = previousScrollTop;
-      return Promise.all(messageRequests).then(function () { return data; });
+      return Promise.all(messageRequests).then(function (results) {
+        return results.some(function (result) { return result === false; }) ? false : data;
+      });
     }).catch(function (error) {
       target.appendChild(emptyState("Team list unavailable", error.message, "users"));
       return false;
