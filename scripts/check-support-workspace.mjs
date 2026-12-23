@@ -10,6 +10,7 @@ const cssPath = resolve(supportDir, "workspace-v3.css");
 const professionalCssPath = resolve(supportDir, "workspace-professional-v4.css");
 const customerWidgetPath = resolve(root, "craigslist-mall-site/customer-support.js");
 const supportApiPath = resolve(root, "artifacts/api-server/src/bot/support-chat.ts");
+const apiAppPath = resolve(root, "artifacts/api-server/src/app.ts");
 
 function fail(message) {
   console.error("FAIL:", message);
@@ -25,6 +26,7 @@ const css = readFileSync(cssPath, "utf8");
 const professionalCss = readFileSync(professionalCssPath, "utf8");
 const customerWidget = readFileSync(customerWidgetPath, "utf8");
 const supportApi = readFileSync(supportApiPath, "utf8");
+const apiApp = readFileSync(apiAppPath, "utf8");
 
 const syntax = spawnSync(process.execPath, ["--check", jsPath], { encoding: "utf8" });
 if (syntax.status !== 0) fail("workspace-v3.js syntax failed.\n" + (syntax.stderr || syntax.stdout));
@@ -212,6 +214,20 @@ for (const [passed, description] of operationalChecks) {
   if (passed) pass(description);
   else fail(description + " is missing");
 }
+
+const retiredDashboardMount = apiApp.includes('app.use(["/admin-dashboard", "/owner-dashboard", "/agent-dashboard"]') &&
+  apiApp.includes('res.status(410).type("text/plain")') &&
+  apiApp.includes("The CM Mall Owner and Agent dashboards have been retired.") &&
+  !apiApp.includes("dashboardStatic");
+const sharedSupportApiRetained = apiApp.includes('app.use("/api/support", supportChatRouter)');
+if (retiredDashboardMount && sharedSupportApiRetained) pass("Retired Owner/Agent dashboard routes return HTTP 410 while shared Customer Support API remains mounted");
+else fail("Owner/Agent dashboard routes are not fully retired or the shared Customer Support API was changed");
+
+if (supportApi.includes('supportChatRouter.post("/password-recovery/request"') ||
+    supportApi.includes('supportChatRouter.get("/password-recovery/notifications"') ||
+    supportApi.includes('supportChatRouter.post("/password-recovery/confirm"')) {
+  fail("Retired CM Mall dashboard password recovery endpoints are still mounted in the shared API");
+} else pass("Retired CM Mall dashboard OTP recovery endpoints are removed");
 
 if (html.includes("workspace-professional-v4.css?v=cm-ops-v4-20261222-04")) pass("Professional stylesheet cache version is current");
 else fail("Professional stylesheet cache version is missing or stale");
