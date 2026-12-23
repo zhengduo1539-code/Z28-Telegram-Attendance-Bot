@@ -298,7 +298,7 @@ if (!accountsSource.includes('request("/admin/login-contact-messages")') ||
 }
 const publicContactStart = supportChatSource.indexOf('supportChatRouter.post("/login-contact-messages"');
 const publicContactRoute = publicContactStart >= 0
-  ? supportChatSource.slice(publicContactStart, publicContactStart + 2300)
+  ? supportChatSource.slice(publicContactStart, publicContactStart + 3600)
   : "";
 if (!publicContactRoute.includes('rateLimit(req, res, "login-contact-ip"') ||
     !publicContactRoute.includes('rateLimit(req, res, "login-contact-user:"') ||
