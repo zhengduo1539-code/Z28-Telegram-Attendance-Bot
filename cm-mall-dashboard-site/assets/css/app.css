@@ -335,3 +335,5 @@ a { color: inherit; }
   .login-contact-message-header { flex-direction: column; }
   .login-contact-message-meta { display: flex; flex-direction: row; align-items: center; justify-items: start; }
 }
+
+.login-contact-message-note { display:block; margin-top:8px; color:var(--subtle); font-size:9px; }
