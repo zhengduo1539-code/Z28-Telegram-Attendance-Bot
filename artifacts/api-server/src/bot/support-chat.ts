@@ -401,7 +401,6 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
         },
       },
     },
-    },
   ];
 
   for (const item of schemas) {
