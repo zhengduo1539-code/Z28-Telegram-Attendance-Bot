@@ -698,8 +698,6 @@ async function ensureRecoveryDevice(
         { $set: { lastSeenAt: now, expiresAt: new Date(now.getTime() + RECOVERY_DEVICE_TTL_MS) } },
       );
       res.cookie(cookieName, token, recoveryCookieOptions(req));
-    } else {
-      await recoveryDevices.updateOne({ _id: existing._id }, { $set: { lastSeenAt: now } });
     }
     return;
   }
@@ -1224,6 +1222,7 @@ supportChatRouter.get("/password-recovery/notifications", async (req, res) => {
 supportChatRouter.post("/password-recovery/confirm", async (req, res) => {
   if (!rateLimit(req, res, "password-recovery-confirm-ip", 12, 15 * 60 * 1000)) return;
   const username = normalizeAdminUsername(req.body?.username);
+  if (!rateLimit(req, res, "password-recovery-confirm-user:" + (username || "invalid"), 5, 15 * 60 * 1000)) return;
   const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
   const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
   const confirmPassword = typeof req.body?.confirmPassword === "string" ? req.body.confirmPassword : "";
