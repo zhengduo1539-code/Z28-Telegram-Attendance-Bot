@@ -30,6 +30,117 @@ a { color: inherit; }
 .login-footnote { position: relative; z-index: 1; margin: 34px 0 0; color: rgba(245,248,255,.48); font-size: 9px; font-weight: 700; letter-spacing: .17em; }
 .login-panel { display: flex; flex-direction: column; padding: 38px clamp(28px, 5vw, 76px); background: var(--surface); }
 .login-panel-top { display: flex; justify-content: space-between; align-items: center; }
+.login-panel-top { position: relative; z-index: 25; }
+.login-panel-actions { display: flex; align-items: center; gap: 12px; }
+.login-notification-wrap { position: relative; }
+.login-notification-bell {
+  position: relative;
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--muted);
+  transition: border-color .16s, color .16s, background .16s, box-shadow .16s;
+}
+.login-notification-bell:hover,
+.login-notification-bell[aria-expanded="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.login-notification-bell:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 24%, transparent);
+  outline-offset: 2px;
+}
+.login-notification-bell svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.login-notification-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border: 2px solid var(--surface);
+  border-radius: 99px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+}
+.login-notification-popover {
+  position: absolute;
+  z-index: 100;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(340px, calc(100vw - 34px));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+.login-notification-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--border);
+}
+.login-notification-header > div { display: grid; gap: 3px; }
+.login-notification-header strong { font-size: 11px; }
+.login-notification-header small { color: var(--muted); font-size: 9px; }
+.login-notification-list { display: grid; gap: 9px; max-height: 300px; overflow: auto; padding: 12px; }
+.login-notification-empty { margin: 0; padding: 10px 5px; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.login-notification-item {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-subtle);
+}
+.login-notification-item-heading { display: grid; gap: 3px; }
+.login-notification-item-heading strong { font-size: 10px; }
+.login-notification-expiry,
+.login-notification-created { color: var(--muted); font-size: 9px; }
+.login-notification-code {
+  display: block;
+  padding: 11px 12px;
+  border: 1px dashed color-mix(in srgb, var(--primary) 48%, var(--border));
+  border-radius: 9px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: .22em;
+  line-height: 1.2;
+  text-align: center;
+}
+.login-recovery-form { gap: 13px; }
+.login-recovery-send { justify-self: start; }
+.login-recovery-contact { justify-self: end; padding: 3px 0; color: var(--primary); }
+.login-recovery-contact:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  .login-panel-actions { gap: 8px; }
+  .login-notification-popover { right: -4px; }
+}
+
 .login-card { width: min(100%, 430px); margin: auto; padding: 30px 0; }
 .login-heading { margin-bottom: 30px; }
 .login-monogram { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 24px; border-radius: 13px; background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 800; }
