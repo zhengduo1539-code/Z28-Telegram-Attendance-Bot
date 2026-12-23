@@ -55,6 +55,9 @@ let teamNotificationTimer = null;
 let teamNotificationInFlight = false;
 let teamUnreadCount = 0;
 let loginContactUnreadCount = 0;
+let currentRecoveryUsername = "";
+let recoveryNotificationTimer = null;
+let recoveryNotificationInFlight = false;
 let theme = readTheme();
 
 function readTheme() {
@@ -301,10 +304,104 @@ async function enterWorkspace(user) {
   await navigate(currentPage, { updateHash: true });
 }
 
-function openForgotPasswordDialog() {
+function setLoginNotificationPopover(open) {
+  const popover = $("#login-notification-popover");
+  const bell = $("#login-notification-bell");
+  if (!popover || !bell) return;
+  popover.hidden = !open;
+  bell.setAttribute("aria-expanded", String(open));
+  if (open) {
+    void refreshLoginNotifications();
+    startRecoveryNotificationPolling();
+  } else {
+    stopRecoveryNotificationPolling();
+  }
+}
+
+function formatNotificationTime(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Recently";
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
+
+function renderLoginNotifications(items = []) {
+  const list = $("#login-notification-list");
+  const count = $("#login-notification-count");
+  if (!list || !count) return;
+
+  list.replaceChildren();
+  const notifications = Array.isArray(items) ? items.slice(0, 5) : [];
+  count.hidden = notifications.length === 0;
+  count.textContent = notifications.length > 9 ? "9+" : String(notifications.length);
+
+  if (!notifications.length) {
+    list.appendChild(el(
+      "p",
+      "login-notification-empty",
+      "No recovery code is available on this browser. Use a previously trusted Agent device or contact the Owner."
+    ));
+    return;
+  }
+
+  for (const item of notifications) {
+    const card = el("article", "login-notification-item");
+    const heading = el("div", "login-notification-item-heading");
+    heading.append(
+      el("strong", "", item.title || "Agent password reset code"),
+      el("span", "login-notification-expiry", "Expires " + formatNotificationTime(item.expiresAt))
+    );
+    const code = el("code", "login-notification-code", String(item.code || ""));
+    code.setAttribute("aria-label", "Six digit password recovery code");
+    const created = el("small", "login-notification-created", "Requested " + formatNotificationTime(item.createdAt));
+    card.append(heading, code, created);
+    list.appendChild(card);
+  }
+}
+
+async function refreshLoginNotifications(username = currentRecoveryUsername || $("#login-username").value.trim()) {
+  const cleanUsername = String(username || "").trim();
+  if (!cleanUsername || !/^[a-z0-9][a-z0-9._-]{2,31}$/i.test(cleanUsername) || recoveryNotificationInFlight) {
+    if (!cleanUsername) renderLoginNotifications([]);
+    return;
+  }
+
+  currentRecoveryUsername = cleanUsername;
+  recoveryNotificationInFlight = true;
+  try {
+    const query = new URLSearchParams({ username: cleanUsername });
+    const result = await request("/password-recovery/notifications?" + query.toString(), {
+      auth: false,
+      timeoutMs: 8000,
+    });
+    renderLoginNotifications(result.notifications || []);
+  } catch {
+    // Keep the last rendered notification during a brief network interruption.
+  } finally {
+    recoveryNotificationInFlight = false;
+  }
+}
+
+function startRecoveryNotificationPolling() {
+  stopRecoveryNotificationPolling();
+  recoveryNotificationTimer = window.setInterval(() => {
+    if (!document.hidden && !$("#login-notification-popover")?.hidden) {
+      void refreshLoginNotifications();
+    }
+  }, 5000);
+}
+
+function stopRecoveryNotificationPolling() {
+  if (recoveryNotificationTimer) window.clearInterval(recoveryNotificationTimer);
+  recoveryNotificationTimer = null;
+}
+
+function openLoginContactDialog(initialUsername = "") {
   const form = el("div", "form-stack login-contact-form");
   const username = textField("Agent username", {
-    value: $("#login-username").value.trim(),
+    value: initialUsername || $("#login-username").value.trim(),
     required: true,
     minLength: 3,
     maxLength: 32,
@@ -322,7 +419,7 @@ function openForgotPasswordDialog() {
   let pendingMessageId = requestId();
   let pendingMessageBody = "";
   message.input.setAttribute("aria-describedby", "login-contact-note");
-  const note = el("p", "forgot-password-note", "Send a message directly to the workspace Owner. This form only sends a message; it does not reset or change your password.");
+  const note = el("p", "forgot-password-note", "Send a message directly to the workspace Owner. This does not change your password.");
   note.id = "login-contact-note";
   form.append(username.label, message.label, note);
 
@@ -366,15 +463,151 @@ function openForgotPasswordDialog() {
       submit.textContent = "Send message";
     }
   });
-  openDialog(
-    "Contact Owner",
-    "Send a message to the workspace Owner.",
-    form,
-    [cancel, submit]
-  );
+  openDialog("Contact Owner", "Send a message to the workspace Owner.", form, [cancel, submit]);
   username.input.focus({ preventScroll: true });
 }
 
+function openForgotPasswordDialog() {
+  const form = el("div", "form-stack login-recovery-form");
+  const username = textField("Agent username", {
+    value: $("#login-username").value.trim(),
+    required: true,
+    minLength: 3,
+    maxLength: 32,
+    placeholder: "Enter your Agent username",
+  });
+  username.input.autocomplete = "username";
+
+  const code = textField("6-digit code", {
+    required: true,
+    minLength: 6,
+    maxLength: 6,
+    placeholder: "Enter the code from Notifications",
+  });
+  code.input.inputMode = "numeric";
+  code.input.autocomplete = "one-time-code";
+  code.input.pattern = "[0-9]{6}";
+  code.input.maxLength = 6;
+
+  const password = textField("New password", {
+    type: "password",
+    required: true,
+    minLength: 6,
+    maxLength: 128,
+    placeholder: "Create a new password",
+  });
+  password.input.autocomplete = "new-password";
+
+  const confirmPassword = textField("Confirm new password", {
+    type: "password",
+    required: true,
+    minLength: 6,
+    maxLength: 128,
+    placeholder: "Enter the new password again",
+  });
+  confirmPassword.input.autocomplete = "new-password";
+
+  const note = el(
+    "p",
+    "forgot-password-note",
+    "A recovery code is shown only in Notifications on a browser previously used to sign in as this Agent. The code expires in 10 minutes and works once. On a new device, contact the Owner."
+  );
+  const sendCode = actionButton("Send recovery code", "button button-secondary login-recovery-send", async () => {
+    const value = username.input.value.trim();
+    if (!/^[a-z0-9][a-z0-9._-]{2,31}$/i.test(value)) {
+      showToast("Enter a valid Agent username.", "error");
+      username.input.focus();
+      return;
+    }
+
+    sendCode.disabled = true;
+    sendCode.textContent = "Requesting…";
+    try {
+      const result = await request("/password-recovery/request", {
+        method: "POST",
+        auth: false,
+        body: { username: value },
+        timeoutMs: 10000,
+      });
+      currentRecoveryUsername = value;
+      await refreshLoginNotifications(value);
+      setLoginNotificationPopover(true);
+      showToast(result.message || "Check the Notifications bell on this trusted browser.");
+    } catch (error) {
+      showToast(error.message || "A recovery code could not be requested. Please try again.", "error");
+    } finally {
+      sendCode.disabled = false;
+      sendCode.textContent = "Send recovery code";
+    }
+  });
+
+  const contactOwner = actionButton("Contact Owner", "text-button login-recovery-contact", () => {
+    const value = username.input.value.trim();
+    closeDialog();
+    openLoginContactDialog(value);
+  });
+
+  form.append(username.label, sendCode, note, code.label, password.label, confirmPassword.label, contactOwner);
+
+  const dialog = $("#app-dialog");
+  dialog.classList.add("login-contact-dialog");
+  dialog.addEventListener("close", () => dialog.classList.remove("login-contact-dialog"), { once: true });
+
+  const cancel = actionButton("Cancel", "button button-secondary", closeDialog);
+  const reset = actionButton("Reset password", "button button-primary", async () => {
+    const value = username.input.value.trim();
+    const otp = code.input.value.trim();
+    const newPassword = password.input.value;
+    const repeatedPassword = confirmPassword.input.value;
+    if (!/^[a-z0-9][a-z0-9._-]{2,31}$/i.test(value)) {
+      showToast("Enter a valid Agent username.", "error");
+      username.input.focus();
+      return;
+    }
+    if (!/^\d{6}$/.test(otp)) {
+      showToast("Enter the six-digit code shown in Notifications.", "error");
+      code.input.focus();
+      return;
+    }
+    if (newPassword.length < 6 || newPassword.length > 128) {
+      showToast("The new password must be between 6 and 128 characters.", "error");
+      password.input.focus();
+      return;
+    }
+    if (newPassword !== repeatedPassword) {
+      showToast("The new passwords do not match.", "error");
+      confirmPassword.input.focus();
+      return;
+    }
+
+    reset.disabled = true;
+    reset.textContent = "Updating…";
+    try {
+      const result = await request("/password-recovery/confirm", {
+        method: "POST",
+        auth: false,
+        body: { username: value, code: otp, newPassword, confirmPassword: repeatedPassword },
+        timeoutMs: 10000,
+      });
+      code.input.value = "";
+      password.input.value = "";
+      confirmPassword.input.value = "";
+      $("#login-password").value = "";
+      currentRecoveryUsername = value;
+      renderLoginNotifications([]);
+      setLoginNotificationPopover(false);
+      closeDialog();
+      showToast(result.message || "Your password has been updated. Sign in with the new password.");
+    } catch (error) {
+      showToast(error.message || "Password recovery failed. Check the code and try again.", "error");
+      reset.disabled = false;
+      reset.textContent = "Reset password";
+    }
+  });
+
+  openDialog("Reset Agent password", "Verify your recovery code and choose a new password.", form, [cancel, reset]);
+  username.input.focus({ preventScroll: true });
+}
 
 async function handleLogin(event) {
   event.preventDefault();
@@ -447,6 +680,17 @@ function stopPresence() {
 function wireControls() {
   $("#login-form").addEventListener("submit", handleLogin);
   $("#forgot-password").addEventListener("click", openForgotPasswordDialog);
+  $("#login-notification-bell").addEventListener("click", () => {
+    const opening = $("#login-notification-popover").hidden;
+    setLoginNotificationPopover(opening);
+  });
+  $("#login-notification-refresh").addEventListener("click", () => {
+    void refreshLoginNotifications();
+  });
+  document.addEventListener("click", event => {
+    const wrap = $("#login-notification-wrap");
+    if (wrap && !wrap.contains(event.target)) setLoginNotificationPopover(false);
+  });
   $("#theme-login").addEventListener("click", toggleTheme);
   $("#theme-toggle").addEventListener("click", toggleTheme);
   $("#refresh-page").addEventListener("click", loadPage);
@@ -485,6 +729,11 @@ function wireControls() {
   });
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
+    if (!$("#login-notification-popover").hidden) {
+      setLoginNotificationPopover(false);
+      event.preventDefault();
+      return;
+    }
     if ($("#app-dialog").open) {
       $("#app-dialog").close();
       event.preventDefault();
