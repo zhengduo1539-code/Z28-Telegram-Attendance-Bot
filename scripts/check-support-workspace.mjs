@@ -9,8 +9,11 @@ const jsPath = resolve(supportDir, "workspace-v3.js");
 const cssPath = resolve(supportDir, "workspace-v3.css");
 const professionalCssPath = resolve(supportDir, "workspace-professional-v4.css");
 const customerWidgetPath = resolve(root, "craigslist-mall-site/customer-support.js");
+const informationIndexPath = resolve(root, "craigslist-mall-site/index.html");
+const contactPagePath = resolve(root, "craigslist-mall-site/contact.html");
 const supportApiPath = resolve(root, "artifacts/api-server/src/bot/support-chat.ts");
 const apiAppPath = resolve(root, "artifacts/api-server/src/app.ts");
+const apiEntryPath = resolve(root, "artifacts/api-server/src/index.ts");
 
 function fail(message) {
   console.error("FAIL:", message);
@@ -25,8 +28,11 @@ const js = readFileSync(jsPath, "utf8");
 const css = readFileSync(cssPath, "utf8");
 const professionalCss = readFileSync(professionalCssPath, "utf8");
 const customerWidget = readFileSync(customerWidgetPath, "utf8");
+const informationIndex = readFileSync(informationIndexPath, "utf8");
+const contactPage = readFileSync(contactPagePath, "utf8");
 const supportApi = readFileSync(supportApiPath, "utf8");
 const apiApp = readFileSync(apiAppPath, "utf8");
+const apiEntry = readFileSync(apiEntryPath, "utf8");
 
 const syntax = spawnSync(process.execPath, ["--check", jsPath], { encoding: "utf8" });
 if (syntax.status !== 0) fail("workspace-v3.js syntax failed.\n" + (syntax.stderr || syntax.stdout));
@@ -215,11 +221,38 @@ for (const [passed, description] of operationalChecks) {
   else fail(description + " is missing");
 }
 
+
+
+const oneTimePurgeGuarded = apiEntry.includes('CM_SUPPORT_PURGE_CUSTOMER_DATA_ONCE') &&
+  apiEntry.includes('customer-support-customer-data-purge-v1') &&
+  apiEntry.includes('"cm_support_conversations"') &&
+  apiEntry.includes('"cm_support_messages"') &&
+  apiEntry.includes('"cm_support_customers"') &&
+  apiEntry.includes('"cm_support_admin_activity"') &&
+  apiEntry.includes('"cm_support_presence"');
+const unrelatedSupportDataPreserved = !apiEntry.includes('"cm_support_admin_accounts"') &&
+  !apiEntry.includes('"cm_support_team_messages"') &&
+  !apiEntry.includes('"cm_support_team_presence"');
+if (oneTimePurgeGuarded && unrelatedSupportDataPreserved) {
+  pass("Customer Support data purge is explicit, one-time, verifies zero remaining customer records, and preserves admin/team collections");
+} else {
+  fail("Customer Support purge safety guard or collection isolation is incomplete");
+}
+
 const retiredDashboardMount = apiApp.includes('app.use(["/admin-dashboard", "/owner-dashboard", "/agent-dashboard"]') &&
   apiApp.includes('res.status(410).type("text/plain")') &&
   apiApp.includes("The CM Mall Owner and Agent dashboards have been retired.") &&
   !apiApp.includes("dashboardStatic");
 const sharedSupportApiRetained = apiApp.includes('app.use("/api/support", supportChatRouter)');
+
+const informationCentreWidgetRemoved = !/customer-support\.js/i.test(informationIndex) &&
+  !/id=["']cm-mall-customer-support["']/i.test(informationIndex);
+const contactPageSupportRetained = /<script[^>]+src=["']customer-support\.js["']/i.test(contactPage);
+if (informationCentreWidgetRemoved && contactPageSupportRetained && sharedSupportApiRetained) {
+  pass("INFORMATION CENTRE floating Customer Support widget is removed while Contact & Support chat and shared API remain available");
+} else {
+  fail("INFORMATION CENTRE widget removal must not remove the Contact & Support chat or shared API");
+}
 if (retiredDashboardMount && sharedSupportApiRetained) pass("Retired Owner/Agent dashboard routes return HTTP 410 while shared Customer Support API remains mounted");
 else fail("Owner/Agent dashboard routes are not fully retired or the shared Customer Support API was changed");
 

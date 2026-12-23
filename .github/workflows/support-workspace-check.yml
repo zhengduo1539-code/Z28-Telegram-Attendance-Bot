@@ -5,18 +5,24 @@ on:
     paths:
       - "craigslist-mall-site/admin/support/**"
       - "craigslist-mall-site/customer-support.js"
+      - "craigslist-mall-site/index.html"
+      - "craigslist-mall-site/contact.html"
       - "artifacts/api-server/src/bot/support-chat.ts"
       - "artifacts/api-server/src/app.ts"
       - "scripts/check-support-workspace.mjs"
+      - "artifacts/api-server/src/index.ts"
       - ".github/workflows/support-workspace-check.yml"
   push:
     branches: [main]
     paths:
       - "craigslist-mall-site/admin/support/**"
       - "craigslist-mall-site/customer-support.js"
+      - "craigslist-mall-site/index.html"
+      - "craigslist-mall-site/contact.html"
       - "artifacts/api-server/src/bot/support-chat.ts"
       - "artifacts/api-server/src/app.ts"
       - "scripts/check-support-workspace.mjs"
+      - "artifacts/api-server/src/index.ts"
       - ".github/workflows/support-workspace-check.yml"
 
 permissions:
