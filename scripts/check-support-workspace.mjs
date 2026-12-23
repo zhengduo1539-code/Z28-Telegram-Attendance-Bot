@@ -9,6 +9,8 @@ const jsPath = resolve(supportDir, "workspace-v3.js");
 const cssPath = resolve(supportDir, "workspace-v3.css");
 const professionalCssPath = resolve(supportDir, "workspace-professional-v4.css");
 const customerWidgetPath = resolve(root, "craigslist-mall-site/customer-support.js");
+const informationIndexPath = resolve(root, "craigslist-mall-site/index.html");
+const contactPagePath = resolve(root, "craigslist-mall-site/contact.html");
 const supportApiPath = resolve(root, "artifacts/api-server/src/bot/support-chat.ts");
 const apiAppPath = resolve(root, "artifacts/api-server/src/app.ts");
 
@@ -25,6 +27,8 @@ const js = readFileSync(jsPath, "utf8");
 const css = readFileSync(cssPath, "utf8");
 const professionalCss = readFileSync(professionalCssPath, "utf8");
 const customerWidget = readFileSync(customerWidgetPath, "utf8");
+const informationIndex = readFileSync(informationIndexPath, "utf8");
+const contactPage = readFileSync(contactPagePath, "utf8");
 const supportApi = readFileSync(supportApiPath, "utf8");
 const apiApp = readFileSync(apiAppPath, "utf8");
 
@@ -213,6 +217,16 @@ const operationalChecks = [
 for (const [passed, description] of operationalChecks) {
   if (passed) pass(description);
   else fail(description + " is missing");
+}
+
+
+const informationCentreWidgetRemoved = !/customer-support\\.js/i.test(informationIndex) &&
+  !/id=["']cm-mall-customer-support["']/i.test(informationIndex);
+const contactPageSupportRetained = /<script[^>]+src=["']customer-support\\.js["']/i.test(contactPage);
+if (informationCentreWidgetRemoved && contactPageSupportRetained && sharedSupportApiRetained) {
+  pass("INFORMATION CENTRE floating Customer Support widget is removed while Contact & Support chat and shared API remain available");
+} else {
+  fail("INFORMATION CENTRE widget removal must not remove the Contact & Support chat or shared API");
 }
 
 const retiredDashboardMount = apiApp.includes('app.use(["/admin-dashboard", "/owner-dashboard", "/agent-dashboard"]') &&
