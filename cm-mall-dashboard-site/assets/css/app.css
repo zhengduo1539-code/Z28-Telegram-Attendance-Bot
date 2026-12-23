@@ -51,6 +51,10 @@ a { color: inherit; }
 .button-subtle { border-color: transparent; background: transparent; color: var(--muted); }
 .button-danger { border-color: color-mix(in srgb, var(--danger) 28%, var(--border)); color: var(--danger); background: var(--danger-soft); }
 .login-submit { width: 100%; min-height: 48px; justify-content: space-between; margin-top: 3px; padding: 0 16px; }
+.login-forgot-row { display:flex; justify-content:flex-end; margin-top:-12px; }
+.login-forgot-button { padding:4px 0; color:var(--primary); font-size:11px; font-weight:750; }
+.login-forgot-button:hover { color:var(--primary-strong); text-decoration:underline; text-underline-offset:3px; }
+.forgot-password-note, .reset-password-note { margin:0; color:var(--muted); font-size:11px; line-height:1.7; }
 .form-message { min-height: 18px; margin: -5px 0 0; color: var(--danger); font-size: 12px; }
 .login-help { margin: 23px 0 0; font-size: 11px; line-height: 1.75; }
 .login-footer { display: flex; justify-content: space-between; padding-top: 22px; border-top: 1px solid var(--border); color: var(--subtle); font-size: 10px; }
