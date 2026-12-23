@@ -3,7 +3,6 @@ import pageHtml from "./assets/index.html";
 import pageCss from "./assets/styles.css";
 import pageJs from "./assets/app.js";
 import pageIcon from "./assets/favicon.svg";
-import { getTelegramScrmReadiness } from "./config";
 import { telegramScrmApiRouter } from "./api";
 
 export { telegramScrmApiRouter };

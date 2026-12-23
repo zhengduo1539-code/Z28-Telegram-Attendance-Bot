@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { TelegramClient } from "teleproto";
 import { NewMessage, type NewMessageEvent } from "teleproto/events";
 import { StringSession } from "teleproto/sessions";
+import { Logger as TelegramLogger } from "teleproto/extensions";
 import type { Logger } from "pino";
 import { getTelegramScrmConfig } from "./config";
 import {
@@ -275,7 +276,7 @@ export const initializeTelegramScrm = async (baseLogger: Logger): Promise<void> 
     let client: TelegramClient | undefined;
     try {
       const session = decryptTelegramScrmSession(record, config.sessionEncryptionKey);
-      client = new TelegramClient(new StringSession(session), config.apiId, config.apiHash, {});
+      client = createTelegramClient(new StringSession(session), config.apiId, config.apiHash);
       await client.start();
       const me = await client.getMe();
       const actualId = me.id.toString();
@@ -306,12 +307,7 @@ export const startTelegramScrmLogin = async (phoneNumberValue: string) => {
   const config = getTelegramScrmConfig();
   if (!config) throw new Error("Telegram SCRM setup is incomplete.");
 
-  const client = new TelegramClient(
-    new StringSession(""),
-    config.apiId,
-    config.apiHash,
-    {},
-  );
+  const client = createTelegramClient(new StringSession(""), config.apiId, config.apiHash);
   const id = randomUUID();
   const attempt: PendingLogin = {
     id,
@@ -378,6 +374,17 @@ const getConnectedClient = (telegramUserId: string): TelegramClient => {
   const account = connectedClients.get(telegramUserId);
   if (!account) throw new Error("This Telegram account is not connected. Re-authorize it first.");
   return account.client;
+};
+
+const createTelegramClient = (
+  session: StringSession,
+  apiId: number,
+  apiHash: string,
+): TelegramClient => {
+  // Disable the upstream logger so authorization values and session details
+  // cannot leak into process logs. Sanitized lifecycle logs use the app logger.
+  const quietLogger = new TelegramLogger("none" as never);
+  return new TelegramClient(session, apiId, apiHash, { baseLogger: quietLogger });
 };
 
 const displayInitials = (value: string): string =>

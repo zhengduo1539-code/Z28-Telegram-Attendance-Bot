@@ -173,7 +173,7 @@ export const saveTelegramScrmAccount = async (
       },
       $set: {
         displayName: input.displayName.slice(0, 160),
-        ...(input.username ? { username: input.username.slice(0, 64) } : { username: undefined }),
+        username: input.username ? input.username.slice(0, 64) : "",
         phoneNumberMasked: maskPhoneNumber(input.phoneNumber),
         status: "connected",
         encryptedSession,
