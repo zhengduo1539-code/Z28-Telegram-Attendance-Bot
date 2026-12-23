@@ -1,4 +1,4 @@
-import { request, getSession } from "./core/api.js";
+import { request, getSession, requestId } from "./core/api.js";
 import { signIn, getCurrentUser, signOut } from "./core/auth.js";
 import {
   el, actionButton, navGlyph, loadingState, errorState, showToast, setBusy, openDialog, closeDialog, textField
@@ -319,6 +319,8 @@ function openForgotPasswordDialog() {
     placeholder: "Write a message explaining how the Owner can contact you…",
   });
   message.input.minLength = 5;
+  let pendingMessageId = requestId();
+  let pendingMessageBody = "";
   message.input.setAttribute("aria-describedby", "login-contact-note");
   const note = el("p", "forgot-password-note", "Send a message directly to the workspace Owner. This form only sends a message; it does not reset or change your password.");
   note.id = "login-contact-note";
@@ -343,13 +345,17 @@ function openForgotPasswordDialog() {
       return;
     }
 
+    if (body !== pendingMessageBody) {
+      pendingMessageId = requestId();
+      pendingMessageBody = body;
+    }
     submit.disabled = true;
     submit.textContent = "Sending…";
     try {
       const result = await request("/login-contact-messages", {
         method: "POST",
         auth: false,
-        body: { username: value, message: body },
+        body: { username: value, message: body, clientMessageId: pendingMessageId },
         timeoutMs: 10000,
       });
       closeDialog();
