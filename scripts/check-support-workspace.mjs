@@ -220,20 +220,20 @@ for (const [passed, description] of operationalChecks) {
 }
 
 
-const informationCentreWidgetRemoved = !/customer-support\\.js/i.test(informationIndex) &&
-  !/id=["']cm-mall-customer-support["']/i.test(informationIndex);
-const contactPageSupportRetained = /<script[^>]+src=["']customer-support\\.js["']/i.test(contactPage);
-if (informationCentreWidgetRemoved && contactPageSupportRetained && sharedSupportApiRetained) {
-  pass("INFORMATION CENTRE floating Customer Support widget is removed while Contact & Support chat and shared API remain available");
-} else {
-  fail("INFORMATION CENTRE widget removal must not remove the Contact & Support chat or shared API");
-}
-
 const retiredDashboardMount = apiApp.includes('app.use(["/admin-dashboard", "/owner-dashboard", "/agent-dashboard"]') &&
   apiApp.includes('res.status(410).type("text/plain")') &&
   apiApp.includes("The CM Mall Owner and Agent dashboards have been retired.") &&
   !apiApp.includes("dashboardStatic");
 const sharedSupportApiRetained = apiApp.includes('app.use("/api/support", supportChatRouter)');
+
+const informationCentreWidgetRemoved = !/customer-support\.js/i.test(informationIndex) &&
+  !/id=["']cm-mall-customer-support["']/i.test(informationIndex);
+const contactPageSupportRetained = /<script[^>]+src=["']customer-support\.js["']/i.test(contactPage);
+if (informationCentreWidgetRemoved && contactPageSupportRetained && sharedSupportApiRetained) {
+  pass("INFORMATION CENTRE floating Customer Support widget is removed while Contact & Support chat and shared API remain available");
+} else {
+  fail("INFORMATION CENTRE widget removal must not remove the Contact & Support chat or shared API");
+}
 if (retiredDashboardMount && sharedSupportApiRetained) pass("Retired Owner/Agent dashboard routes return HTTP 410 while shared Customer Support API remains mounted");
 else fail("Owner/Agent dashboard routes are not fully retired or the shared Customer Support API was changed");
 
