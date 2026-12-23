@@ -88,17 +88,18 @@ function renderLoginContactMessages(messages, onSaved) {
     card.append(header, body);
     if (item.status === "unread") {
       const actions = el("div", "login-contact-message-actions");
-      actions.appendChild(actionButton("Mark as read", "button button-secondary", async button => {
-        button.disabled = true;
+      const markRead = actionButton("Mark as read", "button button-secondary", async () => {
+        markRead.disabled = true;
         try {
           await request("/admin/login-contact-messages/" + encodeURIComponent(item.id) + "/read", { method: "POST", body: {} });
           showToast("Message marked as read.");
           await onSaved();
         } catch (error) {
           showToast(error.message || "Message could not be updated.", "error");
-          button.disabled = false;
+          markRead.disabled = false;
         }
-      }));
+      });
+      actions.appendChild(markRead);
       card.appendChild(actions);
     }
     list.appendChild(card);
