@@ -114,7 +114,7 @@ export function textField(labelText, options = {}) {
   label.appendChild(el("span", "", labelText));
   const input = el(options.multiline ? "textarea" : "input", options.multiline ? "control-textarea" : "control-input");
   input.name = options.name || "";
-  input.type = options.type || "text";
+  if (!options.multiline) input.type = options.type || "text";
   input.value = options.value || "";
   input.placeholder = options.placeholder || "";
   input.required = Boolean(options.required);
