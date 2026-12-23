@@ -5,36 +5,34 @@ import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
 const base = resolve(root, "artifacts/api-server/src/telegram-scrm");
-const htmlPath = resolve(base, "assets/index.html");
-const cssPath = resolve(base, "assets/styles.css");
-const jsPath = resolve(base, "assets/app.js");
-const iconPath = resolve(base, "assets/favicon.svg");
-const appPath = resolve(root, "artifacts/api-server/src/app.ts");
-const buildPath = resolve(root, "artifacts/api-server/build.mjs");
-const routerPath = resolve(base, "index.ts");
-const configPath = resolve(base, "config.ts");
-const storePath = resolve(base, "duplicate-store.ts");
+const read = (path) => readFileSync(resolve(root, path), "utf8");
 
-const html = readFileSync(htmlPath, "utf8");
-const css = readFileSync(cssPath, "utf8");
-const js = readFileSync(jsPath, "utf8");
-const icon = readFileSync(iconPath, "utf8");
-const app = readFileSync(appPath, "utf8");
-const build = readFileSync(buildPath, "utf8");
-const router = readFileSync(routerPath, "utf8");
-const config = readFileSync(configPath, "utf8");
-const store = readFileSync(storePath, "utf8");
+const html = readFileSync(resolve(base, "assets/index.html"), "utf8");
+const css = readFileSync(resolve(base, "assets/styles.css"), "utf8");
+const js = readFileSync(resolve(base, "assets/app.js"), "utf8");
+const icon = readFileSync(resolve(base, "assets/favicon.svg"), "utf8");
+const app = read("artifacts/api-server/src/app.ts");
+const entry = read("artifacts/api-server/src/index.ts");
+const build = read("artifacts/api-server/build.mjs");
+const router = readFileSync(resolve(base, "index.ts"), "utf8");
+const api = readFileSync(resolve(base, "api.ts"), "utf8");
+const config = readFileSync(resolve(base, "config.ts"), "utf8");
+const security = readFileSync(resolve(base, "security.ts"), "utf8");
+const accountStore = readFileSync(resolve(base, "account-store.ts"), "utf8");
+const duplicateStore = readFileSync(resolve(base, "duplicate-store.ts"), "utf8");
+const manager = readFileSync(resolve(base, "client-manager.ts"), "utf8");
+const packageJson = JSON.parse(read("artifacts/api-server/package.json"));
+const lock = read("pnpm-lock.yaml");
 
 function pass(message) {
   console.log("PASS:", message);
 }
-
 function fail(message) {
   console.error("FAIL:", message);
   process.exitCode = 1;
 }
 
-const jsCheck = spawnSync(process.execPath, ["--check", jsPath], { encoding: "utf8" });
+const jsCheck = spawnSync(process.execPath, ["--check", resolve(base, "assets/app.js")], { encoding: "utf8" });
 if (jsCheck.status === 0) pass("SCRM browser JavaScript syntax");
 else fail("SCRM browser JavaScript syntax failed.\n" + (jsCheck.stderr || jsCheck.stdout));
 
@@ -44,39 +42,79 @@ if (cssOpen === cssClose) pass("SCRM stylesheet blocks are balanced");
 else fail("SCRM stylesheet blocks are unbalanced");
 
 assert.match(html, /<title>Z28 Contact Desk<\/title>/);
-assert.match(html, /Independent third-party client/);
-assert.match(html, /not affiliated with or endorsed by Telegram/i);
+assert.match(html, /Not affiliated with Telegram/i);
+assert.match(html, /not an official Telegram website or application/i);
 assert.match(html, /duplicate-mark/);
-assert.match(html, /app\.js\?v=20261223-foundation/);
+assert.match(html, /app\.js\?v=20261223-live-scrm/);
 assert.match(html, /telegram-scrm\/assets\/favicon\.svg/);
 assert.match(icon, /<svg/);
-pass("SCRM page identity, own favicon, third-party disclosure and duplicate badge preview");
+assert.match(html, /id="login-form"/);
+assert.match(html, /id="challenge-form"/);
+assert.match(html, /id="message-form"/);
+pass("SCRM application shell, custom favicon, login, verification flow and duplicate badge UI");
 
 assert.match(app, /telegramScrmUiRouter/);
 assert.match(app, /telegramScrmApiRouter/);
 assert.match(app, /\/telegram-scrm/);
 assert.match(app, /\/api\/telegram-scrm/);
-assert.match(router, /\/status/);
-assert.match(router, /favicon\.svg/);
-pass("SCRM UI and API routes are mounted in separate namespaces");
+assert.match(router, /telegramScrmApiRouter/);
+assert.match(router, /getTelegramScrmReadiness/);
+assert.match(api, /\/auth\/login/);
+assert.match(api, /\/accounts\/login/);
+assert.match(api, /\/dialogs\//);
+assert.match(api, /\/duplicates/);
+pass("SCRM UI, authenticated API, account authorization, inbox and duplicate routes are mounted");
 
-if (!build.includes("assets")) fail("SCRM static asset loader configuration is missing");
-else pass("Build configuration includes the dedicated asset loader; the following production build validates the actual imports");
 assert.match(config, /TELEGRAM_SCRM_API_ID/);
 assert.match(config, /TELEGRAM_SCRM_API_HASH/);
 assert.match(config, /TELEGRAM_SCRM_SESSION_KEY/);
-assert.match(config, /canConnectAccounts: false/);
-assert.match(router, /getTelegramScrmReadiness/);
-pass("Fail-closed Telegram readiness configuration");
+assert.match(config, /TELEGRAM_SCRM_ACCESS_PASSWORD/);
+assert.match(config, /TELEGRAM_SCRM_COOKIE_SECRET/);
+assert.match(config, /canConnectAccounts: ready/);
+assert.match(build, /"teleproto"/);
+assert.equal(packageJson.dependencies.teleproto, "1.237.0");
+assert.match(lock, /teleproto@1\.237\.0/);
+assert.match(lock, /teleproto:\n        specifier: 1\.237\.0/);
+pass("Pinned Telegram MTProto client and complete environment readiness checks");
 
-assert.match(store, /telegram_scrm_contact_identities/);
-assert.match(store, /seenOnAccountTelegramIds/);
-assert.match(store, /returnDocument: "after"/);
-assert.match(store, /seenOnAccountTelegramIds\.length > 1/);
-assert.match(store, /observationCount/);
-assert.doesNotMatch(store, /messageBody|messageText|otpCode|twoFactorPassword/i);
-pass("Duplicate detection uses cross-account Telegram IDs without storing messages or login secrets");
+assert.match(security, /timingSafeEqual/);
+assert.match(security, /HttpOnly/);
+assert.match(security, /SameSite=Strict/);
+assert.match(security, /isSameOriginRequest/);
+assert.match(api, /requireTelegramScrmSession/);
+assert.match(api, /requireTelegramScrmSameOrigin/);
+pass("Owner authentication, signed HttpOnly cookies and same-origin request protection");
 
-assert.doesNotMatch(router, /TELEGRAM_BOT_TOKEN/);
-assert.doesNotMatch(config, /return\s+.*process\.env/);
-pass("SCRM readiness route does not expose bot tokens or environment values");
+assert.match(accountStore, /createCipheriv\("aes-256-gcm"/);
+assert.match(accountStore, /createDecipheriv\(/);
+assert.match(accountStore, /setAAD\(/);
+assert.match(accountStore, /encryptedSession/);
+assert.match(accountStore, /telegram_scrm_accounts/);
+assert.doesNotMatch(accountStore, /otpCode|twoFactorPassword/);
+pass("Telegram sessions are stored as authenticated AES-256-GCM ciphertext in the isolated account collection");
+
+assert.match(manager, /new TelegramClient\(/);
+assert.match(manager, /new StringSession\(/);
+assert.match(manager, /phoneCode:/);
+assert.match(manager, /password:/);
+assert.match(manager, /client\.session\.save\(\)/);
+assert.match(manager, /client\.logOut\(\)/);
+assert.match(manager, /new NewMessage\(\{ incoming: true \}\)/);
+assert.match(manager, /event\.isPrivate/);
+assert.match(manager, /recordTelegramScrmContactObservation/);
+assert.doesNotMatch(manager, /console\.log\([^\n]*(?:phoneCode|password|session)/i);
+pass("Teleproto authorization, session lifecycle and private incoming-message synchronization");
+
+assert.match(duplicateStore, /telegram_scrm_contact_identities/);
+assert.match(duplicateStore, /seenOnAccountTelegramIds/);
+assert.match(duplicateStore, /seenOnAccountTelegramIds\.length > 1/);
+assert.match(duplicateStore, /workspaceId/);
+assert.doesNotMatch(duplicateStore, /messageBody|messageText|otpCode|twoFactorPassword/i);
+assert.match(js, /duplicate-mark/);
+assert.doesNotMatch(js, /localStorage|sessionStorage/);
+pass("Cross-account Telegram ID duplicate detection; no browser session storage or message-body persistence");
+
+assert.match(entry, /initializeTelegramScrm/);
+assert.match(entry, /stopTelegramScrm/);
+assert.match(entry, /closeScrmDatabase/);
+pass("SCRM runtime is started and gracefully stopped alongside the existing API server");
