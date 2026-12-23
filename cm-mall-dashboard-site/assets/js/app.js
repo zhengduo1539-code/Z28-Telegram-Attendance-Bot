@@ -54,7 +54,7 @@ let presenceTimer = null;
 let teamNotificationTimer = null;
 let teamNotificationInFlight = false;
 let teamUnreadCount = 0;
-let passwordResetCount = 0;
+let loginContactUnreadCount = 0;
 let theme = readTheme();
 
 function readTheme() {
@@ -125,8 +125,8 @@ function renderNavigation() {
         dot.setAttribute("aria-label", "Unread private messages");
         item.appendChild(dot);
       }
-      if (page.id === "accounts" && passwordResetCount > 0) {
-        item.appendChild(el("span", "nav-count", passwordResetCount > 99 ? "99+" : String(passwordResetCount)));
+      if (page.id === "accounts" && loginContactUnreadCount > 0) {
+        item.appendChild(el("span", "nav-count", loginContactUnreadCount > 99 ? "99+" : String(loginContactUnreadCount)));
       }
       item.setAttribute("aria-current", page.id === currentPage ? "page" : "false");
       navigation.appendChild(item);
@@ -178,9 +178,9 @@ function syncTeamNotificationIndicator() {
     }
     const accountsLink = navigation.querySelector('[data-page="accounts"]');
     const existingCount = accountsLink?.querySelector(".nav-count");
-    if (passwordResetCount > 0 && accountsLink) {
-      if (existingCount) existingCount.textContent = passwordResetCount > 99 ? "99+" : String(passwordResetCount);
-      else accountsLink.appendChild(el("span", "nav-count", passwordResetCount > 99 ? "99+" : String(passwordResetCount)));
+    if (loginContactUnreadCount > 0 && accountsLink) {
+      if (existingCount) existingCount.textContent = loginContactUnreadCount > 99 ? "99+" : String(loginContactUnreadCount);
+      else accountsLink.appendChild(el("span", "nav-count", loginContactUnreadCount > 99 ? "99+" : String(loginContactUnreadCount)));
     } else {
       existingCount?.remove();
     }
@@ -191,18 +191,18 @@ async function refreshTeamNotificationState() {
   if (!currentUser || document.hidden || teamNotificationInFlight) return;
   teamNotificationInFlight = true;
   try {
-    const [result, resetData] = await Promise.all([
+    const [result, loginMessages] = await Promise.all([
       request("/admin/team-chat/threads", { timeoutMs: 8000 }),
       currentUser.role === "owner"
-        ? request("/admin/password-reset-requests", { timeoutMs: 8000 })
-        : Promise.resolve({ requests: [] }),
+        ? request("/admin/login-contact-messages?unreadOnly=1", { timeoutMs: 8000 })
+        : Promise.resolve({ unreadCount: 0 }),
     ]);
     if (!currentUser) return;
     const nextCount = (result.threads || []).reduce((sum, thread) => sum + Math.max(0, Number(thread.unread || 0)), 0);
-    const nextResetCount = (resetData.requests || []).length;
-    if (nextCount !== teamUnreadCount || nextResetCount !== passwordResetCount) {
+    const nextLoginContactCount = Math.max(0, Number(loginMessages.unreadCount || 0));
+    if (nextCount !== teamUnreadCount || nextLoginContactCount !== loginContactUnreadCount) {
       teamUnreadCount = nextCount;
-      passwordResetCount = nextResetCount;
+      loginContactUnreadCount = nextLoginContactCount;
       syncTeamNotificationIndicator();
     }
   } catch {
@@ -225,7 +225,7 @@ function stopTeamNotifications() {
   teamNotificationTimer = null;
   teamNotificationInFlight = false;
   teamUnreadCount = 0;
-  passwordResetCount = 0;
+  loginContactUnreadCount = 0;
   syncTeamNotificationIndicator();
 }
 
@@ -302,7 +302,7 @@ async function enterWorkspace(user) {
 }
 
 function openForgotPasswordDialog() {
-  const form = el("div", "form-stack");
+  const form = el("div", "form-stack login-contact-form");
   const username = textField("Agent username", {
     value: $("#login-username").value.trim(),
     required: true,
@@ -310,42 +310,65 @@ function openForgotPasswordDialog() {
     maxLength: 32,
     placeholder: "Enter your Agent username",
   });
-  form.append(
-    username.label,
-    el("p", "forgot-password-note", "For Agent accounts only. Your request will be sent to the Owner for review. No password will change until the Owner approves it.")
-  );
+  username.input.autocomplete = "username";
+  const message = textField("Message to Owner", {
+    multiline: true,
+    rows: 4,
+    required: true,
+    maxLength: 1200,
+    placeholder: "Write a message explaining how the Owner can contact you…",
+  });
+  message.input.minLength = 5;
+  message.input.setAttribute("aria-describedby", "login-contact-note");
+  const note = el("p", "forgot-password-note", "Send a message directly to the workspace Owner. This form only sends a message; it does not reset or change your password.");
+  note.id = "login-contact-note";
+  form.append(username.label, message.label, note);
+
+  const dialog = $("#app-dialog");
+  dialog.classList.add("login-contact-dialog");
+  dialog.addEventListener("close", () => dialog.classList.remove("login-contact-dialog"), { once: true });
 
   const cancel = actionButton("Cancel", "button button-secondary", closeDialog);
-  const submit = actionButton("Send request", "button button-primary", async () => {
+  const submit = actionButton("Send message", "button button-primary", async () => {
     const value = username.input.value.trim();
+    const body = message.input.value.trim();
     if (!/^[a-z0-9][a-z0-9._-]{2,31}$/i.test(value)) {
       showToast("Enter a valid Agent username.", "error");
+      username.input.focus();
       return;
     }
+    if (body.length < 5 || body.length > 1200) {
+      showToast("Write a message between 5 and 1,200 characters.", "error");
+      message.input.focus();
+      return;
+    }
+
     submit.disabled = true;
     submit.textContent = "Sending…";
     try {
-      const result = await request("/password-reset-requests", {
+      const result = await request("/login-contact-messages", {
         method: "POST",
         auth: false,
-        body: { username: value },
+        body: { username: value, message: body },
         timeoutMs: 10000,
       });
       closeDialog();
-      showToast(result.message || "If an active Agent account matches that username, the Owner has received the request.");
+      showToast(result.message || "Your message has been submitted to the Owner.");
     } catch (error) {
-      showToast(error.message || "The reset request could not be sent.", "error");
+      showToast(error.message || "Your message could not be sent. Please try again.", "error");
       submit.disabled = false;
-      submit.textContent = "Send request";
+      submit.textContent = "Send message";
     }
   });
   openDialog(
-    "Forgot Password?",
-    "Request a password reset from the workspace Owner.",
+    "Contact Owner",
+    "Send a message to the workspace Owner.",
     form,
     [cancel, submit]
   );
+  username.input.focus({ preventScroll: true });
 }
+
 
 async function handleLogin(event) {
   event.preventDefault();

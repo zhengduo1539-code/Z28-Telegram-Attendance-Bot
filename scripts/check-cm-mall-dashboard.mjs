@@ -267,47 +267,54 @@ if (!teamSource.includes('showToast("Private message sent.")') || !teamSource.in
 }
 if (!html.includes('id="forgot-password"') ||
     !dashboardAppSource.includes("function openForgotPasswordDialog()") ||
-    !dashboardAppSource.includes('request("/password-reset-requests"') ||
-    !dashboardAppSource.includes('auth: false')) {
-  throw new Error("The login page must offer a public Forgot Password request for Agents.");
+    !dashboardAppSource.includes('request("/login-contact-messages"') ||
+    !dashboardAppSource.includes('auth: false') ||
+    !dashboardAppSource.includes('textField("Message to Owner"') ||
+    !dashboardAppSource.includes('"Contact Owner"')) {
+  throw new Error("Forgot Password must open a public Contact Owner message dialog, not a password reset form.");
 }
-if (!accountsSource.includes('request("/admin/password-reset-requests")') ||
-    !accountsSource.includes("function renderPasswordResetRequests(") ||
-    !accountsSource.includes("function resetPasswordDialog(") ||
-    !accountsSource.includes('"/admin/password-reset-requests/" + encodeURIComponent(item.id) + "/approve"') ||
-    !accountsSource.includes('"/admin/password-reset-requests/" + encodeURIComponent(item.id) + "/dismiss"')) {
-  throw new Error("Owner Agent access must include a review, approve and dismiss workflow for password reset requests.");
-}
-const publicResetStart = supportChatSource.indexOf('supportChatRouter.post("/password-reset-requests"');
-const publicResetRoute = publicResetStart >= 0
-  ? supportChatSource.slice(publicResetStart, publicResetStart + 2600)
-  : "";
-if (!publicResetRoute.includes('rateLimit(req, res, "password-reset-ip"') ||
-    !publicResetRoute.includes('rateLimit(req, res, "password-reset-user:"') ||
-    !publicResetRoute.includes('staffType: "agent"') ||
-    !publicResetRoute.includes('active: true') ||
-    !publicResetRoute.includes('status: "pending"') ||
-    !publicResetRoute.includes('status(202)') ||
-    !publicResetRoute.includes("If an active Agent account matches that username")) {
-  throw new Error("Public password reset requests must be rate-limited, Agent-only and avoid account enumeration.");
-}
-const ownerResetStart = supportChatSource.indexOf('supportChatRouter.get("/admin/password-reset-requests"');
-const ownerResetRoutes = ownerResetStart >= 0
-  ? supportChatSource.slice(ownerResetStart, ownerResetStart + 6200)
-  : "";
-if (!ownerResetRoutes.includes('auth.user.role !== "owner"') ||
-    !ownerResetRoutes.includes('"/admin/password-reset-requests/:id/approve"') ||
-    !ownerResetRoutes.includes('"/admin/password-reset-requests/:id/dismiss"') ||
-    !ownerResetRoutes.includes("hashAdminPassword(newPassword)") ||
-    !ownerResetRoutes.includes("updatedAt")) {
-  throw new Error("Only Owner may approve or dismiss a reset request, and resetting the password must invalidate prior sessions.");
-}
-if (!supportChatSource.includes('const PASSWORD_RESET_REQUESTS = "cm_support_password_reset_requests"') ||
-    !supportChatSource.includes("PASSWORD_RESET_TTL_MS = 14 * 24 * 60 * 60 * 1000") ||
-    !supportChatSource.includes("cm_support_password_reset_expiry") ||
-    !dashboardAppSource.includes("passwordResetCount") ||
+if (!dashboardAppSource.includes('request("/admin/login-contact-messages?unreadOnly=1"') ||
+    !dashboardAppSource.includes("loginContactUnreadCount") ||
     !dashboardAppSource.includes('el("span", "nav-count"')) {
-  throw new Error("Password reset requests must expire automatically and notify the Owner in the Team access navigation.");
+  throw new Error("The Owner Team access navigation must show unread login contact messages.");
+}
+if (!accountsSource.includes('request("/admin/login-contact-messages")') ||
+    !accountsSource.includes("function renderLoginContactMessages(") ||
+    !accountsSource.includes('"/admin/login-contact-messages/" + encodeURIComponent(item.id) + "/read"') ||
+    accountsSource.includes("resetPasswordDialog") ||
+    accountsSource.includes("Approve and reset")) {
+  throw new Error("Owner Team access must show login contact messages and allow them to be marked as read only.");
+}
+const publicContactStart = supportChatSource.indexOf('supportChatRouter.post("/login-contact-messages"');
+const publicContactRoute = publicContactStart >= 0
+  ? supportChatSource.slice(publicContactStart, publicContactStart + 2300)
+  : "";
+if (!publicContactRoute.includes('rateLimit(req, res, "login-contact-ip"') ||
+    !publicContactRoute.includes('rateLimit(req, res, "login-contact-user:"') ||
+    !publicContactRoute.includes('staffType: "agent"') ||
+    !publicContactRoute.includes('active: true') ||
+    !publicContactRoute.includes('message = cleanText(req.body?.message, 1200)') ||
+    !publicContactRoute.includes('status: "unread"') ||
+    !publicContactRoute.includes("message has been submitted")) {
+  throw new Error("Public login contact messages must be rate-limited, Agent-scoped, length-limited and store only a message.");
+}
+const ownerContactStart = supportChatSource.indexOf('supportChatRouter.get("/admin/login-contact-messages"');
+const ownerContactRoutes = ownerContactStart >= 0
+  ? supportChatSource.slice(ownerContactStart, ownerContactStart + 3400)
+  : "";
+if (!ownerContactRoutes.includes('auth.user.role !== "owner"') ||
+    !ownerContactRoutes.includes('"/admin/login-contact-messages/:id/read"') ||
+    !ownerContactRoutes.includes('status: "read"') ||
+    !ownerContactRoutes.includes('unreadCount: await loginContactMessages.countDocuments')) {
+  throw new Error("Only the Owner may view login contact messages and mark them as read.");
+}
+if (!supportChatSource.includes('const LOGIN_CONTACT_MESSAGES = "cm_support_login_contact_messages"') ||
+    !supportChatSource.includes("LOGIN_CONTACT_TTL_MS = 30 * 24 * 60 * 60 * 1000") ||
+    !supportChatSource.includes("cm_support_login_contact_expiry") ||
+    supportChatSource.includes("PASSWORD_RESET_REQUESTS") ||
+    supportChatSource.includes("password-reset-requests") ||
+    dashboardAppSource.includes("password-reset-requests")) {
+  throw new Error("Forgot Password must not expose password reset, approval or code functionality.");
 }
 
 if (!followupSource.includes('if (user.role === "owner")')) {

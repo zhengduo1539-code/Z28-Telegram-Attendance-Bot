@@ -244,3 +244,96 @@ a { color: inherit; }
 .toast.warning { border-left-color: var(--warning); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-9px); } to { opacity: 1; transform: translateY(0); } }
 .mobile-menu { display: none; }
+
+
+/* Forgot Password is a Contact Owner message card, not a password reset workflow. */
+.login-contact-dialog {
+  width: min(470px, calc(100% - 24px));
+  border-radius: 18px;
+}
+.login-contact-dialog::backdrop {
+  background: rgba(12, 20, 34, .62);
+  backdrop-filter: blur(8px) saturate(.8);
+}
+.login-contact-dialog .dialog-header {
+  padding: 22px 24px 17px;
+}
+.login-contact-dialog .dialog-body {
+  padding: 20px 24px;
+}
+.login-contact-dialog .dialog-actions {
+  padding: 14px 24px 18px;
+}
+.login-contact-form { gap: 15px; }
+.login-contact-form textarea {
+  min-height: 112px;
+  max-height: 240px;
+  resize: vertical;
+}
+.login-contact-form .forgot-password-note {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.65;
+}
+.login-contact-message-list { display: grid; gap: 10px; }
+.login-contact-message {
+  padding: 14px 15px;
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.login-contact-message.is-unread {
+  border-left-color: var(--info);
+  background: color-mix(in srgb, var(--info-soft) 30%, var(--surface));
+}
+.login-contact-message-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.login-contact-message-identity {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.login-contact-message-identity strong { font-size: 11px; }
+.login-contact-message-identity span { color: var(--muted); font-size: 10px; }
+.login-contact-message-meta {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+.login-contact-message-meta time { color: var(--subtle); font-size: 9px; }
+.login-contact-message-body {
+  margin: 13px 0 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.login-contact-message-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 11px;
+}
+@media (max-width: 560px) {
+  .login-contact-dialog { width: calc(100% - 18px); }
+  .login-contact-dialog .dialog-header,
+  .login-contact-dialog .dialog-body { padding-left: 16px; padding-right: 16px; }
+  .login-contact-dialog .dialog-actions { padding-left: 16px; padding-right: 16px; }
+  .login-contact-message-header { flex-direction: column; }
+  .login-contact-message-meta { display: flex; flex-direction: row; align-items: center; justify-items: start; }
+}
+
+.login-contact-message-note { display:block; margin-top:8px; color:var(--subtle); font-size:9px; }
