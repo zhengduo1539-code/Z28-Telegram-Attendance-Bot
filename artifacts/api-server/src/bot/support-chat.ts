@@ -1312,7 +1312,7 @@ supportChatRouter.post("/admin/login", async (req, res) => {
     res.status(503).json({ error: "Customer Support is temporarily unavailable." });
     return;
   }
-  const { adminAccounts, conversations, customers } = await getCollections();
+  const { adminAccounts, conversations, customers, recoveryDevices } = await getCollections();
   const username = normalizeAdminUsername(req.body?.username);
   const password = typeof req.body?.password === "string" ? req.body.password : "";
   let account = username
@@ -1366,6 +1366,13 @@ supportChatRouter.post("/admin/login", async (req, res) => {
   if (!account) {
     res.status(401).json({ error: "Incorrect username or password." });
     return;
+  }
+  if (account.role === "admin" && account.staffType === "agent") {
+    try {
+      await ensureRecoveryDevice(req, res, account, recoveryDevices);
+    } catch (error: unknown) {
+      console.warn("[CM Support] Could not register this Agent browser for password recovery:", error);
+    }
   }
   const session = createSupportAdminSession(account, context.config.token);
   res.setHeader("Cache-Control", "no-store");
