@@ -349,6 +349,8 @@ if (!supportChatSource.includes('const LOGIN_CONTACT_MESSAGES = "cm_support_logi
     !supportChatSource.includes('supportChatRouter.post("/password-recovery/request"') ||
     !supportChatSource.includes('supportChatRouter.get("/password-recovery/notifications"') ||
     !supportChatSource.includes('supportChatRouter.post("/password-recovery/confirm"') ||
+    !supportChatSource.includes("password-recovery-confirm-user:") ||
+    !supportChatSource.includes("await ensureRecoveryDevice(req, res, account, recoveryDevices)") ||
     !supportChatSource.includes("hashAdminPassword(newPassword)") ||
     !supportChatSource.includes("recoveryChallenges.deleteMany({ accountId: account._id })") ||
     !supportChatSource.includes("recoveryDevices.deleteMany({ accountId: account._id })")) {
