@@ -5,8 +5,12 @@ import {
 } from "../core/dom.js";
 
 export async function renderAccounts() {
-  const data = await request("/admin/accounts");
+  const [data, resetData] = await Promise.all([
+    request("/admin/accounts"),
+    request("/admin/password-reset-requests"),
+  ]);
   const accounts = data.accounts || [];
+  const resetRequests = resetData.requests || [];
   const root = el("div");
   const create = actionButton("Add Agent", "button button-primary", () => accountDialog(null, refresh));
   root.appendChild(pageHeading("Agent access", "Create and manage the accounts that respond to customer conversations.", create));
@@ -47,11 +51,120 @@ export async function renderAccounts() {
     panel.body.appendChild(wrap);
   }
   root.appendChild(panel.root);
+  root.appendChild(renderPasswordResetRequests(resetRequests, refresh));
   return root;
 
   async function refresh() {
     const next = await renderAccounts();
     root.replaceWith(next);
+  }
+}
+
+function renderPasswordResetRequests(requests, onSaved) {
+  const panel = surface("Password reset requests", requests.length + " awaiting Owner approval");
+  if (!requests.length) {
+    panel.body.appendChild(emptyState("No pending requests", "Agent password reset requests will appear here."));
+    return panel.root;
+  }
+
+  const wrap = el("div", "table-wrap");
+  const table = el("table", "data-table");
+  const head = el("thead");
+  const header = el("tr");
+  ["Agent", "Username", "Requested", "Actions"].forEach(label => header.appendChild(el("th", "", label)));
+  head.appendChild(header);
+  const body = el("tbody");
+
+  requests.forEach(item => {
+    const row = el("tr");
+    const person = el("td");
+    const personWrap = el("div", "table-person");
+    personWrap.append(
+      el("span", "avatar", initials(item.displayName)),
+      el("strong", "", item.displayName || "Agent")
+    );
+    person.appendChild(personWrap);
+    row.append(
+      person,
+      el("td", "", "@" + item.username),
+      el("td", "", formatDate(item.createdAt, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))
+    );
+
+    const actions = el("td");
+    const group = el("div", "inline-actions");
+    group.appendChild(actionButton("Set new password", "button button-primary", () => resetPasswordDialog(item, onSaved)));
+    group.appendChild(actionButton("Dismiss", "button button-subtle", () => dismissPasswordRequest(item, onSaved)));
+    actions.appendChild(group);
+    row.append(actions);
+    body.appendChild(row);
+  });
+
+  table.append(head, body);
+  wrap.appendChild(table);
+  panel.body.appendChild(wrap);
+  return panel.root;
+}
+
+function resetPasswordDialog(item, onSaved) {
+  const form = el("div", "form-stack");
+  const password = textField("Temporary password", {
+    type: "password", required: true, minLength: 6, maxLength: 128,
+    placeholder: "Enter a new password",
+  });
+  const confirm = textField("Confirm temporary password", {
+    type: "password", required: true, minLength: 6, maxLength: 128,
+    placeholder: "Enter the same password again",
+  });
+  const note = el("p", "reset-password-note", "After saving, share the temporary password with the Agent through a separate trusted channel. The password is stored only as a secure hash.");
+  form.append(password.label, confirm.label, note);
+
+  const cancel = actionButton("Cancel", "button button-secondary", closeDialog);
+  const save = actionButton("Approve and reset", "button button-primary", async () => {
+    const nextPassword = password.input.value;
+    if (nextPassword.length < 6 || nextPassword.length > 128) {
+      showToast("Password must contain at least 6 characters.", "error");
+      return;
+    }
+    if (nextPassword !== confirm.input.value) {
+      showToast("The passwords do not match.", "error");
+      confirm.input.focus();
+      return;
+    }
+
+    save.disabled = true;
+    save.textContent = "Saving…";
+    try {
+      await request("/admin/password-reset-requests/" + encodeURIComponent(item.id) + "/approve", {
+        method: "POST",
+        body: { newPassword: nextPassword },
+      });
+      closeDialog();
+      showToast("Password reset. Share the temporary password with the Agent through a trusted channel.");
+      await onSaved();
+    } catch (error) {
+      showToast(error.message || "The Agent password could not be reset.", "error");
+      save.disabled = false;
+      save.textContent = "Approve and reset";
+    }
+  });
+  openDialog(
+    "Reset Agent password",
+    "Set a new password for @" + item.username + ". This will sign out existing Agent sessions.",
+    form,
+    [cancel, save]
+  );
+}
+
+async function dismissPasswordRequest(item, onSaved) {
+  try {
+    await request("/admin/password-reset-requests/" + encodeURIComponent(item.id) + "/dismiss", {
+      method: "POST",
+      body: {},
+    });
+    showToast("Password reset request dismissed.");
+    await onSaved();
+  } catch (error) {
+    showToast(error.message || "The request could not be dismissed.", "error");
   }
 }
 

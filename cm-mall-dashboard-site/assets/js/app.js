@@ -1,7 +1,7 @@
 import { request, getSession } from "./core/api.js";
 import { signIn, getCurrentUser, signOut } from "./core/auth.js";
 import {
-  el, actionButton, navGlyph, loadingState, errorState, showToast, setBusy
+  el, actionButton, navGlyph, loadingState, errorState, showToast, setBusy, openDialog, closeDialog, textField
 } from "./core/dom.js";
 import { renderOverview } from "./modules/overview.js";
 import { renderConversations } from "./modules/conversations.js";
@@ -54,6 +54,7 @@ let presenceTimer = null;
 let teamNotificationTimer = null;
 let teamNotificationInFlight = false;
 let teamUnreadCount = 0;
+let passwordResetCount = 0;
 let theme = readTheme();
 
 function readTheme() {
@@ -124,6 +125,9 @@ function renderNavigation() {
         dot.setAttribute("aria-label", "Unread private messages");
         item.appendChild(dot);
       }
+      if (page.id === "accounts" && passwordResetCount > 0) {
+        item.appendChild(el("span", "nav-count", passwordResetCount > 99 ? "99+" : String(passwordResetCount)));
+      }
       item.setAttribute("aria-current", page.id === currentPage ? "page" : "false");
       navigation.appendChild(item);
     }
@@ -172,6 +176,14 @@ function syncTeamNotificationIndicator() {
     } else if (!unread) {
       existingDot?.remove();
     }
+    const accountsLink = navigation.querySelector('[data-page="accounts"]');
+    const existingCount = accountsLink?.querySelector(".nav-count");
+    if (passwordResetCount > 0 && accountsLink) {
+      if (existingCount) existingCount.textContent = passwordResetCount > 99 ? "99+" : String(passwordResetCount);
+      else accountsLink.appendChild(el("span", "nav-count", passwordResetCount > 99 ? "99+" : String(passwordResetCount)));
+    } else {
+      existingCount?.remove();
+    }
   }
 }
 
@@ -179,11 +191,18 @@ async function refreshTeamNotificationState() {
   if (!currentUser || document.hidden || teamNotificationInFlight) return;
   teamNotificationInFlight = true;
   try {
-    const result = await request("/admin/team-chat/threads", { timeoutMs: 8000 });
+    const [result, resetData] = await Promise.all([
+      request("/admin/team-chat/threads", { timeoutMs: 8000 }),
+      currentUser.role === "owner"
+        ? request("/admin/password-reset-requests", { timeoutMs: 8000 })
+        : Promise.resolve({ requests: [] }),
+    ]);
     if (!currentUser) return;
     const nextCount = (result.threads || []).reduce((sum, thread) => sum + Math.max(0, Number(thread.unread || 0)), 0);
-    if (nextCount !== teamUnreadCount) {
+    const nextResetCount = (resetData.requests || []).length;
+    if (nextCount !== teamUnreadCount || nextResetCount !== passwordResetCount) {
       teamUnreadCount = nextCount;
+      passwordResetCount = nextResetCount;
       syncTeamNotificationIndicator();
     }
   } catch {
@@ -206,6 +225,7 @@ function stopTeamNotifications() {
   teamNotificationTimer = null;
   teamNotificationInFlight = false;
   teamUnreadCount = 0;
+  passwordResetCount = 0;
   syncTeamNotificationIndicator();
 }
 
@@ -281,6 +301,52 @@ async function enterWorkspace(user) {
   await navigate(currentPage, { updateHash: true });
 }
 
+function openForgotPasswordDialog() {
+  const form = el("div", "form-stack");
+  const username = textField("Agent username", {
+    value: $("#login-username").value.trim(),
+    required: true,
+    minLength: 3,
+    maxLength: 32,
+    placeholder: "Enter your Agent username",
+  });
+  form.append(
+    username.label,
+    el("p", "forgot-password-note", "For Agent accounts only. Your request will be sent to the Owner for review. No password will change until the Owner approves it.")
+  );
+
+  const cancel = actionButton("Cancel", "button button-secondary", closeDialog);
+  const submit = actionButton("Send request", "button button-primary", async () => {
+    const value = username.input.value.trim();
+    if (!/^[a-z0-9][a-z0-9._-]{2,31}$/i.test(value)) {
+      showToast("Enter a valid Agent username.", "error");
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = "Sending…";
+    try {
+      const result = await request("/password-reset-requests", {
+        method: "POST",
+        auth: false,
+        body: { username: value },
+        timeoutMs: 10000,
+      });
+      closeDialog();
+      showToast(result.message || "If an active Agent account matches that username, the Owner has received the request.");
+    } catch (error) {
+      showToast(error.message || "The reset request could not be sent.", "error");
+      submit.disabled = false;
+      submit.textContent = "Send request";
+    }
+  });
+  openDialog(
+    "Forgot Password?",
+    "Request a password reset from the workspace Owner.",
+    form,
+    [cancel, submit]
+  );
+}
+
 async function handleLogin(event) {
   event.preventDefault();
   const username = $("#login-username").value.trim();
@@ -351,6 +417,7 @@ function stopPresence() {
 
 function wireControls() {
   $("#login-form").addEventListener("submit", handleLogin);
+  $("#forgot-password").addEventListener("click", openForgotPasswordDialog);
   $("#theme-login").addEventListener("click", toggleTheme);
   $("#theme-toggle").addEventListener("click", toggleTheme);
   $("#refresh-page").addEventListener("click", loadPage);
