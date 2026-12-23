@@ -115,6 +115,7 @@ async function buildAll() {
       "puppeteer",
       "puppeteer-core",
       "electron",
+      "teleproto",
     ],
     sourcemap: "linked",
     plugins: [
