@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Z28 Contact Desk — an independent contact-management workspace using the Telegram API.">
+  <title>Z28 Contact Desk</title>
+  <link rel="icon" type="image/svg+xml" href="/telegram-scrm/assets/favicon.svg">
+  <link rel="stylesheet" href="/telegram-scrm/assets/styles.css?v=20261223-foundation">
+  <script src="/telegram-scrm/assets/app.js?v=20261223-foundation" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/telegram-scrm/" aria-label="Z28 Contact Desk home">
+        <span class="brand-mark">Z</span>
+        <span><strong>Z28</strong><small>CONTACT DESK</small></span>
+      </a>
+
+      <div class="workspace-label">WORKSPACE</div>
+      <div class="workspace-card">
+        <span class="workspace-avatar">Z</span>
+        <span class="workspace-copy"><strong>Primary workspace</strong><small>Account-based CRM</small></span>
+        <span class="status-dot" aria-hidden="true"></span>
+      </div>
+
+      <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link active" href="#inbox" aria-current="page">
+          <span class="nav-icon">▤</span><span>Inbox</span>
+        </a>
+        <a class="nav-link" href="#accounts" >
+          <span class="nav-icon">◉</span><span>Accounts</span><span class="nav-count" id="account-count">0</span>
+        </a>
+        <a class="nav-link" href="#duplicates">
+          <span class="nav-icon">◎</span><span>Duplicates</span><span class="nav-count" id="duplicate-count">0</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="connection-card">
+          <div class="connection-heading"><span class="status-dot muted"></span> Telegram connection</div>
+          <strong id="connection-label">Not connected</strong>
+          <p id="connection-copy">Account authorization is not enabled in this foundation release.</p>
+        </div>
+        <div class="sidebar-foot">Z28 Contact Desk <span>Independent third-party client</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">CONTACT OPERATIONS</div>
+          <h1>Inbox</h1>
+          <p class="topbar-subtitle">Manage conversations and identify repeat contacts across connected accounts.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="environment-pill"><span class="status-dot muted"></span><span id="environment-label">Setup required</span></span>
+          <button class="button primary" id="add-account" type="button" disabled aria-disabled="true">Add account</button>
+        </div>
+      </header>
+
+      <section class="notice" id="accounts" role="status">
+        <div class="notice-mark">i</div>
+        <div class="notice-content">
+          <strong>Telegram account connection is not enabled yet</strong>
+          <p>This release creates the isolated SCRM workspace and duplicate-detection storage. The Telegram client engine and its secure authorization flow must be configured before accounts can be connected. No OTP or password is collected here.</p>
+          <div class="setup-list" id="setup-list"></div>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Workspace summary">
+        <article class="metric-card">
+          <span class="metric-label">Connected accounts</span>
+          <strong>0</strong>
+          <span class="metric-foot">No account sessions linked</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Duplicate contacts</span>
+          <strong>0</strong>
+          <span class="metric-foot">Across connected accounts</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">New contacts</span>
+          <strong>0</strong>
+          <span class="metric-foot">Awaiting Telegram connection</span>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel inbox-panel" id="inbox">
+          <div class="panel-header">
+            <div><h2>Conversations</h2><p>Contacts received by your connected accounts</p></div>
+            <span class="panel-state">Waiting for connection</span>
+          </div>
+          <div class="empty-state">
+            <div class="empty-icon"><span>▤</span></div>
+            <h3>No conversations to display</h3>
+            <p>Connect a Telegram account after the client engine is configured. Incoming contacts will appear here with duplicate indicators beside their profile photos.</p>
+          </div>
+        </article>
+
+        <aside class="panel duplicate-panel" id="duplicates">
+          <div class="panel-header">
+            <div><h2>Duplicate detection</h2><p>How a repeated contact is identified</p></div>
+          </div>
+          <div class="badge-preview-wrap">
+            <div class="avatar-preview" aria-hidden="true">
+              <svg viewBox="0 0 48 48" role="presentation"><circle cx="24" cy="24" r="24" fill="#dce5f1"/><circle cx="24" cy="18" r="8" fill="#64748b"/><path d="M9 42c1.8-8.4 7-12.5 15-12.5S37.2 33.6 39 42" fill="#64748b"/></svg>
+              <span class="duplicate-mark" title="Duplicate contact">
+                <svg viewBox="0 0 20 20" role="presentation"><path d="M7.2 9.1a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM13.1 9.3a2.7 2.7 0 1 0-.1-5.4M2.2 16.5c.4-3 2.1-4.7 5-4.7s4.6 1.7 5 4.7M12 12.2c2.8-.6 4.9.9 5.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+            </div>
+            <div><strong>Duplicate badge preview</strong><span>Displayed on the contact avatar</span></div>
+          </div>
+          <div class="rule-list">
+            <div><span class="rule-number">01</span><p>Read the sender's Telegram user ID from the authorized client update.</p></div>
+            <div><span class="rule-number">02</span><p>Compare that ID across the connected accounts in the same workspace.</p></div>
+            <div><span class="rule-number">03</span><p>Mark the contact as a duplicate when another connected account has already seen the same ID.</p></div>
+          </div>
+          <div class="privacy-note"><strong>Privacy by design</strong><p>The duplicate index stores Telegram user IDs, account references and first/last-seen timestamps. It does not store message bodies or Telegram login credentials.</p></div>
+        </aside>
+      </section>
+
+      <footer class="disclaimer">Z28 Contact Desk uses the Telegram API as an independent third-party client. It is not affiliated with or endorsed by Telegram.</footer>
+    </main>
+  </div>
+</body>
+</html>

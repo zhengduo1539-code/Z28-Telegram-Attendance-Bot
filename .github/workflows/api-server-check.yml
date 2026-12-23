@@ -8,6 +8,7 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
+      - 'scripts/check-telegram-scrm.mjs'
       - '.github/workflows/api-server-check.yml'
   push:
     branches: [main]
@@ -17,6 +18,7 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
+      - 'scripts/check-telegram-scrm.mjs'
       - '.github/workflows/api-server-check.yml'
 
 jobs:
@@ -33,6 +35,8 @@ jobs:
           cache: pnpm
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+      - name: Validate isolated Telegram SCRM module
+        run: node scripts/check-telegram-scrm.mjs
       - name: Build API server (same command as Render)
         run: pnpm --filter @workspace/api-server run build
       - name: Run standalone typecheck (currently has pre-existing repository errors)
