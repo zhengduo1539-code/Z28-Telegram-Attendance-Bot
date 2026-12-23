@@ -68,9 +68,9 @@ assert.match(api, /\/users\/:peerId\/photo/);
 assert.match(manager, /downloadProfilePhoto/);
 assert.match(manager, /512 \* 1024/);
 assert.match(manager, /profilePhotoCache.size >= 100/);
-assert.match(manager, /photo.length > 512 \\* 1024/);
-assert.match(manager, /profilePhotoCache.clear\\(\\)/);
-assert.match(manager, /key.startsWith\\(telegramUserId \\+ ":"\\)/);
+assert.ok(manager.includes("photo.length > 512 * 1024"));
+assert.ok(manager.includes("profilePhotoCache.clear()"));
+assert.ok(manager.includes('key.startsWith(telegramUserId + ":")'));
 assert.match(manager, /new TelegramLogger/);
 
 assert.match(js, /\/photo/);
