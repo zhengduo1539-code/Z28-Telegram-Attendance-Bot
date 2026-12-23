@@ -39,7 +39,27 @@
     <section class="login-panel">
       <div class="login-panel-top">
         <span class="eyebrow">TEAM SIGN IN</span>
-        <button class="text-button" id="theme-login" type="button">Use dark theme</button>
+        <div class="login-panel-actions">
+          <div class="login-notification-wrap" id="login-notification-wrap">
+            <button class="login-notification-bell" id="login-notification-bell" type="button" aria-label="Open notifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="login-notification-popover">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                <path d="M10 21h4"></path>
+              </svg>
+              <span class="login-notification-count" id="login-notification-count" hidden>0</span>
+            </button>
+            <section class="login-notification-popover" id="login-notification-popover" role="dialog" aria-label="Login notifications" hidden>
+              <div class="login-notification-header">
+                <div><strong>Notifications</strong><small>Secure account recovery</small></div>
+                <button class="text-button" id="login-notification-refresh" type="button">Refresh</button>
+              </div>
+              <div class="login-notification-list" id="login-notification-list" aria-live="polite">
+                <p class="login-notification-empty">No new notifications.</p>
+              </div>
+            </section>
+          </div>
+          <button class="text-button" id="theme-login" type="button">Use dark theme</button>
+        </div>
       </div>
       <div class="login-card">
         <div class="login-heading">
