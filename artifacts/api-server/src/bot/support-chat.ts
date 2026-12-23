@@ -126,18 +126,17 @@ type SupportTeamPresence = {
   typingUntil?: Date;
 };
 
-type SupportPasswordResetRequest = {
+type SupportLoginContactMessage = {
   _id: ObjectId;
   accountId: ObjectId;
   username: string;
-  usernameNormalized: string;
   displayName: string;
-  status: "pending" | "approved" | "dismissed" | "expired";
+  message: string;
+  status: "unread" | "read";
   createdAt: Date;
   updatedAt: Date;
   expiresAt: Date;
-  resolvedAt?: Date;
-  resolvedBy?: number;
+  readAt?: Date;
 };
 
 const CONVERSATIONS = "cm_support_conversations";
@@ -148,8 +147,8 @@ const ACTIVITIES = "cm_support_admin_activity";
 const ADMIN_ACCOUNTS = "cm_support_admin_accounts";
 const TEAM_MESSAGES = "cm_support_team_messages";
 const TEAM_PRESENCE = "cm_support_team_presence";
-const PASSWORD_RESET_REQUESTS = "cm_support_password_reset_requests";
-const PASSWORD_RESET_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const LOGIN_CONTACT_MESSAGES = "cm_support_login_contact_messages";
+const LOGIN_CONTACT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const TEAM_ONLINE_TTL_MS = 45 * 1000;
 const TEAM_TYPING_TTL_MS = 7 * 1000;
 const SUPPORT_ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -385,23 +384,23 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
       },
     },
     {
-      name: PASSWORD_RESET_REQUESTS,
+      name: LOGIN_CONTACT_MESSAGES,
       schema: {
         bsonType: "object",
-        required: ["accountId", "username", "usernameNormalized", "displayName", "status", "createdAt", "updatedAt", "expiresAt"],
+        required: ["accountId", "username", "displayName", "message", "status", "createdAt", "updatedAt", "expiresAt"],
         properties: {
           accountId: { bsonType: "objectId" },
           username: { bsonType: "string", minLength: 3, maxLength: 32 },
-          usernameNormalized: { bsonType: "string", minLength: 3, maxLength: 32 },
           displayName: { bsonType: "string", minLength: 1, maxLength: 80 },
-          status: { enum: ["pending", "approved", "dismissed", "expired"] },
+          message: { bsonType: "string", minLength: 5, maxLength: 1200 },
+          status: { enum: ["unread", "read"] },
           createdAt: { bsonType: "date" },
           updatedAt: { bsonType: "date" },
           expiresAt: { bsonType: "date" },
-          resolvedAt: { bsonType: "date" },
-          resolvedBy: { bsonType: ["int", "long", "double"], minimum: 1 },
+          readAt: { bsonType: "date" },
         },
       },
+    },
     },
   ];
 
@@ -431,7 +430,7 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
   }
 }
 
-async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity>; adminAccounts: Collection<SupportAdminAccount>; teamMessages: Collection<SupportTeamMessage>; teamPresence: Collection<SupportTeamPresence>; passwordResetRequests: Collection<SupportPasswordResetRequest> }> {
+async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity>; adminAccounts: Collection<SupportAdminAccount>; teamMessages: Collection<SupportTeamMessage>; teamPresence: Collection<SupportTeamPresence>; loginContactMessages: Collection<SupportLoginContactMessage> }> {
   const context = getAdminApiContext();
   const uri = context?.config.mongodbUri;
   if (!uri) throw new Error("Customer Support is not configured because MONGODB_URI is unavailable.");
@@ -461,7 +460,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   const adminAccounts = db.collection<SupportAdminAccount>(ADMIN_ACCOUNTS);
   const teamMessages = db.collection<SupportTeamMessage>(TEAM_MESSAGES);
   const teamPresence = db.collection<SupportTeamPresence>(TEAM_PRESENCE);
-  const passwordResetRequests = db.collection<SupportPasswordResetRequest>(PASSWORD_RESET_REQUESTS);
+  const loginContactMessages = db.collection<SupportLoginContactMessage>(LOGIN_CONTACT_MESSAGES);
   if (!indexesPromise) {
     indexesPromise = (async () => {
       await migrateLegacySupportExpiry(conversations, messages, activities);
@@ -498,12 +497,9 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         teamMessages.createIndex({ agentId: 1, readByOwner: 1, readByAgent: 1 }, { name: "cm_support_team_unread" }),
         teamPresence.createIndex({ adminId: 1 }, { name: "cm_support_team_presence_admin_unique", unique: true }),
         teamPresence.createIndex({ expiresAt: 1 }, { name: "cm_support_team_presence_expiry", expireAfterSeconds: 0 }),
-        passwordResetRequests.createIndex(
-          { accountId: 1, status: 1 },
-          { name: "cm_support_password_reset_pending_unique", unique: true, partialFilterExpression: { status: "pending" } },
-        ),
-        passwordResetRequests.createIndex({ status: 1, createdAt: 1 }, { name: "cm_support_password_reset_status_created" }),
-        passwordResetRequests.createIndex({ expiresAt: 1 }, { name: "cm_support_password_reset_expiry", expireAfterSeconds: 0 }),
+        loginContactMessages.createIndex({ status: 1, createdAt: -1 }, { name: "cm_support_login_contact_status_created" }),
+        loginContactMessages.createIndex({ accountId: 1, createdAt: -1 }, { name: "cm_support_login_contact_account_created" }),
+        loginContactMessages.createIndex({ expiresAt: 1 }, { name: "cm_support_login_contact_expiry", expireAfterSeconds: 0 }),
       ]);
     })().catch((error: unknown) => {
       indexesPromise = undefined;
@@ -511,7 +507,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
     });
   }
   await indexesPromise;
-  return { conversations, customers, messages, presence, activities, adminAccounts, teamMessages, teamPresence, passwordResetRequests };
+  return { conversations, customers, messages, presence, activities, adminAccounts, teamMessages, teamPresence, loginContactMessages };
 }
 
 async function withSupportTransaction<T>(operation: (session: ClientSession) => Promise<T>): Promise<T> {
@@ -849,10 +845,11 @@ async function getVisitorConversation(req: Request, res: Response) {
 
 export const supportChatRouter = Router();
 
-supportChatRouter.post("/password-reset-requests", async (req, res) => {
-  if (!rateLimit(req, res, "password-reset-ip", 10, 15 * 60 * 1000)) return;
+supportChatRouter.post("/login-contact-messages", async (req, res) => {
+  if (!rateLimit(req, res, "login-contact-ip", 8, 15 * 60 * 1000)) return;
   const username = normalizeAdminUsername(req.body?.username);
-  if (!rateLimit(req, res, "password-reset-user:" + (username || "invalid"), 3, 15 * 60 * 1000)) return;
+  const message = cleanText(req.body?.message, 1200);
+  if (!rateLimit(req, res, "login-contact-user:" + (username || "invalid"), 3, 15 * 60 * 1000)) return;
 
   const context = getAdminApiContext();
   if (!context?.config.token || !context.config.mongodbUri) {
@@ -860,8 +857,8 @@ supportChatRouter.post("/password-reset-requests", async (req, res) => {
     return;
   }
 
-  if (validAdminUsername(username)) {
-    const { adminAccounts, passwordResetRequests } = await getCollections();
+  if (validAdminUsername(username) && message.length >= 5) {
+    const { adminAccounts, loginContactMessages } = await getCollections();
     const account = await adminAccounts.findOne({
       usernameNormalized: username,
       role: "admin",
@@ -870,40 +867,24 @@ supportChatRouter.post("/password-reset-requests", async (req, res) => {
     });
     if (account) {
       const now = new Date();
-      await passwordResetRequests.updateMany(
-        { accountId: account._id, status: "pending", expiresAt: { $lte: now } },
-        { $set: { status: "expired", updatedAt: now } },
-      );
-      const pending = await passwordResetRequests.findOne({
+      await loginContactMessages.insertOne({
+        _id: new ObjectId(),
         accountId: account._id,
-        status: "pending",
-        expiresAt: { $gt: now },
+        username: account.username,
+        displayName: account.displayName,
+        message,
+        status: "unread",
+        createdAt: now,
+        updatedAt: now,
+        expiresAt: new Date(now.getTime() + LOGIN_CONTACT_TTL_MS),
       });
-      if (!pending) {
-        const resetRequest: SupportPasswordResetRequest = {
-          _id: new ObjectId(),
-          accountId: account._id,
-          username: account.username,
-          usernameNormalized: account.usernameNormalized,
-          displayName: account.displayName,
-          status: "pending",
-          createdAt: now,
-          updatedAt: now,
-          expiresAt: new Date(now.getTime() + PASSWORD_RESET_TTL_MS),
-        };
-        try {
-          await passwordResetRequests.insertOne(resetRequest);
-        } catch (error: unknown) {
-          if (!isDuplicateKeyError(error)) throw error;
-        }
-      }
     }
   }
 
   res.setHeader("Cache-Control", "no-store");
   res.status(202).json({
     ok: true,
-    message: "If an active Agent account matches that username, a password reset request has been sent to the Owner.",
+    message: "Your message has been submitted. If the username belongs to an active Agent account, the Owner will receive it.",
   });
 });
 
@@ -1925,107 +1906,54 @@ supportChatRouter.get("/admin/admins", async (req, res) => {
   })) });
 });
 
-supportChatRouter.get("/admin/password-reset-requests", async (req, res) => {
+supportChatRouter.get("/admin/login-contact-messages", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
 
-  const { passwordResetRequests } = await getCollections();
+  const { loginContactMessages } = await getCollections();
   const now = new Date();
-  await passwordResetRequests.updateMany(
-    { status: "pending", expiresAt: { $lte: now } },
-    { $set: { status: "expired", updatedAt: now } },
-  );
-  const requests = await passwordResetRequests.find({
-    status: "pending",
-    expiresAt: { $gt: now },
-  }).sort({ createdAt: 1 }).limit(100).toArray();
+  const unreadOnly = req.query.unreadOnly === "1";
+  if (unreadOnly) {
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ unreadCount: await loginContactMessages.countDocuments({ status: "unread", expiresAt: { $gt: now } }) });
+    return;
+  }
 
+  const items = await loginContactMessages.find({ expiresAt: { $gt: now } })
+    .sort({ createdAt: -1 }).limit(100).toArray();
   res.setHeader("Cache-Control", "no-store");
   res.json({
-    requests: requests.map(item => ({
+    messages: items.map(item => ({
       id: item._id.toHexString(),
       username: item.username,
       displayName: item.displayName,
+      message: item.message,
+      status: item.status,
       createdAt: item.createdAt.toISOString(),
+      readAt: item.readAt?.toISOString() || null,
     })),
   });
 });
 
-supportChatRouter.post("/admin/password-reset-requests/:id/approve", async (req, res) => {
+supportChatRouter.post("/admin/login-contact-messages/:id/read", async (req, res) => {
   const auth = await requireSupportAdmin(req, res);
   if (!auth) return;
   if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
 
   const id = validId(req.params.id);
-  const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
-  if (!id) { res.status(400).json({ error: "Invalid password reset request." }); return; }
-  if (newPassword.length < 6 || newPassword.length > 128) {
-    res.status(400).json({ error: "Password must contain at least 6 characters and no more than 128." });
-    return;
-  }
-
-  const { adminAccounts, passwordResetRequests, activities } = await getCollections();
+  if (!id) { res.status(400).json({ error: "Invalid login contact message." }); return; }
+  const { loginContactMessages } = await getCollections();
   const now = new Date();
-  const resetRequest = await passwordResetRequests.findOne({
-    _id: id,
-    status: "pending",
-    expiresAt: { $gt: now },
-  });
-  if (!resetRequest) { res.status(404).json({ error: "This reset request is no longer pending." }); return; }
-
-  const account = await adminAccounts.findOne({
-    _id: resetRequest.accountId,
-    role: "admin",
-    staffType: "agent",
-    active: true,
-  });
-  if (!account) {
-    await passwordResetRequests.updateOne(
-      { _id: id, status: "pending" },
-      { $set: { status: "expired", updatedAt: now } },
-    );
-    res.status(409).json({ error: "The Agent account is no longer active. No password was changed." });
-    return;
-  }
-
-  const updatedAt = new Date(Math.max(now.getTime(), account.updatedAt.getTime() + 1));
-  const changed = await adminAccounts.updateOne(
-    { _id: account._id, active: true, updatedAt: account.updatedAt },
-    { $set: { passwordHash: hashAdminPassword(newPassword), updatedAt } },
+  const result = await loginContactMessages.updateOne(
+    { _id: id, status: "unread", expiresAt: { $gt: now } },
+    { $set: { status: "read", updatedAt: now, readAt: now } },
   );
-  if (changed.modifiedCount !== 1) {
-    res.status(409).json({ error: "The Agent account changed during this request. Refresh and try again." });
-    return;
+  if (result.matchedCount !== 1) {
+    const exists = await loginContactMessages.findOne({ _id: id, expiresAt: { $gt: now } }, { projection: { _id: 1 } });
+    if (!exists) { res.status(404).json({ error: "This message is no longer available." }); return; }
   }
-
-  await passwordResetRequests.updateOne(
-    { _id: id, status: "pending" },
-    { $set: { status: "approved", updatedAt: now, resolvedAt: now, resolvedBy: auth.user.id } },
-  );
-  await recordSupportActivity(activities, auth.user, "Reset Agent password", undefined, undefined, account.username);
-
   res.setHeader("Cache-Control", "no-store");
-  res.json({ ok: true, message: "Password reset completed. Share the temporary password with the Agent through a separate trusted channel." });
-});
-
-supportChatRouter.post("/admin/password-reset-requests/:id/dismiss", async (req, res) => {
-  const auth = await requireSupportAdmin(req, res);
-  if (!auth) return;
-  if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
-
-  const id = validId(req.params.id);
-  if (!id) { res.status(400).json({ error: "Invalid password reset request." }); return; }
-  const { passwordResetRequests } = await getCollections();
-  const now = new Date();
-  const result = await passwordResetRequests.updateOne(
-    { _id: id, status: "pending", expiresAt: { $gt: now } },
-    { $set: { status: "dismissed", updatedAt: now, resolvedAt: now, resolvedBy: auth.user.id } },
-  );
-  if (result.modifiedCount !== 1) {
-    res.status(404).json({ error: "This reset request is no longer pending." });
-    return;
-  }
   res.json({ ok: true });
 });
 
