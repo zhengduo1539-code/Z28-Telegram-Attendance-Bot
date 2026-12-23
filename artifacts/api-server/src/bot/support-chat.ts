@@ -132,6 +132,7 @@ type SupportLoginContactMessage = {
   username: string;
   displayName: string;
   message: string;
+  clientMessageId?: string;
   status: "unread" | "read";
   createdAt: Date;
   updatedAt: Date;
@@ -393,6 +394,7 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
           username: { bsonType: "string", minLength: 3, maxLength: 32 },
           displayName: { bsonType: "string", minLength: 1, maxLength: 80 },
           message: { bsonType: "string", minLength: 5, maxLength: 1200 },
+          clientMessageId: { bsonType: "string", pattern: "^[a-f0-9]{32,64}$" },
           status: { enum: ["unread", "read"] },
           createdAt: { bsonType: "date" },
           updatedAt: { bsonType: "date" },
@@ -496,6 +498,10 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         teamMessages.createIndex({ agentId: 1, readByOwner: 1, readByAgent: 1 }, { name: "cm_support_team_unread" }),
         teamPresence.createIndex({ adminId: 1 }, { name: "cm_support_team_presence_admin_unique", unique: true }),
         teamPresence.createIndex({ expiresAt: 1 }, { name: "cm_support_team_presence_expiry", expireAfterSeconds: 0 }),
+        loginContactMessages.createIndex(
+          { accountId: 1, clientMessageId: 1 },
+          { name: "cm_support_login_contact_idempotency", unique: true, partialFilterExpression: { clientMessageId: { $type: "string" } } },
+        ),
         loginContactMessages.createIndex({ status: 1, createdAt: -1 }, { name: "cm_support_login_contact_status_created" }),
         loginContactMessages.createIndex({ accountId: 1, createdAt: -1 }, { name: "cm_support_login_contact_account_created" }),
         loginContactMessages.createIndex({ expiresAt: 1 }, { name: "cm_support_login_contact_expiry", expireAfterSeconds: 0 }),
@@ -848,7 +854,12 @@ supportChatRouter.post("/login-contact-messages", async (req, res) => {
   if (!rateLimit(req, res, "login-contact-ip", 8, 15 * 60 * 1000)) return;
   const username = normalizeAdminUsername(req.body?.username);
   const message = cleanText(req.body?.message, 1200);
+  const clientMessageId = parseClientMessageId(req.body?.clientMessageId);
   if (!rateLimit(req, res, "login-contact-user:" + (username || "invalid"), 3, 15 * 60 * 1000)) return;
+  if (clientMessageId === null) {
+    res.status(400).json({ error: "Invalid message request ID. Please retry from the login form." });
+    return;
+  }
 
   const context = getAdminApiContext();
   if (!context?.config.token || !context.config.mongodbUri) {
@@ -866,17 +877,37 @@ supportChatRouter.post("/login-contact-messages", async (req, res) => {
     });
     if (account) {
       const now = new Date();
-      await loginContactMessages.insertOne({
-        _id: new ObjectId(),
-        accountId: account._id,
-        username: account.username,
-        displayName: account.displayName,
-        message,
-        status: "unread",
-        createdAt: now,
-        updatedAt: now,
-        expiresAt: new Date(now.getTime() + LOGIN_CONTACT_TTL_MS),
-      });
+      const existing = clientMessageId
+        ? await loginContactMessages.findOne({ accountId: account._id, clientMessageId })
+        : null;
+      if (existing && existing.message !== message) {
+        res.status(409).json({ error: "This message request ID was already used for different text. Please edit the message and send again." });
+        return;
+      }
+      if (!existing) {
+        const loginMessage: SupportLoginContactMessage = {
+          _id: new ObjectId(),
+          accountId: account._id,
+          username: account.username,
+          displayName: account.displayName,
+          message,
+          ...(clientMessageId ? { clientMessageId } : {}),
+          status: "unread",
+          createdAt: now,
+          updatedAt: now,
+          expiresAt: new Date(now.getTime() + LOGIN_CONTACT_TTL_MS),
+        };
+        try {
+          await loginContactMessages.insertOne(loginMessage);
+        } catch (error: unknown) {
+          if (!clientMessageId || !isDuplicateKeyError(error)) throw error;
+          const duplicate = await loginContactMessages.findOne({ accountId: account._id, clientMessageId });
+          if (!duplicate || duplicate.message !== message) {
+            res.status(409).json({ error: "This message request ID was already used for different text. Please edit the message and send again." });
+            return;
+          }
+        }
+      }
     }
   }
 
