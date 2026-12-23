@@ -4,10 +4,11 @@ import pageCss from "./assets/styles.css";
 import pageJs from "./assets/app.js";
 import pageIcon from "./assets/favicon.svg";
 import { getTelegramScrmReadiness } from "./config";
+import { telegramScrmApiRouter } from "./api";
+
+export { telegramScrmApiRouter };
 
 export const telegramScrmUiRouter = Router();
-export const telegramScrmApiRouter = Router();
-
 telegramScrmUiRouter.get(["/", ""], (_req: Request, res: Response) => {
   res.setHeader("Cache-Control", "no-store");
   res.type("html").status(200).send(pageHtml);

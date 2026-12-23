@@ -1,7 +1,8 @@
-import { MongoClient, type Collection } from "mongodb";
+import type { Collection } from "mongodb";
+import { getScrmCollection } from "./db";
+import { TELEGRAM_SCRM_WORKSPACE_ID } from "./account-store";
 
 export type TelegramScrmContactObservation = {
-  workspaceOwnerTelegramId: string;
   connectedAccountTelegramId: string;
   contactTelegramUserId: string;
 };
@@ -17,7 +18,7 @@ export type TelegramScrmDuplicateResult = {
 
 type ContactIdentityDocument = {
   _id: string;
-  workspaceOwnerTelegramId: string;
+  workspaceId: string;
   contactTelegramUserId: string;
   seenOnAccountTelegramIds: string[];
   firstSeenAt: Date;
@@ -29,116 +30,67 @@ type ContactIdentityDocument = {
 };
 
 const CONTACT_IDENTITIES_COLLECTION = "telegram_scrm_contact_identities";
-const TELEGRAM_USER_ID_PATTERN = /^\d{1,20}$/;
+let collectionPromise: Promise<Collection<ContactIdentityDocument>> | undefined;
 
-let mongoClient: MongoClient | undefined;
-let databasePromise: Promise<Collection<ContactIdentityDocument>> | undefined;
-let indexPromise: Promise<void> | undefined;
-
-const isTelegramUserId = (value: string): boolean =>
-  TELEGRAM_USER_ID_PATTERN.test(value) && value !== "0";
-
-const getContactCollection = async (
-  mongoUri: string,
-): Promise<Collection<ContactIdentityDocument>> => {
-  if (!mongoClient) {
-    mongoClient = new MongoClient(mongoUri, {
-      appName: "z28-telegram-scrm",
-      serverSelectionTimeoutMS: 10_000,
-      connectTimeoutMS: 10_000,
-      maxPoolSize: 5,
-    });
-  }
-
-  if (!databasePromise) {
-    databasePromise = (async () => {
-      await mongoClient!.connect();
-      const collection = mongoClient!.db().collection<ContactIdentityDocument>(
-        CONTACT_IDENTITIES_COLLECTION,
+const contactCollection = async (): Promise<Collection<ContactIdentityDocument>> => {
+  if (!collectionPromise) {
+    collectionPromise = getScrmCollection<ContactIdentityDocument>(
+      CONTACT_IDENTITIES_COLLECTION,
+    ).then(async (collection) => {
+      await collection.createIndex(
+        { workspaceId: 1, contactTelegramUserId: 1 },
+        { unique: true, name: "telegram_scrm_contact_identity_unique" },
       );
-      if (!indexPromise) {
-        indexPromise = collection
-          .createIndex(
-            { workspaceOwnerTelegramId: 1, isDuplicate: 1, lastSeenAt: -1 },
-            { name: "telegram_scrm_workspace_duplicates" },
-          )
-          .then(() => undefined)
-          .catch((error: unknown) => {
-            indexPromise = undefined;
-            throw error;
-          });
-      }
-      await indexPromise;
+      await collection.createIndex(
+        { workspaceId: 1, isDuplicate: 1, lastSeenAt: -1 },
+        { name: "telegram_scrm_workspace_duplicates" },
+      );
       return collection;
-    })().catch((error: unknown) => {
-      databasePromise = undefined;
+    }).catch((error: unknown) => {
+      collectionPromise = undefined;
       throw error;
     });
   }
-
-  return databasePromise;
+  return collectionPromise;
 };
 
-const contactDocumentId = (workspaceOwnerId: string, contactUserId: string) =>
-  workspaceOwnerId + ":" + contactUserId;
+const validId = (value: string): boolean =>
+  /^\d{1,20}$/.test(value) && value !== "0";
 
-/**
- * Records a contact sighting without storing message bodies, OTPs, or login
- * credentials. A contact is a duplicate only after it is observed through
- * more than one connected account in the same workspace.
- *
- * This function is deliberately not exposed as a public HTTP endpoint. The
- * authenticated Telegram client adapter must call it after it is implemented.
- */
 export const recordTelegramScrmContactObservation = async (
-  mongoUri: string,
   input: TelegramScrmContactObservation,
 ): Promise<TelegramScrmDuplicateResult> => {
-  const workspaceOwnerId = input.workspaceOwnerTelegramId.trim();
-  const connectedAccountId = input.connectedAccountTelegramId.trim();
-  const contactUserId = input.contactTelegramUserId.trim();
-
-  if (
-    !isTelegramUserId(workspaceOwnerId) ||
-    !isTelegramUserId(connectedAccountId) ||
-    !isTelegramUserId(contactUserId)
-  ) {
+  const accountId = input.connectedAccountTelegramId.trim();
+  const contactId = input.contactTelegramUserId.trim();
+  if (!validId(accountId) || !validId(contactId)) {
     throw new Error("Telegram SCRM contact observation contains an invalid Telegram user ID.");
   }
 
-  const collection = await getContactCollection(mongoUri);
+  const collection = await contactCollection();
   const now = new Date();
-  const documentId = contactDocumentId(workspaceOwnerId, contactUserId);
+  const workspaceId = TELEGRAM_SCRM_WORKSPACE_ID;
+  const documentId = workspaceId + ":" + contactId;
 
   const identity = await collection.findOneAndUpdate(
     { _id: documentId },
     {
       $setOnInsert: {
         _id: documentId,
-        workspaceOwnerTelegramId: workspaceOwnerId,
-        contactTelegramUserId: contactUserId,
+        workspaceId,
+        contactTelegramUserId: contactId,
         seenOnAccountTelegramIds: [],
         firstSeenAt: now,
         observationCount: 0,
         isDuplicate: false,
       },
-      $set: {
-        lastSeenAt: now,
-        updatedAt: now,
-      },
-      $addToSet: {
-        seenOnAccountTelegramIds: connectedAccountId,
-      },
-      $inc: {
-        observationCount: 1,
-      },
+      $set: { lastSeenAt: now, updatedAt: now },
+      $addToSet: { seenOnAccountTelegramIds: accountId },
+      $inc: { observationCount: 1 },
     },
     { upsert: true, returnDocument: "after" },
   );
 
-  if (!identity) {
-    throw new Error("Telegram SCRM could not persist the contact observation.");
-  }
+  if (!identity) throw new Error("Telegram SCRM could not persist the contact observation.");
 
   const isDuplicate = identity.seenOnAccountTelegramIds.length > 1;
   if (identity.isDuplicate !== isDuplicate) {
@@ -156,24 +108,53 @@ export const recordTelegramScrmContactObservation = async (
   }
 
   return {
-    contactTelegramUserId: identity.contactTelegramUserId,
+    contactTelegramUserId: contactId,
     isDuplicate,
     seenOnAccountCount: identity.seenOnAccountTelegramIds.length,
     observationCount: identity.observationCount,
     firstSeenAt: identity.firstSeenAt.toISOString(),
-    lastSeenAt: identity.lastSeenAt.toISOString(),
+    lastSeenAt: now.toISOString(),
   };
 };
 
-export const closeTelegramScrmStore = async (): Promise<void> => {
-  if (!mongoClient) return;
-  const client = mongoClient;
-  mongoClient = undefined;
-  databasePromise = undefined;
-  indexPromise = undefined;
-  await client.close();
+export const getTelegramScrmDuplicateMap = async (
+  contactIds: string[],
+): Promise<Map<string, { isDuplicate: boolean; seenOnAccountCount: number }>> => {
+  const uniqueIds = [...new Set(contactIds.filter(validId))];
+  const result = new Map<string, { isDuplicate: boolean; seenOnAccountCount: number }>();
+  if (!uniqueIds.length) return result;
+
+  const collection = await contactCollection();
+  const rows = await collection.find({
+    workspaceId: TELEGRAM_SCRM_WORKSPACE_ID,
+    contactTelegramUserId: { $in: uniqueIds },
+  }).toArray();
+
+  for (const row of rows) {
+    result.set(row.contactTelegramUserId, {
+      isDuplicate: row.isDuplicate,
+      seenOnAccountCount: row.seenOnAccountTelegramIds.length,
+    });
+  }
+  return result;
 };
 
-export const TELEGRAM_SCRM_COLLECTIONS = {
-  contactIdentities: CONTACT_IDENTITIES_COLLECTION,
-} as const;
+export const listTelegramScrmDuplicates = async (limit = 100) => {
+  const collection = await contactCollection();
+  const rows = await collection.find({
+    workspaceId: TELEGRAM_SCRM_WORKSPACE_ID,
+    isDuplicate: true,
+  }).sort({ lastSeenAt: -1 }).limit(Math.min(Math.max(limit, 1), 200)).toArray();
+
+  return rows.map((row) => ({
+    contactTelegramUserId: row.contactTelegramUserId,
+    seenOnAccountCount: row.seenOnAccountTelegramIds.length,
+    observationCount: row.observationCount,
+    firstSeenAt: row.firstSeenAt.toISOString(),
+    lastSeenAt: row.lastSeenAt.toISOString(),
+  }));
+};
+
+export const resetTelegramScrmDuplicateStore = (): void => {
+  collectionPromise = undefined;
+};

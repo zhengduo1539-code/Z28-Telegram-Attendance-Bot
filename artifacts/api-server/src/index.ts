@@ -2,6 +2,8 @@ import app from "./app";
 import { MongoClient } from "mongodb";
 import { logger } from "./lib/logger";
 import { startTelegramBot } from "./bot";
+import { initializeTelegramScrm, stopTelegramScrm } from "./telegram-scrm/client-manager";
+import { closeScrmDatabase } from "./telegram-scrm/db";
 
 
 const purgeSupportCustomerDataOnce = async (): Promise<void> => {
@@ -137,6 +139,7 @@ const server = app.listen(port, (err) => {
 
 let shuttingDown = false;
 let telegramRuntime: Awaited<ReturnType<typeof startTelegramBot>> | undefined;
+let telegramScrmStartup: Promise<void> | undefined;
 
 const shutdown = (signal: NodeJS.Signals) => {
   if (shuttingDown) return;
@@ -156,6 +159,9 @@ const shutdown = (signal: NodeJS.Signals) => {
   const stopRuntime = async () => {
     try {
       await telegramRuntime?.stop();
+      await telegramScrmStartup;
+      await stopTelegramScrm();
+      await closeScrmDatabase();
     } catch (error: unknown) {
       logger.error({ err: error }, "Failed to stop Telegram runtime cleanly");
     }
@@ -178,6 +184,10 @@ const shutdown = (signal: NodeJS.Signals) => {
 
 process.once("SIGTERM", () => shutdown("SIGTERM"));
 process.once("SIGINT", () => shutdown("SIGINT"));
+
+telegramScrmStartup = initializeTelegramScrm(logger).catch((error: unknown) => {
+  logger.error({ err: error }, "Telegram SCRM runtime failed to initialize");
+});
 
 void startTelegramBot(logger)
   .then((runtime) => {
