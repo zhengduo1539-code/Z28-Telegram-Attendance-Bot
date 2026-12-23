@@ -129,6 +129,10 @@ const teamSource = readFileSync(resolve(siteRoot, "assets/js/modules/team.js"), 
 const followupSource = readFileSync(resolve(siteRoot, "assets/js/modules/followups.js"), "utf8");
 const ownerEntrySource = readFileSync(resolve(siteRoot, "assets/js/dashboards/owner/index.js"), "utf8");
 const dashboardAppSource = readFileSync(resolve(siteRoot, "assets/js/app.js"), "utf8");
+const domSource = readFileSync(resolve(siteRoot, "assets/js/core/dom.js"), "utf8");
+if (!domSource.includes('if (!options.multiline) input.type = options.type || "text";')) {
+  throw new Error("Textarea creation must not assign the read-only HTMLTextAreaElement.type property.");
+}
 const staffCssSource = readFileSync(resolve(siteRoot, "assets/css/staff.css"), "utf8");
 const messengerCssSource = readFileSync(resolve(siteRoot, "assets/css/messenger.css"), "utf8");
 const agentMessengerSource = readFileSync(resolve(siteRoot, "assets/js/modules/agent-messenger.js"), "utf8");
