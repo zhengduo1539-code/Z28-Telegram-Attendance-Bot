@@ -85,7 +85,8 @@ function renderLoginContactMessages(messages, onSaved) {
     header.append(identity, meta);
 
     const body = el("p", "login-contact-message-body", item.message);
-    card.append(header, body);
+    const senderNote = el("small", "login-contact-message-note", "Sent from the login screen · Sender is not authenticated");
+    card.append(header, body, senderNote);
     if (item.status === "unread") {
       const actions = el("div", "login-contact-message-actions");
       const markRead = actionButton("Mark as read", "button button-secondary", async () => {
