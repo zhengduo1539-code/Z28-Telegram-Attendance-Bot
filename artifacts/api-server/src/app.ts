@@ -1,8 +1,6 @@
 import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import router from "./routes";
 import { adminApiRouter, adminPageHandler, userPageHandler } from "./bot/admin-api";
 import { groupAdminApiRouter } from "./bot/group-admin-api";
@@ -32,18 +30,11 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve the isolated CM Mall dashboard bundle from the existing Z28 Web Service.
-const dashboardRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../cm-mall-dashboard-site");
-const dashboardStatic = express.static(dashboardRoot, {
-  index: "index.html",
-  etag: true,
-  maxAge: "5m",
-  setHeaders(response, filePath) {
-    if (filePath.endsWith("index.html")) response.setHeader("Cache-Control", "no-store");
-  },
+// Retire the standalone CM Mall Owner/Agent dashboards without touching
+// the separate Craigslist Mall Customer Support workspace or its shared API.
+app.use(["/admin-dashboard", "/owner-dashboard", "/agent-dashboard"], (_req, res) => {
+  res.status(410).type("text/plain").send("The CM Mall Owner and Agent dashboards have been retired.");
 });
-app.use("/admin-dashboard", (_req, res) => res.redirect(308, "/agent-dashboard/"));
-app.use(["/owner-dashboard", "/agent-dashboard"], dashboardStatic);
 
 // Public liveness endpoint for uptime monitors; intentionally lightweight.
 app.get("/", (_req, res) => {

@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { MongoClient, ObjectId, type ClientSession, type Collection, type Db, type Filter } from "mongodb";
 import { Router, type Request, type Response } from "express";
 import { getAdminApiContext } from "./admin-runtime";
@@ -126,43 +126,6 @@ type SupportTeamPresence = {
   typingUntil?: Date;
 };
 
-type SupportLoginContactMessage = {
-  _id: ObjectId;
-  accountId: ObjectId;
-  username: string;
-  displayName: string;
-  message: string;
-  clientMessageId?: string;
-  status: "unread" | "read";
-  createdAt: Date;
-  updatedAt: Date;
-  expiresAt: Date;
-  readAt?: Date;
-};
-
-type SupportRecoveryDevice = {
-  _id: ObjectId;
-  accountId: ObjectId;
-  accountVersion: number;
-  tokenHash: string;
-  createdAt: Date;
-  lastSeenAt: Date;
-  expiresAt: Date;
-};
-
-type SupportRecoveryChallenge = {
-  _id: ObjectId;
-  accountId: ObjectId;
-  deviceId: ObjectId;
-  codeHash: string;
-  encryptedCode: string;
-  attempts: number;
-  status: "active" | "locked" | "consumed";
-  createdAt: Date;
-  updatedAt: Date;
-  expiresAt: Date;
-};
-
 const CONVERSATIONS = "cm_support_conversations";
 const CUSTOMERS = "cm_support_customers";
 const MESSAGES = "cm_support_messages";
@@ -171,14 +134,6 @@ const ACTIVITIES = "cm_support_admin_activity";
 const ADMIN_ACCOUNTS = "cm_support_admin_accounts";
 const TEAM_MESSAGES = "cm_support_team_messages";
 const TEAM_PRESENCE = "cm_support_team_presence";
-const LOGIN_CONTACT_MESSAGES = "cm_support_login_contact_messages";
-const LOGIN_CONTACT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const RECOVERY_DEVICES = "cm_support_recovery_devices";
-const RECOVERY_CHALLENGES = "cm_support_recovery_challenges";
-const RECOVERY_DEVICE_COOKIE_PREFIX = "cm_support_recovery_device_";
-const RECOVERY_DEVICE_TTL_MS = 180 * 24 * 60 * 60 * 1000;
-const PASSWORD_RECOVERY_TTL_MS = 10 * 60 * 1000;
-const PASSWORD_RECOVERY_MAX_ATTEMPTS = 5;
 const TEAM_ONLINE_TTL_MS = 45 * 1000;
 const TEAM_TYPING_TTL_MS = 7 * 1000;
 const SUPPORT_ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -413,58 +368,6 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
         },
       },
     },
-    {
-      name: LOGIN_CONTACT_MESSAGES,
-      schema: {
-        bsonType: "object",
-        required: ["accountId", "username", "displayName", "message", "status", "createdAt", "updatedAt", "expiresAt"],
-        properties: {
-          accountId: { bsonType: "objectId" },
-          username: { bsonType: "string", minLength: 3, maxLength: 32 },
-          displayName: { bsonType: "string", minLength: 1, maxLength: 80 },
-          message: { bsonType: "string", minLength: 5, maxLength: 1200 },
-          clientMessageId: { bsonType: "string", pattern: "^[a-f0-9]{32,64}$" },
-          status: { enum: ["unread", "read"] },
-          createdAt: { bsonType: "date" },
-          updatedAt: { bsonType: "date" },
-          expiresAt: { bsonType: "date" },
-          readAt: { bsonType: "date" },
-        },
-      },
-    },
-    {
-      name: RECOVERY_DEVICES,
-      schema: {
-        bsonType: "object",
-        required: ["accountId", "accountVersion", "tokenHash", "createdAt", "lastSeenAt", "expiresAt"],
-        properties: {
-          accountId: { bsonType: "objectId" },
-          accountVersion: { bsonType: ["int", "long", "double"], minimum: 0 },
-          tokenHash: { bsonType: "string", pattern: "^[a-f0-9]{64}$" },
-          createdAt: { bsonType: "date" },
-          lastSeenAt: { bsonType: "date" },
-          expiresAt: { bsonType: "date" },
-        },
-      },
-    },
-    {
-      name: RECOVERY_CHALLENGES,
-      schema: {
-        bsonType: "object",
-        required: ["accountId", "deviceId", "codeHash", "encryptedCode", "attempts", "status", "createdAt", "updatedAt", "expiresAt"],
-        properties: {
-          accountId: { bsonType: "objectId" },
-          deviceId: { bsonType: "objectId" },
-          codeHash: { bsonType: "string", pattern: "^[a-f0-9]{64}$" },
-          encryptedCode: { bsonType: "string", minLength: 32, maxLength: 256 },
-          attempts: { bsonType: ["int", "long", "double"], minimum: 0, maximum: 5 },
-          status: { enum: ["active", "locked", "consumed"] },
-          createdAt: { bsonType: "date" },
-          updatedAt: { bsonType: "date" },
-          expiresAt: { bsonType: "date" },
-        },
-      },
-    },
   ];
 
   for (const item of schemas) {
@@ -493,7 +396,7 @@ async function ensureSupportSchemaValidation(db: Db): Promise<void> {
   }
 }
 
-async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity>; adminAccounts: Collection<SupportAdminAccount>; teamMessages: Collection<SupportTeamMessage>; teamPresence: Collection<SupportTeamPresence>; loginContactMessages: Collection<SupportLoginContactMessage>; recoveryDevices: Collection<SupportRecoveryDevice>; recoveryChallenges: Collection<SupportRecoveryChallenge> }> {
+async function getCollections(): Promise<{ conversations: Collection<SupportConversation>; customers: Collection<SupportCustomer>; messages: Collection<SupportMessage>; presence: Collection<SupportPresence>; activities: Collection<SupportActivity>; adminAccounts: Collection<SupportAdminAccount>; teamMessages: Collection<SupportTeamMessage>; teamPresence: Collection<SupportTeamPresence> }> {
   const context = getAdminApiContext();
   const uri = context?.config.mongodbUri;
   if (!uri) throw new Error("Customer Support is not configured because MONGODB_URI is unavailable.");
@@ -523,9 +426,6 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
   const adminAccounts = db.collection<SupportAdminAccount>(ADMIN_ACCOUNTS);
   const teamMessages = db.collection<SupportTeamMessage>(TEAM_MESSAGES);
   const teamPresence = db.collection<SupportTeamPresence>(TEAM_PRESENCE);
-  const loginContactMessages = db.collection<SupportLoginContactMessage>(LOGIN_CONTACT_MESSAGES);
-  const recoveryDevices = db.collection<SupportRecoveryDevice>(RECOVERY_DEVICES);
-  const recoveryChallenges = db.collection<SupportRecoveryChallenge>(RECOVERY_CHALLENGES);
   if (!indexesPromise) {
     indexesPromise = (async () => {
       await migrateLegacySupportExpiry(conversations, messages, activities);
@@ -562,17 +462,6 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
         teamMessages.createIndex({ agentId: 1, readByOwner: 1, readByAgent: 1 }, { name: "cm_support_team_unread" }),
         teamPresence.createIndex({ adminId: 1 }, { name: "cm_support_team_presence_admin_unique", unique: true }),
         teamPresence.createIndex({ expiresAt: 1 }, { name: "cm_support_team_presence_expiry", expireAfterSeconds: 0 }),
-        loginContactMessages.createIndex(
-          { accountId: 1, clientMessageId: 1 },
-          { name: "cm_support_login_contact_idempotency", unique: true, partialFilterExpression: { clientMessageId: { $type: "string" } } },
-        ),
-        loginContactMessages.createIndex({ status: 1, createdAt: -1 }, { name: "cm_support_login_contact_status_created" }),
-        loginContactMessages.createIndex({ accountId: 1, createdAt: -1 }, { name: "cm_support_login_contact_account_created" }),
-        loginContactMessages.createIndex({ expiresAt: 1 }, { name: "cm_support_login_contact_expiry", expireAfterSeconds: 0 }),
-        recoveryDevices.createIndex({ accountId: 1, tokenHash: 1 }, { name: "cm_support_recovery_device_unique", unique: true }),
-        recoveryDevices.createIndex({ expiresAt: 1 }, { name: "cm_support_recovery_device_expiry", expireAfterSeconds: 0 }),
-        recoveryChallenges.createIndex({ accountId: 1, deviceId: 1 }, { name: "cm_support_recovery_challenge_unique", unique: true }),
-        recoveryChallenges.createIndex({ expiresAt: 1 }, { name: "cm_support_recovery_challenge_expiry", expireAfterSeconds: 0 }),
       ]);
     })().catch((error: unknown) => {
       indexesPromise = undefined;
@@ -580,7 +469,7 @@ async function getCollections(): Promise<{ conversations: Collection<SupportConv
     });
   }
   await indexesPromise;
-  return { conversations, customers, messages, presence, activities, adminAccounts, teamMessages, teamPresence, loginContactMessages, recoveryDevices, recoveryChallenges };
+  return { conversations, customers, messages, presence, activities, adminAccounts, teamMessages, teamPresence };
 }
 
 async function withSupportTransaction<T>(operation: (session: ClientSession) => Promise<T>): Promise<T> {
@@ -598,122 +487,6 @@ async function withSupportTransaction<T>(operation: (session: ClientSession) => 
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");
-}
-
-function recoveryDeviceCookieName(accountId: string): string {
-  return RECOVERY_DEVICE_COOKIE_PREFIX + accountId;
-}
-
-function readRequestCookie(req: Request, name: string): string {
-  const header = req.headers.cookie || "";
-  for (const item of header.split(";")) {
-    const separator = item.indexOf("=");
-    if (separator < 0 || item.slice(0, separator).trim() !== name) continue;
-    try {
-      return decodeURIComponent(item.slice(separator + 1).trim());
-    } catch {
-      return "";
-    }
-  }
-  return "";
-}
-
-function recoveryCookieOptions(req: Request) {
-  return {
-    httpOnly: true,
-    secure: req.secure,
-    sameSite: "strict" as const,
-    path: "/api/support",
-    maxAge: RECOVERY_DEVICE_TTL_MS,
-  };
-}
-
-function recoveryEncryptionKey(secret: string): Buffer {
-  return createHash("sha256")
-    .update("CM Mall Agent Recovery Encryption:", "utf8")
-    .update(secret, "utf8")
-    .digest();
-}
-
-function encryptRecoveryCode(code: string, secret: string): string {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", recoveryEncryptionKey(secret), iv);
-  const encrypted = Buffer.concat([cipher.update(code, "utf8"), cipher.final()]);
-  return iv.toString("hex") + "." + cipher.getAuthTag().toString("hex") + "." + encrypted.toString("hex");
-}
-
-function decryptRecoveryCode(value: string, secret: string): string | undefined {
-  const parts = value.split(".");
-  if (parts.length !== 3 || !/^[a-f0-9]{24}$/i.test(parts[0]) ||
-      !/^[a-f0-9]{32}$/i.test(parts[1]) || !/^[a-f0-9]{12}$/i.test(parts[2])) return undefined;
-  try {
-    const decipher = createDecipheriv("aes-256-gcm", recoveryEncryptionKey(secret), Buffer.from(parts[0], "hex"));
-    decipher.setAuthTag(Buffer.from(parts[1], "hex"));
-    const code = Buffer.concat([
-      decipher.update(Buffer.from(parts[2], "hex")),
-      decipher.final(),
-    ]).toString("utf8");
-    return /^\d{6}$/.test(code) ? code : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function recoveryCodeHash(code: string, accountId: string, deviceId: string, secret: string): string {
-  return createHmac("sha256", secret)
-    .update("CM Mall Agent Password Recovery:" + accountId + ":" + deviceId + ":" + code, "utf8")
-    .digest("hex");
-}
-
-async function findRecoveryDevice(
-  req: Request,
-  account: SupportAdminAccount,
-  recoveryDevices: Collection<SupportRecoveryDevice>,
-): Promise<SupportRecoveryDevice | null> {
-  const token = readRequestCookie(req, recoveryDeviceCookieName(account._id.toHexString()));
-  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
-  return recoveryDevices.findOne({
-    accountId: account._id,
-    accountVersion: account.updatedAt.getTime(),
-    tokenHash: hashToken(token),
-    expiresAt: { $gt: new Date() },
-  });
-}
-
-async function ensureRecoveryDevice(
-  req: Request,
-  res: Response,
-  account: SupportAdminAccount,
-  recoveryDevices: Collection<SupportRecoveryDevice>,
-): Promise<void> {
-  const cookieName = recoveryDeviceCookieName(account._id.toHexString());
-  const existing = await findRecoveryDevice(req, account, recoveryDevices);
-  const now = new Date();
-  if (existing) {
-    const refreshAt = now.getTime() + 30 * 24 * 60 * 60 * 1000;
-    if (existing.expiresAt.getTime() < refreshAt) {
-      const token = readRequestCookie(req, cookieName);
-      await recoveryDevices.updateOne(
-        { _id: existing._id, accountVersion: account.updatedAt.getTime() },
-        { $set: { lastSeenAt: now, expiresAt: new Date(now.getTime() + RECOVERY_DEVICE_TTL_MS) } },
-      );
-      res.cookie(cookieName, token, recoveryCookieOptions(req));
-    }
-    return;
-  }
-
-  const token = randomBytes(32).toString("base64url");
-  const device: SupportRecoveryDevice = {
-    _id: new ObjectId(),
-    accountId: account._id,
-    accountVersion: account.updatedAt.getTime(),
-    tokenHash: hashToken(token),
-    createdAt: now,
-    lastSeenAt: now,
-    expiresAt: new Date(now.getTime() + RECOVERY_DEVICE_TTL_MS),
-  };
-  await recoveryDevices.insertOne(device);
-  res.cookie(cookieName, token, recoveryCookieOptions(req));
 }
 
 function safeHashMatches(expectedHex: string, suppliedToken: string): boolean {
@@ -881,7 +654,7 @@ async function requireSupportAdmin(req: Request, res: Response) {
     res.status(401).json({ error: "Your session has expired. Please sign in again." });
     return undefined;
   }
-  const { adminAccounts, recoveryDevices } = await getCollections();
+  const { adminAccounts } = await getCollections();
   const account = await adminAccounts.findOne({
     _id: new ObjectId(session.accountId),
     adminId: session.id,
@@ -898,13 +671,6 @@ async function requireSupportAdmin(req: Request, res: Response) {
     role: account.role === "owner" ? "owner" : "agent",
     accountId: account._id.toHexString(),
   };
-  if (account.role === "admin" && account.staffType === "agent") {
-    try {
-      await ensureRecoveryDevice(req, res, account, recoveryDevices);
-    } catch (error: unknown) {
-      console.warn("[CM Support] Could not register this Agent browser for password recovery:", error);
-    }
-  }
   res.setHeader("x-admin-session-renewed", createSupportAdminSession(account, context.config.token));
   res.setHeader("Access-Control-Expose-Headers", "x-admin-session-renewed");
   return { context, user, account };
@@ -1041,269 +807,6 @@ async function getVisitorConversation(req: Request, res: Response) {
 
 export const supportChatRouter = Router();
 
-supportChatRouter.post("/login-contact-messages", async (req, res) => {
-  if (!rateLimit(req, res, "login-contact-ip", 8, 15 * 60 * 1000)) return;
-  const username = normalizeAdminUsername(req.body?.username);
-  const message = cleanText(req.body?.message, 1200);
-  const clientMessageId = parseClientMessageId(req.body?.clientMessageId);
-  if (!rateLimit(req, res, "login-contact-user:" + (username || "invalid"), 3, 15 * 60 * 1000)) return;
-  if (clientMessageId === null) {
-    res.status(400).json({ error: "Invalid message request ID. Please retry from the login form." });
-    return;
-  }
-
-  const context = getAdminApiContext();
-  if (!context?.config.token || !context.config.mongodbUri) {
-    res.status(503).json({ error: "Customer Service is temporarily unavailable. Please try again later." });
-    return;
-  }
-
-  if (validAdminUsername(username) && message.length >= 5) {
-    const { adminAccounts, loginContactMessages } = await getCollections();
-    const account = await adminAccounts.findOne({
-      usernameNormalized: username,
-      role: "admin",
-      staffType: "agent",
-      active: true,
-    });
-    if (account) {
-      const now = new Date();
-      const existing = clientMessageId
-        ? await loginContactMessages.findOne({ accountId: account._id, clientMessageId })
-        : null;
-      if (existing && existing.message !== message) {
-        res.status(409).json({ error: "This message request ID was already used for different text. Please edit the message and send again." });
-        return;
-      }
-      if (!existing) {
-        const loginMessage: SupportLoginContactMessage = {
-          _id: new ObjectId(),
-          accountId: account._id,
-          username: account.username,
-          displayName: account.displayName,
-          message,
-          ...(clientMessageId ? { clientMessageId } : {}),
-          status: "unread",
-          createdAt: now,
-          updatedAt: now,
-          expiresAt: new Date(now.getTime() + LOGIN_CONTACT_TTL_MS),
-        };
-        try {
-          await loginContactMessages.insertOne(loginMessage);
-        } catch (error: unknown) {
-          if (!clientMessageId || !isDuplicateKeyError(error)) throw error;
-          const duplicate = await loginContactMessages.findOne({ accountId: account._id, clientMessageId });
-          if (!duplicate || duplicate.message !== message) {
-            res.status(409).json({ error: "This message request ID was already used for different text. Please edit the message and send again." });
-            return;
-          }
-        }
-      }
-    }
-  }
-
-  res.setHeader("Cache-Control", "no-store");
-  res.status(202).json({
-    ok: true,
-    message: "Your message has been submitted. If the username belongs to an active Agent account, the Owner will receive it.",
-  });
-});
-
-supportChatRouter.post("/password-recovery/request", async (req, res) => {
-  if (!rateLimit(req, res, "password-recovery-ip", 8, 15 * 60 * 1000)) return;
-  const username = normalizeAdminUsername(req.body?.username);
-  if (!rateLimit(req, res, "password-recovery-user:" + (username || "invalid"), 3, 15 * 60 * 1000)) return;
-
-  const context = getAdminApiContext();
-  if (!context?.config.token || !context.config.mongodbUri) {
-    res.status(503).json({ error: "Customer Support is temporarily unavailable." });
-    return;
-  }
-
-  const { adminAccounts, recoveryDevices, recoveryChallenges } = await getCollections();
-  const account = validAdminUsername(username)
-    ? await adminAccounts.findOne({
-      usernameNormalized: username,
-      role: "admin",
-      staffType: "agent",
-      active: true,
-    })
-    : null;
-
-  if (account) {
-    const device = await findRecoveryDevice(req, account, recoveryDevices);
-    if (device) {
-      const now = new Date();
-      const code = String(randomInt(100000, 1000000));
-      const challenge: Omit<SupportRecoveryChallenge, "_id"> = {
-        accountId: account._id,
-        deviceId: device._id,
-        codeHash: recoveryCodeHash(code, account._id.toHexString(), device._id.toHexString(), context.config.token),
-        encryptedCode: encryptRecoveryCode(code, context.config.token),
-        attempts: 0,
-        status: "active",
-        createdAt: now,
-        updatedAt: now,
-        expiresAt: new Date(now.getTime() + PASSWORD_RECOVERY_TTL_MS),
-      };
-      try {
-        await recoveryChallenges.updateOne(
-          { accountId: account._id, deviceId: device._id },
-          { $set: challenge, $setOnInsert: { _id: new ObjectId() } },
-          { upsert: true },
-        );
-      } catch (error: unknown) {
-        if (!isDuplicateKeyError(error)) throw error;
-        await recoveryChallenges.updateOne(
-          { accountId: account._id, deviceId: device._id },
-          { $set: challenge },
-        );
-      }
-    }
-  }
-
-  res.setHeader("Cache-Control", "no-store");
-  res.status(202).json({
-    ok: true,
-    message: "If this is a registered Agent device, a code will appear in the Notifications bell.",
-  });
-});
-
-supportChatRouter.get("/password-recovery/notifications", async (req, res) => {
-  if (!rateLimit(req, res, "password-recovery-notifications", 60, 5 * 60 * 1000)) return;
-  const context = getAdminApiContext();
-  if (!context?.config.token || !context.config.mongodbUri) {
-    res.status(503).json({ error: "Customer Support is temporarily unavailable." });
-    return;
-  }
-
-  const username = normalizeAdminUsername(req.query.username);
-  const { adminAccounts, recoveryDevices, recoveryChallenges } = await getCollections();
-  const account = validAdminUsername(username)
-    ? await adminAccounts.findOne({
-      usernameNormalized: username,
-      role: "admin",
-      staffType: "agent",
-      active: true,
-    })
-    : null;
-
-  let notifications: Array<{ id: string; title: string; code: string; createdAt: string; expiresAt: string }> = [];
-  if (account) {
-    const device = await findRecoveryDevice(req, account, recoveryDevices);
-    if (device) {
-      const now = new Date();
-      const challenge = await recoveryChallenges.findOne({
-        accountId: account._id,
-        deviceId: device._id,
-        status: "active",
-        expiresAt: { $gt: now },
-        attempts: { $lt: PASSWORD_RECOVERY_MAX_ATTEMPTS },
-      });
-      if (challenge) {
-        const code = decryptRecoveryCode(challenge.encryptedCode, context.config.token);
-        if (code) {
-          notifications = [{
-            id: challenge._id.toHexString(),
-            title: "Agent password reset code",
-            code,
-            createdAt: challenge.createdAt.toISOString(),
-            expiresAt: challenge.expiresAt.toISOString(),
-          }];
-        }
-      }
-    }
-  }
-
-  res.setHeader("Cache-Control", "no-store");
-  res.json({ notifications });
-});
-
-supportChatRouter.post("/password-recovery/confirm", async (req, res) => {
-  if (!rateLimit(req, res, "password-recovery-confirm-ip", 12, 15 * 60 * 1000)) return;
-  const username = normalizeAdminUsername(req.body?.username);
-  if (!rateLimit(req, res, "password-recovery-confirm-user:" + (username || "invalid"), 5, 15 * 60 * 1000)) return;
-  const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
-  const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
-  const confirmPassword = typeof req.body?.confirmPassword === "string" ? req.body.confirmPassword : "";
-
-  if (!validAdminUsername(username) || !/^\d{6}$/.test(code) ||
-      newPassword.length < 6 || newPassword.length > 128 ||
-      confirmPassword !== newPassword) {
-    res.status(400).json({ error: "Enter a valid username, six-digit code, and matching password of at least 6 characters." });
-    return;
-  }
-
-  const context = getAdminApiContext();
-  if (!context?.config.token || !context.config.mongodbUri) {
-    res.status(503).json({ error: "Customer Support is temporarily unavailable." });
-    return;
-  }
-
-  const { adminAccounts, recoveryDevices, recoveryChallenges } = await getCollections();
-  const account = await adminAccounts.findOne({
-    usernameNormalized: username,
-    role: "admin",
-    staffType: "agent",
-    active: true,
-  });
-  if (!account) {
-    res.status(400).json({ error: "The recovery code is invalid or has expired." });
-    return;
-  }
-
-  const device = await findRecoveryDevice(req, account, recoveryDevices);
-  if (!device) {
-    res.status(400).json({ error: "The recovery code is invalid or has expired." });
-    return;
-  }
-
-  const now = new Date();
-  const challenge = await recoveryChallenges.findOne({
-    accountId: account._id,
-    deviceId: device._id,
-    status: "active",
-    expiresAt: { $gt: now },
-    attempts: { $lt: PASSWORD_RECOVERY_MAX_ATTEMPTS },
-  });
-  if (!challenge) {
-    res.status(400).json({ error: "The recovery code is invalid or has expired." });
-    return;
-  }
-
-  const submittedHash = recoveryCodeHash(code, account._id.toHexString(), device._id.toHexString(), context.config.token);
-  const expectedHash = Buffer.from(challenge.codeHash, "hex");
-  const receivedHash = Buffer.from(submittedHash, "hex");
-  if (expectedHash.length !== receivedHash.length || !timingSafeEqual(expectedHash, receivedHash)) {
-    const attempts = challenge.attempts + 1;
-    await recoveryChallenges.updateOne(
-      { _id: challenge._id, status: "active", attempts: challenge.attempts },
-      { $set: { attempts, status: attempts >= PASSWORD_RECOVERY_MAX_ATTEMPTS ? "locked" : "active", updatedAt: now } },
-    );
-    res.status(400).json({ error: "The recovery code is invalid or has expired." });
-    return;
-  }
-
-  const updatedAt = new Date(Math.max(now.getTime(), account.updatedAt.getTime() + 1));
-  const updated = await adminAccounts.updateOne(
-    { _id: account._id, role: "admin", staffType: "agent", active: true, updatedAt: account.updatedAt },
-    { $set: { passwordHash: hashAdminPassword(newPassword), updatedAt } },
-  );
-  if (updated.modifiedCount !== 1) {
-    res.status(409).json({ error: "The account changed during password recovery. Request a new code and try again." });
-    return;
-  }
-
-  await recoveryChallenges.deleteMany({ accountId: account._id });
-  await recoveryDevices.deleteMany({ accountId: account._id });
-  res.clearCookie(
-    recoveryDeviceCookieName(account._id.toHexString()),
-    { httpOnly: true, secure: req.secure, sameSite: "strict", path: "/api/support" },
-  );
-  res.setHeader("Cache-Control", "no-store");
-  res.json({ ok: true, message: "Your password has been updated. Sign in with your new password." });
-});
-
 supportChatRouter.post("/admin/login", async (req, res) => {
   if (!rateLimit(req, res, "admin-login", 8, 15 * 60 * 1000)) return;
   const context = getAdminApiContext();
@@ -1311,7 +814,7 @@ supportChatRouter.post("/admin/login", async (req, res) => {
     res.status(503).json({ error: "Customer Support is temporarily unavailable." });
     return;
   }
-  const { adminAccounts, conversations, customers, recoveryDevices } = await getCollections();
+  const { adminAccounts, conversations, customers } = await getCollections();
   const username = normalizeAdminUsername(req.body?.username);
   const password = typeof req.body?.password === "string" ? req.body.password : "";
   let account = username
@@ -1365,13 +868,6 @@ supportChatRouter.post("/admin/login", async (req, res) => {
   if (!account) {
     res.status(401).json({ error: "Incorrect username or password." });
     return;
-  }
-  if (account.role === "admin" && account.staffType === "agent") {
-    try {
-      await ensureRecoveryDevice(req, res, account, recoveryDevices);
-    } catch (error: unknown) {
-      console.warn("[CM Support] Could not register this Agent browser for password recovery:", error);
-    }
   }
   const session = createSupportAdminSession(account, context.config.token);
   res.setHeader("Cache-Control", "no-store");
@@ -2327,57 +1823,6 @@ supportChatRouter.get("/admin/admins", async (req, res) => {
     email: account.email || null,
     active: account.active,
   })) });
-});
-
-supportChatRouter.get("/admin/login-contact-messages", async (req, res) => {
-  const auth = await requireSupportAdmin(req, res);
-  if (!auth) return;
-  if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
-
-  const { loginContactMessages } = await getCollections();
-  const now = new Date();
-  const unreadOnly = req.query.unreadOnly === "1";
-  if (unreadOnly) {
-    res.setHeader("Cache-Control", "no-store");
-    res.json({ unreadCount: await loginContactMessages.countDocuments({ status: "unread", expiresAt: { $gt: now } }) });
-    return;
-  }
-
-  const items = await loginContactMessages.find({ expiresAt: { $gt: now } })
-    .sort({ createdAt: -1 }).limit(100).toArray();
-  res.setHeader("Cache-Control", "no-store");
-  res.json({
-    messages: items.map(item => ({
-      id: item._id.toHexString(),
-      username: item.username,
-      displayName: item.displayName,
-      message: item.message,
-      status: item.status,
-      createdAt: item.createdAt.toISOString(),
-      readAt: item.readAt?.toISOString() || null,
-    })),
-  });
-});
-
-supportChatRouter.post("/admin/login-contact-messages/:id/read", async (req, res) => {
-  const auth = await requireSupportAdmin(req, res);
-  if (!auth) return;
-  if (auth.user.role !== "owner") { res.status(403).json({ error: "Owner access required." }); return; }
-
-  const id = validId(req.params.id);
-  if (!id) { res.status(400).json({ error: "Invalid login contact message." }); return; }
-  const { loginContactMessages } = await getCollections();
-  const now = new Date();
-  const result = await loginContactMessages.updateOne(
-    { _id: id, status: "unread", expiresAt: { $gt: now } },
-    { $set: { status: "read", updatedAt: now, readAt: now } },
-  );
-  if (result.matchedCount !== 1) {
-    const exists = await loginContactMessages.findOne({ _id: id, expiresAt: { $gt: now } }, { projection: { _id: 1 } });
-    if (!exists) { res.status(404).json({ error: "This message is no longer available." }); return; }
-  }
-  res.setHeader("Cache-Control", "no-store");
-  res.json({ ok: true });
 });
 
 supportChatRouter.get("/admin/accounts", async (req, res) => {
