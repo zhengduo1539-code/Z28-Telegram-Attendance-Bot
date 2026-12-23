@@ -265,6 +265,51 @@ if (!teamSource.includes("let pendingMessageId = requestId()") || !teamSource.in
 if (!teamSource.includes('showToast("Private message sent.")') || !teamSource.includes("New private message from ")) {
   throw new Error("Private team messages must confirm sends and notify recipients of incoming messages.");
 }
+if (!html.includes('id="forgot-password"') ||
+    !dashboardAppSource.includes("function openForgotPasswordDialog()") ||
+    !dashboardAppSource.includes('request("/password-reset-requests"') ||
+    !dashboardAppSource.includes('auth: false')) {
+  throw new Error("The login page must offer a public Forgot Password request for Agents.");
+}
+if (!accountsSource.includes('request("/admin/password-reset-requests")') ||
+    !accountsSource.includes("function renderPasswordResetRequests(") ||
+    !accountsSource.includes("function resetPasswordDialog(") ||
+    !accountsSource.includes('"/admin/password-reset-requests/" + encodeURIComponent(item.id) + "/approve"') ||
+    !accountsSource.includes('"/admin/password-reset-requests/" + encodeURIComponent(item.id) + "/dismiss"')) {
+  throw new Error("Owner Agent access must include a review, approve and dismiss workflow for password reset requests.");
+}
+const publicResetStart = supportChatSource.indexOf('supportChatRouter.post("/password-reset-requests"');
+const publicResetRoute = publicResetStart >= 0
+  ? supportChatSource.slice(publicResetStart, publicResetStart + 2600)
+  : "";
+if (!publicResetRoute.includes('rateLimit(req, res, "password-reset-ip"') ||
+    !publicResetRoute.includes('rateLimit(req, res, "password-reset-user:"') ||
+    !publicResetRoute.includes('staffType: "agent"') ||
+    !publicResetRoute.includes('active: true') ||
+    !publicResetRoute.includes('status: "pending"') ||
+    !publicResetRoute.includes('status(202)') ||
+    !publicResetRoute.includes("If an active Agent account matches that username")) {
+  throw new Error("Public password reset requests must be rate-limited, Agent-only and avoid account enumeration.");
+}
+const ownerResetStart = supportChatSource.indexOf('supportChatRouter.get("/admin/password-reset-requests"');
+const ownerResetRoutes = ownerResetStart >= 0
+  ? supportChatSource.slice(ownerResetStart, ownerResetStart + 6200)
+  : "";
+if (!ownerResetRoutes.includes('auth.user.role !== "owner"') ||
+    !ownerResetRoutes.includes('"/admin/password-reset-requests/:id/approve"') ||
+    !ownerResetRoutes.includes('"/admin/password-reset-requests/:id/dismiss"') ||
+    !ownerResetRoutes.includes("hashAdminPassword(newPassword)") ||
+    !ownerResetRoutes.includes("updatedAt")) {
+  throw new Error("Only Owner may approve or dismiss a reset request, and resetting the password must invalidate prior sessions.");
+}
+if (!supportChatSource.includes('const PASSWORD_RESET_REQUESTS = "cm_support_password_reset_requests"') ||
+    !supportChatSource.includes("PASSWORD_RESET_TTL_MS = 14 * 24 * 60 * 60 * 1000") ||
+    !supportChatSource.includes("cm_support_password_reset_expiry") ||
+    !dashboardAppSource.includes("passwordResetCount") ||
+    !dashboardAppSource.includes('el("span", "nav-count"')) {
+  throw new Error("Password reset requests must expire automatically and notify the Owner in the Team access navigation.");
+}
+
 if (!followupSource.includes('if (user.role === "owner")')) {
   throw new Error("Only Owner may see the follow-up completion action.");
 }
