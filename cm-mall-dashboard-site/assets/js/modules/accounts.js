@@ -51,7 +51,34 @@ export async function renderAccounts() {
     panel.body.appendChild(wrap);
   }
   root.appendChild(panel.root);
-  root.appendChild(renderLoginContactMessages(loginMessages, refresh));
+  let loginMessagesPanel = renderLoginContactMessages(loginMessages, refresh);
+  root.appendChild(loginMessagesPanel);
+  let loginMessagesFingerprint = loginMessages.map(item => item.id + ":" + item.status).join("|");
+  let loginMessagesRefreshInFlight = false;
+  const loginMessagesRefreshTimer = window.setInterval(async () => {
+    if (!root.isConnected) {
+      window.clearInterval(loginMessagesRefreshTimer);
+      return;
+    }
+    if (document.hidden || loginMessagesRefreshInFlight) return;
+    loginMessagesRefreshInFlight = true;
+    try {
+      const latest = await request("/admin/login-contact-messages", { timeoutMs: 8000 });
+      if (!root.isConnected) return;
+      const messages = latest.messages || [];
+      const fingerprint = messages.map(item => item.id + ":" + item.status).join("|");
+      if (fingerprint !== loginMessagesFingerprint) {
+        const nextPanel = renderLoginContactMessages(messages, refresh);
+        loginMessagesPanel.replaceWith(nextPanel);
+        loginMessagesPanel = nextPanel;
+        loginMessagesFingerprint = fingerprint;
+      }
+    } catch {
+      // Keep the last rendered messages during short network interruptions.
+    } finally {
+      loginMessagesRefreshInFlight = false;
+    }
+  }, 5000);
   return root;
 
   async function refresh() {

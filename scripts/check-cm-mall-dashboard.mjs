@@ -278,6 +278,17 @@ if (!dashboardAppSource.includes('request("/admin/login-contact-messages?unreadO
     !dashboardAppSource.includes('el("span", "nav-count"')) {
   throw new Error("The Owner Team access navigation must show unread login contact messages.");
 }
+if (!accountsSource.includes("window.setInterval") ||
+    !accountsSource.includes("root.isConnected") ||
+    !accountsSource.includes('request("/admin/login-contact-messages", { timeoutMs: 8000 })') ||
+    !accountsSource.includes("loginMessagesFingerprint")) {
+  throw new Error("The Owner login contact inbox must update live without requiring a manual page refresh.");
+}
+if (!dashboardAppSource.includes('import { request, getSession, requestId } from "./core/api.js"') ||
+    !dashboardAppSource.includes("clientMessageId: pendingMessageId") ||
+    !dashboardAppSource.includes("pendingMessageBody = body")) {
+  throw new Error("Login contact submission must retain one idempotency key across a retry of the same message.");
+}
 if (!accountsSource.includes('request("/admin/login-contact-messages")') ||
     !accountsSource.includes("function renderLoginContactMessages(") ||
     !accountsSource.includes('"/admin/login-contact-messages/" + encodeURIComponent(item.id) + "/read"') ||
@@ -287,13 +298,15 @@ if (!accountsSource.includes('request("/admin/login-contact-messages")') ||
 }
 const publicContactStart = supportChatSource.indexOf('supportChatRouter.post("/login-contact-messages"');
 const publicContactRoute = publicContactStart >= 0
-  ? supportChatSource.slice(publicContactStart, publicContactStart + 2300)
+  ? supportChatSource.slice(publicContactStart, publicContactStart + 3600)
   : "";
 if (!publicContactRoute.includes('rateLimit(req, res, "login-contact-ip"') ||
     !publicContactRoute.includes('rateLimit(req, res, "login-contact-user:"') ||
     !publicContactRoute.includes('staffType: "agent"') ||
     !publicContactRoute.includes('active: true') ||
     !publicContactRoute.includes('message = cleanText(req.body?.message, 1200)') ||
+    !publicContactRoute.includes("parseClientMessageId(req.body?.clientMessageId)") ||
+    !publicContactRoute.includes("clientMessageId") ||
     !publicContactRoute.includes('status: "unread"') ||
     !publicContactRoute.includes("message has been submitted")) {
   throw new Error("Public login contact messages must be rate-limited, Agent-scoped, length-limited and store only a message.");
@@ -311,6 +324,7 @@ if (!ownerContactRoutes.includes('auth.user.role !== "owner"') ||
 if (!supportChatSource.includes('const LOGIN_CONTACT_MESSAGES = "cm_support_login_contact_messages"') ||
     !supportChatSource.includes("LOGIN_CONTACT_TTL_MS = 30 * 24 * 60 * 60 * 1000") ||
     !supportChatSource.includes("cm_support_login_contact_expiry") ||
+    !supportChatSource.includes("cm_support_login_contact_idempotency") ||
     supportChatSource.includes("PASSWORD_RESET_REQUESTS") ||
     supportChatSource.includes("password-reset-requests") ||
     dashboardAppSource.includes("password-reset-requests")) {
