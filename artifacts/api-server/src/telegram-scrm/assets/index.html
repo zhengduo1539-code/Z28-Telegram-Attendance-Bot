@@ -3,47 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="Z28 Contact Desk — an independent contact-management workspace using the Telegram API.">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Z28 Contact Desk — a private contact workspace using Telegram's MTProto API.">
   <title>Z28 Contact Desk</title>
   <link rel="icon" type="image/svg+xml" href="/telegram-scrm/assets/favicon.svg">
-  <link rel="stylesheet" href="/telegram-scrm/assets/styles.css?v=20261223-foundation">
-  <script src="/telegram-scrm/assets/app.js?v=20261223-foundation" defer></script>
+  <link rel="stylesheet" href="/telegram-scrm/assets/styles.css?v=20261223-live-scrm">
+  <script src="/telegram-scrm/assets/app.js?v=20261223-live-scrm" defer></script>
 </head>
 <body>
-  <div class="shell">
-    <aside class="sidebar">
-      <a class="brand" href="/telegram-scrm/" aria-label="Z28 Contact Desk home">
+  <div class="login-screen" id="login-screen">
+    <div class="login-card">
+      <div class="brand-lockup">
         <span class="brand-mark">Z</span>
         <span><strong>Z28</strong><small>CONTACT DESK</small></span>
-      </a>
+      </div>
+      <div class="eyebrow">PRIVATE WORKSPACE</div>
+      <h1>Welcome back</h1>
+      <p class="login-description">Sign in to manage your connected Telegram accounts and identify repeat contacts.</p>
+      <form id="login-form">
+        <label for="workspace-password">Workspace password</label>
+        <input id="workspace-password" type="password" autocomplete="current-password" minlength="16" required placeholder="Enter your workspace password">
+        <button class="button primary full-width" id="login-submit" type="submit">Sign in</button>
+      </form>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <div class="login-foot">Private access · Encrypted Telegram sessions</div>
+    </div>
+  </div>
 
-      <div class="workspace-label">WORKSPACE</div>
-      <div class="workspace-card">
-        <span class="workspace-avatar">Z</span>
-        <span class="workspace-copy"><strong>Primary workspace</strong><small>Account-based CRM</small></span>
-        <span class="status-dot" aria-hidden="true"></span>
+  <div class="workspace" id="workspace" hidden>
+    <aside class="sidebar">
+      <div class="brand-lockup sidebar-brand">
+        <span class="brand-mark">Z</span>
+        <span><strong>Z28</strong><small>CONTACT DESK</small></span>
       </div>
 
-      <nav class="navigation" aria-label="Main navigation">
-        <a class="nav-link active" href="#inbox" aria-current="page">
-          <span class="nav-icon">▤</span><span>Inbox</span>
-        </a>
-        <a class="nav-link" href="#accounts" >
-          <span class="nav-icon">◉</span><span>Accounts</span><span class="nav-count" id="account-count">0</span>
-        </a>
-        <a class="nav-link" href="#duplicates">
+      <div class="workspace-heading">WORKSPACE</div>
+      <div class="workspace-card">
+        <span class="workspace-avatar">Z</span>
+        <span class="workspace-copy"><strong>Primary workspace</strong><small>Cross-account contact index</small></span>
+        <span class="status-dot" id="runtime-dot"></span>
+      </div>
+
+      <div class="side-section-heading">
+        <span>TELEGRAM ACCOUNTS</span>
+        <button class="icon-button" id="add-account" type="button" title="Add Telegram account" aria-label="Add Telegram account">+</button>
+      </div>
+      <div class="account-list" id="account-list">
+        <div class="sidebar-empty">No accounts connected</div>
+      </div>
+
+      <nav class="navigation" aria-label="Contact navigation">
+        <button class="nav-link active" data-view="all" type="button">
+          <span class="nav-icon">▤</span><span>All conversations</span>
+        </button>
+        <button class="nav-link" data-view="duplicates" type="button">
           <span class="nav-icon">◎</span><span>Duplicates</span><span class="nav-count" id="duplicate-count">0</span>
-        </a>
+        </button>
       </nav>
 
       <div class="sidebar-bottom">
         <div class="connection-card">
-          <div class="connection-heading"><span class="status-dot muted"></span> Telegram connection</div>
+          <div class="connection-heading"><span class="status-dot muted" id="connection-dot"></span> TELEGRAM CONNECTION</div>
           <strong id="connection-label">Not connected</strong>
-          <p id="connection-copy">Account authorization is not enabled in this foundation release.</p>
+          <p id="connection-copy">Add a Telegram account to begin.</p>
         </div>
-        <div class="sidebar-foot">Z28 Contact Desk <span>Independent third-party client</span></div>
+        <button class="logout-button" id="logout-button" type="button">Sign out of Contact Desk</button>
+        <div class="sidebar-foot">Independent third-party client · Not affiliated with Telegram</div>
       </div>
     </aside>
 
@@ -51,20 +76,20 @@
       <header class="topbar">
         <div>
           <div class="eyebrow">CONTACT OPERATIONS</div>
-          <h1>Inbox</h1>
-          <p class="topbar-subtitle">Manage conversations and identify repeat contacts across connected accounts.</p>
+          <h1 id="page-title">Conversations</h1>
+          <p class="topbar-subtitle" id="page-subtitle">Private chats from your connected Telegram accounts.</p>
         </div>
         <div class="topbar-actions">
-          <span class="environment-pill"><span class="status-dot muted"></span><span id="environment-label">Setup required</span></span>
-          <button class="button primary" id="add-account" type="button" disabled aria-disabled="true">Add account</button>
+          <span class="environment-pill"><span class="status-dot muted" id="setup-dot"></span><span id="environment-label">Checking setup</span></span>
+          <button class="button secondary" id="refresh-button" type="button">Refresh</button>
         </div>
       </header>
 
-      <section class="notice" id="accounts" role="status">
+      <section class="notice" id="setup-notice" hidden role="status">
         <div class="notice-mark">i</div>
         <div class="notice-content">
-          <strong>Telegram account connection is not enabled yet</strong>
-          <p>This release creates the isolated SCRM workspace and duplicate-detection storage. The Telegram client engine and its secure authorization flow must be configured before accounts can be connected. No OTP or password is collected here.</p>
+          <strong>Telegram connection setup is incomplete</strong>
+          <p>Configure the private Telegram API credentials, session encryption key and Contact Desk security values in the existing Render service environment. Account login remains disabled until every required setting is valid.</p>
           <div class="setup-list" id="setup-list"></div>
         </div>
       </section>
@@ -72,58 +97,113 @@
       <section class="metrics" aria-label="Workspace summary">
         <article class="metric-card">
           <span class="metric-label">Connected accounts</span>
-          <strong>0</strong>
-          <span class="metric-foot">No account sessions linked</span>
+          <strong id="metric-accounts">0</strong>
+          <span class="metric-foot">Your linked Telegram accounts</span>
         </article>
         <article class="metric-card">
           <span class="metric-label">Duplicate contacts</span>
-          <strong>0</strong>
-          <span class="metric-foot">Across connected accounts</span>
+          <strong id="metric-duplicates">0</strong>
+          <span class="metric-foot">Same Telegram ID across accounts</span>
         </article>
         <article class="metric-card">
-          <span class="metric-label">New contacts</span>
-          <strong>0</strong>
-          <span class="metric-foot">Awaiting Telegram connection</span>
+          <span class="metric-label">Private conversations</span>
+          <strong id="metric-conversations">0</strong>
+          <span class="metric-foot">In the selected account</span>
         </article>
       </section>
 
-      <section class="content-grid">
-        <article class="panel inbox-panel" id="inbox">
+      <section class="inbox-layout">
+        <aside class="panel chat-list-panel">
           <div class="panel-header">
-            <div><h2>Conversations</h2><p>Contacts received by your connected accounts</p></div>
-            <span class="panel-state">Waiting for connection</span>
+            <div><h2 id="chat-list-title">Inbox</h2><p id="chat-list-subtitle">Select a conversation</p></div>
+            <span class="panel-state" id="chat-list-state">No account</span>
           </div>
-          <div class="empty-state">
-            <div class="empty-icon"><span>▤</span></div>
-            <h3>No conversations to display</h3>
-            <p>Connect a Telegram account after the client engine is configured. Incoming contacts will appear here with duplicate indicators beside their profile photos.</p>
-          </div>
-        </article>
-
-        <aside class="panel duplicate-panel" id="duplicates">
-          <div class="panel-header">
-            <div><h2>Duplicate detection</h2><p>How a repeated contact is identified</p></div>
-          </div>
-          <div class="badge-preview-wrap">
-            <div class="avatar-preview" aria-hidden="true">
-              <svg viewBox="0 0 48 48" role="presentation"><circle cx="24" cy="24" r="24" fill="#dce5f1"/><circle cx="24" cy="18" r="8" fill="#64748b"/><path d="M9 42c1.8-8.4 7-12.5 15-12.5S37.2 33.6 39 42" fill="#64748b"/></svg>
-              <span class="duplicate-mark" title="Duplicate contact">
-                <svg viewBox="0 0 20 20" role="presentation"><path d="M7.2 9.1a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM13.1 9.3a2.7 2.7 0 1 0-.1-5.4M2.2 16.5c.4-3 2.1-4.7 5-4.7s4.6 1.7 5 4.7M12 12.2c2.8-.6 4.9.9 5.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-              </span>
+          <div class="chat-list" id="chat-list">
+            <div class="empty-list">
+              <div class="empty-symbol">▤</div>
+              <strong>No Telegram account connected</strong>
+              <p>Add an account to load its private conversations.</p>
             </div>
-            <div><strong>Duplicate badge preview</strong><span>Displayed on the contact avatar</span></div>
           </div>
-          <div class="rule-list">
-            <div><span class="rule-number">01</span><p>Read the sender's Telegram user ID from the authorized client update.</p></div>
-            <div><span class="rule-number">02</span><p>Compare that ID across the connected accounts in the same workspace.</p></div>
-            <div><span class="rule-number">03</span><p>Mark the contact as a duplicate when another connected account has already seen the same ID.</p></div>
-          </div>
-          <div class="privacy-note"><strong>Privacy by design</strong><p>The duplicate index stores Telegram user IDs, account references and first/last-seen timestamps. It does not store message bodies or Telegram login credentials.</p></div>
         </aside>
+
+        <section class="panel conversation-panel">
+          <div class="conversation-empty" id="conversation-empty">
+            <div class="empty-symbol large">▣</div>
+            <h2>Select a conversation</h2>
+            <p>Your Telegram messages will appear here. Duplicate contacts are marked directly on their avatars.</p>
+          </div>
+          <div class="conversation-view" id="conversation-view" hidden>
+            <header class="conversation-header">
+              <div class="avatar large-avatar" id="active-avatar">
+                <span id="active-avatar-initials">TG</span>
+                <span class="duplicate-mark" id="active-duplicate-mark" hidden aria-label="Duplicate contact">2</span>
+              </div>
+              <div class="conversation-person">
+                <strong id="active-name">Contact</strong>
+                <span id="active-username"></span>
+                <small id="active-telegram-id"></small>
+              </div>
+              <span class="badge duplicate-badge" id="active-duplicate-label" hidden>Duplicate</span>
+            </header>
+            <div class="messages" id="messages">
+              <div class="empty-list">Loading messages…</div>
+            </div>
+            <form class="composer" id="message-form">
+              <input id="message-input" type="text" maxlength="4096" autocomplete="off" placeholder="Write a message…" required>
+              <button class="button primary" type="submit" id="send-button">Send</button>
+            </form>
+          </div>
+        </section>
       </section>
 
-      <footer class="disclaimer">Z28 Contact Desk uses the Telegram API as an independent third-party client. It is not affiliated with or endorsed by Telegram.</footer>
+      <footer class="disclaimer">Z28 Contact Desk connects to Telegram through the Telegram API as an independent third-party client. It is not an official Telegram website or application.</footer>
     </main>
   </div>
+
+  <dialog class="modal" id="account-dialog">
+    <form class="modal-card" id="phone-form">
+      <div class="modal-heading">
+        <div><div class="eyebrow">TELEGRAM AUTHORIZATION</div><h2>Add account</h2></div>
+        <button class="icon-button close-button" type="button" data-close-dialog aria-label="Close">×</button>
+      </div>
+      <p class="modal-copy">Connect an account using Telegram's phone verification flow. The Contact Desk never stores your login code or two-step verification password.</p>
+      <label for="phone-number">Phone number</label>
+      <input id="phone-number" type="tel" inputmode="tel" autocomplete="tel" placeholder="+123456789" required>
+      <p class="helper-text">Use international format, including the + country code.</p>
+      <p class="form-error" id="phone-error" role="alert"></p>
+      <div class="modal-actions">
+        <button class="button secondary" type="button" data-close-dialog>Cancel</button>
+        <button class="button primary" type="submit" id="phone-submit">Continue</button>
+      </div>
+    </form>
+    <form class="modal-card" id="challenge-form" hidden>
+      <div class="modal-heading">
+        <div><div class="eyebrow">TELEGRAM VERIFICATION</div><h2 id="challenge-title">Enter login code</h2></div>
+        <button class="icon-button close-button" type="button" data-close-dialog aria-label="Close">×</button>
+      </div>
+      <p class="modal-copy" id="challenge-copy">Enter the code sent by Telegram to your account.</p>
+      <label for="challenge-value" id="challenge-label">Login code</label>
+      <input id="challenge-value" type="text" autocomplete="one-time-code" required>
+      <p class="helper-text" id="challenge-hint"></p>
+      <p class="form-error" id="challenge-error" role="alert"></p>
+      <div class="modal-actions">
+        <button class="button secondary" type="button" id="cancel-login">Cancel login</button>
+        <button class="button primary" type="submit" id="challenge-submit">Verify</button>
+      </div>
+    </form>
+    <div class="modal-card progress-card" id="login-progress" hidden>
+      <div class="eyebrow">TELEGRAM AUTHORIZATION</div>
+      <h2 id="progress-title">Connecting securely</h2>
+      <p id="progress-copy">Waiting for Telegram to send a verification request…</p>
+      <div class="progress-line"><span></span></div>
+      <p class="form-error" id="progress-error" role="alert"></p>
+      <div class="modal-actions">
+        <button class="button secondary" type="button" id="cancel-progress">Cancel login</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
 </body>
 </html>
