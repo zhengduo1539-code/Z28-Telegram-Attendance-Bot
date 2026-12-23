@@ -270,12 +270,17 @@ if (!teamSource.includes('showToast("Private message sent.")') || !teamSource.in
   throw new Error("Private team messages must confirm sends and notify recipients of incoming messages.");
 }
 if (!html.includes('id="forgot-password"') ||
+    !html.includes('id="login-notification-bell"') ||
+    !html.includes('id="login-notification-popover"') ||
     !dashboardAppSource.includes("function openForgotPasswordDialog()") ||
+    !dashboardAppSource.includes("function openLoginContactDialog(") ||
+    !dashboardAppSource.includes('request("/password-recovery/request"') ||
+    !dashboardAppSource.includes('request("/password-recovery/notifications?"') ||
+    !dashboardAppSource.includes('request("/password-recovery/confirm"') ||
     !dashboardAppSource.includes('request("/login-contact-messages"') ||
-    !dashboardAppSource.includes('auth: false') ||
-    !dashboardAppSource.includes('textField("Message to Owner"') ||
-    !dashboardAppSource.includes('"Contact Owner"')) {
-  throw new Error("Forgot Password must open a public Contact Owner message dialog, not a password reset form.");
+    !dashboardAppSource.includes("setLoginNotificationPopover") ||
+    !dashboardAppSource.includes("previously used to sign in as this Agent")) {
+  throw new Error("Forgot Password must provide OTP recovery through the login Notifications bell, with Contact Owner fallback.");
 }
 if (!dashboardAppSource.includes('request("/admin/login-contact-messages?unreadOnly=1"') ||
     !dashboardAppSource.includes("loginContactUnreadCount") ||
@@ -329,10 +334,25 @@ if (!supportChatSource.includes('const LOGIN_CONTACT_MESSAGES = "cm_support_logi
     !supportChatSource.includes("LOGIN_CONTACT_TTL_MS = 30 * 24 * 60 * 60 * 1000") ||
     !supportChatSource.includes("cm_support_login_contact_expiry") ||
     !supportChatSource.includes("cm_support_login_contact_idempotency") ||
-    supportChatSource.includes("PASSWORD_RESET_REQUESTS") ||
-    supportChatSource.includes("password-reset-requests") ||
-    dashboardAppSource.includes("password-reset-requests")) {
-  throw new Error("Forgot Password must not expose password reset, approval or code functionality.");
+    !supportChatSource.includes('const RECOVERY_DEVICES = "cm_support_recovery_devices"') ||
+    !supportChatSource.includes('const RECOVERY_CHALLENGES = "cm_support_recovery_challenges"') ||
+    !supportChatSource.includes("PASSWORD_RECOVERY_TTL_MS = 10 * 60 * 1000") ||
+    !supportChatSource.includes("PASSWORD_RECOVERY_MAX_ATTEMPTS = 5") ||
+    !supportChatSource.includes("createCipheriv") ||
+    !supportChatSource.includes("createDecipheriv") ||
+    !supportChatSource.includes("encryptRecoveryCode") ||
+    !supportChatSource.includes("recoveryCodeHash") ||
+    !supportChatSource.includes('sameSite: "strict"') ||
+    !supportChatSource.includes("httpOnly: true") ||
+    !supportChatSource.includes("secure: req.secure") ||
+    !supportChatSource.includes('staffType: "agent"') ||
+    !supportChatSource.includes('supportChatRouter.post("/password-recovery/request"') ||
+    !supportChatSource.includes('supportChatRouter.get("/password-recovery/notifications"') ||
+    !supportChatSource.includes('supportChatRouter.post("/password-recovery/confirm"') ||
+    !supportChatSource.includes("hashAdminPassword(newPassword)") ||
+    !supportChatSource.includes("recoveryChallenges.deleteMany({ accountId: account._id })") ||
+    !supportChatSource.includes("recoveryDevices.deleteMany({ accountId: account._id })")) {
+  throw new Error("Agent password recovery must use short-lived one-time encrypted OTPs, trusted-device delivery, attempt limits and session invalidation.");
 }
 
 if (!followupSource.includes('if (user.role === "owner")')) {
