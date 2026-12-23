@@ -64,6 +64,7 @@ type ConnectedAccount = {
 let logger: Logger | undefined;
 let initialized = false;
 const connectedClients = new Map<string, ConnectedAccount>();
+const profilePhotoCache = new Map<string, { buffer: Buffer; expiresAt: number }>();
 const pendingLogins = new Map<string, PendingLogin>();
 
 const safeAuthError = (error: unknown): string => {
@@ -422,6 +423,33 @@ export const getTelegramScrmDialogs = async (telegramUserId: string) => {
   });
 };
 
+export const getTelegramScrmProfilePhoto = async (
+  accountTelegramUserId: string,
+  peerTelegramUserId: string,
+): Promise<Buffer | undefined> => {
+  if (!validateTelegramUserId(peerTelegramUserId)) return undefined;
+  const cacheKey = accountTelegramUserId + ":" + peerTelegramUserId;
+  const cached = profilePhotoCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.buffer;
+  if (cached) profilePhotoCache.delete(cacheKey);
+
+  const client = getConnectedClient(accountTelegramUserId);
+  const photo = await client.downloadProfilePhoto(peerTelegramUserId, { isBig: false });
+  if (!Buffer.isBuffer(photo) || photo.length === 0 || photo.length > 512 * 1024) {
+    return undefined;
+  }
+
+  if (profilePhotoCache.size >= 100) {
+    const firstKey = profilePhotoCache.keys().next().value;
+    if (firstKey) profilePhotoCache.delete(firstKey);
+  }
+  profilePhotoCache.set(cacheKey, {
+    buffer: photo,
+    expiresAt: Date.now() + 5 * 60 * 1000,
+  });
+  return photo;
+};
+
 export const getTelegramScrmMessageHistory = async (
   accountTelegramUserId: string,
   peerTelegramUserId: string,
@@ -470,13 +498,16 @@ export const revokeAndRemoveTelegramScrmAccount = async (
     const stored = await getStoredTelegramScrmAccount(telegramUserId);
     if (!config || !stored) throw new Error("Telegram account was not found.");
     const session = decryptTelegramScrmSession(stored, config.sessionEncryptionKey);
-    client = new TelegramClient(new StringSession(session), config.apiId, config.apiHash, {});
+    client = createTelegramClient(new StringSession(session), config.apiId, config.apiHash);
     await client.start();
     shouldDisconnect = true;
   }
 
   const revoked = await client.logOut();
   connectedClients.delete(telegramUserId);
+  for (const key of profilePhotoCache.keys()) {
+    if (key.startsWith(telegramUserId + ":")) profilePhotoCache.delete(key);
+  }
   if (!revoked) {
     await setTelegramScrmAccountStatus(telegramUserId, "reauth_required");
     throw new Error("Telegram did not confirm session revocation. The saved account was retained.");
@@ -496,6 +527,7 @@ export const stopTelegramScrm = async (): Promise<void> => {
 
   const clients = [...connectedClients.values()];
   connectedClients.clear();
+  profilePhotoCache.clear();
   await Promise.all(clients.map(({ client }) => disconnectQuietly(client)));
   initialized = false;
 };

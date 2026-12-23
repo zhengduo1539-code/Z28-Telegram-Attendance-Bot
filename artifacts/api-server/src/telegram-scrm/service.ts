@@ -3,6 +3,7 @@ export {
   getTelegramScrmDialogs,
   getTelegramScrmLoginStatus,
   getTelegramScrmMessageHistory,
+  getTelegramScrmProfilePhoto,
   isTelegramScrmRuntimeInitialized,
   listTelegramScrmAccounts,
   revokeAndRemoveTelegramScrmAccount,

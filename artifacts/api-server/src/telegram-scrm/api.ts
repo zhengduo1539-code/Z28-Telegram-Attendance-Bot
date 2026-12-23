@@ -5,6 +5,7 @@ import {
   getTelegramScrmDialogs,
   getTelegramScrmLoginStatus,
   getTelegramScrmMessageHistory,
+  getTelegramScrmProfilePhoto,
   isTelegramScrmRuntimeInitialized,
   listTelegramScrmAccounts,
   revokeAndRemoveTelegramScrmAccount,
@@ -246,6 +247,25 @@ telegramScrmApiRouter.post(
       res.status(201).json(result);
     } catch (error: unknown) {
       res.status(400).json({ error: safeError(error) });
+    }
+  },
+);
+
+telegramScrmApiRouter.get(
+  "/accounts/:accountId/users/:peerId/photo",
+  async (req, res) => {
+    const accountId = String(req.params["accountId"] || "");
+    const peerId = String(req.params["peerId"] || "");
+    try {
+      const photo = await getTelegramScrmProfilePhoto(accountId, peerId);
+      if (!photo) {
+        res.status(404).end();
+        return;
+      }
+      res.setHeader("Cache-Control", "private, max-age=300");
+      res.type("image/jpeg").status(200).send(photo);
+    } catch {
+      res.status(404).end();
     }
   },
 );

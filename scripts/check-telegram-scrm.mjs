@@ -64,6 +64,19 @@ assert.match(api, /\/accounts\/login/);
 assert.match(api, /\/dialogs\//);
 assert.match(api, /\/duplicates/);
 pass("SCRM UI, authenticated API, account authorization, inbox and duplicate routes are mounted");
+assert.match(api, /\/users\/:peerId\/photo/);
+assert.match(manager, /downloadProfilePhoto/);
+assert.match(manager, /512 \* 1024/);
+assert.match(manager, /profilePhotoCache.size >= 100/);
+assert.match(manager, /photo.length > 512 \\* 1024/);
+assert.match(manager, /profilePhotoCache.clear\\(\\)/);
+assert.match(manager, /key.startsWith\\(telegramUserId \\+ ":"\\)/);
+assert.match(manager, /new TelegramLogger/);
+
+assert.match(js, /\/photo/);
+assert.match(css, /\.avatar img/);
+pass("Avatar photos use the authenticated Telegram client and bounded memory cache; duplicate badges stay layered above the photo");
+
 
 assert.match(config, /TELEGRAM_SCRM_API_ID/);
 assert.match(config, /TELEGRAM_SCRM_API_HASH/);

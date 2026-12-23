@@ -11,7 +11,7 @@ This is a separate SCRM module inside the existing Z28 API server. It uses the e
 - Multiple connected Telegram accounts shown by Telegram user ID.
 - Private one-to-one conversations, text-message history and one-to-one text sending.
 - Incoming private messages are observed in memory and the sender's Telegram ID is recorded in the workspace-wide duplicate index.
-- Red duplicate marker on a contact avatar when that Telegram user ID has been seen through more than one connected account.
+- Telegram profile photos in the inbox, with a red duplicate marker layered over the avatar when that Telegram user ID has been seen through more than one connected account. Profile photos are kept in a bounded process-memory cache (100 entries, 512 KiB per photo) for five minutes only.
 - Logout/revoke support for a selected Telegram account.
 - Encrypted server-side Telegram sessions using AES-256-GCM. The database stores ciphertext, IV and authentication tag, never a clear StringSession.
 

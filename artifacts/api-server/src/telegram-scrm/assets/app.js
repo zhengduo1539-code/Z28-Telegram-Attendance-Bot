@@ -265,7 +265,18 @@
       button.addEventListener("click", () => selectConversation(chat.telegramUserId));
       const avatar = document.createElement("span");
       avatar.className = "avatar";
-      avatar.textContent = chat.initials || initials(chat.displayName);
+      const avatarInitials = document.createElement("span");
+      avatarInitials.className = "avatar-initials";
+      avatarInitials.textContent = chat.initials || initials(chat.displayName);
+      avatar.append(avatarInitials);
+      const photo = document.createElement("img");
+      photo.loading = "lazy";
+      photo.alt = "";
+      photo.src = API + "/accounts/" + encodeURIComponent(state.activeAccountId) +
+        "/users/" + encodeURIComponent(chat.telegramUserId) + "/photo";
+      photo.addEventListener("load", () => avatar.classList.add("has-photo"), { once: true });
+      photo.addEventListener("error", () => photo.remove(), { once: true });
+      avatar.prepend(photo);
       if (chat.isDuplicate) {
         const mark = document.createElement("span");
         mark.className = "duplicate-mark";
@@ -318,6 +329,17 @@
     $("active-username").textContent = chat.username ? "@" + chat.username : "";
     $("active-telegram-id").textContent = "Telegram ID: " + chat.telegramUserId;
     $("active-avatar-initials").textContent = chat.initials || initials(chat.displayName);
+    const activeAvatar = $("active-avatar");
+    const previousPhoto = activeAvatar.querySelector("img");
+    if (previousPhoto) previousPhoto.remove();
+    activeAvatar.classList.remove("has-photo");
+    const activePhoto = document.createElement("img");
+    activePhoto.alt = "";
+    activePhoto.src = API + "/accounts/" + encodeURIComponent(state.activeAccountId) +
+      "/users/" + encodeURIComponent(chat.telegramUserId) + "/photo";
+    activePhoto.addEventListener("load", () => activeAvatar.classList.add("has-photo"), { once: true });
+    activePhoto.addEventListener("error", () => activePhoto.remove(), { once: true });
+    activeAvatar.prepend(activePhoto);
     $("active-duplicate-mark").hidden = !chat.isDuplicate;
     $("active-duplicate-label").hidden = !chat.isDuplicate;
     const history = $("messages");
