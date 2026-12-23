@@ -1,6 +1,116 @@
 import app from "./app";
+import { MongoClient } from "mongodb";
 import { logger } from "./lib/logger";
 import { startTelegramBot } from "./bot";
+
+
+const purgeSupportCustomerDataOnce = async (): Promise<void> => {
+  if (process.env["CM_SUPPORT_PURGE_CUSTOMER_DATA_ONCE"] !== "true") return;
+
+  const uri = process.env["MONGODB_URI"]?.trim();
+  if (!uri) throw new Error("CM Support data purge requested, but MONGODB_URI is unavailable.");
+
+  const client = new MongoClient(uri, {
+    appName: "cm-mall-support-data-purge",
+    serverSelectionTimeoutMS: 10000,
+    connectTimeoutMS: 10000,
+  });
+  const markerId = "customer-support-customer-data-purge-v1";
+  const activityFilter = {
+    $or: [
+      { conversationId: { $exists: true } },
+      { customerName: { $exists: true } },
+    ],
+  };
+
+  try {
+    await client.connect();
+    const db = client.db();
+    const markers = db.collection("cm_support_maintenance_markers");
+    const completed = await markers.findOne({ _id: markerId });
+    if (completed) {
+      logger.info(
+        { database: db.databaseName, markerId },
+        "CM Support customer-data purge already completed; no records changed",
+      );
+      return;
+    }
+
+    const existing = new Set(
+      (await db.listCollections({}, { nameOnly: true }).toArray()).map((item) => item.name),
+    );
+    const requiredCollections = [
+      "cm_support_conversations",
+      "cm_support_messages",
+      "cm_support_customers",
+    ];
+    const missingCollections = requiredCollections.filter((name) => !existing.has(name));
+    if (missingCollections.length > 0) {
+      throw new Error(
+        "CM Support data purge safety check failed; required collections are missing: " +
+          missingCollections.join(", "),
+      );
+    }
+
+    const conversations = db.collection("cm_support_conversations");
+    const messages = db.collection("cm_support_messages");
+    const customers = db.collection("cm_support_customers");
+    const presence = existing.has("cm_support_presence")
+      ? db.collection("cm_support_presence")
+      : undefined;
+    const activities = existing.has("cm_support_admin_activity")
+      ? db.collection("cm_support_admin_activity")
+      : undefined;
+
+    const before = {
+      conversations: await conversations.countDocuments({}),
+      messages: await messages.countDocuments({}),
+      customers: await customers.countDocuments({}),
+      presence: presence ? await presence.countDocuments({}) : 0,
+      customerActivities: activities ? await activities.countDocuments(activityFilter) : 0,
+    };
+
+    const deleted = {
+      messages: (await messages.deleteMany({})).deletedCount,
+      conversations: (await conversations.deleteMany({})).deletedCount,
+      customers: (await customers.deleteMany({})).deletedCount,
+      presence: presence ? (await presence.deleteMany({})).deletedCount : 0,
+      customerActivities: activities
+        ? (await activities.deleteMany(activityFilter)).deletedCount
+        : 0,
+    };
+
+    const remaining = {
+      conversations: await conversations.countDocuments({}),
+      messages: await messages.countDocuments({}),
+      customers: await customers.countDocuments({}),
+      presence: presence ? await presence.countDocuments({}) : 0,
+      customerActivities: activities ? await activities.countDocuments(activityFilter) : 0,
+    };
+    if (Object.values(remaining).some((count) => count !== 0)) {
+      throw new Error("CM Support data purge verification failed; matching customer records remain.");
+    }
+
+    await markers.insertOne({
+      _id: markerId,
+      completedAt: new Date(),
+      database: db.databaseName,
+      before,
+      deleted,
+      remaining,
+    });
+    logger.info(
+      { database: db.databaseName, before, deleted, remaining, markerId },
+      "CM Support customer conversations, messages and linked customer records purged and verified",
+    );
+  } finally {
+    await client.close().catch((error: unknown) => {
+      logger.warn({ err: error }, "CM Support data purge MongoDB connection did not close cleanly");
+    });
+  }
+};
+
+await purgeSupportCustomerDataOnce();
 
 const rawPort = process.env["PORT"];
 
