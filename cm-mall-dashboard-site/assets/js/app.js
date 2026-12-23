@@ -99,6 +99,9 @@ function canonicalizeRole(role) {
 
 function showLogin(message = "") {
   stopPresence();
+  currentRecoveryUsername = "";
+  renderLoginNotifications([]);
+  setLoginNotificationPopover(false);
   currentUser = null;
   roleConfig = null;
   boot.hidden = true;
@@ -281,6 +284,8 @@ async function loadPage() {
 }
 
 async function enterWorkspace(user) {
+  stopRecoveryNotificationPolling();
+  setLoginNotificationPopover(false);
   if (!roleModules[user.role]) {
     showLogin("This account role is not supported by the workspace.");
     return;
@@ -399,6 +404,7 @@ function stopRecoveryNotificationPolling() {
 }
 
 function openLoginContactDialog(initialUsername = "") {
+  setLoginNotificationPopover(false);
   const form = el("div", "form-stack login-contact-form");
   const username = textField("Agent username", {
     value: initialUsername || $("#login-username").value.trim(),
@@ -468,6 +474,7 @@ function openLoginContactDialog(initialUsername = "") {
 }
 
 function openForgotPasswordDialog() {
+  setLoginNotificationPopover(false);
   const form = el("div", "form-stack login-recovery-form");
   const username = textField("Agent username", {
     value: $("#login-username").value.trim(),
@@ -679,6 +686,13 @@ function stopPresence() {
 
 function wireControls() {
   $("#login-form").addEventListener("submit", handleLogin);
+  $("#login-username").addEventListener("input", () => {
+    const nextUsername = $("#login-username").value.trim();
+    if (nextUsername === currentRecoveryUsername) return;
+    currentRecoveryUsername = nextUsername;
+    renderLoginNotifications([]);
+    if (!$("#login-notification-popover").hidden) void refreshLoginNotifications(nextUsername);
+  });
   $("#forgot-password").addEventListener("click", openForgotPasswordDialog);
   $("#login-notification-bell").addEventListener("click", () => {
     const opening = $("#login-notification-popover").hidden;
