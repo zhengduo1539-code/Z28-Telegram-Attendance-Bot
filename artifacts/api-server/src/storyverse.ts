@@ -39,6 +39,10 @@ const ensureIndexes = async (db: Db): Promise<void> => {
     db.collection("storyverse_notifications").createIndex({ userId: 1, readAt: 1, createdAt: -1 }, { name: "sv_notifications_user_unread" }),
     db.collection("storyverse_reading_progress").createIndex({ userId: 1, storyId: 1 }, { unique: true, name: "sv_reading_progress_unique" }),
     db.collection("storyverse_reading_progress").createIndex({ userId: 1, lastReadAt: -1 }, { name: "sv_reading_progress_recent" }),
+    db.collection("storyverse_bookmarks").createIndex({ userId: 1, chapterId: 1 }, { unique: true, name: "sv_bookmark_unique" }),
+    db.collection("storyverse_bookmarks").createIndex({ userId: 1, createdAt: -1 }, { name: "sv_bookmarks_recent" }),
+    db.collection("storyverse_reading_lists").createIndex({ userId: 1, nameLower: 1 }, { unique: true, name: "sv_reading_list_name_unique" }),
+    db.collection("storyverse_reading_lists").createIndex({ userId: 1, updatedAt: -1 }, { name: "sv_reading_lists_recent" }),
   ]).then(() => undefined).catch((error: unknown) => { indexesPromise = undefined; throw error; });
   await indexesPromise;
 };
@@ -50,6 +54,7 @@ const dbStore = async () => {
     likes: db.collection("storyverse_likes"), follows: db.collection("storyverse_follows"),
     comments: db.collection("storyverse_comments"), reports: db.collection("storyverse_reports"),
     notifications: db.collection("storyverse_notifications"), readingProgress: db.collection("storyverse_reading_progress"),
+    bookmarks: db.collection("storyverse_bookmarks"), readingLists: db.collection("storyverse_reading_lists"),
   };
 };
 const createNotifications = async (
@@ -302,6 +307,145 @@ storyVerseApiRouter.delete("/me/reading-progress/:storyId", async (req, res): Pr
   res.json({ removed: true });
 });
 
+
+storyVerseApiRouter.get("/me/bookmarks", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const { bookmarks, stories, chapters } = await dbStore();
+  const userId = String(user["_id"]);
+  const rows = await bookmarks.find({ userId }).sort({ createdAt: -1 }).limit(50).toArray();
+  const storyIds = [...new Set(rows.map((row) => String(row["storyId"] || "")).filter(validId))];
+  const chapterIds = [...new Set(rows.map((row) => String(row["chapterId"] || "")).filter(validId))];
+  const [storyRows, chapterRows] = await Promise.all([
+    storyIds.length ? stories.find({ _id: { $in: storyIds.map((id) => new ObjectId(id)) }, status: "published" }).toArray() : [],
+    chapterIds.length ? chapters.find({ _id: { $in: chapterIds.map((id) => new ObjectId(id)) }, status: "published" }).toArray() : [],
+  ]);
+  const storyMap = new Map(storyRows.map((item) => [String(item["_id"]), item]));
+  const chapterMap = new Map(chapterRows.map((item) => [String(item["_id"]), item]));
+  const staleIds: unknown[] = [];
+  const items = rows.flatMap((row) => {
+    const storyId = String(row["storyId"] || "");
+    const chapterId = String(row["chapterId"] || "");
+    const story = storyMap.get(storyId);
+    const chapter = chapterMap.get(chapterId);
+    if (!validId(storyId) || !validId(chapterId) || !story || !chapter || String(chapter["storyId"]) !== storyId) {
+      staleIds.push(row["_id"]);
+      return [];
+    }
+    return [{
+      id: String(row["_id"]), story: dto(story),
+      chapter: { id: chapterId, title: String(chapter["title"] || "Untitled chapter"), order: Number(chapter["order"] || 1) },
+      createdAt: new Date(row["createdAt"] || Date.now()).toISOString(),
+    }];
+  });
+  if (staleIds.length) await bookmarks.deleteMany({ userId, _id: { $in: staleIds } });
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ bookmarks: items });
+});
+storyVerseApiRouter.get("/me/bookmarks/check/:chapterId", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const chapterId = String(req.params.chapterId || "");
+  if (!validId(chapterId)) return res.status(400).json({ error: "A valid chapter is required." });
+  const { bookmarks } = await dbStore();
+  const saved = Boolean(await bookmarks.findOne({ userId: String(user["_id"]), chapterId: new ObjectId(chapterId).toHexString() }));
+  res.json({ saved });
+});
+storyVerseApiRouter.post("/chapters/:chapterId/bookmark", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const chapterId = String(req.params.chapterId || "");
+  if (!validId(chapterId)) return res.status(400).json({ error: "A valid chapter is required." });
+  const { chapters, stories, bookmarks } = await dbStore();
+  const normalizedId = new ObjectId(chapterId).toHexString();
+  const chapter = await chapters.findOne({ _id: new ObjectId(normalizedId), status: "published" });
+  if (!chapter) return res.status(404).json({ error: "Published chapter not found." });
+  const storyId = String(chapter["storyId"] || "");
+  const story = validId(storyId) ? await stories.findOne({ _id: new ObjectId(storyId), status: "published" }) : null;
+  if (!story) return res.status(404).json({ error: "Published story not found." });
+  const userId = String(user["_id"]);
+  try { await bookmarks.insertOne({ userId, storyId, chapterId: normalizedId, createdAt: new Date() }); }
+  catch (error: unknown) {
+    if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000)) throw error;
+  }
+  res.status(200).json({ saved: true, chapterId: normalizedId });
+});
+storyVerseApiRouter.delete("/chapters/:chapterId/bookmark", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const chapterId = String(req.params.chapterId || "");
+  if (!validId(chapterId)) return res.status(400).json({ error: "A valid chapter is required." });
+  const { bookmarks } = await dbStore();
+  await bookmarks.deleteOne({ userId: String(user["_id"]), chapterId: new ObjectId(chapterId).toHexString() });
+  res.json({ removed: true });
+});
+storyVerseApiRouter.get("/me/reading-lists", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const { readingLists, stories } = await dbStore();
+  const userId = String(user["_id"]);
+  const rows = await readingLists.find({ userId }).sort({ updatedAt: -1 }).limit(50).toArray();
+  const allIds = [...new Set(rows.flatMap((row) => Array.isArray(row["storyIds"]) ? row["storyIds"].map(String).filter(validId) : []))];
+  const storyRows = allIds.length ? await stories.find({ _id: { $in: allIds.map((id) => new ObjectId(id)) }, status: "published" }).toArray() : [];
+  const storyMap = new Map(storyRows.map((item) => [String(item["_id"]), item]));
+  const lists = await Promise.all(rows.map(async (row) => {
+    const storedIds = Array.isArray(row["storyIds"]) ? row["storyIds"].map(String).filter(validId) : [];
+    const storyIds = storedIds.filter((id) => storyMap.has(id));
+    if (storyIds.length !== storedIds.length) await readingLists.updateOne({ _id: row["_id"], userId }, { $set: { storyIds, updatedAt: new Date() } });
+    const listStories = storyIds.map((id) => storyMap.get(id)).filter((story): story is Document => Boolean(story)).map(dto);
+    return { id: String(row["_id"]), name: String(row["name"] || "Untitled list"), storyCount: listStories.length, stories: listStories };
+  }));
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ lists });
+});
+storyVerseApiRouter.post("/me/reading-lists", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const name = clean(req.body?.name, 40);
+  if (name.length < 2) return res.status(400).json({ error: "List name must contain at least 2 characters." });
+  const { readingLists } = await dbStore();
+  const now = new Date();
+  try {
+    const result = await readingLists.insertOne({ userId: String(user["_id"]), name, nameLower: name.toLowerCase(), storyIds: [], createdAt: now, updatedAt: now });
+    res.status(201).json({ list: { id: result.insertedId.toHexString(), name, storyCount: 0 } });
+  } catch (error: unknown) {
+    if (typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000) {
+      return res.status(409).json({ error: "A reading list with that name already exists." });
+    }
+    throw error;
+  }
+});
+storyVerseApiRouter.post("/me/reading-lists/:listId/stories", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const listId = String(req.params.listId || "");
+  const storyId = clean(req.body?.storyId, 40);
+  if (!validId(listId) || !validId(storyId)) return res.status(400).json({ error: "A valid reading list and story are required." });
+  const { readingLists, stories } = await dbStore();
+  const [list, story] = await Promise.all([
+    readingLists.findOne({ _id: new ObjectId(listId), userId: String(user["_id"]) }),
+    stories.findOne({ _id: new ObjectId(storyId), status: "published" }),
+  ]);
+  if (!list) return res.status(404).json({ error: "Reading list not found." });
+  if (!story) return res.status(404).json({ error: "Published story not found." });
+  await readingLists.updateOne({ _id: list["_id"], userId: String(user["_id"]) }, { $addToSet: { storyIds: new ObjectId(storyId).toHexString() }, $set: { updatedAt: new Date() } });
+  res.json({ saved: true, listId, storyId });
+});
+storyVerseApiRouter.delete("/me/reading-lists/:listId/stories/:storyId", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const listId = String(req.params.listId || "");
+  const storyId = String(req.params.storyId || "");
+  if (!validId(listId) || !validId(storyId)) return res.status(400).json({ error: "A valid reading list and story are required." });
+  const { readingLists } = await dbStore();
+  const result = await readingLists.updateOne(
+    { _id: new ObjectId(listId), userId: String(user["_id"]) },
+    { $pull: { storyIds: new ObjectId(storyId).toHexString() }, $set: { updatedAt: new Date() } },
+  );
+  if (!result.matchedCount) return res.status(404).json({ error: "Reading list not found." });
+  res.json({ removed: true });
+});
+storyVerseApiRouter.delete("/me/reading-lists/:listId", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const listId = String(req.params.listId || "");
+  if (!validId(listId)) return res.status(404).json({ error: "Reading list not found." });
+  const { readingLists } = await dbStore();
+  const result = await readingLists.deleteOne({ _id: new ObjectId(listId), userId: String(user["_id"]) });
+  if (!result.deletedCount) return res.status(404).json({ error: "Reading list not found." });
+  res.json({ removed: true });
+});
 storyVerseApiRouter.get("/me/notifications/count", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const { notifications } = await dbStore(); const userId = String(user["_id"]);
@@ -425,6 +569,50 @@ storyVerseApiRouter.get("/me/stories", async (req, res): Promise<Response | void
   const { stories, chapters } = await dbStore(); const rows = await stories.find({ authorId: String(user["_id"]) }).sort({ updatedAt: -1 }).limit(60).toArray();
   const result = await Promise.all(rows.map(async (row) => dto({ ...row, chapterCount: await chapters.countDocuments({ storyId: String(row["_id"]) }) })));
   res.json({ stories: result });
+});
+
+storyVerseApiRouter.get("/me/analytics", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const { stories, chapters, comments, follows } = await dbStore();
+  const authorId = String(user["_id"]);
+  const rows = await stories.find({ authorId }).sort({ updatedAt: -1 }).limit(100).toArray();
+  const storyIds = rows.map((row) => String(row["_id"]));
+  const [chapterRows, followerCount, commentGroups] = await Promise.all([
+    storyIds.length ? chapters.find({ storyId: { $in: storyIds } }).project({ storyId: 1, status: 1 }).toArray() : [],
+    follows.countDocuments({ authorId }),
+    storyIds.length ? comments.aggregate([{ $match: { storyId: { $in: storyIds } } }, { $group: { _id: "$storyId", count: { $sum: 1 } } }]).toArray() : [],
+  ]);
+  const chapterStats = new Map<string, { total: number; published: number }>();
+  for (const chapter of chapterRows) {
+    const storyId = String(chapter["storyId"] || "");
+    const current = chapterStats.get(storyId) || { total: 0, published: 0 };
+    current.total += 1;
+    if (chapter["status"] === "published") current.published += 1;
+    chapterStats.set(storyId, current);
+  }
+  const commentCounts = new Map(commentGroups.map((row) => [String(row["_id"]), Number(row["count"] || 0)]));
+  const storyMetrics = rows.map((row) => {
+    const id = String(row["_id"]);
+    const chapterCount = chapterStats.get(id) || { total: 0, published: 0 };
+    return {
+      id, title: String(row["title"] || "Untitled story"), status: String(row["status"] || "draft"),
+      reads: Number(row["views"] || 0), likes: Number(row["likes"] || 0),
+      publishedChapters: chapterCount.published, totalChapters: chapterCount.total,
+      comments: commentCounts.get(id) || 0,
+    };
+  });
+  res.setHeader("Cache-Control", "no-store");
+  res.json({
+    totalReads: storyMetrics.reduce((sum, row) => sum + row.reads, 0),
+    totalLikes: storyMetrics.reduce((sum, row) => sum + row.likes, 0),
+    publishedStories: storyMetrics.filter((row) => row.status === "published").length,
+    draftStories: storyMetrics.filter((row) => row.status === "draft").length,
+    publishedChapters: storyMetrics.reduce((sum, row) => sum + row.publishedChapters, 0),
+    totalComments: storyMetrics.reduce((sum, row) => sum + row.comments, 0),
+    followerCount,
+    stories: storyMetrics,
+    period: "lifetime",
+  });
 });
 storyVerseApiRouter.patch("/stories/:storyId", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
@@ -637,8 +825,8 @@ storyVerseApiRouter.patch("/admin/reports/:reportId", async (req, res): Promise<
 storyVerseApiRouter.delete("/admin/stories/:storyId", async (req, res): Promise<Response | void> => {
   const admin = await requireAdmin(req, res); if (!admin) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
-  const { stories, chapters, comments, library, likes, readingProgress } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id) });
+  const { stories, chapters, comments, library, likes, readingProgress, bookmarks, readingLists } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id) });
   if (!story) return res.status(404).json({ error: "Story not found." });
-  await Promise.all([chapters.deleteMany({ storyId: id }), comments.deleteMany({ storyId: id }), library.deleteMany({ storyId: id }), likes.deleteMany({ storyId: id }), readingProgress.deleteMany({ storyId: id }), stories.deleteOne({ _id: story["_id"] })]);
+  await Promise.all([chapters.deleteMany({ storyId: id }), comments.deleteMany({ storyId: id }), library.deleteMany({ storyId: id }), likes.deleteMany({ storyId: id }), readingProgress.deleteMany({ storyId: id }), bookmarks.deleteMany({ storyId: id }), readingLists.updateMany({ storyIds: id }, { $pull: { storyIds: id }, $set: { updatedAt: new Date() } }), stories.deleteOne({ _id: story["_id"] })]);
   res.json({ removed: true });
 });
