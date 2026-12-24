@@ -56,7 +56,7 @@ assert.ok(html.includes('window.addEventListener("pagehide"') && html.includes('
 assert.ok(html.includes('if(state.view==="reader")await saveReadingPosition();'), "reader position must be saved before in-app navigation");
 assert.ok(html.includes("Bookmark chapter") && html.includes("Bookmarked chapters"), "reader UI must support chapter bookmarks");
 assert.ok(html.includes("Reading lists") && html.includes("reading-list-form"), "library UI must support personal reading lists");
-assert.ok(html.includes("Writer analytics") && html.includes("/me/analytics"), "Author Studio must display writer analytics");
+assert.ok(html.includes("Story performance") && html.includes("/me/analytics"), "Author Studio must display lifetime story performance analytics");
 assert.ok(server.includes('sv_password_reset_token_unique') && server.includes('sv_password_reset_expiry'), "password reset tokens must be hashed, unique and expire automatically");
 assert.ok(server.includes('randomBytes(32).toString("base64url")') && server.includes("tokenHash(token)"), "password reset tokens must be random and stored as hashes");
 assert.ok(server.includes("sessionVersion") && server.includes('post("/auth/logout-all"'), "password changes and global sign-out must invalidate old sessions");
@@ -178,5 +178,24 @@ assert.ok(html.includes('body.storyverse-app-shell .sv-library-page') && html.in
 assert.ok(html.includes('sv-library-reading-grid') && html.includes('sv-library-story-grid') && html.includes('sv-library-list-grid') && html.includes('sv-library-bookmark-stack'), "Library must have dedicated reading, saved story, reading list, and bookmark surfaces");
 assert.ok(html.includes('@media(max-width:720px)') && html.includes('sv-library-create-list') && html.includes('sv-library-bookmark-card'), "Library must support responsive mobile layouts");
 assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-library-loading'), "Library loading animation must respect reduced-motion preferences");
+
+
+assert.ok(html.includes('writerAnalytics:null,writerFilter:"all",writerQuery:""'), "Author Studio must track analytics, story filters, and search state");
+assert.ok(html.includes('function renderAuthorStoryList()') && html.includes('function renderAuthorStudio()') && html.includes('async function write()'), "Author Studio must render a dedicated workspace and catalog");
+assert.ok(html.includes('api("/me/stories")') && html.includes('api("/me/analytics")'), "Author Studio must continue to load stories and lifetime analytics from existing APIs");
+assert.ok(html.includes('data-writer-filter="all"') && html.includes('data-writer-filter="draft"') && html.includes('data-writer-filter="published"') && html.includes('id="writer-story-search"'), "Author Studio must provide status filters and a story search");
+assert.ok(html.includes('state.writerFilter=writerFilter.dataset.writerFilter') && html.includes('state.writerQuery=event.target.value') && html.includes('renderAuthorStoryList()'), "Author Studio filter and search controls must update the catalog");
+assert.ok(html.includes('data-action="select-story"') && html.includes('data-action="new-story"') && html.includes('data-action="reload-author-studio"'), "Author Studio must preserve story selection, creation, and recovery actions");
+assert.ok(html.includes('id="new-story-form"') && html.includes('name="title" required minlength="3" maxlength="120"') && html.includes('name="summary" required minlength="20" maxlength="1200"'), "New story creation must retain server validation requirements");
+assert.ok(html.includes('id="story-form"') && html.includes('data-action="save-meta"') && html.includes('data-action="publish-story"'), "Story details must remain editable and publishable through existing actions");
+assert.ok(html.includes('if(name==="publish-story"){await api("/stories/"+state.selectedStory.id+"/publish"') && html.includes("const readyToPublish=publishedCount>0"), "Story publishing must retain the existing endpoint and require at least one published chapter");
+assert.ok(html.includes('data-action="new-chapter"') && html.includes('data-action="edit-chapter"') && html.includes('data-action="publish-chapter"'), "Author Studio must retain chapter creation, editing, and publishing actions");
+assert.ok(html.includes('id="chapter-form"') && html.includes('name="content" required minlength="50" maxlength="80000"') && html.includes('writer-word-count') && html.includes('writer-character-count'), "Chapter editor must retain content limits and live word/character counts");
+assert.ok(html.includes('api("/stories/"+state.selectedStory.id+"/chapters"') && html.includes('api("/chapters/"+id,{method:"PATCH"') && html.includes('api("/chapters/"+id+"/publish"'), "Chapter operations must continue to use existing endpoints");
+assert.ok(html.includes('data-action="cancel-chapter-editor"') && html.includes('data-action="cancel-new-story"'), "Author editor must provide safe cancel/close navigation");
+assert.ok(html.includes('body.storyverse-app-shell .sv-author-studio') && html.includes('sv-author-metrics') && html.includes('sv-author-workspace') && html.includes('sv-author-analytics'), "Author Studio must use the shared dark editorial app shell");
+assert.ok(html.includes('sv-author-story-list') && html.includes('sv-author-chapter-list') && html.includes('sv-author-performance-list'), "Author Studio must separate the story catalog, chapter list, and analytics");
+assert.ok(html.includes('@media(max-width:760px)') && html.includes('sv-author-chapter-row'), "Author Studio must adapt its workspace and chapter list to mobile screens");
+assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-author-loading'), "Author Studio loading motion must respect reduced-motion preferences");
 
 console.log("StoryVerse integration and inline client checks passed.");

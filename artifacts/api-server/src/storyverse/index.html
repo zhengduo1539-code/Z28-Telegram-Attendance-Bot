@@ -1907,6 +1907,142 @@ body.storyverse-app-shell .sv-library-loading p{font-size:9px}
 @media(max-width:420px){body.storyverse-app-shell .sv-library-stats>div{gap:6px}body.storyverse-app-shell .sv-library-stats span{font-size:5px}body.storyverse-app-shell .sv-library-stats strong{font-size:18px}body.storyverse-app-shell .sv-library-cover-wrap .cover{height:145px}body.storyverse-app-shell .sv-library-reading-card{grid-template-columns:68px minmax(0,1fr);gap:9px}body.storyverse-app-shell .sv-library-reading-cover .cover{height:98px}body.storyverse-app-shell .sv-library-create-form{grid-template-columns:1fr}body.storyverse-app-shell .sv-library-create-form label{grid-column:auto}body.storyverse-app-shell .sv-library-bookmark-actions{gap:10px}}
 @media(prefers-reduced-motion:reduce){body.storyverse-app-shell .sv-library-loading span{animation:none!important}}
 
+
+/* Step 07 — Author Studio: manuscript management and lifetime performance. */
+body.storyverse-app-shell .sv-author-studio{width:min(1160px,100%);margin:0 auto;padding:2px 0 35px;color:#eee}
+body.storyverse-app-shell .sv-author-overline{margin:0 0 8px;color:#777;font-size:7px;font-weight:700;letter-spacing:1.5px}
+body.storyverse-app-shell .sv-author-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:25px 0 23px;border-bottom:1px solid #252525}
+body.storyverse-app-shell .sv-author-hero h1{margin:0;color:#f4f4f4;font:500 clamp(34px,5vw,50px)/1.05 var(--sv-font-display);letter-spacing:-1.2px}
+body.storyverse-app-shell .sv-author-hero h1 span{color:#888}
+body.storyverse-app-shell .sv-author-hero>div>p:last-child{max-width:590px;margin:11px 0 0;color:#929292;font-size:10px;line-height:1.8}
+body.storyverse-app-shell .sv-author-primary{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:37px;padding:10px 14px;border:1px solid #eee;border-radius:var(--sv-radius-pill);background:#ededed;color:#090909;font:600 9px var(--sv-font-ui);cursor:pointer;transition:background var(--sv-motion-standard) ease,border-color var(--sv-motion-standard) ease}
+body.storyverse-app-shell .sv-author-primary:hover{border-color:#fff;background:#fff}
+body.storyverse-app-shell .sv-author-primary:disabled{border-color:#333;background:#242424;color:#666;cursor:not-allowed}
+body.storyverse-app-shell .sv-author-secondary{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:33px;padding:8px 12px;border:1px solid #393939;border-radius:var(--sv-radius-pill);background:transparent;color:#c8c8c8;font:600 8px var(--sv-font-ui);cursor:pointer}
+body.storyverse-app-shell .sv-author-secondary:hover{border-color:#777;color:#fff}
+body.storyverse-app-shell .sv-author-text-action,body.storyverse-app-shell .sv-author-inline-link,body.storyverse-app-shell .sv-author-back-link{padding:5px 0;border:0;background:transparent;color:#969696;font:500 8px var(--sv-font-ui);cursor:pointer}
+body.storyverse-app-shell .sv-author-text-action:hover,body.storyverse-app-shell .sv-author-inline-link:hover,body.storyverse-app-shell .sv-author-back-link:hover{color:#fff}
+body.storyverse-app-shell .sv-author-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:17px 0 20px;border:1px solid #292929;border-radius:10px;background:#0c0c0c}
+body.storyverse-app-shell .sv-author-metrics>div{display:grid;gap:7px;min-width:0;padding:14px 17px;border-right:1px solid #242424}
+body.storyverse-app-shell .sv-author-metrics>div:last-child{border-right:0}
+body.storyverse-app-shell .sv-author-metrics span{color:#777;font-size:7px;font-weight:700;letter-spacing:1.2px}
+body.storyverse-app-shell .sv-author-metrics strong{color:#eee;font:500 25px/1 var(--sv-font-display);font-variant-numeric:tabular-nums}
+body.storyverse-app-shell .sv-author-metrics small{color:#686868;font-size:7px;line-height:1.5}
+body.storyverse-app-shell .sv-author-workspace{display:grid;grid-template-columns:minmax(255px,310px) minmax(0,1fr);gap:15px;align-items:start}
+body.storyverse-app-shell .sv-author-sidebar,body.storyverse-app-shell .sv-author-editor{min-width:0;border:1px solid #292929;border-radius:11px;background:#0b0b0b}
+body.storyverse-app-shell .sv-author-sidebar{padding:15px}
+body.storyverse-app-shell .sv-author-sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+body.storyverse-app-shell .sv-author-sidebar-heading .sv-author-overline{margin-bottom:5px}
+body.storyverse-app-shell .sv-author-sidebar-heading h2{margin:0;color:#eee;font:500 20px var(--sv-font-display)}
+body.storyverse-app-shell .sv-author-sidebar-heading h2 span{margin-left:5px;color:#777;font:500 9px var(--sv-font-ui)}
+body.storyverse-app-shell .sv-author-add{width:30px;height:30px;border:1px solid #444;border-radius:50%;background:#eee;color:#111;font:400 18px var(--sv-font-ui);cursor:pointer}
+body.storyverse-app-shell .sv-author-add:hover{background:#fff}
+body.storyverse-app-shell .sv-author-search{display:flex;align-items:center;gap:8px;height:35px;padding:0 10px;border:1px solid #303030;border-radius:7px;background:#111;color:#888}
+body.storyverse-app-shell .sv-author-search:focus-within{border-color:#777}
+body.storyverse-app-shell .sv-author-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#eee;font:9px var(--sv-font-ui)}
+body.storyverse-app-shell .sv-author-search input::placeholder{color:#666}
+body.storyverse-app-shell .sv-author-filters{display:flex;gap:4px;margin:11px 0 10px;padding:3px;border:1px solid #242424;border-radius:7px;background:#101010}
+body.storyverse-app-shell .sv-author-filters button{display:inline-flex;flex:1;align-items:center;justify-content:center;gap:5px;min-height:26px;padding:4px 5px;border:0;border-radius:5px;background:transparent;color:#888;font:500 7px var(--sv-font-ui);cursor:pointer}
+body.storyverse-app-shell .sv-author-filters button[aria-pressed=true]{background:#e5e5e5;color:#080808}
+body.storyverse-app-shell .sv-author-filters small{font-size:6px;opacity:.7}
+body.storyverse-app-shell .sv-author-story-list{display:grid;gap:5px;max-height:560px;overflow:auto;overscroll-behavior:contain}
+body.storyverse-app-shell .sv-author-story-button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;width:100%;padding:10px;border:1px solid transparent;border-radius:7px;background:transparent;color:#ccc;text-align:left;cursor:pointer}
+body.storyverse-app-shell .sv-author-story-button:hover{background:#141414}
+body.storyverse-app-shell .sv-author-story-button.active{border-color:#444;background:#171717}
+body.storyverse-app-shell .sv-author-story-main{display:grid;min-width:0;gap:4px}
+body.storyverse-app-shell .sv-author-story-main strong{overflow:hidden;color:#e5e5e5;font:500 13px/1.2 var(--sv-font-display);text-overflow:ellipsis;white-space:nowrap}
+body.storyverse-app-shell .sv-author-story-main small{overflow:hidden;color:#7e7e7e;font-size:7px;text-overflow:ellipsis;white-space:nowrap}
+body.storyverse-app-shell .sv-author-story-status{align-self:center}
+body.storyverse-app-shell .sv-author-story-updated{grid-column:1/-1;color:#696969;font-size:7px}
+body.storyverse-app-shell .sv-author-status{display:inline-flex;align-items:center;min-height:18px;padding:3px 6px;border:1px solid #3b3b3b;border-radius:20px;color:#a4a4a4;font-size:6px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+body.storyverse-app-shell .sv-author-status.is-published{border-color:#45554b;color:#b0c0b5}
+body.storyverse-app-shell .sv-author-status.is-draft{border-color:#4a4640;color:#b6aaa0}
+body.storyverse-app-shell .sv-author-list-empty{padding:22px 10px;color:#777;font-size:8px;line-height:1.7;text-align:center}
+body.storyverse-app-shell .sv-author-list-empty p{margin:0 0 5px}
+body.storyverse-app-shell .sv-author-editor{padding:0}
+body.storyverse-app-shell .sv-author-editor-topline{display:flex;justify-content:space-between;gap:10px;padding:12px 17px;border-bottom:1px solid #262626;color:#777;font-size:6px;font-weight:700;letter-spacing:1.1px}
+body.storyverse-app-shell .sv-author-editor-topline span:last-child{color:#696969;font-weight:500;letter-spacing:0}
+body.storyverse-app-shell .sv-author-welcome{display:grid;min-height:430px;align-content:center;justify-items:start;padding:40px clamp(22px,5vw,56px)}
+body.storyverse-app-shell .sv-author-welcome h2{margin:0;color:#eee;font:500 clamp(32px,4vw,44px)/1.1 var(--sv-font-display);letter-spacing:-.7px}
+body.storyverse-app-shell .sv-author-welcome h2 em{color:#858585;font-weight:400}
+body.storyverse-app-shell .sv-author-welcome>p:not(.sv-author-overline){max-width:400px;margin:14px 0 20px;color:#898989;font-size:10px;line-height:1.9}
+body.storyverse-app-shell .sv-author-story-editor{padding:20px}
+body.storyverse-app-shell .sv-author-story-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding-bottom:15px;border-bottom:1px solid #252525}
+body.storyverse-app-shell .sv-author-story-title-line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+body.storyverse-app-shell .sv-author-story-heading h2{margin:0;color:#eee;font:500 clamp(22px,3vw,28px)/1.1 var(--sv-font-display)}
+body.storyverse-app-shell .sv-author-story-heading>div>p:last-child{margin:7px 0 0;color:#777;font-size:8px}
+body.storyverse-app-shell .sv-author-story-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:15px 0 20px;border:1px solid #262626;border-radius:8px;background:#101010}
+body.storyverse-app-shell .sv-author-story-metrics>div{display:grid;gap:5px;padding:10px;border-right:1px solid #242424}
+body.storyverse-app-shell .sv-author-story-metrics>div:last-child{border-right:0}
+body.storyverse-app-shell .sv-author-story-metrics strong{color:#e5e5e5;font:500 17px var(--sv-font-display);font-variant-numeric:tabular-nums}
+body.storyverse-app-shell .sv-author-story-metrics span{color:#777;font-size:6px;font-weight:700;letter-spacing:.7px}
+body.storyverse-app-shell .sv-author-story-form{display:grid;gap:13px;margin-top:17px}
+body.storyverse-app-shell .sv-author-form-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:1px}
+body.storyverse-app-shell .sv-author-form-heading .sv-author-overline{margin:0 0 4px}
+body.storyverse-app-shell .sv-author-form-heading h3,body.storyverse-app-shell .sv-author-chapters-heading h3{margin:0;color:#e9e9e9;font:500 20px var(--sv-font-display)}
+body.storyverse-app-shell .sv-author-form-heading>span{color:#696969;font-size:7px}
+body.storyverse-app-shell .sv-author-field{display:grid;gap:6px;color:#a7a7a7;font-size:8px;font-weight:600}
+body.storyverse-app-shell .sv-author-field input,body.storyverse-app-shell .sv-author-field textarea,body.storyverse-app-shell .sv-author-field select{width:100%;min-width:0;padding:10px 11px;border:1px solid #353535;border-radius:7px;outline:0;background:#111;color:#eee;font:9px var(--sv-font-ui)}
+body.storyverse-app-shell .sv-author-field input,body.storyverse-app-shell .sv-author-field select{min-height:36px}
+body.storyverse-app-shell .sv-author-field textarea{min-height:80px;resize:vertical;line-height:1.7}
+body.storyverse-app-shell .sv-author-field input:focus,body.storyverse-app-shell .sv-author-field textarea:focus,body.storyverse-app-shell .sv-author-field select:focus{border-color:#888;box-shadow:0 0 0 3px #fff1}
+body.storyverse-app-shell .sv-author-field small{color:#6e6e6e;font-size:7px;font-weight:400;line-height:1.5}
+body.storyverse-app-shell .sv-author-field-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
+body.storyverse-app-shell .sv-author-form-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-top:5px}
+body.storyverse-app-shell .sv-author-published-note{color:#888;font-size:8px}
+body.storyverse-app-shell .sv-author-chapters{margin-top:22px;padding-top:18px;border-top:1px solid #292929}
+body.storyverse-app-shell .sv-author-chapters-heading{display:flex;align-items:center;justify-content:space-between;gap:13px;margin-bottom:12px}
+body.storyverse-app-shell .sv-author-chapters-heading .sv-author-overline{margin-bottom:4px}
+body.storyverse-app-shell .sv-author-chapters-heading>div>p:last-child{margin:5px 0 0;color:#777;font-size:8px}
+body.storyverse-app-shell .sv-author-chapter-list{display:grid;border:1px solid #292929;border-radius:8px;overflow:hidden}
+body.storyverse-app-shell .sv-author-chapter-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #252525}
+body.storyverse-app-shell .sv-author-chapter-row:last-child{border-bottom:0}
+body.storyverse-app-shell .sv-author-chapter-number{color:#777;font:500 16px var(--sv-font-display);font-variant-numeric:tabular-nums}
+body.storyverse-app-shell .sv-author-chapter-copy{display:grid;min-width:0;gap:4px}
+body.storyverse-app-shell .sv-author-chapter-copy strong{overflow:hidden;color:#ddd;font-size:9px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+body.storyverse-app-shell .sv-author-chapter-copy small{color:#777;font-size:7px}
+body.storyverse-app-shell .sv-author-chapter-actions{display:flex;align-items:center;gap:10px}
+body.storyverse-app-shell .sv-author-chapter-empty{padding:22px;border:1px dashed #333;border-radius:8px;text-align:center}
+body.storyverse-app-shell .sv-author-chapter-empty h4{margin:0 0 6px;color:#ddd;font:500 17px var(--sv-font-display)}
+body.storyverse-app-shell .sv-author-chapter-empty p{margin:0 0 8px;color:#818181;font-size:8px}
+body.storyverse-app-shell .sv-author-chapter-form{display:grid;gap:12px;margin-top:15px;padding:16px;border:1px solid #373737;border-radius:9px;background:#101010}
+body.storyverse-app-shell .sv-author-chapter-form>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+body.storyverse-app-shell .sv-author-chapter-form h4{margin:0;color:#eee;font:500 19px var(--sv-font-display)}
+body.storyverse-app-shell .sv-author-chapter-form .sv-author-overline{margin-bottom:4px}
+body.storyverse-app-shell .sv-author-chapter-form textarea{min-height:270px;font:400 15px/1.85 var(--sv-font-reading)}
+body.storyverse-app-shell .sv-author-chapter-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+body.storyverse-app-shell .sv-author-chapter-footer>span{color:#777;font-size:7px;font-variant-numeric:tabular-nums}
+body.storyverse-app-shell .sv-author-chapter-footer>span strong{color:#ccc}
+body.storyverse-app-shell .sv-author-chapter-footer>div{display:flex;align-items:center;gap:8px}
+body.storyverse-app-shell .sv-author-analytics{margin-top:18px;padding:18px;border:1px solid #292929;border-radius:11px;background:#0b0b0b}
+body.storyverse-app-shell .sv-author-analytics-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:12px}
+body.storyverse-app-shell .sv-author-analytics-heading .sv-author-overline{margin-bottom:4px}
+body.storyverse-app-shell .sv-author-analytics-heading h2{margin:0;color:#eee;font:500 23px var(--sv-font-display)}
+body.storyverse-app-shell .sv-author-analytics-heading p:last-child{margin:5px 0 0;color:#777;font-size:8px}
+body.storyverse-app-shell .sv-author-analytics-heading>span{color:#777;font-size:7px;font-weight:700;letter-spacing:1.2px}
+body.storyverse-app-shell .sv-author-performance-list{display:grid}
+body.storyverse-app-shell .sv-author-performance-row{display:grid;grid-template-columns:minmax(0,1fr) 75px 75px;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #242424}
+body.storyverse-app-shell .sv-author-performance-row>div{display:grid;gap:4px}
+body.storyverse-app-shell .sv-author-performance-row>div:first-child strong{color:#ddd;font-size:9px;font-weight:600}
+body.storyverse-app-shell .sv-author-performance-row>div:first-child small{color:#777;font-size:7px}
+body.storyverse-app-shell .sv-author-performance-row>div:not(:first-child) strong{color:#ddd;font:500 16px var(--sv-font-display);font-variant-numeric:tabular-nums}
+body.storyverse-app-shell .sv-author-performance-row>div:not(:first-child) small{color:#777;font-size:6px;text-transform:uppercase;letter-spacing:.7px}
+body.storyverse-app-shell .sv-author-performance-empty{padding:18px;border:1px dashed #333;border-radius:8px;color:#777;font-size:8px;text-align:center}
+body.storyverse-app-shell .sv-author-create-story{padding:20px;max-width:700px}
+body.storyverse-app-shell .sv-author-back-link{margin:0 0 25px}
+body.storyverse-app-shell .sv-author-create-story h2{margin:0;color:#eee;font:500 30px/1.1 var(--sv-font-display)}
+body.storyverse-app-shell .sv-author-create-intro{margin:9px 0 20px;color:#858585;font-size:9px;line-height:1.8}
+body.storyverse-app-shell .sv-author-create-story .sv-author-story-form{margin-top:17px}
+body.storyverse-app-shell .sv-author-form-error{flex:1;min-width:180px;margin:0;color:#d18f8f;font-size:8px}
+body.storyverse-app-shell .sv-author-loading{display:grid;min-height:300px;place-content:center;justify-items:center;gap:11px;color:#888}
+body.storyverse-app-shell .sv-author-loading span{width:22px;height:22px;border:1px solid #555;border-top-color:#eee;border-radius:50%;animation:spin .8s linear infinite}
+body.storyverse-app-shell .sv-author-loading p{font-size:9px}
+body.storyverse-app-shell .sv-author-studio button:focus-visible{outline:2px solid var(--sv-color-focus);outline-offset:3px}
+@media(max-width:980px){body.storyverse-app-shell .sv-author-workspace{grid-template-columns:minmax(220px,260px) minmax(0,1fr)}}
+@media(max-width:760px){body.storyverse-app-shell .sv-author-hero{align-items:flex-start;flex-direction:column;gap:15px}body.storyverse-app-shell .sv-author-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}body.storyverse-app-shell .sv-author-metrics>div:nth-child(2){border-right:0}body.storyverse-app-shell .sv-author-metrics>div:nth-child(-n+2){border-bottom:1px solid #242424}body.storyverse-app-shell .sv-author-workspace{grid-template-columns:1fr}body.storyverse-app-shell .sv-author-story-list{max-height:300px}body.storyverse-app-shell .sv-author-field-grid{grid-template-columns:1fr}body.storyverse-app-shell .sv-author-story-editor{padding:15px}body.storyverse-app-shell .sv-author-story-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}body.storyverse-app-shell .sv-author-story-metrics>div:nth-child(2){border-right:0}body.storyverse-app-shell .sv-author-story-metrics>div:nth-child(-n+2){border-bottom:1px solid #242424}}
+@media(max-width:480px){body.storyverse-app-shell .sv-author-metrics>div{padding:12px}body.storyverse-app-shell .sv-author-metrics strong{font-size:22px}body.storyverse-app-shell .sv-author-story-heading{flex-direction:column}body.storyverse-app-shell .sv-author-story-title-line{align-items:flex-start;flex-direction:column;gap:7px}body.storyverse-app-shell .sv-author-chapters-heading{align-items:flex-start;flex-direction:column}body.storyverse-app-shell .sv-author-chapter-row{grid-template-columns:25px minmax(0,1fr);gap:7px;padding:9px}body.storyverse-app-shell .sv-author-chapter-actions{grid-column:2;justify-content:flex-start}body.storyverse-app-shell .sv-author-performance-row{grid-template-columns:minmax(0,1fr) 48px 48px;gap:7px}body.storyverse-app-shell .sv-author-performance-row>div:not(:first-child) strong{font-size:13px}body.storyverse-app-shell .sv-author-chapter-footer{align-items:flex-start;flex-direction:column}body.storyverse-app-shell .sv-author-chapter-footer>div{width:100%;justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){body.storyverse-app-shell .sv-author-primary,body.storyverse-app-shell .sv-author-loading span{transition:none!important;animation:none!important}}
+
 </style></head><body>
 <div class="shell"><header class="topbar">
 <a class="brand" href="/storyverse/"><span class="brand-mark">S</span><span>Story<span>Verse</span></span></a>
@@ -1989,7 +2125,7 @@ body.storyverse-app-shell .sv-library-loading p{font-size:9px}
 (() => {
 "use strict";
 const API="/api/storyverse",app=document.getElementById("app"),$=(q,r=document)=>r.querySelector(q);
-const state={user:null,view:"discover",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,unreadNotifications:0,readingProgress:[],readingLists:[],librarySavedStories:[],libraryBookmarks:[],libraryTab:"overview",libraryQuery:"",authSessionChecking:true,authBusy:false};
+const state={user:null,view:"discover",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,writerAnalytics:null,writerFilter:"all",writerQuery:"",unreadNotifications:0,readingProgress:[],readingLists:[],librarySavedStories:[],libraryBookmarks:[],libraryTab:"overview",libraryQuery:"",authSessionChecking:true,authBusy:false};
 const READER_PREFERENCES_KEY="storyverse.reader.preferences.v1";
 const READER_DEFAULTS=Object.freeze({theme:"light",fontSize:18,lineHeight:1.9});
 const READER_THEMES=new Set(["light","sepia","dark"]);
@@ -2381,7 +2517,163 @@ async function library(){
   toast(error.message,true);
  }
 }
-async function write(){state.view="write";setNav();if(!state.user){app.innerHTML=heading("Author Studio","A calm space to shape your next story.")+empty("Create your author account","Sign in to draft stories, organize chapters and publish your work.",'<button class="btn btn-primary" data-action="auth">Sign in or create account</button>');return;}app.innerHTML=heading("Author Studio","Build your story one chapter at a time.")+'<div class="writer-layout"><aside class="writer-menu"><h3>Your stories</h3><div id="writer-list">Loading…</div></aside><section class="writer-panel" id="writer-panel">'+empty("Make room for a new world","Select a story or start a new one.",'<button class="btn btn-primary" data-action="new-story">Create a story</button>')+'</section></div><section class="chapter-box" id="writer-analytics" style="margin-top:22px"><h2>Writer analytics</h2><p class="muted">Loading lifetime performance…</p></section>';try{const [data,analytics]=await Promise.all([api("/me/stories"),api("/me/analytics")]);state.writerStories=data.stories||[];$("#writer-list").innerHTML=state.writerStories.length?state.writerStories.map((s)=>'<button class="writer-story" data-action="select-story" data-id="'+esc(s.id)+'">'+esc(s.title)+'<br><small>'+esc(s.status)+' · '+Number(s.chapterCount)+' chapters</small></button>').join(""):'<p class="muted">No stories yet. Your first draft starts here.</p>';const storyRows=(analytics.stories||[]).map((s)=>'<div class="meta-row"><span>'+esc(s.title)+'<br><small>'+esc(s.status)+' · '+Number(s.publishedChapters)+' chapters · '+Number(s.comments)+' comments</small></span><strong>'+Number(s.reads).toLocaleString()+' reads<br><small>'+Number(s.likes).toLocaleString()+' likes</small></strong></div>').join("");$("#writer-analytics").innerHTML='<div class="section-title"><div><h2>Writer analytics</h2><p>Lifetime totals across your stories; views are not a daily trend.</p></div></div><div class="columns"><section><div class="meta-row"><span>Total reads</span><strong>'+Number(analytics.totalReads||0).toLocaleString()+'</strong></div><div class="meta-row"><span>Total likes</span><strong>'+Number(analytics.totalLikes||0).toLocaleString()+'</strong></div><div class="meta-row"><span>Followers</span><strong>'+Number(analytics.followerCount||0).toLocaleString()+'</strong></div><div class="meta-row"><span>Comments</span><strong>'+Number(analytics.totalComments||0).toLocaleString()+'</strong></div><div class="meta-row"><span>Published stories</span><strong>'+Number(analytics.publishedStories||0)+'</strong></div><div class="meta-row"><span>Published chapters</span><strong>'+Number(analytics.publishedChapters||0)+'</strong></div></section><aside><h3>Story performance</h3>'+(storyRows||'<p class="muted">Your story metrics will appear here as readers discover your work.</p>')+'</aside></div>';if(state.selectedStory){const exists=state.writerStories.find((s)=>s.id===state.selectedStory.id);if(exists)selectStory(exists.id);}}catch(e){toast(e.message,true);if($("#writer-analytics"))$("#writer-analytics").innerHTML='<p class="muted">Analytics could not be loaded: '+esc(e.message)+'</p>';}}async function selectStory(id){try{const [d,c]=await Promise.all([api("/stories/"+id),api("/stories/"+id+"/chapters")]);state.selectedStory=d.story;state.chapters=c.chapters||[];document.querySelectorAll(".writer-story").forEach((b)=>b.classList.toggle("active",b.dataset.id===id));$("#writer-panel").innerHTML='<h2>'+esc(d.story.title)+'</h2><p>'+esc(d.story.status)+' · '+state.chapters.length+' chapters · Updated '+date(d.story.updatedAt)+'</p><form id="story-form" class="form-stack"><label class="field">Story title<input name="title" maxlength="120" value="'+esc(d.story.title)+'"></label><label class="field">Description<textarea name="summary" maxlength="1200">'+esc(d.story.summary)+'</textarea></label><div class="form-grid"><label class="field">Genre<select name="genre">'+state.genres.filter((g)=>g!=="All").map((g)=>'<option'+(g===d.story.genre?" selected":"")+'>'+esc(g)+'</option>').join("")+'</select></label><label class="field">Cover image URL (HTTPS)<input name="coverUrl" value="'+esc(d.story.coverUrl||"")+'" placeholder="https://…"></label></div><label class="field">Tags (comma separated)<input name="tags" value="'+esc((d.story.tags||[]).join(", "))+'"></label><div class="editor-actions"><button type="button" class="btn btn-outline" data-action="save-meta">Save details</button><button type="button" class="btn btn-primary" data-action="publish-story" '+(d.story.status==="published"?"disabled":"")+'>Publish story</button></div></form><div class="chapter-editor"><div class="section-title"><h2>Chapters</h2><button class="btn btn-outline" data-action="new-chapter">＋ Add chapter</button></div><div id="writer-chapters">'+(state.chapters.length?state.chapters.map((x)=>'<div class="chapter-row"><div><button data-action="edit-chapter" data-id="'+esc(x.id)+'">'+Number(x.order)+'. '+esc(x.title)+'</button><br><small>'+esc(x.status)+' · '+Number(x.wordCount)+' words</small></div><button class="btn btn-quiet" data-action="edit-chapter" data-id="'+esc(x.id)+'">Edit</button>'+(x.status==="draft"?'<button class="btn btn-outline" data-action="publish-chapter" data-id="'+esc(x.id)+'">Publish</button>':"")+'</div>').join(""):'<p class="muted">Your first chapter will appear here.</p>')+'</div><div id="chapter-host"></div></div>';}catch(e){toast(e.message,true);}}
+
+function authorStatusLabel(status){
+ return '<span class="sv-author-status '+(status==="published"?"is-published":"is-draft")+'">'+(status==="published"?"Published":"Draft")+'</span>';
+}
+function renderAuthorStoryList(){
+ const stories=state.writerStories||[];
+ const filter=state.writerFilter||"all";
+ const query=String(state.writerQuery||"").trim().toLowerCase();
+ const filtered=stories.filter((story)=>{
+  const statusMatch=filter==="all"||story.status===filter;
+  const textMatch=[story.title,story.genre,story.summary,...(story.tags||[])].join(" ").toLowerCase().includes(query);
+  return statusMatch&&textMatch;
+ });
+ if(!filtered.length){
+  return '<div class="sv-author-list-empty"><p>'+(stories.length?"No stories match this view.":"Your first story is waiting to be written.")+'</p>'+(stories.length?'<button type="button" class="sv-author-link" data-action="clear-writer-search">Clear filters</button>':'<button type="button" class="sv-author-link" data-action="new-story">Create your first story ↗</button>')+'</div>';
+ }
+ return '<div class="sv-author-story-list">'+filtered.map((story)=>{
+  const active=state.selectedStory?.id===story.id;
+  return '<button type="button" class="sv-author-story-button '+(active?"active":"")+'" data-action="select-story" data-id="'+esc(story.id)+'" aria-current="'+(active?"true":"false")+'">'+
+   '<span class="sv-author-story-main"><strong>'+esc(story.title)+'</strong><small>'+esc(story.genre||"Fiction")+' · '+Number(story.chapterCount||0)+' chapters</small></span>'+
+   '<span class="sv-author-story-status">'+authorStatusLabel(story.status)+'</span>'+
+   '<span class="sv-author-story-updated">Updated '+esc(date(story.updatedAt))+'</span>'+
+  '</button>';
+ }).join("")+'</div>';
+}
+function renderAuthorStudio(){
+ const stories=state.writerStories||[];
+ const analytics=state.writerAnalytics||{};
+ const draftCount=stories.filter((story)=>story.status==="draft").length;
+ const publishedCount=stories.filter((story)=>story.status==="published").length;
+ const totalChapters=stories.reduce((sum,story)=>sum+Number(story.chapterCount||0),0);
+ app.innerHTML=
+  '<div class="sv-author-studio">'+
+   '<header class="sv-author-hero"><div><p class="sv-author-overline">YOUR CREATIVE WORKSPACE</p><h1>Author Studio<span>.</span></h1><p>Shape your stories, manage every chapter and follow how your work reaches readers.</p></div><button class="sv-author-primary" type="button" data-action="new-story">Create a story <span aria-hidden="true">↗</span></button></header>'+
+   '<section class="sv-author-metrics" aria-label="Author overview">'+
+    '<div><span>TOTAL READS</span><strong>'+Number(analytics.totalReads||0).toLocaleString()+'</strong><small>Lifetime across your stories</small></div>'+
+    '<div><span>LIKES</span><strong>'+Number(analytics.totalLikes||0).toLocaleString()+'</strong><small>Reader appreciation</small></div>'+
+    '<div><span>FOLLOWERS</span><strong>'+Number(analytics.followerCount||0).toLocaleString()+'</strong><small>Following your work</small></div>'+
+    '<div><span>COMMENTS</span><strong>'+Number(analytics.totalComments||0).toLocaleString()+'</strong><small>Reader conversations</small></div>'+
+   '</section>'+
+   '<section class="sv-author-workspace" aria-label="Story management">'+
+    '<aside class="sv-author-sidebar"><div class="sv-author-sidebar-heading"><div><p class="sv-author-overline">YOUR CATALOG</p><h2>My stories <span>'+stories.length+'</span></h2></div><button type="button" class="sv-author-add" data-action="new-story" aria-label="Create a story">+</button></div>'+
+     '<label class="sv-author-search"><span aria-hidden="true">⌕</span><input id="writer-story-search" type="search" value="'+esc(state.writerQuery||"")+'" placeholder="Search your stories" aria-label="Search your stories"></label>'+
+     '<div class="sv-author-filters" role="group" aria-label="Filter stories">'+
+      '<button type="button" data-writer-filter="all" aria-pressed="'+String(state.writerFilter==="all")+'">All <small>'+stories.length+'</small></button>'+
+      '<button type="button" data-writer-filter="draft" aria-pressed="'+String(state.writerFilter==="draft")+'">Drafts <small>'+draftCount+'</small></button>'+
+      '<button type="button" data-writer-filter="published" aria-pressed="'+String(state.writerFilter==="published")+'">Published <small>'+publishedCount+'</small></button>'+
+     '</div>'+
+     '<div id="writer-list">'+renderAuthorStoryList()+'</div>'+
+    '</aside>'+
+    '<section class="sv-author-editor"><div class="sv-author-editor-topline"><span>STORY WORKSPACE</span><span>'+stories.length+' '+(stories.length===1?"story":"stories")+' · '+totalChapters+' '+(totalChapters===1?"chapter":"chapters")+'</span></div>'+
+     '<div class="writer-panel" id="writer-panel">'+
+      '<div class="sv-author-welcome"><p class="sv-author-overline">A PLACE FOR YOUR NEXT IDEA</p><h2>Every story begins<br><em>with a first line.</em></h2><p>Select a story from your catalog to edit its details and chapters, or create a new draft to begin.</p><button class="sv-author-primary" type="button" data-action="new-story">Start writing <span aria-hidden="true">↗</span></button></div>'+
+     '</div>'+
+    '</section>'+
+   '</section>'+
+   '<section class="sv-author-analytics" id="writer-analytics"><div class="sv-author-analytics-heading"><div><p class="sv-author-overline">MEASURE THE REACH</p><h2>Story performance</h2><p>Lifetime totals only; these figures are not a daily trend.</p></div><span>ALL-TIME</span></div>'+
+    (analytics.stories?.length?'<div class="sv-author-performance-list">'+analytics.stories.map((story)=>'<article class="sv-author-performance-row"><div><strong>'+esc(story.title)+'</strong><small>'+esc(story.status)+' · '+Number(story.publishedChapters||0)+' published chapters · '+Number(story.comments||0)+' comments</small></div><div><strong>'+Number(story.reads||0).toLocaleString()+'</strong><small>Reads</small></div><div><strong>'+Number(story.likes||0).toLocaleString()+'</strong><small>Likes</small></div></article>').join("")+'</div>':'<div class="sv-author-performance-empty">Story performance will appear here as readers discover your work.</div>')+
+   '</section>'+
+  '</div>';
+}
+async function write(){
+ state.view="write";setNav();
+ if(!state.user){
+  app.innerHTML=heading("Author Studio","A calm space to shape your next story.")+empty("Create your author account","Sign in to draft stories, organize chapters and publish your work.",'<button class="btn btn-primary" data-action="auth">Sign in or create account</button>');
+  return;
+ }
+ app.innerHTML='<div class="sv-author-loading"><span></span><p>Preparing your creative workspace…</p></div>';
+ try{
+  const [storyResult,analyticsResult]=await Promise.all([api("/me/stories"),api("/me/analytics")]);
+  state.writerStories=storyResult.stories||[];
+  state.writerAnalytics=analyticsResult;
+  if(!["all","draft","published"].includes(state.writerFilter))state.writerFilter="all";
+  renderAuthorStudio();
+  if(state.selectedStory){
+   const exists=state.writerStories.find((story)=>story.id===state.selectedStory.id);
+   if(exists)await selectStory(exists.id);
+   else state.selectedStory=null;
+  }
+ }catch(error){
+  app.innerHTML=heading("Author Studio","Your creative workspace.")+empty("Your stories could not be loaded",esc(error.message),'<button class="btn btn-outline" data-action="reload-author-studio">Try again</button>');
+  toast(error.message,true);
+ }
+}
+async function selectStory(id){
+ try{
+  const [storyResult,chapterResult]=await Promise.all([api("/stories/"+id),api("/stories/"+id+"/chapters")]);
+  state.selectedStory=storyResult.story;
+  state.chapters=chapterResult.chapters||[];
+  document.querySelectorAll(".sv-author-story-button").forEach((button)=>{
+   const active=button.dataset.id===id;
+   button.classList.toggle("active",active);
+   button.setAttribute("aria-current",String(active));
+  });
+  const story=state.selectedStory;
+  const publishedCount=state.chapters.filter((chapter)=>chapter.status==="published").length;
+  const draftCount=state.chapters.length-publishedCount;
+  const storyMetrics=(state.writerAnalytics?.stories||[]).find((item)=>item.id===id)||{};
+  const readyToPublish=publishedCount>0;
+  $("#writer-panel").innerHTML=
+   '<div class="sv-author-story-editor">'+
+    '<header class="sv-author-story-heading"><div><p class="sv-author-overline">STORY DETAILS</p><div class="sv-author-story-title-line"><h2>'+esc(story.title)+'</h2>'+authorStatusLabel(story.status)+'</div><p>Updated '+esc(date(story.updatedAt))+' · '+Number(story.chapterCount||state.chapters.length)+' total chapters</p></div>'+
+     '<button type="button" class="sv-author-secondary" data-action="open-story" data-id="'+esc(story.id)+'">View story ↗</button>'+
+    '</header>'+
+    '<div class="sv-author-story-metrics"><div><strong>'+Number(storyMetrics.reads||story.views||0).toLocaleString()+'</strong><span>READS</span></div><div><strong>'+Number(storyMetrics.likes||story.likes||0).toLocaleString()+'</strong><span>LIKES</span></div><div><strong>'+publishedCount+'</strong><span>PUBLISHED CHAPTERS</span></div><div><strong>'+Number(storyMetrics.comments||0)+'</strong><span>COMMENTS</span></div></div>'+
+    '<form id="story-form" class="sv-author-story-form">'+
+     '<div class="sv-author-form-heading"><div><p class="sv-author-overline">EDIT YOUR STORY</p><h3>Story information</h3></div><span>Visible on your story page</span></div>'+
+     '<label class="sv-author-field">Story title<input name="title" required minlength="3" maxlength="120" value="'+esc(story.title)+'" placeholder="A title readers will remember"></label>'+
+     '<label class="sv-author-field">Description<textarea name="summary" required minlength="20" maxlength="1200" rows="4">'+esc(story.summary)+'</textarea><small>At least 20 characters · Up to 1,200 characters</small></label>'+
+     '<div class="sv-author-field-grid"><label class="sv-author-field">Genre<select name="genre">'+state.genres.filter((genre)=>genre!=="All").map((genre)=>'<option'+(genre===story.genre?" selected":"")+'>'+esc(genre)+'</option>').join("")+'</select></label>'+
+      '<label class="sv-author-field">Cover image URL<input name="coverUrl" type="url" inputmode="url" value="'+esc(story.coverUrl||"")+'" placeholder="https://…"><small>HTTPS image URL only</small></label></div>'+
+     '<label class="sv-author-field">Tags<input name="tags" maxlength="200" value="'+esc((story.tags||[]).join(", "))+'" placeholder="slow burn, found family"><small>Separate tags with commas · Up to 8 tags are saved</small></label>'+
+     '<div class="sv-author-form-actions"><button type="button" class="sv-author-secondary" data-action="save-meta">Save story details</button>'+
+      (story.status==="draft"?(readyToPublish?'<button type="button" class="sv-author-primary" data-action="publish-story">Publish story <span aria-hidden="true">↗</span></button>':'<span class="sv-author-published-note">Publish at least one chapter before publishing this story.</span>'):'<span class="sv-author-published-note">This story is published.</span>')+
+     '</div>'+
+    '</form>'+
+    '<section class="sv-author-chapters"><header class="sv-author-chapters-heading"><div><p class="sv-author-overline">YOUR MANUSCRIPT</p><h3>Chapters</h3><p>'+state.chapters.length+' total · '+publishedCount+' published · '+draftCount+' drafts</p></div><button type="button" class="sv-author-primary" data-action="new-chapter">Add chapter <span aria-hidden="true">+</span></button></header>'+
+     (state.chapters.length?'<div class="sv-author-chapter-list">'+state.chapters.map((chapter)=>'<article class="sv-author-chapter-row"><div class="sv-author-chapter-number">'+String(Number(chapter.order)||1).padStart(2,"0")+'</div><div class="sv-author-chapter-copy"><strong>'+esc(chapter.title)+'</strong><small>'+Number(chapter.wordCount||0).toLocaleString()+' words · '+(chapter.status==="published"?"Published "+esc(date(chapter.publishedAt)):"Draft")+'</small></div><div class="sv-author-chapter-actions"><button type="button" class="sv-author-secondary" data-action="edit-chapter" data-id="'+esc(chapter.id)+'">Edit</button>'+(chapter.status==="draft"?'<button type="button" class="sv-author-text-action" data-action="publish-chapter" data-id="'+esc(chapter.id)+'">Publish</button>':'')+'</div></article>').join("")+'</div>':'<div class="sv-author-chapter-empty"><h4>Your manuscript starts here</h4><p>Create a first chapter to give readers something to discover.</p><button type="button" class="sv-author-inline-link" data-action="new-chapter">Write the first chapter ↗</button></div>')+
+     '<div id="chapter-host"></div>'+
+    '</section>'+
+   '</div>';
+ }catch(error){toast(error.message,true);}
+}
+function newStoryForm(){
+ $("#writer-panel").innerHTML=
+  '<div class="sv-author-create-story"><button type="button" class="sv-author-back-link" data-action="cancel-new-story">← Back to catalog</button>'+
+   '<p class="sv-author-overline">A NEW STORY</p><h2>Give your idea a beginning.</h2><p class="sv-author-create-intro">Start with the essentials. You can refine the details and add chapters at any time.</p>'+
+   '<form id="new-story-form" class="sv-author-story-form">'+
+    '<label class="sv-author-field">Story title<input name="title" required minlength="3" maxlength="120" placeholder="A title readers will remember"></label>'+
+    '<label class="sv-author-field">Description<textarea name="summary" required minlength="20" maxlength="1200" rows="5" placeholder="Introduce the world, the characters or the question at the heart of your story."></textarea><small>At least 20 characters · Up to 1,200 characters</small></label>'+
+    '<div class="sv-author-field-grid"><label class="sv-author-field">Genre<select name="genre">'+state.genres.filter((genre)=>genre!=="All").map((genre)=>'<option>'+esc(genre)+'</option>').join("")+'</select></label><label class="sv-author-field">Cover image URL<input name="coverUrl" type="url" inputmode="url" placeholder="https://…"><small>Optional · HTTPS image URL only</small></label></div>'+
+    '<label class="sv-author-field">Tags<input name="tags" maxlength="200" placeholder="slow burn, found family"><small>Separate tags with commas</small></label>'+
+    '<div class="sv-author-form-actions"><button type="submit" class="sv-author-primary">Create draft <span aria-hidden="true">↗</span></button><p class="sv-author-form-error" id="writer-error" role="alert"></p></div>'+
+   '</form></div>';
+}
+function chapterForm(chapter){
+ const editing=Boolean(chapter);
+ $("#chapter-host").innerHTML=
+  '<form id="chapter-form" class="sv-author-chapter-form">'+
+   '<header><div><p class="sv-author-overline">'+(editing?"EDIT CHAPTER":"NEW CHAPTER")+'</p><h4>'+(editing?"Refine this chapter.":"Write the next part of your story.")+'</h4></div><button type="button" class="sv-author-text-action" data-action="cancel-chapter-editor">Close</button></header>'+
+   '<input type="hidden" name="chapterId" value="'+esc(editing?chapter.id:"")+'">'+
+   '<label class="sv-author-field">Chapter title<input name="title" required minlength="2" maxlength="120" value="'+esc(editing?chapter.title:"")+'" placeholder="Chapter title"></label>'+
+   '<label class="sv-author-field">Chapter text<textarea name="content" required minlength="50" maxlength="80000" rows="15" placeholder="Let the story unfold…">'+esc(editing?chapter.content:"")+'</textarea><small>At least 50 characters · Up to 80,000 characters</small></label>'+
+   '<div class="sv-author-chapter-footer"><span><strong id="writer-word-count">0</strong> words <i aria-hidden="true">·</i> <span id="writer-character-count">0 / 80,000 characters</span></span><div><button type="button" class="sv-author-secondary" data-action="cancel-chapter-editor">Cancel</button><button type="submit" class="sv-author-primary">'+(editing?"Save changes":"Save chapter draft")+' <span aria-hidden="true">↗</span></button></div></div>'+
+  '</form>';
+ const form=$("#chapter-form");
+ const titleInput=$('input[name="title"]',form);
+ const contentInput=$('textarea[name="content"]',form);
+ const updateCounts=()=>{
+  const text=contentInput.value.trim();
+  $("#writer-word-count",form).textContent=String(text?text.split(/\s+/).length:0);
+  $("#writer-character-count",form).textContent=contentInput.value.length.toLocaleString()+" / 80,000 characters";
+ };
+ contentInput.addEventListener("input",updateCounts);
+ updateCounts();
+ (editing?contentInput:titleInput).focus({preventScroll:true});
+}
 async function adminView(){state.view="admin";setNav();app.innerHTML=heading("Community control","Keep StoryVerse safe, welcoming and original.")+'<div class="columns"><section><div class="section-title"><h2>Open reports</h2><span class="muted" id="report-count">Loading…</span></div><div id="report-list"></div></section><aside><div class="side-card"><p class="eyebrow">PLATFORM OVERVIEW</p><div id="admin-stats" class="loading-note">Loading metrics…</div></div></aside></div>';try{const [stats,queue]=await Promise.all([api("/admin/overview"),api("/admin/reports")]);$("#admin-stats").innerHTML='<div class="meta-row"><span>Members</span><strong>'+Number(stats.userCount)+'</strong></div><div class="meta-row"><span>Stories</span><strong>'+Number(stats.storyCount)+'</strong></div><div class="meta-row"><span>Drafts</span><strong>'+Number(stats.drafts)+'</strong></div><div class="meta-row"><span>Open reports</span><strong>'+Number(stats.openReports)+'</strong></div>';$("#report-count").textContent=(queue.reports||[]).length+" waiting";$("#report-list").innerHTML=(queue.reports||[]).length?queue.reports.map((r)=>'<article class="side-card"><p class="eyebrow">'+esc(r.targetType.toUpperCase())+' REPORT</p><h3>'+esc(r.reason)+'</h3><p>'+esc(r.details||"No additional details.")+'</p><p class="muted">Submitted '+date(r.createdAt)+' · Item '+esc(r.targetId)+'</p><div class="actions"><button class="btn btn-outline" data-action="resolve-report" data-id="'+esc(r.id)+'">Resolve</button><button class="btn btn-quiet" data-action="dismiss-report" data-id="'+esc(r.id)+'">Dismiss</button>'+(r.targetType==="story"?'<button class="btn btn-quiet" data-action="remove-story" data-id="'+esc(r.targetId)+'">Remove story</button>':"")+'</div></article>').join(""):empty("No open reports","Your moderation queue is clear.");}catch(e){$("#report-list").innerHTML=empty("Admin access unavailable",esc(e.message));}}
 function newStoryForm(){$("#writer-panel").innerHTML='<h2>Start a new story</h2><p class="muted">Give your idea a title and a home in StoryVerse.</p><form id="new-story-form" class="form-stack"><label class="field">Story title<input name="title" required minlength="3" maxlength="120" placeholder="A title readers will remember"></label><label class="field">Description<textarea name="summary" required minlength="20" maxlength="1200" placeholder="What is this story about?"></textarea></label><div class="form-grid"><label class="field">Genre<select name="genre">'+state.genres.filter((g)=>g!=="All").map((g)=>'<option>'+esc(g)+'</option>').join("")+'</select></label><label class="field">Cover URL (optional)<input name="coverUrl" placeholder="https://…"></label></div><label class="field">Tags<input name="tags" placeholder="slow burn, found family"></label><button class="btn btn-primary">Create draft</button><p class="field-error" id="writer-error"></p></form>';}
 function chapterForm(chapter){$("#chapter-host").innerHTML='<form id="chapter-form" class="form-stack"><h3>'+(chapter?"Edit chapter":"New chapter")+'</h3><input type="hidden" name="chapterId" value="'+esc(chapter?chapter.id:"")+'"><label class="field">Chapter title<input name="title" required maxlength="120" value="'+esc(chapter?chapter.title:"")+'" placeholder="Chapter title"></label><label class="field">Chapter text<textarea name="content" required minlength="50" maxlength="80000" placeholder="Let the story unfold…">'+esc(chapter?chapter.content:"")+'</textarea></label><div class="editor-actions"><span class="muted" id="words">0 words</span><button class="btn btn-primary">Save chapter draft</button></div></form>';const t=$('textarea[name="content"]',$("#chapter-form"));const update=()=>$("#words").textContent=(t.value.trim()?t.value.trim().split(/\s+/).length:0)+" words";t.addEventListener("input",update);update();}
@@ -2515,7 +2807,11 @@ if(name==="auth")return auth("login");
 if(name==="report-story"){if(!state.user)return auth("login");const reason=window.prompt("Why should this story be reviewed?");if(reason&&reason.trim()){await api("/reports",{method:"POST",body:JSON.stringify({targetType:"story",targetId:state.story.id,reason:reason.trim(),details:""})});toast("Your report has been sent to the moderation team.");}return;}
 if(name==="resolve-report"||name==="dismiss-report"){await api("/admin/reports/"+id,{method:"PATCH",body:JSON.stringify({status:name==="dismiss-report"?"dismissed":"resolved"})});toast("Report queue updated.");return adminView();}
 if(name==="remove-story"){if(window.confirm("Remove this reported story and its chapters?")){await api("/admin/stories/"+id,{method:"DELETE"});toast("Story removed.");return adminView();}return;}
-if(name==="new-story")return newStoryForm();
+if(name==="reload-author-studio")return write();
+if(name==="clear-writer-search"){state.writerQuery="";state.writerFilter="all";return write();}
+if(name==="cancel-new-story"){return write();}
+if(name==="cancel-chapter-editor"){const host=$("#chapter-host");if(host)host.innerHTML="";return;}
+if(name==="new-story"){state.selectedStory=null;return newStoryForm();}
 if(name==="select-story")return selectStory(id);
 if(name==="save"){if(!state.user)return auth("login");const s=await api("/me/library/check/"+state.story.id);if(s.saved)await api("/stories/"+state.story.id+"/library",{method:"DELETE"});else await api("/stories/"+state.story.id+"/library",{method:"POST",body:"{}"});toast(s.saved?"Removed from your library.":"Saved to your library.");return openStory(state.story.id);}
 if(name==="like"){if(!state.user)return auth("login");await api("/stories/"+state.story.id+"/like",{method:"POST",body:"{}"});toast("Your response has been saved.");return openStory(state.story.id);}
@@ -2526,7 +2822,7 @@ if(name==="new-chapter")return chapterForm(null);
 if(name==="edit-chapter"){const d=await api("/chapters/"+id);return chapterForm({id,...d.chapter});}
 if(name==="publish-chapter"){await api("/chapters/"+id+"/publish",{method:"POST",body:"{}"});toast("Chapter published.");return selectStory(state.selectedStory.id);}
 }catch(e){toast(e.message,true);}}
-app.addEventListener("click",async(event)=>{const libraryTab=event.target.closest("[data-library-tab]");if(libraryTab){state.libraryTab=libraryTab.dataset.libraryTab;state.libraryQuery="";renderLibrary();return;}const clearLibrarySearch=event.target.closest("[data-action=\"clear-library-search\"]");if(clearLibrarySearch){state.libraryQuery="";renderLibrary();return;}const themeButton=event.target.closest("[data-reader-theme-choice]");if(themeButton){updateReaderPreferences({theme:themeButton.dataset.readerThemeChoice});return;}const b=event.target.closest("[data-view]");if(b){if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();return;}const g=event.target.closest("[data-genre]");if(g){state.genre=g.dataset.genre;discover();return;}const a=event.target.closest("[data-action]");if(a){if(state.view==="reader"&&a.dataset.action!=="read-chapter")await saveReadingPosition();act(a);}});
+app.addEventListener("click",async(event)=>{const writerFilter=event.target.closest("[data-writer-filter]");if(writerFilter){state.writerFilter=writerFilter.dataset.writerFilter;document.querySelectorAll("[data-writer-filter]").forEach((button)=>button.setAttribute("aria-pressed",String(button===writerFilter)));const list=$("#writer-list");if(list)list.innerHTML=renderAuthorStoryList();return;}const libraryTab=event.target.closest("[data-library-tab]");if(libraryTab){state.libraryTab=libraryTab.dataset.libraryTab;state.libraryQuery="";renderLibrary();return;}const clearLibrarySearch=event.target.closest("[data-action=\"clear-library-search\"]");if(clearLibrarySearch){state.libraryQuery="";renderLibrary();return;}const themeButton=event.target.closest("[data-reader-theme-choice]");if(themeButton){updateReaderPreferences({theme:themeButton.dataset.readerThemeChoice});return;}const b=event.target.closest("[data-view]");if(b){if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();return;}const g=event.target.closest("[data-genre]");if(g){state.genre=g.dataset.genre;discover();return;}const a=event.target.closest("[data-action]");if(a){if(state.view==="reader"&&a.dataset.action!=="read-chapter")await saveReadingPosition();act(a);}});
 document.addEventListener("click",(event)=>{
  const tab=event.target.closest("[data-auth-page]");
  if(tab&&document.body.classList.contains("standalone-auth")){event.preventDefault();auth(tab.dataset.authPage);return;}
@@ -2556,6 +2852,7 @@ document.querySelectorAll("#main-nav .sv-nav-group").forEach((group)=>{
 $("#main-nav").addEventListener("click",async(event)=>{const toggle=event.target.closest("[data-nav-toggle]");if(toggle){const group=toggle.closest(".sv-nav-group");const opening=!group.classList.contains("is-open");$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(opening){group.classList.add("is-open");toggle.setAttribute("aria-expanded","true");}else toggle.setAttribute("aria-expanded","false");return;}const b=event.target.closest("[data-view]");if(!b)return;$("#main-nav").classList.remove("open");$("#mobile-menu").setAttribute("aria-expanded","false");$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();});
 app.addEventListener("input",(event)=>{
  if(event.target.id==="reader-font-size"){updateReaderPreferences({fontSize:event.target.value});}
+ if(event.target.id==="writer-story-search"){state.writerQuery=event.target.value;const list=$("#writer-list");if(list)list.innerHTML=renderAuthorStoryList();}
  if(event.target.id==="library-story-search"){
   state.libraryQuery=event.target.value;
   const query=state.libraryQuery.trim().toLowerCase();
