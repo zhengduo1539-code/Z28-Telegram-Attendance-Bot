@@ -10,10 +10,10 @@ const [server, app, html, build] = await Promise.all([
   read("artifacts/api-server/src/storyverse/index.html"),
   read("artifacts/api-server/build.mjs"),
 ]);
-for (const collection of ["storyverse_users","storyverse_stories","storyverse_chapters","storyverse_library","storyverse_likes","storyverse_follows","storyverse_comments","storyverse_reports","storyverse_notifications"]) {
+for (const collection of ["storyverse_users","storyverse_stories","storyverse_chapters","storyverse_library","storyverse_likes","storyverse_follows","storyverse_comments","storyverse_reports","storyverse_notifications","storyverse_reading_progress"]) {
   assert.ok(server.includes(collection), "missing isolated collection " + collection);
 }
-for (const route of ["/auth/register","/auth/login","/auth/claim-owner","/stories","/me/stories","/stories/:storyId/chapters","/chapters/:chapterId/comments","/admin/reports","/me/profile","/me/notifications","/me/notifications/count","/recommendations"]) {
+for (const route of ["/auth/register","/auth/login","/auth/claim-owner","/stories","/me/stories","/stories/:storyId/chapters","/chapters/:chapterId/comments","/admin/reports","/me/profile","/me/notifications","/me/notifications/count","/recommendations","/me/reading-progress"]) {
   assert.ok(server.includes(route), "missing StoryVerse API route " + route);
 }
 assert.ok(app.includes('app.use("/storyverse", storyVerseUiRouter)'));
@@ -29,4 +29,7 @@ assert.ok(server.includes('post("/auth/claim-owner"') && server.includes('STORYV
 assert.ok(server.includes('ownerSetupVerifiedAt'), "admin routes must require verified owner setup");
 assert.ok(server.includes('ownerSlot: "storyverse-owner"'), "only one verified StoryVerse owner may be assigned");
 assert.ok(server.includes('createNotifications(notifications'), "community events should create user-scoped notifications");
+assert.ok(server.includes('post("/me/reading-progress"') && server.includes('delete("/me/reading-progress/:storyId"'), "reading progress must be account-scoped and removable");
+assert.ok(server.includes('sv_reading_progress_unique'), "reading progress needs one record per user/story");
+assert.ok(html.includes("Continue reading") && html.includes("reading-progress") && html.includes('data-action="continue-reading"'), "reader UI must show and resume saved progress");
 console.log("StoryVerse integration and inline client checks passed.");
