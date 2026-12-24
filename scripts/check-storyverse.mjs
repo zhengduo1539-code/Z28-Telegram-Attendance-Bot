@@ -121,4 +121,14 @@ assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-me
 assert.ok(html.includes('body.storyverse-dark-home .sv-nav-group .sv-nav-dropdown.sv-mega-dropdown{display:grid') && html.includes('width:468px'), "desktop mega-menu width must override the compact dropdown base style");
 assert.ok(html.includes('pointerenter",()=>trigger.setAttribute("aria-expanded","true")') && html.includes('pointerleave"'), "hover-opened navigation menus must keep aria-expanded synchronized");
 
+assert.ok(html.includes('document.body.classList.toggle("storyverse-app-shell",!document.body.classList.contains("standalone-auth"))'), "the shared application shell must apply to every non-standalone-auth view");
+assert.ok(html.includes("body.storyverse-app-shell .topbar") && html.includes("body.storyverse-app-shell .sv-nav-dropdown"), "the shared header and dropdown styles must not be limited to Discover");
+assert.ok(html.includes("body.storyverse-app-shell .sv-nav-group .sv-nav-dropdown.sv-mega-dropdown") && html.includes("width: 468px"), "shared navigation must retain the editorial mega-menu layout");
+assert.ok(html.includes("body.storyverse-app-shell footer") && html.includes("body.storyverse-app-shell #app"), "the shared shell must include the app content frame and footer");
+assert.ok(html.includes('aria-controls="main-nav"') && html.includes('aria-expanded="false"'), "mobile navigation trigger must expose accessible state");
+assert.ok(html.includes('$("#mobile-menu").setAttribute("aria-expanded",String(open))'), "mobile navigation state must stay synchronized with aria-expanded");
+assert.ok(html.includes('$("#main-nav").classList.remove("open")') && html.includes('$("#mobile-menu").setAttribute("aria-expanded","false")'), "navigation selection and dismissal must close the mobile menu");
+assert.ok(html.includes('document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){$("#main-nav").classList.remove("open")'), "Escape must close the mobile navigation");
+assert.ok(html.includes("@media (max-width: 720px)") && html.includes("body.storyverse-app-shell #main-nav.open"), "the shared navigation must have a dedicated mobile layout");
+
 console.log("StoryVerse integration and inline client checks passed.");
