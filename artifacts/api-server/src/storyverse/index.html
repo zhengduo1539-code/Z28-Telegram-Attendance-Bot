@@ -545,6 +545,53 @@ body.storyverse-dark-home footer{border-top:1px solid #202020;background:#050505
  body.storyverse-dark-home .sv-nav-dropdown,body.storyverse-dark-home .sv-action-arrow,body.storyverse-dark-home .sv-nav-chevron,body.storyverse-dark-home .sv-hero-button{transition:none!important}
 }
 
+
+/* Final interaction polish: restrained monochrome, clear mega-menus, consistent arrow motion */
+body.storyverse-dark-home .search{position:relative;flex:0 0 auto;width:36px;min-width:36px;gap:0;padding:0 10px;overflow:hidden;cursor:text;transition:width .24s ease,min-width .24s ease,border-color .2s ease,background .2s ease}
+body.storyverse-dark-home .search>span{flex:0 0 14px;color:#b4b4b4;font-size:18px;line-height:1;transition:color .2s ease,transform .2s ease}
+body.storyverse-dark-home .search input{width:0;min-width:0;padding:0;opacity:0;transition:width .24s ease,opacity .18s ease}
+body.storyverse-dark-home .search:hover,body.storyverse-dark-home .search:focus-within{width:220px;min-width:220px;gap:8px;padding:0 12px;border-color:#555;background:#101010}
+body.storyverse-dark-home .search:hover>span,body.storyverse-dark-home .search:focus-within>span{color:#fff;transform:scale(1.04)}
+body.storyverse-dark-home .search:hover input,body.storyverse-dark-home .search:focus-within input{width:100%;opacity:1}
+body.storyverse-dark-home .top-tools #create-account-open{border:1px solid #ededed;background:#ededed;color:#090909;box-shadow:0 4px 18px #ffffff0a;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+body.storyverse-dark-home .top-tools #create-account-open:hover,body.storyverse-dark-home .top-tools #create-account-open:focus-visible{border-color:#fff;background:#fff;color:#050505;transform:translateY(-1px);box-shadow:0 7px 24px #fff2}
+body.storyverse-dark-home .sv-nav-dropdown.sv-mega-dropdown{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;width:468px;padding:12px;border:1px solid #292929;background:rgba(8,8,8,.97);box-shadow:0 24px 78px #000d;backdrop-filter:blur(24px)}
+body.storyverse-dark-home .sv-mega-links{min-width:0;padding:2px 0}
+body.storyverse-dark-home .sv-mega-links .sv-dropdown-label{margin:5px 11px 9px}
+body.storyverse-dark-home .sv-mega-feature{position:relative;display:flex;min-height:174px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px;overflow:hidden;padding:15px;border:1px solid #303030;border-radius:9px;background:radial-gradient(ellipse at 80% 10%,#343434 0,transparent 48%),linear-gradient(145deg,#1d1d1d,#0c0c0c);color:#f0f0f0;text-decoration:none;transition:border-color .22s ease,background .22s ease,transform .22s ease}
+body.storyverse-dark-home .sv-mega-feature:before{content:"";position:absolute;right:-35px;top:-42px;width:135px;height:135px;border:1px solid #ffffff18;border-radius:50%;box-shadow:0 0 0 18px #ffffff04,0 0 0 38px #ffffff03;transition:transform .35s ease,border-color .22s ease}
+body.storyverse-dark-home .sv-mega-feature:hover,body.storyverse-dark-home .sv-mega-feature:focus-visible{border-color:#666;background:radial-gradient(ellipse at 80% 10%,#414141 0,transparent 48%),linear-gradient(145deg,#252525,#111);transform:translateY(-2px)}
+body.storyverse-dark-home .sv-mega-feature:hover:before,body.storyverse-dark-home .sv-mega-feature:focus-visible:before{transform:scale(1.13);border-color:#ffffff30}
+body.storyverse-dark-home .sv-mega-feature-kicker{position:absolute;left:15px;top:15px;color:#8e8e8e;font-size:7px;font-weight:700;letter-spacing:1.2px}
+body.storyverse-dark-home .sv-mega-feature-mark{position:absolute;right:17px;top:38px;color:#777;font:italic 36px "Playfair Display",serif;opacity:.7}
+body.storyverse-dark-home .sv-mega-feature b{position:relative;z-index:1;max-width:150px;color:#f2f2f2;font:500 17px/1.14 "Playfair Display",serif}
+body.storyverse-dark-home .sv-mega-feature small{position:relative;z-index:1;max-width:155px;color:#929292;font-size:8px;line-height:1.65}
+body.storyverse-dark-home .sv-mega-feature>i{position:absolute;right:13px;bottom:14px;color:#aaa;font:normal 14px "DM Sans";transition:transform .22s ease,color .22s ease}
+body.storyverse-dark-home .sv-mega-feature:hover>i,body.storyverse-dark-home .sv-mega-feature:focus-visible>i{color:#fff;transform:translate(4px,-3px)}
+body.storyverse-dark-home .sv-mega-feature.hidden{display:none!important}
+body.storyverse-dark-home .sv-hero-button-primary{border-color:#ededed;background:#ededed;color:#070707;box-shadow:0 4px 20px #ffffff0a}
+body.storyverse-dark-home .sv-hero-button-primary:hover,body.storyverse-dark-home .sv-hero-button-primary:focus-visible{border-color:#fff;background:#fff;color:#050505;box-shadow:0 9px 30px #fff2}
+body.storyverse-dark-home .sv-hero-button-secondary{min-width:0;height:43px;gap:13px;padding:0 5px;border-color:transparent;background:transparent;color:#a5a5a5;box-shadow:none}
+body.storyverse-dark-home .sv-hero-button-secondary:hover,body.storyverse-dark-home .sv-hero-button-secondary:focus-visible{transform:translateX(2px);border-color:transparent;background:transparent;color:#fff;box-shadow:none}
+body.storyverse-dark-home .sv-hero-button-secondary .sv-action-arrow{color:#999}
+body.storyverse-dark-home .sv-hero-button-secondary:hover .sv-action-arrow,body.storyverse-dark-home .sv-hero-button-secondary:focus-visible .sv-action-arrow{color:#fff;transform:translate(5px,-3px)}
+body.storyverse-dark-home .sv-library-main .story-card{position:relative;outline:none}
+body.storyverse-dark-home .sv-library-main .story-card:after{content:"↗";position:absolute;z-index:3;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;border:1px solid #ffffff24;border-radius:50%;background:rgba(8,8,8,.84);color:#f4f4f4;font:normal 14px "DM Sans";opacity:0;transform:translate(-3px,3px) scale(.92);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.75,.25,1),background .2s ease,color .2s ease}
+body.storyverse-dark-home .sv-library-main .story-card:hover:after,body.storyverse-dark-home .sv-library-main .story-card:focus-within:after{opacity:1;transform:translate(0,0) scale(1)}
+body.storyverse-dark-home .sv-library-main .story-card:hover .cover{filter:saturate(.8) brightness(1.07)}
+body.storyverse-dark-home .sv-library-main .story-card .cover{transition:filter .25s ease,box-shadow .25s ease}
+body.storyverse-dark-home .sv-feature-card a:hover span,body.storyverse-dark-home .sv-feature-link:hover span{transform:translate(5px,-3px)}
+body.storyverse-dark-home .sv-small-action .sv-action-arrow,body.storyverse-dark-home .sv-bottom-button .sv-action-arrow{transition:transform .24s cubic-bezier(.2,.75,.25,1),opacity .2s ease}
+@media(max-width:720px){
+ body.storyverse-dark-home .search:hover,body.storyverse-dark-home .search:focus-within{width:min(190px,48vw);min-width:min(190px,48vw)}
+ body.storyverse-dark-home .sv-nav-dropdown.sv-mega-dropdown{grid-template-columns:1fr;width:100%;gap:0;padding:5px 7px 10px}
+ body.storyverse-dark-home .sv-mega-feature{display:none}
+ body.storyverse-dark-home .sv-nav-dropdown-right{right:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ body.storyverse-dark-home .sv-mega-feature,body.storyverse-dark-home .sv-mega-feature:before,body.storyverse-dark-home .sv-library-main .story-card:after,body.storyverse-dark-home .sv-hero-button,body.storyverse-dark-home .sv-action-arrow{transition:none!important}
+}
+
 </style></head><body>
 <div class="shell"><header class="topbar">
 <a class="brand" href="/storyverse/"><span class="brand-mark">S</span><span>Story<span>Verse</span></span></a>
@@ -552,31 +599,49 @@ body.storyverse-dark-home footer{border-top:1px solid #202020;background:#050505
   <button class="nav-link active sv-direct-nav" data-view="discover">Discover <span class="sv-nav-arrow" aria-hidden="true">↗</span></button>
   <div class="sv-nav-group">
     <button class="nav-link sv-nav-trigger" type="button" data-nav-toggle aria-haspopup="true" aria-expanded="false">Readers <span class="sv-nav-chevron" aria-hidden="true">⌄</span></button>
-    <div class="sv-nav-dropdown" role="menu">
-      <p class="sv-dropdown-label">YOUR READING SPACE</p>
-      <button class="sv-dropdown-item" role="menuitem" data-view="library"><span><b>My Library</b><small>Saved stories, bookmarks and lists</small></span><i aria-hidden="true">↗</i></button>
-      <a class="sv-dropdown-item" role="menuitem" href="#story-discovery"><span><b>Explore genres</b><small>Find a world worth getting lost in</small></span><i aria-hidden="true">↗</i></a>
+    <div class="sv-nav-dropdown sv-mega-dropdown" role="menu">
+      <div class="sv-mega-links">
+        <p class="sv-dropdown-label">YOUR READING SPACE</p>
+        <button class="sv-dropdown-item" role="menuitem" data-view="library"><span><b>My Library</b><small>Saved stories, bookmarks and lists</small></span><i aria-hidden="true">↗</i></button>
+        <a class="sv-dropdown-item" role="menuitem" href="#story-discovery"><span><b>Explore genres</b><small>Find a world worth getting lost in</small></span><i aria-hidden="true">↗</i></a>
+      </div>
+      <a class="sv-mega-feature sv-mega-feature-reader" href="#story-discovery">
+        <span class="sv-mega-feature-kicker">STORYVERSE / READ</span><span class="sv-mega-feature-mark">Aa</span>
+        <b>Find your next favorite.</b><small>New voices. Different worlds. One more chapter.</small><i aria-hidden="true">↗</i>
+      </a>
     </div>
   </div>
   <div class="sv-nav-group">
     <button class="nav-link sv-nav-trigger" type="button" data-nav-toggle aria-haspopup="true" aria-expanded="false">Writers <span class="sv-nav-chevron" aria-hidden="true">⌄</span></button>
-    <div class="sv-nav-dropdown" role="menu">
-      <p class="sv-dropdown-label">CREATE SOMETHING ORIGINAL</p>
-      <button class="sv-dropdown-item" role="menuitem" data-view="write"><span><b>Author Studio</b><small>Build your story, one chapter at a time</small></span><i aria-hidden="true">↗</i></button>
-      <button class="sv-dropdown-item hidden" role="menuitem" id="profile-nav" data-view="profile"><span><b>Your profile</b><small>Manage your author identity</small></span><i aria-hidden="true">↗</i></button>
+    <div class="sv-nav-dropdown sv-mega-dropdown" role="menu">
+      <div class="sv-mega-links">
+        <p class="sv-dropdown-label">CREATE SOMETHING ORIGINAL</p>
+        <button class="sv-dropdown-item" role="menuitem" data-view="write"><span><b>Author Studio</b><small>Build your story, one chapter at a time</small></span><i aria-hidden="true">↗</i></button>
+        <button class="sv-dropdown-item hidden" role="menuitem" id="profile-nav" data-view="profile"><span><b>Your profile</b><small>Manage your author identity</small></span><i aria-hidden="true">↗</i></button>
+      </div>
+      <button class="sv-mega-feature sv-mega-feature-writer" type="button" data-view="write">
+        <span class="sv-mega-feature-kicker">STORYVERSE / CREATE</span><span class="sv-mega-feature-mark">01</span>
+        <b>Your story starts here.</b><small>Shape a world, write a chapter, share your voice.</small><i aria-hidden="true">↗</i>
+      </button>
     </div>
   </div>
   <div class="sv-nav-group">
     <button class="nav-link sv-nav-trigger" type="button" data-nav-toggle aria-haspopup="true" aria-expanded="false">Community <span class="sv-nav-chevron" aria-hidden="true">⌄</span></button>
-    <div class="sv-nav-dropdown sv-nav-dropdown-right" role="menu">
-      <p class="sv-dropdown-label">STAY CONNECTED</p>
-      <button class="sv-dropdown-item hidden" role="menuitem" id="notifications-nav" data-view="notifications"><span><b>Notifications</b><small>Updates from readers and writers</small></span><span class="nav-count hidden" id="notification-count"></span><i aria-hidden="true">↗</i></button>
-      <button class="sv-dropdown-item hidden" role="menuitem" id="admin-nav" data-view="admin"><span><b>Owner console</b><small>Moderation and community safety</small></span><i aria-hidden="true">↗</i></button>
-      <a class="sv-dropdown-item" role="menuitem" href="#story-discovery"><span><b>Discover the community</b><small>Meet new stories and voices</small></span><i aria-hidden="true">↗</i></a>
+    <div class="sv-nav-dropdown sv-nav-dropdown-right sv-mega-dropdown" role="menu">
+      <div class="sv-mega-links">
+        <p class="sv-dropdown-label">STAY CONNECTED</p>
+        <button class="sv-dropdown-item hidden" role="menuitem" id="notifications-nav" data-view="notifications"><span><b>Notifications</b><small>Updates from readers and writers</small></span><span class="nav-count hidden" id="notification-count"></span><i aria-hidden="true">↗</i></button>
+        <button class="sv-dropdown-item hidden" role="menuitem" id="admin-nav" data-view="admin"><span><b>Owner console</b><small>Moderation and community safety</small></span><i aria-hidden="true">↗</i></button>
+        <a class="sv-dropdown-item" role="menuitem" href="#story-discovery"><span><b>Discover the community</b><small>Meet new stories and voices</small></span><i aria-hidden="true">↗</i></a>
+      </div>
+      <a class="sv-mega-feature sv-mega-feature-community" href="#story-discovery">
+        <span class="sv-mega-feature-kicker">STORYVERSE / TOGETHER</span><span class="sv-mega-feature-mark">S</span>
+        <b>Stories bring us closer.</b><small>Meet the readers and writers shaping this world.</small><i aria-hidden="true">↗</i>
+      </a>
     </div>
   </div>
 </nav>
-<div class="top-tools"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find your next story"></label><button class="btn btn-quiet" id="auth-open">Sign in</button><button class="btn btn-outline" id="create-account-open">Create account</button><button class="profile hidden" id="profile"></button></div><button class="mobile-menu" id="mobile-menu">☰</button></header>
+<div class="top-tools"><label class="search" aria-label="Search StoryVerse"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find your next story" aria-label="Find your next story"></label><button class="btn btn-quiet" id="auth-open">Sign in</button><button class="btn btn-outline" id="create-account-open">Create account</button><button class="profile hidden" id="profile"></button></div><button class="mobile-menu" id="mobile-menu">☰</button></header>
 <main id="app"><div class="loading"><i></i><span>Opening your next chapter…</span></div></main>
 <footer><span>© <span id="year"></span> StoryVerse</span><span>Made for stories and the people who love them.</span><span>Respect creators · Share original work</span></footer></div>
 <div class="backdrop hidden" id="backdrop"><section class="modal auth-modal-layout" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" id="close-modal">×</button>
