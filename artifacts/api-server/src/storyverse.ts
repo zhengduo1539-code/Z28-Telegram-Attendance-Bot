@@ -100,7 +100,7 @@ const requireUser = async (req: Request, res: Response) => {
 const requireAdmin = async (req: Request, res: Response) => {
   const user = await requireUser(req, res);
   if (!user) return undefined;
-  if (user["role"] !== "admin") { res.status(403).json({ error: "Administrator access is required." }); return undefined; }
+  if (user["role"] !== "admin" || !user["ownerSetupVerifiedAt"]) { res.status(403).json({ error: "Verified StoryVerse owner access is required." }); return undefined; }
   return user;
 };
 const clean = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -156,12 +156,12 @@ storyVerseApiRouter.post("/auth/register", async (req, res): Promise<Response | 
   const { users } = await dbStore(); const salt = randomBytes(16).toString("hex"); const passwordHash = scryptSync(password, salt, 64).toString("hex"); const id = randomUUID();
   const adminEmail = process.env["STORYVERSE_ADMIN_EMAIL"]?.trim().toLowerCase();
   try {
-    await users.insertOne({ _id: id, username, usernameLower: username.toLowerCase(), displayName, email, emailLower: email, bio: "", avatarUrl: "", passwordSalt: salt, passwordHash, role: adminEmail && adminEmail === email ? "admin" : "reader", createdAt: new Date() });
+    await users.insertOne({ _id: id, username, usernameLower: username.toLowerCase(), displayName, email, emailLower: email, bio: "", avatarUrl: "", passwordSalt: salt, passwordHash, role: "reader", createdAt: new Date() });
   } catch (error: unknown) {
     if (typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000) return res.status(409).json({ error: "That email or username is already registered." });
     throw error;
   }
-  setCookie(req, res, id); res.status(201).json({ user: { id, username, displayName, email, bio: "", role: adminEmail === email ? "admin" : "reader" } });
+  setCookie(req, res, id); res.status(201).json({ user: { id, username, displayName, email, bio: "", avatarUrl: "", role: "reader", canClaimOwner: Boolean(adminEmail && adminEmail === email) } });
 });
 storyVerseApiRouter.post("/auth/login", async (req, res): Promise<Response | void> => {
   if (!limited(req, res, "login", 8, 900000)) return;
@@ -172,17 +172,32 @@ storyVerseApiRouter.post("/auth/login", async (req, res): Promise<Response | voi
   const attempted = scryptSync(password, String(user["passwordSalt"]), 64).toString("hex");
   if (!equal(attempted, String(user["passwordHash"]))) return res.status(401).json({ error: "Email or password is incorrect." });
   const adminEmail = process.env["STORYVERSE_ADMIN_EMAIL"]?.trim().toLowerCase();
-  if (adminEmail && adminEmail === email && user["role"] !== "admin") {
-    await users.updateOne({ _id: user["_id"] }, { $set: { role: "admin" } });
-    user["role"] = "admin";
-  }
+  const verifiedOwner = user["role"] === "admin" && Boolean(user["ownerSetupVerifiedAt"]);
   setCookie(req, res, String(user["_id"])); res.setHeader("Cache-Control", "no-store");
-  res.json({ user: { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", avatarUrl: user["avatarUrl"] || "", role: user["role"] } });
+  res.json({ user: { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", avatarUrl: user["avatarUrl"] || "", role: verifiedOwner ? "admin" : "reader", canClaimOwner: Boolean(adminEmail && adminEmail === email && !verifiedOwner) } });
+});
+storyVerseApiRouter.post("/auth/claim-owner", async (req, res): Promise<Response | void> => {
+  if (!limited(req, res, "owner-claim", 5, 3600000)) return;
+  const user = await requireUser(req, res); if (!user) return;
+  const adminEmail = process.env["STORYVERSE_ADMIN_EMAIL"]?.trim().toLowerCase();
+  const setupToken = process.env["STORYVERSE_ADMIN_SETUP_TOKEN"]?.trim() || "";
+  const suppliedToken = typeof req.body?.setupToken === "string" ? req.body.setupToken : "";
+  if (!adminEmail || !setupToken || setupToken.length < 32) return res.status(503).json({ error: "Owner activation is not configured." });
+  if (String(user["emailLower"] || "").toLowerCase() !== adminEmail || !equal(suppliedToken, setupToken)) return res.status(403).json({ error: "Owner email or activation code is incorrect." });
+  const { users } = await dbStore();
+  const existingOwner = await users.findOne({ role: "admin", ownerSetupVerifiedAt: { $exists: true } });
+  if (existingOwner && String(existingOwner["_id"]) !== String(user["_id"])) return res.status(409).json({ error: "A verified StoryVerse owner is already assigned." });
+  if (user["role"] === "admin" && user["ownerSetupVerifiedAt"]) return res.status(409).json({ error: "Owner access is already activated." });
+  const activatedAt = new Date();
+  await users.updateOne({ _id: user["_id"] }, { $set: { role: "admin", ownerSetupVerifiedAt: activatedAt } });
+  res.json({ user: { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", avatarUrl: user["avatarUrl"] || "", role: "admin", canClaimOwner: false } });
 });
 storyVerseApiRouter.post("/auth/logout", (req, res) => { clearCookie(req, res); res.json({ ok: true }); });
 storyVerseApiRouter.get("/auth/me", async (req, res): Promise<Response | void> => {
   const user = await userFor(req); res.setHeader("Cache-Control", "no-store");
-  res.json({ user: user ? { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", avatarUrl: user["avatarUrl"] || "", role: user["role"] } : null });
+  const adminEmail = process.env["STORYVERSE_ADMIN_EMAIL"]?.trim().toLowerCase();
+  const verifiedOwner = Boolean(user && user["role"] === "admin" && user["ownerSetupVerifiedAt"]);
+  res.json({ user: user ? { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", avatarUrl: user["avatarUrl"] || "", role: verifiedOwner ? "admin" : "reader", canClaimOwner: Boolean(adminEmail && user["emailLower"] === adminEmail && !verifiedOwner) } : null });
 });
 storyVerseApiRouter.patch("/me/profile", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
