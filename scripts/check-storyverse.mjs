@@ -35,6 +35,11 @@ assert.ok(server.includes('sv_bookmark_unique'), "chapter bookmarks need one rec
 assert.ok(server.includes('sv_reading_list_name_unique'), "reading list names must be unique per member");
 assert.ok(server.includes("storyverse_bookmarks") && server.includes("storyverse_reading_lists"), "reader tools must use isolated StoryVerse collections");
 assert.ok(html.includes("Continue reading") && html.includes("reading-progress") && html.includes('data-action="continue-reading"'), "reader UI must show and resume saved progress");
+assert.ok(server.includes('scrollPercent: Math.max(0, Math.min(100, Math.round(Number(entry["scrollPercent"] || 0))))'), "reading progress API must return the saved in-chapter position");
+assert.ok(server.includes('scrollPercent: Math.round(scrollPercent)') && server.includes('Reading position must be between 0 and 100.'), "reading position must be validated and stored as a bounded percentage");
+assert.ok(html.includes('data-scroll-percent=') && html.includes('readChapter(id,Number(button.dataset.scrollPercent||0))'), "Continue Reading must restore the saved in-chapter position");
+assert.ok(html.includes('window.addEventListener("pagehide"') && html.includes('navigator.sendBeacon(API+"/me/reading-progress"'), "reading position must be flushed when a reader leaves the page");
+assert.ok(html.includes('if(state.view==="reader")await saveReadingPosition();'), "reader position must be saved before in-app navigation");
 assert.ok(html.includes("Bookmark chapter") && html.includes("Bookmarked chapters"), "reader UI must support chapter bookmarks");
 assert.ok(html.includes("Reading lists") && html.includes("reading-list-form"), "library UI must support personal reading lists");
 assert.ok(html.includes("Writer analytics") && html.includes("/me/analytics"), "Author Studio must display writer analytics");
