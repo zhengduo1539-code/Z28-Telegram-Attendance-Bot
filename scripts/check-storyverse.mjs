@@ -22,7 +22,7 @@ assert.ok(server.includes('get(["/", "", "/sign-in", "/create-account"]'), "sign
 assert.ok(server.includes("url.pathname = url.pathname.replace(") && server.includes(' + "/sign-in";'), "password reset emails must target the dedicated sign-in page");
 assert.ok(app.includes('app.use("/api/storyverse", storyVerseApiRouter)'));
 assert.ok(build.includes("storyverse\\/index\\.html"), "StoryVerse HTML text loader is not enabled");
-assert.ok(build.includes("design-system\\\\.css"), "StoryVerse design-system CSS text loader is not enabled");
+assert.ok(build.includes("design-system\\.css"), "StoryVerse design-system CSS text loader is not enabled");
 assert.ok(server.includes('import designSystem from "./storyverse/design-system.css"'), "StoryVerse design-system tokens must be imported separately");
 assert.ok(server.includes('page.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->"'), "StoryVerse design-system tokens must be injected into the page head");
 assert.ok(html.includes("<!-- STORYVERSE_DESIGN_SYSTEM -->"), "StoryVerse design-system injection point is missing");
