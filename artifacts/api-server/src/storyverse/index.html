@@ -2615,7 +2615,7 @@ async function selectStory(id){
   const publishedCount=state.chapters.filter((chapter)=>chapter.status==="published").length;
   const draftCount=state.chapters.length-publishedCount;
   const storyMetrics=(state.writerAnalytics?.stories||[]).find((item)=>item.id===id)||{};
-  const readyToPublish=publishedCount>0||state.chapters.some((chapter)=>chapter.status==="draft");
+  const readyToPublish=publishedCount>0;
   $("#writer-panel").innerHTML=
    '<div class="sv-author-story-editor">'+
     '<header class="sv-author-story-heading"><div><p class="sv-author-overline">STORY DETAILS</p><div class="sv-author-story-title-line"><h2>'+esc(story.title)+'</h2>'+authorStatusLabel(story.status)+'</div><p>Updated '+esc(date(story.updatedAt))+' · '+Number(story.chapterCount||state.chapters.length)+' total chapters</p></div>'+
@@ -2630,7 +2630,7 @@ async function selectStory(id){
       '<label class="sv-author-field">Cover image URL<input name="coverUrl" type="url" inputmode="url" value="'+esc(story.coverUrl||"")+'" placeholder="https://…"><small>HTTPS image URL only</small></label></div>'+
      '<label class="sv-author-field">Tags<input name="tags" maxlength="200" value="'+esc((story.tags||[]).join(", "))+'" placeholder="slow burn, found family"><small>Separate tags with commas · Up to 8 tags are saved</small></label>'+
      '<div class="sv-author-form-actions"><button type="button" class="sv-author-secondary" data-action="save-meta">Save story details</button>'+
-      (story.status==="draft"?'<button type="button" class="sv-author-primary" data-action="publish-story" '+(!readyToPublish?"disabled":"")+'>Publish story <span aria-hidden="true">↗</span></button>':'<span class="sv-author-published-note">This story is published.</span>')+
+      (story.status==="draft"?(readyToPublish?'<button type="button" class="sv-author-primary" data-action="publish-story">Publish story <span aria-hidden="true">↗</span></button>':'<span class="sv-author-published-note">Publish at least one chapter before publishing this story.</span>'):'<span class="sv-author-published-note">This story is published.</span>')
      '</div>'+
     '</form>'+
     '<section class="sv-author-chapters"><header class="sv-author-chapters-heading"><div><p class="sv-author-overline">YOUR MANUSCRIPT</p><h3>Chapters</h3><p>'+state.chapters.length+' total · '+publishedCount+' published · '+draftCount+' drafts</p></div><button type="button" class="sv-author-primary" data-action="new-chapter">Add chapter <span aria-hidden="true">+</span></button></header>'+
