@@ -190,7 +190,7 @@ storyVerseApiRouter.patch("/me/profile", async (req, res): Promise<Response | vo
   const bio = clean(req.body?.bio, 500);
   const avatarUrl = clean(req.body?.avatarUrl, 500);
   if (displayName.length < 2) return res.status(400).json({ error: "Display name must contain at least 2 characters." });
-  if (avatarUrl && !/^https:\\/\\/[^ ]+$/i.test(avatarUrl)) return res.status(400).json({ error: "Profile image must use an HTTPS URL." });
+  if (avatarUrl && !/^https:\/\/[^ ]+$/i.test(avatarUrl)) return res.status(400).json({ error: "Profile image must use an HTTPS URL." });
   const { users } = await dbStore();
   await users.updateOne({ _id: user["_id"] }, { $set: { displayName, bio, avatarUrl, updatedAt: new Date() } });
   res.json({ user: { id: String(user["_id"]), username: user["username"], displayName, email: user["email"], bio, avatarUrl, role: user["role"] } });
