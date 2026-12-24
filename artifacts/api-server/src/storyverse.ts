@@ -2,6 +2,9 @@ import { Router, type Request, type Response } from "express";
 import { MongoClient, ObjectId, type Collection, type Db, type Document } from "mongodb";
 import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import page from "./storyverse/index.html";
+import designSystem from "./storyverse/design-system.css";
+
+const htmlPage = page.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->", "<style data-storyverse-design-system>\n" + designSystem + "\n</style>");
 
 const GENRES = ["Romance","Fantasy","Science Fiction","Mystery","Thriller","Young Adult","Adventure","Historical Fiction","Horror","Drama","Poetry","Fanfiction","Non-fiction"];
 const COOKIE = "storyverse_session";
@@ -183,7 +186,7 @@ const sameOrigin = (req: Request, res: Response) => {
 };
 
 export const storyVerseUiRouter = Router();
-storyVerseUiRouter.get(["/", "", "/sign-in", "/create-account"], (_req, res) => { res.setHeader("Cache-Control", "no-store"); res.type("html").send(page); });
+storyVerseUiRouter.get(["/", "", "/sign-in", "/create-account"], (_req, res) => { res.setHeader("Cache-Control", "no-store"); res.type("html").send(htmlPage); });
 
 export const storyVerseApiRouter = Router();
 storyVerseApiRouter.use((req, res, next) => {
