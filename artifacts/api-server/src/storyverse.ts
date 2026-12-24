@@ -382,6 +382,7 @@ storyVerseApiRouter.get("/me/reading-progress", async (req, res): Promise<Respon
       story: dto({ ...story, chapterCount }),
       chapter: { id: chapterId, title: String(chapter["title"] || "Untitled chapter"), order },
       progressPercent,
+      scrollPercent: Math.max(0, Math.min(100, Math.round(Number(entry["scrollPercent"] || 0)))),
       lastReadAt: new Date(entry["lastReadAt"] || entry["updatedAt"] || Date.now()).toISOString(),
     };
   }));
@@ -392,6 +393,9 @@ storyVerseApiRouter.post("/me/reading-progress", async (req, res): Promise<Respo
   const user = await requireUser(req, res); if (!user) return;
   const rawStoryId = clean(req.body?.storyId, 40);
   const rawChapterId = clean(req.body?.chapterId, 40);
+  const rawScrollPercent = req.body?.scrollPercent;
+  const scrollPercent = rawScrollPercent === undefined ? 0 : Number(rawScrollPercent);
+  if (!Number.isFinite(scrollPercent) || scrollPercent < 0 || scrollPercent > 100) return res.status(400).json({ error: "Reading position must be between 0 and 100." });
   if (!validId(rawStoryId) || !validId(rawChapterId)) return res.status(400).json({ error: "A valid story and chapter are required." });
   const storyId = new ObjectId(rawStoryId).toHexString();
   const chapterId = new ObjectId(rawChapterId).toHexString();
@@ -403,7 +407,7 @@ storyVerseApiRouter.post("/me/reading-progress", async (req, res): Promise<Respo
   if (!story || !chapter) return res.status(404).json({ error: "Published story or chapter not found." });
   const now = new Date();
   const filter = { userId: String(user["_id"]), storyId };
-  const update = { $set: { chapterId, chapterOrder: Number(chapter["order"] || 1), lastReadAt: now, updatedAt: now }, $setOnInsert: { createdAt: now } };
+  const update = { $set: { chapterId, chapterOrder: Number(chapter["order"] || 1), scrollPercent: Math.round(scrollPercent), lastReadAt: now, updatedAt: now }, $setOnInsert: { createdAt: now } };
   try {
     await readingProgress.updateOne(filter, update, { upsert: true });
   } catch (error: unknown) {
@@ -415,7 +419,7 @@ storyVerseApiRouter.post("/me/reading-progress", async (req, res): Promise<Respo
     }
   }
   res.setHeader("Cache-Control", "no-store");
-  res.json({ saved: true, storyId, chapterId, chapterOrder: Number(chapter["order"] || 1), lastReadAt: now.toISOString() });
+  res.json({ saved: true, storyId, chapterId, chapterOrder: Number(chapter["order"] || 1), scrollPercent: Math.round(scrollPercent), lastReadAt: now.toISOString() });
 });
 storyVerseApiRouter.delete("/me/reading-progress/:storyId", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
