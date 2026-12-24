@@ -33,6 +33,8 @@ jobs:
           cache: pnpm
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
+      - name: StoryVerse regression checks
+        run: node scripts/check-storyverse.mjs
       - name: Build API server (same command as Render)
         run: pnpm --filter @workspace/api-server run build
       - name: Run standalone typecheck (currently has pre-existing repository errors)
