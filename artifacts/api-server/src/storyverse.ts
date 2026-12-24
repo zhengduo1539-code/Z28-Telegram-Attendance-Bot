@@ -37,6 +37,8 @@ const ensureIndexes = async (db: Db): Promise<void> => {
     db.collection("storyverse_reports").createIndex({ status: 1, createdAt: -1 }, { name: "sv_reports_queue" }),
     db.collection("storyverse_notifications").createIndex({ userId: 1, createdAt: -1 }, { name: "sv_notifications_user_recent" }),
     db.collection("storyverse_notifications").createIndex({ userId: 1, readAt: 1, createdAt: -1 }, { name: "sv_notifications_user_unread" }),
+    db.collection("storyverse_reading_progress").createIndex({ userId: 1, storyId: 1 }, { unique: true, name: "sv_reading_progress_unique" }),
+    db.collection("storyverse_reading_progress").createIndex({ userId: 1, lastReadAt: -1 }, { name: "sv_reading_progress_recent" }),
   ]).then(() => undefined).catch((error: unknown) => { indexesPromise = undefined; throw error; });
   await indexesPromise;
 };
@@ -47,7 +49,7 @@ const dbStore = async () => {
     chapters: db.collection("storyverse_chapters"), library: db.collection("storyverse_library"),
     likes: db.collection("storyverse_likes"), follows: db.collection("storyverse_follows"),
     comments: db.collection("storyverse_comments"), reports: db.collection("storyverse_reports"),
-    notifications: db.collection("storyverse_notifications"),
+    notifications: db.collection("storyverse_notifications"), readingProgress: db.collection("storyverse_reading_progress"),
   };
 };
 const createNotifications = async (
@@ -228,6 +230,68 @@ storyVerseApiRouter.patch("/me/profile", async (req, res): Promise<Response | vo
   res.json({ user: { id: String(user["_id"]), username: user["username"], displayName, email: user["email"], bio, avatarUrl, role: user["role"] } });
 });
 storyVerseApiRouter.get("/genres", (_req, res) => res.json({ genres: GENRES }));
+storyVerseApiRouter.get("/me/reading-progress", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const { readingProgress, stories, chapters } = await dbStore();
+  const userId = String(user["_id"]);
+  const rows = await readingProgress.find({ userId }).sort({ lastReadAt: -1 }).limit(20).toArray();
+  const items = await Promise.all(rows.map(async (entry) => {
+    const storyId = String(entry["storyId"] || "");
+    const chapterId = String(entry["chapterId"] || "");
+    if (!validId(storyId) || !validId(chapterId)) {
+      await readingProgress.deleteOne({ _id: entry["_id"], userId });
+      return null;
+    }
+    const [story, chapter] = await Promise.all([
+      stories.findOne({ _id: new ObjectId(storyId), status: "published" }),
+      chapters.findOne({ _id: new ObjectId(chapterId), storyId, status: "published" }),
+    ]);
+    if (!story || !chapter) {
+      await readingProgress.deleteOne({ _id: entry["_id"], userId });
+      return null;
+    }
+    const chapterCount = await chapters.countDocuments({ storyId, status: "published" });
+    const order = Math.max(1, Number(chapter["order"] || 1));
+    const progressPercent = chapterCount ? Math.min(100, Math.round((order / chapterCount) * 100)) : 0;
+    return {
+      story: dto({ ...story, chapterCount }),
+      chapter: { id: chapterId, title: String(chapter["title"] || "Untitled chapter"), order },
+      progressPercent,
+      lastReadAt: new Date(entry["lastReadAt"] || entry["updatedAt"] || Date.now()).toISOString(),
+    };
+  }));
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ progress: items.filter(Boolean) });
+});
+storyVerseApiRouter.post("/me/reading-progress", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const storyId = clean(req.body?.storyId, 40);
+  const chapterId = clean(req.body?.chapterId, 40);
+  if (!validId(storyId) || !validId(chapterId)) return res.status(400).json({ error: "A valid story and chapter are required." });
+  const { stories, chapters, readingProgress } = await dbStore();
+  const [story, chapter] = await Promise.all([
+    stories.findOne({ _id: new ObjectId(storyId), status: "published" }),
+    chapters.findOne({ _id: new ObjectId(chapterId), storyId, status: "published" }),
+  ]);
+  if (!story || !chapter) return res.status(404).json({ error: "Published story or chapter not found." });
+  const now = new Date();
+  await readingProgress.updateOne(
+    { userId: String(user["_id"]), storyId },
+    { $set: { chapterId, chapterOrder: Number(chapter["order"] || 1), lastReadAt: now, updatedAt: now }, $setOnInsert: { createdAt: now } },
+    { upsert: true },
+  );
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ saved: true, storyId, chapterId, chapterOrder: Number(chapter["order"] || 1), lastReadAt: now.toISOString() });
+});
+storyVerseApiRouter.delete("/me/reading-progress/:storyId", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const storyId = String(req.params.storyId || "");
+  if (!validId(storyId)) return res.status(404).json({ error: "Reading history item not found." });
+  const { readingProgress } = await dbStore();
+  await readingProgress.deleteOne({ userId: String(user["_id"]), storyId });
+  res.json({ removed: true });
+});
+
 storyVerseApiRouter.get("/me/notifications/count", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const { notifications } = await dbStore(); const userId = String(user["_id"]);
@@ -563,8 +627,8 @@ storyVerseApiRouter.patch("/admin/reports/:reportId", async (req, res): Promise<
 storyVerseApiRouter.delete("/admin/stories/:storyId", async (req, res): Promise<Response | void> => {
   const admin = await requireAdmin(req, res); if (!admin) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
-  const { stories, chapters, comments, library, likes } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id) });
+  const { stories, chapters, comments, library, likes, readingProgress } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id) });
   if (!story) return res.status(404).json({ error: "Story not found." });
-  await Promise.all([chapters.deleteMany({ storyId: id }), comments.deleteMany({ storyId: id }), library.deleteMany({ storyId: id }), likes.deleteMany({ storyId: id }), stories.deleteOne({ _id: story["_id"] })]);
+  await Promise.all([chapters.deleteMany({ storyId: id }), comments.deleteMany({ storyId: id }), library.deleteMany({ storyId: id }), likes.deleteMany({ storyId: id }), readingProgress.deleteMany({ storyId: id }), stories.deleteOne({ _id: story["_id"] })]);
   res.json({ removed: true });
 });
