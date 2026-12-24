@@ -44,3 +44,7 @@ The shared navigation slice applies the dark editorial header, dropdown and mega
 ## Story Detail page
 
 Story Detail uses the shared dark editorial shell and a dedicated responsive page slice. Its visual contract includes a framed 2:3 cover, literary title/byline/summary hierarchy, restrained story statistics, monochrome reading and library actions, and an ordered chapter list with keyboard-visible focus. The existing story/chapter API calls and all existing data-action names remain the integration contract. The empty-chapter state is explicit and the Start Reading control is disabled until a chapter exists.
+
+## Reading Experience
+
+The Reader uses an independent paper surface inside the shared dark StoryVerse shell. Readers can choose Paper, Sepia, or Night themes, adjust text size within validated bounds, and select a line-spacing preset. These presentation preferences are stored locally under a dedicated versioned key; account reading progress remains in the existing StoryVerse API and is not mixed with local preferences. Chapter navigation uses published chapters, bookmarks use the existing bookmark endpoints, comments continue to use the chapter comments endpoint, and scroll position continues to save and restore as a chapter percentage.

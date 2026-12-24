@@ -1460,6 +1460,347 @@ body.storyverse-app-shell .sv-chapter-empty p { margin: 6px 0 0; color: #858585;
   body.storyverse-app-shell .sv-chapter-arrow { transition: none !important; }
 }
 
+
+/* Step 05 — distraction-light reader, with independent paper themes and saved controls. */
+body.storyverse-app-shell .sv-reader {
+  width: min(820px, 100%);
+  margin: 0 auto;
+  padding: 5px 0 30px;
+  color: var(--sv-color-text);
+}
+body.storyverse-app-shell .sv-reader-topline {
+  align-items: center;
+  min-height: 42px;
+  margin: 0 0 18px;
+  color: #858585;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+body.storyverse-app-shell .sv-reader-back {
+  padding: 7px 0;
+  color: #aaa;
+  font-size: 10px;
+  font-weight: 500;
+}
+body.storyverse-app-shell .sv-reader-back:hover { color: #fff; }
+body.storyverse-app-shell .sv-reader-back span { margin-right: 4px; font-size: 15px; }
+body.storyverse-app-shell .sv-reader-progress-panel {
+  margin: 0 0 17px;
+  padding: 15px 17px;
+  border: 1px solid #272727;
+  border-radius: 11px;
+  background: #0d0d0d;
+}
+body.storyverse-app-shell .sv-reader-progress-panel .reader-progress-label {
+  margin: 0 0 10px;
+  color: #969696;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+body.storyverse-app-shell .sv-reader-progress-panel .reader-progress-label strong {
+  color: #e7e7e7;
+  font-size: 10px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+body.storyverse-app-shell .sv-reader-progress-panel .reading-meter { height: 3px; background: #292929; }
+body.storyverse-app-shell .sv-reader-progress-panel .reading-meter span { background: #d7d7d7; }
+body.storyverse-app-shell .sv-reader-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 9px;
+  color: #747474;
+  font-size: 8px;
+}
+body.storyverse-app-shell .sv-reader-settings {
+  margin: 0 0 17px;
+  padding: 17px 18px 13px;
+  border: 1px solid #282828;
+  border-radius: 12px;
+  background: #0c0c0c;
+}
+body.storyverse-app-shell .sv-reader-settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 15px;
+}
+body.storyverse-app-shell .sv-reader-overline {
+  margin: 0 0 5px;
+  color: #777;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+}
+body.storyverse-app-shell .sv-reader-settings-heading h2,
+body.storyverse-app-shell .sv-reader-comments-heading h2 {
+  margin: 0;
+  color: #eee;
+  font: 500 19px/1.2 var(--sv-font-display);
+}
+body.storyverse-app-shell .sv-reader-tool-button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 8px 12px;
+  border: 1px solid #3b3b3b;
+  border-radius: var(--sv-radius-pill);
+  background: #151515;
+  color: #ddd;
+  font: 600 9px var(--sv-font-ui);
+  cursor: pointer;
+  transition: border-color var(--sv-motion-standard) ease, background var(--sv-motion-standard) ease, color var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-reader-tool-button:hover,
+body.storyverse-app-shell .sv-reader-tool-button:focus-visible { border-color: #777; background: #202020; color: #fff; }
+body.storyverse-app-shell .sv-reader-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(190px, 1.2fr) minmax(140px, .8fr) minmax(140px, .8fr);
+  gap: 16px;
+  align-items: end;
+}
+body.storyverse-app-shell .sv-reader-setting {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+body.storyverse-app-shell .sv-reader-setting legend,
+body.storyverse-app-shell .sv-reader-setting > label {
+  display: flex;
+  min-height: 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0;
+  color: #aaa;
+  font-size: 8px;
+  font-weight: 600;
+}
+body.storyverse-app-shell .sv-reader-setting output { color: #ddd; font-variant-numeric: tabular-nums; }
+body.storyverse-app-shell .sv-reader-theme-options { display: flex; flex-wrap: wrap; gap: 5px; }
+body.storyverse-app-shell .sv-reader-theme-button {
+  min-height: 29px;
+  padding: 6px 10px;
+  border: 1px solid #303030;
+  border-radius: var(--sv-radius-pill);
+  background: #151515;
+  color: #999;
+  font: 500 8px var(--sv-font-ui);
+  cursor: pointer;
+  transition: border-color var(--sv-motion-fast) ease, background var(--sv-motion-fast) ease, color var(--sv-motion-fast) ease;
+}
+body.storyverse-app-shell .sv-reader-theme-button:hover,
+body.storyverse-app-shell .sv-reader-theme-button:focus-visible { border-color: #666; color: #eee; }
+body.storyverse-app-shell .sv-reader-theme-button.active,
+body.storyverse-app-shell .sv-reader-theme-button[aria-pressed="true"] { border-color: #ddd; background: #e9e9e9; color: #090909; }
+body.storyverse-app-shell .sv-reader-setting input[type="range"] {
+  width: 100%;
+  min-height: 29px;
+  margin: 0;
+  accent-color: #d9d9d9;
+  cursor: pointer;
+}
+body.storyverse-app-shell .sv-reader-setting select {
+  width: 100%;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid #333;
+  border-radius: 7px;
+  background: #151515;
+  color: #ddd;
+  font: 9px var(--sv-font-ui);
+}
+body.storyverse-app-shell .sv-reader-settings-note {
+  margin: 12px 0 0;
+  color: #686868;
+  font-size: 8px;
+  line-height: 1.6;
+}
+body.storyverse-app-shell .sv-reader-paper {
+  --sv-reader-font-size: 18px;
+  --sv-reader-line-height: 1.9;
+  padding: clamp(29px, 7vw, 76px);
+  border: 1px solid var(--sv-reader-border);
+  border-radius: 5px;
+  background: var(--sv-reader-page);
+  color: var(--sv-reader-text);
+  box-shadow: 0 22px 75px #0005;
+  transition: background-color var(--sv-motion-standard) ease, color var(--sv-motion-standard) ease, border-color var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-reader-paper-heading {
+  margin: 0 0 34px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid var(--sv-reader-border);
+}
+body.storyverse-app-shell .sv-reader-paper-heading .eyebrow {
+  margin: 0 0 9px;
+  color: var(--sv-reader-muted);
+  font-size: 7px;
+  letter-spacing: 1.7px;
+}
+body.storyverse-app-shell .sv-reader-paper-heading h1 {
+  margin: 0;
+  color: var(--sv-reader-text);
+  font: 500 clamp(27px, 4vw, 38px)/1.16 var(--sv-font-display);
+  letter-spacing: -.6px;
+  overflow-wrap: anywhere;
+}
+body.storyverse-app-shell .sv-reader-paper-rule { width: 38px; height: 1px; margin-top: 20px; background: var(--sv-reader-muted); opacity: .55; }
+body.storyverse-app-shell .sv-reader-text {
+  max-width: 66ch;
+  margin: 0 auto;
+  color: var(--sv-reader-text);
+  font: 400 var(--sv-reader-font-size) / var(--sv-reader-line-height) var(--sv-font-reading);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-break: auto;
+  text-wrap: pretty;
+  hyphens: auto;
+  user-select: text;
+}
+body.storyverse-app-shell .sv-reader-text::selection { background: var(--sv-reader-selection); }
+body.storyverse-app-shell .sv-reader-paper-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 42px;
+  padding-top: 13px;
+  border-top: 1px solid var(--sv-reader-border);
+  color: var(--sv-reader-muted);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+body.storyverse-app-shell .sv-reader[data-reader-theme="light"] .sv-reader-paper { background: #fff; color: #302e2a; }
+body.storyverse-app-shell .sv-reader[data-reader-theme="light"] .sv-reader-paper-heading h1,
+body.storyverse-app-shell .sv-reader[data-reader-theme="light"] .sv-reader-text { color: #302e2a; }
+body.storyverse-app-shell .sv-reader[data-reader-theme="sepia"] .sv-reader-paper { background: #f3ead9; color: #453b2e; }
+body.storyverse-app-shell .sv-reader[data-reader-theme="sepia"] .sv-reader-paper-heading h1,
+body.storyverse-app-shell .sv-reader[data-reader-theme="sepia"] .sv-reader-text { color: #453b2e; }
+body.storyverse-app-shell .sv-reader[data-reader-theme="dark"] .sv-reader-paper {
+  border-color: #37332e;
+  background: #171717;
+  color: #e5e1da;
+  box-shadow: 0 22px 75px #0008;
+}
+body.storyverse-app-shell .sv-reader[data-reader-theme="dark"] .sv-reader-paper-heading h1,
+body.storyverse-app-shell .sv-reader[data-reader-theme="dark"] .sv-reader-text { color: #e5e1da; }
+body.storyverse-app-shell .sv-reader-chapter-nav {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 15px 0 17px;
+}
+body.storyverse-app-shell .sv-reader-chapter-button {
+  display: inline-flex;
+  max-width: min(48%, 330px);
+  min-height: 55px;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 14px;
+  border-color: #333;
+  border-radius: 9px;
+  background: #101010;
+  color: #ddd;
+  text-align: left;
+}
+body.storyverse-app-shell .sv-reader-chapter-button > span:first-child { display: grid; min-width: 0; gap: 5px; }
+body.storyverse-app-shell .sv-reader-chapter-button small {
+  color: #777;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+body.storyverse-app-shell .sv-reader-chapter-button strong {
+  display: block;
+  max-width: 230px;
+  overflow: hidden;
+  color: #ddd;
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.storyverse-app-shell .sv-reader-chapter-button:hover,
+body.storyverse-app-shell .sv-reader-chapter-button:focus-visible { border-color: #777; background: #181818; color: #fff; }
+body.storyverse-app-shell .sv-reader-next {
+  margin-left: auto;
+  border-color: #ededed;
+  background: #ededed;
+  color: #080808;
+}
+body.storyverse-app-shell .sv-reader-next small { color: #777; }
+body.storyverse-app-shell .sv-reader-next strong { color: #090909; }
+body.storyverse-app-shell .sv-reader-next:hover,
+body.storyverse-app-shell .sv-reader-next:focus-visible { border-color: #fff; background: #fff; color: #050505; }
+body.storyverse-app-shell .sv-reader-nav-spacer { min-width: 1px; }
+body.storyverse-app-shell .sv-reader-comments {
+  margin: 0;
+  padding: 21px;
+  border-color: #292929;
+  border-radius: 12px;
+  background: #0c0c0c;
+  color: #eee;
+}
+body.storyverse-app-shell .sv-reader-comments-heading { margin: 0 0 13px; }
+body.storyverse-app-shell .sv-reader-comments-heading h2 { font-size: 20px; }
+body.storyverse-app-shell .sv-reader-comments-heading > p:last-child { margin: 6px 0 0; color: #888; font-size: 9px; }
+body.storyverse-app-shell .sv-reader-comments .comment { border-color: #292929; }
+body.storyverse-app-shell .sv-reader-comments .comment strong { color: #ddd; }
+body.storyverse-app-shell .sv-reader-comments .comment p { color: #999; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+body.storyverse-app-shell .sv-reader-comments .field { color: #aaa; }
+body.storyverse-app-shell .sv-reader-comments .field textarea {
+  border-color: #333;
+  background: #111;
+  color: #eee;
+  line-height: 1.7;
+}
+body.storyverse-app-shell .sv-reader-comments .field textarea:focus { border-color: #777; box-shadow: 0 0 0 3px #ffffff0c; }
+body.storyverse-app-shell .sv-reader-comments .btn-primary { background: #ededed; color: #080808; box-shadow: none; }
+body.storyverse-app-shell .sv-reader-comments .btn-primary:hover { background: #fff; }
+body.storyverse-app-shell .sv-reader-signin-note { color: #999; font-size: 10px; }
+body.storyverse-app-shell .sv-reader-tool-button:focus-visible,
+body.storyverse-app-shell .sv-reader-theme-button:focus-visible,
+body.storyverse-app-shell .sv-reader-setting input:focus-visible,
+body.storyverse-app-shell .sv-reader-setting select:focus-visible,
+body.storyverse-app-shell .sv-reader-chapter-button:focus-visible,
+body.storyverse-app-shell .sv-reader-back:focus-visible {
+  outline: 2px solid var(--sv-color-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  body.storyverse-app-shell .sv-reader { padding-top: 0; }
+  body.storyverse-app-shell .sv-reader-settings-grid { grid-template-columns: 1fr 1fr; }
+  body.storyverse-app-shell .sv-reader-theme-setting { grid-column: 1 / -1; }
+  body.storyverse-app-shell .sv-reader-paper { padding: 34px 25px; }
+}
+@media (max-width: 500px) {
+  body.storyverse-app-shell .sv-reader-settings { padding: 14px; }
+  body.storyverse-app-shell .sv-reader-settings-heading { align-items: flex-start; flex-direction: column; }
+  body.storyverse-app-shell .sv-reader-settings-grid { grid-template-columns: 1fr; gap: 13px; }
+  body.storyverse-app-shell .sv-reader-theme-setting { grid-column: auto; }
+  body.storyverse-app-shell .sv-reader-progress-meta { flex-direction: column; gap: 5px; }
+  body.storyverse-app-shell .sv-reader-paper { padding: 29px 21px; }
+  body.storyverse-app-shell .sv-reader-text { max-width: 100%; }
+  body.storyverse-app-shell .sv-reader-chapter-nav { gap: 8px; }
+  body.storyverse-app-shell .sv-reader-chapter-button { max-width: 50%; min-height: 53px; gap: 8px; padding: 9px 10px; }
+  body.storyverse-app-shell .sv-reader-chapter-button strong { max-width: 130px; font-size: 9px; }
+  body.storyverse-app-shell .sv-reader-comments { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.storyverse-app-shell .sv-reader-paper,
+  body.storyverse-app-shell .sv-reader-theme-button,
+  body.storyverse-app-shell .sv-reader-tool-button,
+  body.storyverse-app-shell .sv-reader-chapter-button { transition: none !important; }
+}
+
 </style></head><body>
 <div class="shell"><header class="topbar">
 <a class="brand" href="/storyverse/"><span class="brand-mark">S</span><span>Story<span>Verse</span></span></a>
@@ -1543,6 +1884,50 @@ body.storyverse-app-shell .sv-chapter-empty p { margin: 6px 0 0; color: #858585;
 "use strict";
 const API="/api/storyverse",app=document.getElementById("app"),$=(q,r=document)=>r.querySelector(q);
 const state={user:null,view:"discover",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,unreadNotifications:0,readingProgress:[],readingLists:[],authSessionChecking:true,authBusy:false};
+const READER_PREFERENCES_KEY="storyverse.reader.preferences.v1";
+const READER_DEFAULTS=Object.freeze({theme:"light",fontSize:18,lineHeight:1.9});
+const READER_THEMES=new Set(["light","sepia","dark"]);
+const READER_LINE_HEIGHTS=new Set([1.7,1.9,2.1]);
+function normalizeReaderPreferences(value){
+ const theme=READER_THEMES.has(value?.theme)?value.theme:READER_DEFAULTS.theme;
+ const fontSize=Number(value?.fontSize);
+ const lineHeight=Number(value?.lineHeight);
+ return {
+  theme,
+  fontSize:Number.isFinite(fontSize)?Math.max(16,Math.min(24,Math.round(fontSize))):READER_DEFAULTS.fontSize,
+  lineHeight:READER_LINE_HEIGHTS.has(lineHeight)?lineHeight:READER_DEFAULTS.lineHeight
+ };
+}
+function loadReaderPreferences(){
+ try{
+  const saved=localStorage.getItem(READER_PREFERENCES_KEY);
+  return saved?normalizeReaderPreferences(JSON.parse(saved)):({...READER_DEFAULTS});
+ }catch{return {...READER_DEFAULTS};}
+}
+let readerPreferences=loadReaderPreferences();
+function applyReaderPreferences(){
+ const reader=$(".reader");
+ if(!reader)return;
+ reader.dataset.readerTheme=readerPreferences.theme;
+ reader.style.setProperty("--sv-reader-font-size",readerPreferences.fontSize+"px");
+ reader.style.setProperty("--sv-reader-line-height",String(readerPreferences.lineHeight));
+ reader.querySelectorAll("[data-reader-theme-choice]").forEach((button)=>{
+  const active=button.dataset.readerThemeChoice===readerPreferences.theme;
+  button.setAttribute("aria-pressed",String(active));
+  button.classList.toggle("active",active);
+ });
+ const fontSizeControl=$("#reader-font-size",reader);
+ const fontSizeValue=$("#reader-font-size-value",reader);
+ if(fontSizeControl)fontSizeControl.value=String(readerPreferences.fontSize);
+ if(fontSizeValue)fontSizeValue.textContent=readerPreferences.fontSize+" px";
+ const lineHeightControl=$("#reader-line-height",reader);
+ if(lineHeightControl)lineHeightControl.value=String(readerPreferences.lineHeight);
+}
+function updateReaderPreferences(patch){
+ readerPreferences=normalizeReaderPreferences({...readerPreferences,...patch});
+ try{localStorage.setItem(READER_PREFERENCES_KEY,JSON.stringify(readerPreferences));}catch{}
+ applyReaderPreferences();
+}
 const esc=(v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=(message,error=false)=>{const node=document.createElement("div");node.className="toast"+(error?" error":"");node.textContent=message;$("#toasts").append(node);setTimeout(()=>node.remove(),3300);};
 function confirmAction(title,message,confirmLabel){return new Promise((resolve)=>{const overlay=$("#confirm-backdrop");let done=false;const finish=(value)=>{if(done)return;done=true;overlay.classList.add("hidden");$("#confirm-cancel").removeEventListener("click",cancel);$("#confirm-accept").removeEventListener("click",accept);document.removeEventListener("keydown",keyHandler);resolve(value);};const cancel=()=>finish(false),accept=()=>finish(true),keyHandler=(event)=>{if(event.key==="Escape")finish(false);};$("#confirm-title").textContent=title;$("#confirm-message").textContent=message;$("#confirm-accept").textContent=confirmLabel||"Confirm";$("#confirm-cancel").addEventListener("click",cancel);$("#confirm-accept").addEventListener("click",accept);document.addEventListener("keydown",keyHandler);overlay.classList.remove("hidden");$("#confirm-cancel").focus();});}
@@ -1707,7 +2092,109 @@ async function openStory(id){
 async function authorView(id){try{const [a,b]=await Promise.all([api("/authors/"+id),api("/authors/"+id+"/stories")]);const author=a.author;state.view="author";setNav();const avatar=author.avatarUrl?'<img class="author-avatar" src="'+esc(author.avatarUrl)+'" alt="'+esc(author.displayName)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="author-avatar" style="display:grid;place-items:center;font:700 30px Playfair Display;color:var(--brand)">'+esc((author.displayName||author.username||"A").slice(0,1).toUpperCase())+'</div>';app.innerHTML='<div class="reader-top"><button class="btn btn-quiet" data-view="discover">← Back to discover</button><span>Author profile</span></div><section class="author-profile">'+avatar+'<div><p class="eyebrow">STORYVERSE AUTHOR</p><h1>'+esc(author.displayName)+'</h1><p>@'+esc(author.username)+' · '+Number(author.followerCount)+' followers · '+Number(author.storyCount)+' stories</p><p>'+esc(author.bio||"This author is building their StoryVerse.")+'</p>'+(state.user&&state.user.id!==author.id?'<button class="btn btn-outline" data-action="follow-author" data-id="'+esc(author.id)+'">Follow / unfollow</button>':"")+'</div></section><div class="section-title"><div><h2>Published stories</h2><p>Explore stories by this writer.</p></div></div>'+(b.stories.length?'<div class="story-grid">'+b.stories.map(card).join("")+'</div>':empty("No published stories yet","When this author publishes a story, it will appear here."));}catch(e){toast(e.message,true);discover();}}
 async function profileView(){state.view="profile";setNav();if(!state.user){app.innerHTML=heading("Your profile","Sign in to manage your public author profile.")+empty("Your StoryVerse profile is waiting","Sign in to update your display name, bio and profile image.",'<button class="btn btn-primary" data-action="auth">Sign in</button>');return;}try{state.user=(await api("/auth/me")).user||state.user;setNav();const avatar=state.user.avatarUrl?'<img class="profile-avatar" src="'+esc(state.user.avatarUrl)+'" alt="Profile image" loading="lazy" referrerpolicy="no-referrer">':'<div class="profile-avatar">'+esc((state.user.displayName||state.user.username||"R").slice(0,1).toUpperCase())+'</div>';app.innerHTML=heading("Your profile","Manage the identity readers see across StoryVerse.")+'<div class="profile-layout"><aside class="profile-card">'+avatar+'<h2>'+esc(state.user.displayName)+'</h2><p>@'+esc(state.user.username)+'</p><p>'+esc(state.user.bio||"Add a short bio to introduce yourself to readers.")+'</p><p class="muted">'+esc(state.user.email)+'</p><p class="muted">Account type: '+(state.user.role==="admin"?"Administrator":"Member")+'</p><button class="btn btn-outline full" data-action="logout">Sign out</button></aside><form id="profile-form" class="profile-form form-stack"><h2>Profile details</h2><label class="field">Display name<input name="displayName" required minlength="2" maxlength="60" value="'+esc(state.user.displayName||"")+'"></label><label class="field">About you<textarea name="bio" maxlength="500" placeholder="Tell readers a little about yourself…">'+esc(state.user.bio||"")+'</textarea></label><label class="field">Profile image URL (HTTPS)<input name="avatarUrl" type="url" value="'+esc(state.user.avatarUrl||"")+'" placeholder="https://…"></label><p class="muted">Use a public HTTPS image URL. Direct file uploads require a separate image-storage service.</p><button class="btn btn-primary" type="submit">Save profile</button><p id="profile-error" class="field-error"></p></form><section class="profile-form security-card"><div><p class="eyebrow">ACCOUNT SECURITY</p><h2>Protect your account</h2><p>Change your password regularly and end other active sign-ins if you are using a shared or unfamiliar device.</p><div class="security-actions"><button class="btn btn-outline" type="button" data-action="logout-all">Sign out all devices</button></div></div><form id="password-form" class="form-stack"><h3>Change password</h3><label class="field">Current password<div class="password-control"><input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required maxlength="128"><button class="password-toggle" type="button" data-password-toggle="current-password">Show</button></div></label><label class="field">New password<div class="password-control"><input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="At least 12 characters"><button class="password-toggle" type="button" data-password-toggle="new-password">Show</button></div></label><label class="field">Confirm new password<div class="password-control"><input id="new-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Enter the new password again"><button class="password-toggle" type="button" data-password-toggle="new-password-confirm">Show</button></div></label><button class="btn btn-primary" type="submit">Update password</button><p id="password-error" class="field-error" role="alert"></p></form></section>'+(state.user.canClaimOwner?'<form id="owner-claim-form" class="profile-form form-stack" style="margin-top:16px"><h2>Activate owner access</h2><p class="muted">This one-time activation is reserved for the configured StoryVerse owner account.</p><label class="field">Owner activation code<input name="setupToken" type="password" required minlength="32" maxlength="160" autocomplete="off" placeholder="Enter your private activation code"></label><button class="btn btn-primary" type="submit">Activate owner access</button><p id="owner-claim-error" class="field-error"></p></form>':'')+'</div>';}catch(e){toast(e.message,true);}}
 async function notificationsView(){state.view="notifications";setNav();if(!state.user){app.innerHTML=heading("Notifications","Updates from the readers and writers you follow.")+empty("Sign in to see your updates","Your notifications will appear here when you follow authors or interact with stories.",'<button class="btn btn-primary" data-action="auth">Sign in</button>');return;}app.innerHTML=heading("Notifications","Updates from the readers and writers you follow.");try{const data=await api("/me/notifications");state.unreadNotifications=Number(data.unreadCount||0);setNav();const items=data.notifications||[];app.insertAdjacentHTML("beforeend",'<div class="notification-actions">'+(state.unreadNotifications?'<button class="btn btn-outline" data-action="mark-all-read">Mark all as read</button>':"")+'</div><section class="notification-list">'+(items.length?items.map((n)=>'<button class="notification-item '+(n.readAt?"read":"unread")+'" data-action="open-notification" data-id="'+esc(n.id)+'" data-story-id="'+esc(n.storyId)+'" data-chapter-id="'+esc(n.chapterId)+'"><span class="notification-dot"></span><span class="notification-copy"><strong>'+esc(n.title)+'</strong><p>'+esc(n.message)+'</p><small>'+date(n.createdAt)+'</small></span></button>').join(""):empty("You're all caught up","When someone follows you, likes your story or comments on your chapter, updates will appear here."))+'</section>');}catch(e){toast(e.message,true);}}
-async function readChapter(id,resumePercent=0){try{await saveReadingPosition();const safeResumePercent=Math.max(0,Math.min(100,Number(resumePercent)||0));const data=await api("/chapters/"+id);state.chapter=data.chapter;state.story=data.story;state.view="reader";setNav();const index=state.chapters.findIndex((c)=>c.id===id),prev=index>0?state.chapters[index-1]:null,next=index>=0&&index<state.chapters.length-1?state.chapters[index+1]:null;const c=await api("/chapters/"+id+"/comments");let bookmarked=false;if(state.user){const mark=await api("/me/bookmarks/check/"+id).catch(()=>({saved:false}));bookmarked=Boolean(mark.saved);}if(state.user&&state.story.status==="published"){await api("/me/reading-progress",{method:"POST",body:JSON.stringify({storyId:state.story.id,chapterId:id,scrollPercent:safeResumePercent})}).catch(()=>null);}const publishedChapters=state.chapters.filter((item)=>item.status==="published");const position=index>=0?index+1:Math.max(1,Number(state.chapter.order||1));const total=Math.max(1,publishedChapters.length||Number(state.story.chapterCount||1));const progressPercent=Math.min(100,Math.round(position/total*100));app.innerHTML='<div class="reader"><div class="reader-top"><button class="btn btn-quiet" data-action="back-story">← '+esc(state.story.title)+'</button><span>Chapter '+Number(state.chapter.order)+'</span></div><div class="reader-progress"><div class="reader-progress-label"><span>Reading progress · chapter-based</span><strong>'+progressPercent+'%</strong></div><div class="reading-meter"><span style="width:'+progressPercent+'%"></span></div></div><div class="actions">'+(state.user?(bookmarked?'<button class="btn btn-outline" data-action="remove-bookmark" data-id="'+esc(id)+'">Remove bookmark</button>':'<button class="btn btn-outline" data-action="bookmark-chapter" data-id="'+esc(id)+'">Bookmark chapter</button>'):'<button class="btn btn-outline" data-action="auth">Sign in to bookmark</button>')+'</div><article class="reader-paper"><p class="eyebrow">'+esc(state.story.title.toUpperCase())+'</p><h1>'+esc(state.chapter.title)+'</h1><div class="reader-text">'+esc(state.chapter.content)+'</div></article><div class="reader-controls">'+(prev?'<button class="btn btn-outline" data-action="read-chapter" data-id="'+esc(prev.id)+'">← Previous</button>':"<span></span>")+(next?'<button class="btn btn-primary" data-action="read-chapter" data-id="'+esc(next.id)+'">Next chapter →</button>':'<button class="btn btn-outline" data-action="back-story">Back to story</button>')+'</div><section class="comment-box"><h3>Readers’ notes</h3><div id="comments">'+(c.comments||[]).map((x)=>'<div class="comment"><strong>'+esc(x.displayName)+'</strong><p>'+esc(x.body)+'</p></div>').join("")+'</div>'+(state.user?'<form id="comment-form" class="form-stack"><label class="field">Add a thoughtful comment<textarea name="body" maxlength="1000" required placeholder="Share what this chapter made you feel…"></textarea></label><button class="btn btn-primary">Post comment</button></form>':'<p class="muted">Sign in to leave a note for the author.</p>')+'</section></div>';if(safeResumePercent>0)requestAnimationFrame(()=>{const content=$(".reader-text");if(!content)return;const contentTop=content.getBoundingClientRect().top+window.scrollY;const maxScroll=Math.max(0,content.scrollHeight-window.innerHeight);window.scrollTo(0,contentTop+maxScroll*(safeResumePercent/100));});}catch(e){toast(e.message,true);}}
+async function readChapter(id,resumePercent=0){
+ try{
+  await saveReadingPosition();
+  const safeResumePercent=Math.max(0,Math.min(100,Number(resumePercent)||0));
+  const previousStoryId=state.story?.id;
+  const data=await api("/chapters/"+id);
+  state.chapter=data.chapter;
+  state.story=data.story;
+  if(previousStoryId!==data.story.id||!Array.isArray(state.chapters)||!state.chapters.some((chapter)=>chapter.id===id)){
+   const chapterList=await api("/stories/"+data.story.id+"/chapters");
+   state.chapters=chapterList.chapters||[];
+  }
+  state.view="reader";
+  setNav();
+
+  const publishedChapters=state.chapters.filter((item)=>item.status==="published");
+  const index=publishedChapters.findIndex((item)=>item.id===id);
+  const previous=index>0?publishedChapters[index-1]:null;
+  const next=index>=0&&index<publishedChapters.length-1?publishedChapters[index+1]:null;
+  const commentsResult=await api("/chapters/"+id+"/comments");
+  let bookmarked=false;
+  if(state.user){
+   const bookmarkResult=await api("/me/bookmarks/check/"+id).catch(()=>({saved:false}));
+   bookmarked=Boolean(bookmarkResult.saved);
+  }
+
+  if(state.user&&state.story.status==="published"){
+   await api("/me/reading-progress",{
+    method:"POST",
+    body:JSON.stringify({storyId:state.story.id,chapterId:id,scrollPercent:safeResumePercent})
+   }).catch(()=>null);
+  }
+
+  const position=index>=0?index+1:Math.max(1,Number(state.chapter.order||1));
+  const total=Math.max(1,publishedChapters.length||Number(state.story.chapterCount||1));
+  const progressPercent=Math.min(100,Math.round(position/total*100));
+  const bookmarkAction=state.user
+   ? (bookmarked
+      ? '<button class="sv-reader-tool-button" type="button" data-action="remove-bookmark" data-id="'+esc(id)+'">Remove bookmark</button>'
+      : '<button class="sv-reader-tool-button" type="button" data-action="bookmark-chapter" data-id="'+esc(id)+'">Bookmark chapter</button>')
+   : '<button class="sv-reader-tool-button" type="button" data-action="auth">Sign in to bookmark</button>';
+
+  const themeOptions=[
+   {key:"light",label:"Paper"},
+   {key:"sepia",label:"Sepia"},
+   {key:"dark",label:"Night"}
+  ];
+  const themeButtons=themeOptions.map((item)=>
+   '<button class="sv-reader-theme-button" type="button" data-reader-theme-choice="'+item.key+'" aria-pressed="'+String(readerPreferences.theme===item.key)+'">'+item.label+'</button>'
+  ).join("");
+
+  app.innerHTML=
+   '<div class="reader sv-reader">'+
+    '<div class="reader-top sv-reader-topline"><button class="btn btn-quiet sv-reader-back" type="button" data-action="back-story"><span aria-hidden="true">←</span> '+esc(state.story.title)+'</button><span>CHAPTER '+String(Number(state.chapter.order)).padStart(2,"0")+'</span></div>'+
+    '<div class="sv-reader-progress-panel">'+
+     '<div class="reader-progress-label"><span>YOUR READING JOURNEY</span><strong>'+progressPercent+'%</strong></div>'+
+     '<div class="reading-meter" role="progressbar" aria-label="Chapter progress" aria-valuenow="'+progressPercent+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+progressPercent+'%"></span></div>'+
+     '<div class="sv-reader-progress-meta"><span>'+esc(state.story.title)+'</span><span>Chapter '+position+' of '+total+'</span></div>'+
+    '</div>'+
+    '<section class="sv-reader-settings" aria-label="Reading preferences">'+
+     '<div class="sv-reader-settings-heading"><div><p class="sv-reader-overline">MAKE YOURSELF COMFORTABLE</p><h2>Reading preferences</h2></div>'+bookmarkAction+'</div>'+
+     '<div class="sv-reader-settings-grid">'+
+      '<fieldset class="sv-reader-setting sv-reader-theme-setting"><legend>Page theme</legend><div class="sv-reader-theme-options" role="group" aria-label="Reading page theme">'+themeButtons+'</div></fieldset>'+
+      '<div class="sv-reader-setting"><label for="reader-font-size">Text size <output id="reader-font-size-value" for="reader-font-size">'+readerPreferences.fontSize+' px</output></label><input id="reader-font-size" type="range" min="16" max="24" step="1" value="'+readerPreferences.fontSize+'" aria-label="Reader text size"></div>'+
+      '<div class="sv-reader-setting"><label for="reader-line-height">Line spacing</label><select id="reader-line-height"><option value="1.7" '+(readerPreferences.lineHeight===1.7?"selected":"")+'>Compact</option><option value="1.9" '+(readerPreferences.lineHeight===1.9?"selected":"")+'>Comfortable</option><option value="2.1" '+(readerPreferences.lineHeight===2.1?"selected":"")+'>Relaxed</option></select></div>'+
+     '</div>'+
+     '<p class="sv-reader-settings-note">Your reading preferences are saved on this device. Your chapter progress is saved separately to your account.</p>'+
+    '</section>'+
+    '<article class="reader-paper sv-reader-paper" aria-labelledby="sv-reader-chapter-title">'+
+     '<header class="sv-reader-paper-heading"><p class="eyebrow">'+esc(String(state.story.title).toUpperCase())+'</p><h1 id="sv-reader-chapter-title">'+esc(state.chapter.title)+'</h1><div class="sv-reader-paper-rule"></div></header>'+
+     '<div class="reader-text sv-reader-text">'+esc(state.chapter.content)+'</div>'+
+     '<footer class="sv-reader-paper-footer"><span>STORYVERSE</span><span>END OF CURRENT VIEW</span></footer>'+
+    '</article>'+
+    '<nav class="reader-controls sv-reader-chapter-nav" aria-label="Chapter navigation">'+
+     (previous?'<button class="btn btn-outline sv-reader-chapter-button" type="button" data-action="read-chapter" data-id="'+esc(previous.id)+'"><span aria-hidden="true">←</span><span><small>PREVIOUS CHAPTER</small><strong>'+esc(previous.title)+'</strong></span></button>':'<span class="sv-reader-nav-spacer"></span>')+
+     (next?'<button class="btn btn-primary sv-reader-chapter-button sv-reader-next" type="button" data-action="read-chapter" data-id="'+esc(next.id)+'"><span><small>NEXT CHAPTER</small><strong>'+esc(next.title)+'</strong></span><span aria-hidden="true">↗</span></button>':'<button class="btn btn-outline sv-reader-chapter-button sv-reader-next" type="button" data-action="back-story"><span><small>YOU HAVE REACHED</small><strong>Back to story details</strong></span><span aria-hidden="true">↗</span></button>')+
+    '</nav>'+
+    '<section class="comment-box sv-reader-comments"><div class="sv-reader-comments-heading"><p class="sv-reader-overline">COMMUNITY</p><h2>Readers’ notes</h2><p>Share a thoughtful response to this chapter.</p></div>'+
+     '<div id="comments">'+(commentsResult.comments||[]).map((comment)=>
+      '<article class="comment"><strong>'+esc(comment.displayName)+'</strong><p>'+esc(comment.body)+'</p></article>'
+     ).join("")+'</div>'+
+     (state.user
+      ? '<form id="comment-form" class="form-stack"><label class="field">Add a thoughtful comment<textarea name="body" maxlength="1000" required placeholder="Share what this chapter made you feel…"></textarea></label><button class="btn btn-primary" type="submit">Post comment</button></form>'
+      : '<p class="sv-reader-signin-note">Sign in to leave a note for the author.</p>')+
+    '</section>'+
+   '</div>';
+
+  applyReaderPreferences();
+  if(safeResumePercent>0){
+   requestAnimationFrame(()=>{
+    const content=$(".reader-text");
+    if(!content)return;
+    const contentTop=content.getBoundingClientRect().top+window.scrollY;
+    const maxScroll=Math.max(0,content.scrollHeight-window.innerHeight);
+    window.scrollTo(0,contentTop+maxScroll*(safeResumePercent/100));
+   });
+  }else{
+   window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  }
+ }catch(error){
+  toast(error.message,true);
+ }
+}
 async function library(){state.view="library";setNav();app.innerHTML=heading("My Library","Your saved stories, reading lists and bookmarked chapters.");if(!state.user){app.insertAdjacentHTML("beforeend",empty("Your reading shelf is waiting","Sign in to save stories, create focused lists and bookmark chapters.",'<button class="btn btn-primary" data-action="auth">Sign in</button>'));return;}try{const [data,reading,bookmarkData,listData]=await Promise.all([api("/me/library"),api("/me/reading-progress"),api("/me/bookmarks"),api("/me/reading-lists")]);state.readingProgress=reading.progress||[];state.readingLists=listData.lists||[];const bookmarkRows=bookmarkData.bookmarks||[];const bookmarkMarkup='<section class="chapter-box"><div class="section-title"><div><h2>Bookmarked chapters</h2><p>Return directly to the passages you saved.</p></div><span class="muted">'+bookmarkRows.length+' saved</span></div>'+(bookmarkRows.length?bookmarkRows.map((item)=>'<div class="chapter-row"><div><button data-action="open-bookmark" data-id="'+esc(item.chapter.id)+'" data-story-id="'+esc(item.story.id)+'">'+Number(item.chapter.order)+'. '+esc(item.chapter.title)+'</button><br><small>'+esc(item.story.title)+' · '+date(item.createdAt)+'</small></div><button class="btn btn-quiet" data-action="remove-bookmark" data-id="'+esc(item.chapter.id)+'">Remove</button></div>').join(""):'<p class="muted">No bookmarked chapters yet. Save a chapter while reading to find it here.</p>')+'</section>';const listsMarkup='<section class="chapter-box"><div class="section-title"><div><h2>Reading lists</h2><p>Organize stories into your own collections.</p></div></div><form id="reading-list-form" class="form-grid"><label class="field">New list name<input name="name" required minlength="2" maxlength="40" placeholder="e.g. Weekend reads"></label><div style="display:flex;align-items:end"><button class="btn btn-primary">Create list</button></div></form><div class="form-stack" style="margin-top:18px">'+(state.readingLists.length?state.readingLists.map((list)=>'<article class="side-card"><div class="section-title"><div><h3>'+esc(list.name)+'</h3><p>'+Number(list.storyCount)+' stories</p></div><button class="btn btn-quiet" data-action="delete-reading-list" data-id="'+esc(list.id)+'">Delete list</button></div>'+(list.stories.length?list.stories.map((story)=>'<div class="chapter-row"><button data-action="open-story" data-id="'+esc(story.id)+'">'+esc(story.title)+'</button><button class="btn btn-quiet" data-action="remove-list-story" data-id="'+esc(story.id)+'" data-list-id="'+esc(list.id)+'">Remove</button></div>').join(""):'<p class="muted">This list is empty. Open a story and add it to this list.</p>')+'</article>').join(""):'<p class="muted">Create your first list, then add stories from their detail pages.</p>')+'</div></section>';const savedMarkup=data.stories.length?'<div class="section-title"><div><h2>Saved stories</h2><p>Your personal reading shelf.</p></div></div><div class="story-grid">'+data.stories.map(card).join("")+'</div>':empty("Your library is still empty","When you find a story you love, save it here so it is easy to find again.",'<button class="btn btn-primary" data-view="discover">Explore stories</button>');app.insertAdjacentHTML("beforeend",readingShelf(state.readingProgress)+bookmarkMarkup+listsMarkup+savedMarkup);}catch(e){toast(e.message,true);}}async function write(){state.view="write";setNav();if(!state.user){app.innerHTML=heading("Author Studio","A calm space to shape your next story.")+empty("Create your author account","Sign in to draft stories, organize chapters and publish your work.",'<button class="btn btn-primary" data-action="auth">Sign in or create account</button>');return;}app.innerHTML=heading("Author Studio","Build your story one chapter at a time.")+'<div class="writer-layout"><aside class="writer-menu"><h3>Your stories</h3><div id="writer-list">Loading…</div></aside><section class="writer-panel" id="writer-panel">'+empty("Make room for a new world","Select a story or start a new one.",'<button class="btn btn-primary" data-action="new-story">Create a story</button>')+'</section></div><section class="chapter-box" id="writer-analytics" style="margin-top:22px"><h2>Writer analytics</h2><p class="muted">Loading lifetime performance…</p></section>';try{const [data,analytics]=await Promise.all([api("/me/stories"),api("/me/analytics")]);state.writerStories=data.stories||[];$("#writer-list").innerHTML=state.writerStories.length?state.writerStories.map((s)=>'<button class="writer-story" data-action="select-story" data-id="'+esc(s.id)+'">'+esc(s.title)+'<br><small>'+esc(s.status)+' · '+Number(s.chapterCount)+' chapters</small></button>').join(""):'<p class="muted">No stories yet. Your first draft starts here.</p>';const storyRows=(analytics.stories||[]).map((s)=>'<div class="meta-row"><span>'+esc(s.title)+'<br><small>'+esc(s.status)+' · '+Number(s.publishedChapters)+' chapters · '+Number(s.comments)+' comments</small></span><strong>'+Number(s.reads).toLocaleString()+' reads<br><small>'+Number(s.likes).toLocaleString()+' likes</small></strong></div>').join("");$("#writer-analytics").innerHTML='<div class="section-title"><div><h2>Writer analytics</h2><p>Lifetime totals across your stories; views are not a daily trend.</p></div></div><div class="columns"><section><div class="meta-row"><span>Total reads</span><strong>'+Number(analytics.totalReads||0).toLocaleString()+'</strong></div><div class="meta-row"><span>Total likes</span><strong>'+Number(analytics.totalLikes||0).toLocaleString()+'</strong></div><div class="meta-row"><span>Followers</span><strong>'+Number(analytics.followerCount||0).toLocaleString()+'</strong></div><div class="meta-row"><span>Comments</span><strong>'+Number(analytics.totalComments||0).toLocaleString()+'</strong></div><div class="meta-row"><span>Published stories</span><strong>'+Number(analytics.publishedStories||0)+'</strong></div><div class="meta-row"><span>Published chapters</span><strong>'+Number(analytics.publishedChapters||0)+'</strong></div></section><aside><h3>Story performance</h3>'+(storyRows||'<p class="muted">Your story metrics will appear here as readers discover your work.</p>')+'</aside></div>';if(state.selectedStory){const exists=state.writerStories.find((s)=>s.id===state.selectedStory.id);if(exists)selectStory(exists.id);}}catch(e){toast(e.message,true);if($("#writer-analytics"))$("#writer-analytics").innerHTML='<p class="muted">Analytics could not be loaded: '+esc(e.message)+'</p>';}}async function selectStory(id){try{const [d,c]=await Promise.all([api("/stories/"+id),api("/stories/"+id+"/chapters")]);state.selectedStory=d.story;state.chapters=c.chapters||[];document.querySelectorAll(".writer-story").forEach((b)=>b.classList.toggle("active",b.dataset.id===id));$("#writer-panel").innerHTML='<h2>'+esc(d.story.title)+'</h2><p>'+esc(d.story.status)+' · '+state.chapters.length+' chapters · Updated '+date(d.story.updatedAt)+'</p><form id="story-form" class="form-stack"><label class="field">Story title<input name="title" maxlength="120" value="'+esc(d.story.title)+'"></label><label class="field">Description<textarea name="summary" maxlength="1200">'+esc(d.story.summary)+'</textarea></label><div class="form-grid"><label class="field">Genre<select name="genre">'+state.genres.filter((g)=>g!=="All").map((g)=>'<option'+(g===d.story.genre?" selected":"")+'>'+esc(g)+'</option>').join("")+'</select></label><label class="field">Cover image URL (HTTPS)<input name="coverUrl" value="'+esc(d.story.coverUrl||"")+'" placeholder="https://…"></label></div><label class="field">Tags (comma separated)<input name="tags" value="'+esc((d.story.tags||[]).join(", "))+'"></label><div class="editor-actions"><button type="button" class="btn btn-outline" data-action="save-meta">Save details</button><button type="button" class="btn btn-primary" data-action="publish-story" '+(d.story.status==="published"?"disabled":"")+'>Publish story</button></div></form><div class="chapter-editor"><div class="section-title"><h2>Chapters</h2><button class="btn btn-outline" data-action="new-chapter">＋ Add chapter</button></div><div id="writer-chapters">'+(state.chapters.length?state.chapters.map((x)=>'<div class="chapter-row"><div><button data-action="edit-chapter" data-id="'+esc(x.id)+'">'+Number(x.order)+'. '+esc(x.title)+'</button><br><small>'+esc(x.status)+' · '+Number(x.wordCount)+' words</small></div><button class="btn btn-quiet" data-action="edit-chapter" data-id="'+esc(x.id)+'">Edit</button>'+(x.status==="draft"?'<button class="btn btn-outline" data-action="publish-chapter" data-id="'+esc(x.id)+'">Publish</button>':"")+'</div>').join(""):'<p class="muted">Your first chapter will appear here.</p>')+'</div><div id="chapter-host"></div></div>';}catch(e){toast(e.message,true);}}
 async function adminView(){state.view="admin";setNav();app.innerHTML=heading("Community control","Keep StoryVerse safe, welcoming and original.")+'<div class="columns"><section><div class="section-title"><h2>Open reports</h2><span class="muted" id="report-count">Loading…</span></div><div id="report-list"></div></section><aside><div class="side-card"><p class="eyebrow">PLATFORM OVERVIEW</p><div id="admin-stats" class="loading-note">Loading metrics…</div></div></aside></div>';try{const [stats,queue]=await Promise.all([api("/admin/overview"),api("/admin/reports")]);$("#admin-stats").innerHTML='<div class="meta-row"><span>Members</span><strong>'+Number(stats.userCount)+'</strong></div><div class="meta-row"><span>Stories</span><strong>'+Number(stats.storyCount)+'</strong></div><div class="meta-row"><span>Drafts</span><strong>'+Number(stats.drafts)+'</strong></div><div class="meta-row"><span>Open reports</span><strong>'+Number(stats.openReports)+'</strong></div>';$("#report-count").textContent=(queue.reports||[]).length+" waiting";$("#report-list").innerHTML=(queue.reports||[]).length?queue.reports.map((r)=>'<article class="side-card"><p class="eyebrow">'+esc(r.targetType.toUpperCase())+' REPORT</p><h3>'+esc(r.reason)+'</h3><p>'+esc(r.details||"No additional details.")+'</p><p class="muted">Submitted '+date(r.createdAt)+' · Item '+esc(r.targetId)+'</p><div class="actions"><button class="btn btn-outline" data-action="resolve-report" data-id="'+esc(r.id)+'">Resolve</button><button class="btn btn-quiet" data-action="dismiss-report" data-id="'+esc(r.id)+'">Dismiss</button>'+(r.targetType==="story"?'<button class="btn btn-quiet" data-action="remove-story" data-id="'+esc(r.targetId)+'">Remove story</button>':"")+'</div></article>').join(""):empty("No open reports","Your moderation queue is clear.");}catch(e){$("#report-list").innerHTML=empty("Admin access unavailable",esc(e.message));}}
 function newStoryForm(){$("#writer-panel").innerHTML='<h2>Start a new story</h2><p class="muted">Give your idea a title and a home in StoryVerse.</p><form id="new-story-form" class="form-stack"><label class="field">Story title<input name="title" required minlength="3" maxlength="120" placeholder="A title readers will remember"></label><label class="field">Description<textarea name="summary" required minlength="20" maxlength="1200" placeholder="What is this story about?"></textarea></label><div class="form-grid"><label class="field">Genre<select name="genre">'+state.genres.filter((g)=>g!=="All").map((g)=>'<option>'+esc(g)+'</option>').join("")+'</select></label><label class="field">Cover URL (optional)<input name="coverUrl" placeholder="https://…"></label></div><label class="field">Tags<input name="tags" placeholder="slow burn, found family"></label><button class="btn btn-primary">Create draft</button><p class="field-error" id="writer-error"></p></form>';}
@@ -1851,7 +2338,7 @@ if(name==="new-chapter")return chapterForm(null);
 if(name==="edit-chapter"){const d=await api("/chapters/"+id);return chapterForm({id,...d.chapter});}
 if(name==="publish-chapter"){await api("/chapters/"+id+"/publish",{method:"POST",body:"{}"});toast("Chapter published.");return selectStory(state.selectedStory.id);}
 }catch(e){toast(e.message,true);}}
-app.addEventListener("click",async(event)=>{const b=event.target.closest("[data-view]");if(b){if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();return;}const g=event.target.closest("[data-genre]");if(g){state.genre=g.dataset.genre;discover();return;}const a=event.target.closest("[data-action]");if(a){if(state.view==="reader"&&a.dataset.action!=="read-chapter")await saveReadingPosition();act(a);}});
+app.addEventListener("click",async(event)=>{const themeButton=event.target.closest("[data-reader-theme-choice]");if(themeButton){updateReaderPreferences({theme:themeButton.dataset.readerThemeChoice});return;}const b=event.target.closest("[data-view]");if(b){if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();return;}const g=event.target.closest("[data-genre]");if(g){state.genre=g.dataset.genre;discover();return;}const a=event.target.closest("[data-action]");if(a){if(state.view==="reader"&&a.dataset.action!=="read-chapter")await saveReadingPosition();act(a);}});
 document.addEventListener("click",(event)=>{
  const tab=event.target.closest("[data-auth-page]");
  if(tab&&document.body.classList.contains("standalone-auth")){event.preventDefault();auth(tab.dataset.authPage);return;}
@@ -1879,7 +2366,8 @@ document.querySelectorAll("#main-nav .sv-nav-group").forEach((group)=>{
  group.addEventListener("focusout",(event)=>{if(!group.contains(event.relatedTarget)&&!group.classList.contains("is-open"))trigger.setAttribute("aria-expanded","false");});
 });
 $("#main-nav").addEventListener("click",async(event)=>{const toggle=event.target.closest("[data-nav-toggle]");if(toggle){const group=toggle.closest(".sv-nav-group");const opening=!group.classList.contains("is-open");$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(opening){group.classList.add("is-open");toggle.setAttribute("aria-expanded","true");}else toggle.setAttribute("aria-expanded","false");return;}const b=event.target.closest("[data-view]");if(!b)return;$("#main-nav").classList.remove("open");$("#mobile-menu").setAttribute("aria-expanded","false");$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();});
-app.addEventListener("change",(event)=>{if(event.target.id==="sort"){state.sort=event.target.value;discover();}});
+app.addEventListener("input",(event)=>{if(event.target.id==="reader-font-size"){updateReaderPreferences({fontSize:event.target.value});}});
+app.addEventListener("change",(event)=>{if(event.target.id==="reader-line-height"){updateReaderPreferences({lineHeight:event.target.value});}if(event.target.id==="sort"){state.sort=event.target.value;discover();}});
 document.addEventListener("submit",async(event)=>{const form=event.target;if(form.id==="owner-claim-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());$("#owner-claim-error").textContent="Verifying owner access…";try{const d=await api("/auth/claim-owner",{method:"POST",body:JSON.stringify(p)});state.user=d.user;await refreshNotificationBadge();toast("StoryVerse owner access activated.");return profileView();}catch(e){$("#owner-claim-error").textContent=e.message;}}if(form.id==="profile-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());try{const d=await api("/me/profile",{method:"PATCH",body:JSON.stringify(p)});state.user=d.user;toast("Your profile has been updated.");return profileView();}catch(e){$("#profile-error").textContent=e.message;}}if(form.id==="password-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());if(p.newPassword!==p.confirmPassword){$("#password-error").textContent="The new passwords do not match.";return;}delete p.confirmPassword;$("#password-error").textContent="";try{await api("/auth/change-password",{method:"POST",body:JSON.stringify(p)});form.reset();toast("Password updated. Other active sign-ins were invalidated.");return profileView();}catch(e){$("#password-error").textContent=e.message;return;}}
 if(form.id==="new-story-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());p.tags=String(p.tags||"").split(",").map((x)=>x.trim()).filter(Boolean);try{const d=await api("/stories",{method:"POST",body:JSON.stringify(p)});toast("Draft created. Add your first chapter.");state.selectedStory=null;await write();await selectStory(d.story.id);}catch(e){$("#writer-error").textContent=e.message;}}
 if(form.id==="chapter-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());const id=p.chapterId;delete p.chapterId;try{if(id)await api("/chapters/"+id,{method:"PATCH",body:JSON.stringify(p)});else await api("/stories/"+state.selectedStory.id+"/chapters",{method:"POST",body:JSON.stringify(p)});toast("Chapter draft saved.");await selectStory(state.selectedStory.id);}catch(e){toast(e.message,true);}}
