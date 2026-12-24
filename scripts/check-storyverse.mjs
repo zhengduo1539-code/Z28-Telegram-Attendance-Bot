@@ -27,5 +27,6 @@ assert.ok(html.includes("Profile details") && html.includes("Picked for you") &&
 assert.ok(html.includes("owner-claim-form"), "owner activation UI should be available to the configured account");
 assert.ok(server.includes('post("/auth/claim-owner"') && server.includes('STORYVERSE_ADMIN_SETUP_TOKEN'), "owner access must require a one-time activation token");
 assert.ok(server.includes('ownerSetupVerifiedAt'), "admin routes must require verified owner setup");
+assert.ok(server.includes('ownerSlot: "storyverse-owner"'), "only one verified StoryVerse owner may be assigned");
 assert.ok(server.includes('createNotifications(notifications'), "community events should create user-scoped notifications");
 console.log("StoryVerse integration and inline client checks passed.");
