@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { MongoClient, ObjectId, type Collection, type Db, type Document } from "mongodb";
-import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import page from "./storyverse/index.html";
 
 const GENRES = ["Romance","Fantasy","Science Fiction","Mystery","Thriller","Young Adult","Adventure","Historical Fiction","Horror","Drama","Poetry","Fanfiction","Non-fiction"];
@@ -43,6 +43,9 @@ const ensureIndexes = async (db: Db): Promise<void> => {
     db.collection("storyverse_bookmarks").createIndex({ userId: 1, createdAt: -1 }, { name: "sv_bookmarks_recent" }),
     db.collection("storyverse_reading_lists").createIndex({ userId: 1, nameLower: 1 }, { unique: true, name: "sv_reading_list_name_unique" }),
     db.collection("storyverse_reading_lists").createIndex({ userId: 1, updatedAt: -1 }, { name: "sv_reading_lists_recent" }),
+    db.collection("storyverse_password_resets").createIndex({ tokenHash: 1 }, { unique: true, name: "sv_password_reset_token_unique" }),
+    db.collection("storyverse_password_resets").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "sv_password_reset_expiry" }),
+    db.collection("storyverse_password_resets").createIndex({ userId: 1, createdAt: -1 }, { name: "sv_password_reset_user_recent" }),
   ]).then(() => undefined).catch((error: unknown) => { indexesPromise = undefined; throw error; });
   await indexesPromise;
 };
@@ -55,6 +58,7 @@ const dbStore = async () => {
     comments: db.collection("storyverse_comments"), reports: db.collection("storyverse_reports"),
     notifications: db.collection("storyverse_notifications"), readingProgress: db.collection("storyverse_reading_progress"),
     bookmarks: db.collection("storyverse_bookmarks"), readingLists: db.collection("storyverse_reading_lists"),
+    passwordResets: db.collection("storyverse_password_resets"),
   };
 };
 const createNotifications = async (
@@ -80,32 +84,36 @@ const equal = (left: string, right: string) => {
   const a = Buffer.from(left); const b = Buffer.from(right);
   return a.length === b.length && timingSafeEqual(a, b);
 };
-const sessionToken = (id: string) => {
-  const data = Buffer.from(JSON.stringify({ sub: id, exp: Math.floor(Date.now() / 1000) + TTL, nonce: randomBytes(12).toString("hex") })).toString("base64url");
+const sessionToken = (id: string, version = 0) => {
+  const data = Buffer.from(JSON.stringify({ sub: id, exp: Math.floor(Date.now() / 1000) + TTL, nonce: randomBytes(12).toString("hex"), ver: version })).toString("base64url");
   return data + "." + sign(data);
 };
-const sessionUserId = (req: Request): string | undefined => {
+const sessionIdentity = (req: Request): { id: string; version: number } | undefined => {
   if (secret().length < 32) return undefined;
   const cookie = (req.headers.cookie || "").split(";").map((x) => x.trim()).find((x) => x.startsWith(COOKIE + "="));
   if (!cookie) return undefined;
-  const parts = decodeURIComponent(cookie.slice(COOKIE.length + 1)).split(".");
-  if (parts.length !== 2 || !equal(parts[1] || "", sign(parts[0] || ""))) return undefined;
   try {
-    const payload = JSON.parse(Buffer.from(parts[0] || "", "base64url").toString("utf8")) as { sub: string; exp: number };
-    return payload.sub && payload.exp > Math.floor(Date.now() / 1000) ? payload.sub : undefined;
+    const parts = decodeURIComponent(cookie.slice(COOKIE.length + 1)).split(".");
+    if (parts.length !== 2 || !equal(parts[1] || "", sign(parts[0] || ""))) return undefined;
+    const payload = JSON.parse(Buffer.from(parts[0] || "", "base64url").toString("utf8")) as { sub: string; exp: number; ver?: number };
+    if (!payload.sub || payload.exp <= Math.floor(Date.now() / 1000)) return undefined;
+    return { id: payload.sub, version: Number.isSafeInteger(payload.ver) && Number(payload.ver) >= 0 ? Number(payload.ver) : 0 };
   } catch { return undefined; }
 };
-const setCookie = (req: Request, res: Response, id: string) => {
+const setCookie = (req: Request, res: Response, id: string, version = 0) => {
   const secure = req.secure || process.env["NODE_ENV"] === "production";
-  res.setHeader("Set-Cookie", COOKIE + "=" + encodeURIComponent(sessionToken(id)) + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + TTL + (secure ? "; Secure" : ""));
+  res.setHeader("Set-Cookie", COOKIE + "=" + encodeURIComponent(sessionToken(id, version)) + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + TTL + (secure ? "; Secure" : ""));
 };
 const clearCookie = (req: Request, res: Response) => {
   const secure = req.secure || process.env["NODE_ENV"] === "production";
   res.setHeader("Set-Cookie", COOKIE + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (secure ? "; Secure" : ""));
 };
 const userFor = async (req: Request): Promise<Document | undefined> => {
-  const id = sessionUserId(req); if (!id) return undefined;
-  const { users } = await dbStore(); return (await users.findOne({ _id: id })) || undefined;
+  const identity = sessionIdentity(req); if (!identity) return undefined;
+  const { users } = await dbStore();
+  const user = await users.findOne({ _id: identity.id });
+  if (!user || Number(user["sessionVersion"] || 0) !== identity.version) return undefined;
+  return user;
 };
 const requireUser = async (req: Request, res: Response) => {
   const user = await userFor(req); if (!user) res.status(401).json({ error: "Sign in to continue." }); return user;
@@ -117,6 +125,36 @@ const requireAdmin = async (req: Request, res: Response) => {
   return user;
 };
 const clean = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
+const emailValid = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const passwordValid = (value: string) => value.length >= 12 && value.length <= 128;
+const tokenHash = (value: string) => createHash("sha256").update(value).digest("hex");
+const emailDeliveryConfigured = () => Boolean(process.env["RESEND_API_KEY"]?.trim() && process.env["STORYVERSE_EMAIL_FROM"]?.trim());
+const emailHtml = (value: string) => value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] || c);
+const sendStoryVerseEmail = async (input: { to: string; subject: string; html: string; text: string; idempotencyKey: string }): Promise<void> => {
+  const apiKey = process.env["RESEND_API_KEY"]?.trim() || "";
+  const from = process.env["STORYVERSE_EMAIL_FROM"]?.trim() || "";
+  if (!apiKey || !from) throw new Error("StoryVerse email delivery is not configured.");
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + apiKey,
+      "Content-Type": "application/json",
+      "User-Agent": "StoryVerse/1.0",
+      "Idempotency-Key": input.idempotencyKey.slice(0, 256),
+    },
+    body: JSON.stringify({ from, to: [input.to], subject: input.subject, html: input.html, text: input.text }),
+  });
+  if (!response.ok) {
+    console.warn("[StoryVerse] Transactional email provider returned HTTP " + response.status + ".");
+    throw new Error("StoryVerse email delivery failed.");
+  }
+};
+const storyVersePublicUrl = () => {
+  const configured = process.env["STORYVERSE_PUBLIC_URL"]?.trim() || "https://z28-telegram-attendance-bot-pcs8.onrender.com/storyverse/";
+  const url = new URL(configured);
+  if (url.protocol !== "https:") throw new Error("StoryVerse public URL must use HTTPS.");
+  return url;
+};
 const validId = (id: string) => ObjectId.isValid(id) && new ObjectId(id).toHexString() === id.toLowerCase();
 const slug = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "story";
 const safeRegex = (value: string) => value.split("").map((c) => "\\^$.*+?()[]{}|".includes(c) ? "\\" + c : c).join("");
@@ -154,7 +192,7 @@ storyVerseApiRouter.use((req, res, next) => {
 });
 storyVerseApiRouter.get("/status", (_req, res) => res.json({
   service: "storyverse", databaseConfigured: Boolean(process.env["MONGODB_URI"]?.trim()),
-  sessionConfigured: secret().length >= 32, genres: GENRES,
+  sessionConfigured: secret().length >= 32, emailDeliveryConfigured: emailDeliveryConfigured(), genres: GENRES,
 }));
 
 storyVerseApiRouter.post("/auth/register", async (req, res): Promise<Response | void> => {
@@ -165,16 +203,16 @@ storyVerseApiRouter.post("/auth/register", async (req, res): Promise<Response | 
   const displayName = clean(req.body?.displayName, 60) || username;
   if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) return res.status(400).json({ error: "Username must be 3–24 characters using letters, numbers or underscores." });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Enter a valid email address." });
-  if (password.length < 10 || password.length > 120) return res.status(400).json({ error: "Password must be at least 10 characters." });
+  if (!passwordValid(password)) return res.status(400).json({ error: "Password must be 12–128 characters." });
   const { users } = await dbStore(); const salt = randomBytes(16).toString("hex"); const passwordHash = scryptSync(password, salt, 64).toString("hex"); const id = randomUUID();
   const adminEmail = process.env["STORYVERSE_ADMIN_EMAIL"]?.trim().toLowerCase();
   try {
-    await users.insertOne({ _id: id, username, usernameLower: username.toLowerCase(), displayName, email, emailLower: email, bio: "", avatarUrl: "", passwordSalt: salt, passwordHash, role: "reader", createdAt: new Date() });
+    await users.insertOne({ _id: id, username, usernameLower: username.toLowerCase(), displayName, email, emailLower: email, bio: "", avatarUrl: "", passwordSalt: salt, passwordHash, sessionVersion: 0, role: "reader", createdAt: new Date() });
   } catch (error: unknown) {
     if (typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000) return res.status(409).json({ error: "That email or username is already registered." });
     throw error;
   }
-  setCookie(req, res, id); res.status(201).json({ user: { id, username, displayName, email, bio: "", avatarUrl: "", role: "reader", canClaimOwner: Boolean(adminEmail && adminEmail === email) } });
+  setCookie(req, res, id, 0); res.setHeader("Cache-Control", "no-store"); res.status(201).json({ user: { id, username, displayName, email, bio: "", avatarUrl: "", role: "reader", canClaimOwner: Boolean(adminEmail && adminEmail === email) } });
 });
 storyVerseApiRouter.post("/auth/login", async (req, res): Promise<Response | void> => {
   if (!limited(req, res, "login", 8, 900000)) return;
@@ -186,8 +224,90 @@ storyVerseApiRouter.post("/auth/login", async (req, res): Promise<Response | voi
   if (!equal(attempted, String(user["passwordHash"]))) return res.status(401).json({ error: "Email or password is incorrect." });
   const adminEmail = process.env["STORYVERSE_ADMIN_EMAIL"]?.trim().toLowerCase();
   const verifiedOwner = user["role"] === "admin" && Boolean(user["ownerSetupVerifiedAt"]);
-  setCookie(req, res, String(user["_id"])); res.setHeader("Cache-Control", "no-store");
+  setCookie(req, res, String(user["_id"]), Number(user["sessionVersion"] || 0)); res.setHeader("Cache-Control", "no-store");
   res.json({ user: { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", avatarUrl: user["avatarUrl"] || "", role: verifiedOwner ? "admin" : "reader", canClaimOwner: Boolean(adminEmail && adminEmail === email && !verifiedOwner) } });
+});
+storyVerseApiRouter.post("/auth/forgot-password", async (req, res): Promise<Response | void> => {
+  if (!limited(req, res, "forgot-password", 5, 3600000)) return;
+  const email = clean(req.body?.email, 254).toLowerCase();
+  if (!emailValid(email)) return res.status(400).json({ error: "Enter a valid email address." });
+  if (!emailDeliveryConfigured()) return res.status(503).json({ error: "Password recovery is not available yet. StoryVerse email delivery has not been configured." });
+  if (!limited(req, res, "forgot-password-email:" + email, 3, 3600000)) return;
+  const { users, passwordResets } = await dbStore();
+  const user = await users.findOne({ emailLower: email });
+  if (user) {
+    const token = randomBytes(32).toString("base64url");
+    const digest = tokenHash(token);
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 15 * 60 * 1000);
+    await passwordResets.updateMany({ userId: String(user["_id"]), usedAt: { $exists: false } }, { $set: { usedAt: now, replacedAt: now } });
+    await passwordResets.insertOne({ _id: randomUUID(), userId: String(user["_id"]), tokenHash: digest, createdAt: now, expiresAt });
+    const url = storyVersePublicUrl();
+    url.hash = new URLSearchParams({ resetToken: token }).toString();
+    const actionUrl = url.toString();
+    const displayName = emailHtml(String(user["displayName"] || user["username"] || "reader"));
+    const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:32px auto;padding:28px;border:1px solid #e9e6de;border-radius:16px;color:#27251f"><h1 style="color:#5c4bd8">Reset your StoryVerse password</h1><p>Hello ' + displayName + ',</p><p>We received a request to reset your StoryVerse password. This link expires in 15 minutes and can only be used once.</p><p style="margin:28px 0"><a href="' + actionUrl + '" style="background:#5c4bd8;color:white;text-decoration:none;padding:13px 20px;border-radius:24px;display:inline-block">Choose a new password</a></p><p>If you did not request this, you can safely ignore this email. Your password will not change.</p><p style="font-size:12px;color:#77756d">For your security, never share this link with anyone.</p></div>';
+    const text = "Hello " + String(user["displayName"] || user["username"] || "reader") + ",\n\nUse this one-time StoryVerse password reset link within 15 minutes:\n" + actionUrl + "\n\nIf you did not request this, ignore this email.";
+    try {
+      await sendStoryVerseEmail({ to: email, subject: "Reset your StoryVerse password", html, text, idempotencyKey: "storyverse-password-reset-" + digest });
+    } catch {
+      await passwordResets.deleteOne({ tokenHash: digest });
+      return res.status(503).json({ error: "The recovery email could not be sent. Please try again later." });
+    }
+  }
+  res.setHeader("Cache-Control", "no-store");
+  return res.status(202).json({ message: "If an account with that email exists, a password reset link has been sent." });
+});
+storyVerseApiRouter.post("/auth/reset-password", async (req, res): Promise<Response | void> => {
+  if (!limited(req, res, "reset-password", 8, 900000)) return;
+  const token = clean(req.body?.token, 128);
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return res.status(400).json({ error: "This password reset link is invalid or expired. Request a new one." });
+  if (!passwordValid(password)) return res.status(400).json({ error: "Password must be 12–128 characters." });
+  const { users, passwordResets } = await dbStore();
+  const now = new Date();
+  const reset = await passwordResets.findOne({ tokenHash: tokenHash(token), expiresAt: { $gt: now }, usedAt: { $exists: false } });
+  if (!reset) return res.status(400).json({ error: "This password reset link is invalid or expired. Request a new one." });
+  const consumed = await passwordResets.updateOne({ _id: reset["_id"], usedAt: { $exists: false }, expiresAt: { $gt: now } }, { $set: { usedAt: now } });
+  if (!consumed.matchedCount) return res.status(400).json({ error: "This password reset link has already been used. Request a new one." });
+  const salt = randomBytes(16).toString("hex");
+  const passwordHash = scryptSync(password, salt, 64).toString("hex");
+  const updated = await users.updateOne({ _id: reset["userId"] }, {
+    $set: { passwordSalt: salt, passwordHash, passwordChangedAt: now },
+    $inc: { sessionVersion: 1 },
+  });
+  if (!updated.matchedCount) return res.status(400).json({ error: "This account is no longer available." });
+  await passwordResets.updateMany({ userId: reset["userId"], usedAt: { $exists: false } }, { $set: { usedAt: now, revokedAt: now } });
+  res.setHeader("Cache-Control", "no-store");
+  return res.json({ ok: true, message: "Your password has been changed. Sign in with your new password." });
+});
+storyVerseApiRouter.post("/auth/change-password", async (req, res): Promise<Response | void> => {
+  if (!limited(req, res, "change-password", 5, 900000)) return;
+  const user = await requireUser(req, res); if (!user) return;
+  const currentPassword = typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "";
+  const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
+  if (!currentPassword || !user["passwordSalt"] || !user["passwordHash"]) return res.status(400).json({ error: "Enter your current password." });
+  const attempted = scryptSync(currentPassword, String(user["passwordSalt"]), 64).toString("hex");
+  if (!equal(attempted, String(user["passwordHash"]))) return res.status(401).json({ error: "Your current password is incorrect." });
+  if (!passwordValid(newPassword)) return res.status(400).json({ error: "New password must be 12–128 characters." });
+  if (equal(attempted, scryptSync(newPassword, String(user["passwordSalt"]), 64).toString("hex"))) return res.status(400).json({ error: "Choose a password you have not used for this account." });
+  const version = Number(user["sessionVersion"] || 0) + 1;
+  const now = new Date();
+  const { users } = await dbStore();
+  const salt = randomBytes(16).toString("hex");
+  const passwordHash = scryptSync(newPassword, salt, 64).toString("hex");
+  await users.updateOne({ _id: user["_id"] }, { $set: { passwordSalt: salt, passwordHash, sessionVersion: version, passwordChangedAt: now } });
+  setCookie(req, res, String(user["_id"]), version);
+  res.setHeader("Cache-Control", "no-store");
+  return res.json({ ok: true, message: "Password updated. Other active sign-ins have been invalidated." });
+});
+storyVerseApiRouter.post("/auth/logout-all", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const { users } = await dbStore();
+  await users.updateOne({ _id: user["_id"] }, { $inc: { sessionVersion: 1 }, $set: { sessionsRevokedAt: new Date() } });
+  clearCookie(req, res);
+  res.setHeader("Cache-Control", "no-store");
+  return res.json({ ok: true });
 });
 storyVerseApiRouter.post("/auth/claim-owner", async (req, res): Promise<Response | void> => {
   if (!limited(req, res, "owner-claim", 5, 3600000)) return;
@@ -216,7 +336,7 @@ storyVerseApiRouter.post("/auth/claim-owner", async (req, res): Promise<Response
   }
   res.json({ user: { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", avatarUrl: user["avatarUrl"] || "", role: "admin", canClaimOwner: false } });
 });
-storyVerseApiRouter.post("/auth/logout", (req, res) => { clearCookie(req, res); res.json({ ok: true }); });
+storyVerseApiRouter.post("/auth/logout", (req, res) => { clearCookie(req, res); res.setHeader("Cache-Control", "no-store"); res.json({ ok: true }); });
 storyVerseApiRouter.get("/auth/me", async (req, res): Promise<Response | void> => {
   const user = await userFor(req); res.setHeader("Cache-Control", "no-store");
   const adminEmail = process.env["STORYVERSE_ADMIN_EMAIL"]?.trim().toLowerCase();

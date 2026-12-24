@@ -10,10 +10,10 @@ const [server, app, html, build] = await Promise.all([
   read("artifacts/api-server/src/storyverse/index.html"),
   read("artifacts/api-server/build.mjs"),
 ]);
-for (const collection of ["storyverse_users","storyverse_stories","storyverse_chapters","storyverse_library","storyverse_likes","storyverse_follows","storyverse_comments","storyverse_reports","storyverse_notifications","storyverse_reading_progress","storyverse_bookmarks","storyverse_reading_lists"]) {
+for (const collection of ["storyverse_users","storyverse_stories","storyverse_chapters","storyverse_library","storyverse_likes","storyverse_follows","storyverse_comments","storyverse_reports","storyverse_notifications","storyverse_reading_progress","storyverse_bookmarks","storyverse_reading_lists","storyverse_password_resets"]) {
   assert.ok(server.includes(collection), "missing isolated collection " + collection);
 }
-for (const route of ["/auth/register","/auth/login","/auth/claim-owner","/stories","/me/stories","/stories/:storyId/chapters","/chapters/:chapterId/comments","/admin/reports","/me/profile","/me/notifications","/me/notifications/count","/recommendations","/me/reading-progress","/me/bookmarks","/me/reading-lists","/me/analytics"]) {
+for (const route of ["/auth/register","/auth/login","/auth/forgot-password","/auth/reset-password","/auth/change-password","/auth/logout-all","/auth/claim-owner","/stories","/me/stories","/stories/:storyId/chapters","/chapters/:chapterId/comments","/admin/reports","/me/profile","/me/notifications","/me/notifications/count","/recommendations","/me/reading-progress","/me/bookmarks","/me/reading-lists","/me/analytics"]) {
   assert.ok(server.includes(route), "missing StoryVerse API route " + route);
 }
 assert.ok(app.includes('app.use("/storyverse", storyVerseUiRouter)'));
@@ -38,4 +38,14 @@ assert.ok(html.includes("Continue reading") && html.includes("reading-progress")
 assert.ok(html.includes("Bookmark chapter") && html.includes("Bookmarked chapters"), "reader UI must support chapter bookmarks");
 assert.ok(html.includes("Reading lists") && html.includes("reading-list-form"), "library UI must support personal reading lists");
 assert.ok(html.includes("Writer analytics") && html.includes("/me/analytics"), "Author Studio must display writer analytics");
+assert.ok(server.includes('sv_password_reset_token_unique') && server.includes('sv_password_reset_expiry'), "password reset tokens must be hashed, unique and expire automatically");
+assert.ok(server.includes('randomBytes(32).toString("base64url")') && server.includes("tokenHash(token)"), "password reset tokens must be random and stored as hashes");
+assert.ok(server.includes("sessionVersion") && server.includes('post("/auth/logout-all"'), "password changes and global sign-out must invalidate old sessions");
+assert.ok(server.includes("emailDeliveryConfigured") && server.includes("api.resend.com/emails"), "password recovery email delivery must be explicitly configured");
+assert.ok(html.includes("Forgot password?") && html.includes("Choose a new password"), "auth UI must expose password recovery and reset");
+assert.ok(html.includes("Confirm password") && html.includes("password-strength"), "account creation must confirm and indicate password strength");
+assert.ok(html.includes("Sign out all devices") && html.includes("confirm-backdrop"), "account security must support confirmed global sign-out");
+assert.ok(html.includes("password-form") && html.includes("/auth/change-password"), "members must be able to change their password securely");
+assert.ok(server.includes('url.hash = new URLSearchParams({ resetToken: token }).toString()'), "password reset token must stay in the URL fragment rather than request query");
+assert.ok(html.includes("location.hash.replace"), "client must read reset token from the URL fragment");
 console.log("StoryVerse integration and inline client checks passed.");
