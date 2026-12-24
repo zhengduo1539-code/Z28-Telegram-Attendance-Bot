@@ -1005,6 +1005,461 @@ body.storyverse-app-shell .mobile-menu:focus-visible {
   body.storyverse-app-shell .search input { transition: none !important; }
 }
 
+
+/* Step 04 — Story Detail: literary hierarchy, restrained metadata, and clear reading path. */
+body.storyverse-app-shell .sv-story-detail-page {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 58px) 0 12px;
+  color: var(--sv-color-text);
+}
+body.storyverse-app-shell .sv-story-breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: clamp(30px, 5vw, 54px);
+  padding-bottom: 16px;
+  border-bottom: 1px solid #202020;
+}
+body.storyverse-app-shell .sv-story-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: #a6a6a6;
+  font: 500 11px var(--sv-font-ui);
+  cursor: pointer;
+  transition: color var(--sv-motion-fast) ease;
+}
+body.storyverse-app-shell .sv-story-back:hover,
+body.storyverse-app-shell .sv-story-back:focus-visible { color: #fff; }
+body.storyverse-app-shell .sv-story-back span { font-size: 15px; transition: transform var(--sv-motion-fast) ease; }
+body.storyverse-app-shell .sv-story-back:hover span,
+body.storyverse-app-shell .sv-story-back:focus-visible span { transform: translateX(-3px); }
+body.storyverse-app-shell .sv-story-breadcrumb-current {
+  color: #6f6f6f;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+body.storyverse-app-shell .sv-story-hero {
+  display: grid;
+  grid-template-columns: minmax(190px, 285px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(34px, 6vw, 82px);
+  padding: 0 0 clamp(44px, 6vw, 68px);
+  border-bottom: 1px solid #202020;
+}
+body.storyverse-app-shell .sv-story-cover-column { min-width: 0; }
+body.storyverse-app-shell .sv-story-cover-frame {
+  position: relative;
+  display: grid;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid #343434;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 25% 12%, #333 0, transparent 52%), linear-gradient(145deg, #1b1b1b, #090909);
+  box-shadow: 0 25px 80px #0009, 10px 10px 0 #101010, 11px 11px 0 #343434;
+}
+body.storyverse-app-shell .sv-story-cover-frame:after {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid #ffffff1c;
+  border-radius: 4px;
+  content: "";
+  pointer-events: none;
+}
+body.storyverse-app-shell .sv-story-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter var(--sv-motion-slow) ease, transform var(--sv-motion-slow) var(--sv-ease-standard);
+}
+body.storyverse-app-shell .sv-story-cover-frame:hover .sv-story-cover-image { filter: brightness(1.08); transform: scale(1.025); }
+body.storyverse-app-shell .sv-story-cover-fallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 28px;
+  color: #eaeaea;
+  text-align: center;
+  background: radial-gradient(ellipse at 75% 18%, #414141 0, transparent 45%), linear-gradient(145deg, #292929, #080808);
+}
+body.storyverse-app-shell .sv-story-cover-fallback > span,
+body.storyverse-app-shell .sv-story-cover-fallback > small {
+  color: #aaa;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+body.storyverse-app-shell .sv-story-cover-fallback > strong {
+  display: grid;
+  width: 82px;
+  height: 82px;
+  place-items: center;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+  color: #fff;
+  font: 500 48px var(--sv-font-display);
+}
+body.storyverse-app-shell .sv-story-cover-fallback > small { max-width: 140px; line-height: 1.8; }
+body.storyverse-app-shell .sv-story-cover-caption {
+  display: block;
+  margin: 20px 0 0;
+  color: #696969;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+  text-align: center;
+}
+body.storyverse-app-shell .sv-story-content { min-width: 0; }
+body.storyverse-app-shell .sv-story-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  color: #9c9c9c;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+body.storyverse-app-shell .sv-story-eyebrow > span {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #eee;
+  box-shadow: 0 0 13px #ffffff80;
+}
+body.storyverse-app-shell .sv-story-content h1 {
+  max-width: 760px;
+  margin: 0;
+  color: #f5f5f5;
+  font: 500 clamp(38px, 5vw, 66px)/1.04 var(--sv-font-display);
+  letter-spacing: -1.8px;
+  overflow-wrap: anywhere;
+}
+body.storyverse-app-shell .sv-story-byline {
+  margin: 17px 0 0;
+  color: #8b8b8b;
+  font-size: 11px;
+}
+body.storyverse-app-shell .sv-story-author-link {
+  color: #eee;
+  font: 600 11px var(--sv-font-ui);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+body.storyverse-app-shell .sv-story-author-link:hover,
+body.storyverse-app-shell .sv-story-author-link:focus-visible { color: #fff; text-decoration: underline; }
+body.storyverse-app-shell .sv-story-summary {
+  max-width: 680px;
+  margin: 25px 0 0;
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.95;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+body.storyverse-app-shell .sv-story-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 20px 0 0;
+}
+body.storyverse-app-shell .sv-story-tag {
+  padding: 7px 10px;
+  border: 1px solid #2b2b2b;
+  border-radius: var(--sv-radius-pill);
+  background: #0d0d0d;
+  color: #9b9b9b;
+  font-size: 9px;
+}
+body.storyverse-app-shell .sv-story-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(23px, 4vw, 48px);
+  margin: 28px 0 0;
+  padding: 19px 0;
+  border-top: 1px solid #232323;
+  border-bottom: 1px solid #232323;
+}
+body.storyverse-app-shell .sv-story-stats > div { display: grid; gap: 5px; }
+body.storyverse-app-shell .sv-story-stats strong {
+  color: #f1f1f1;
+  font: 500 20px var(--sv-font-display);
+  font-variant-numeric: tabular-nums;
+}
+body.storyverse-app-shell .sv-story-stats span {
+  color: #777;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+body.storyverse-app-shell .sv-story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 22px 0 0;
+}
+body.storyverse-app-shell .sv-story-actions .btn,
+body.storyverse-app-shell .sv-story-list-action .btn {
+  min-height: 40px;
+  padding: 10px 15px;
+  font: 600 10px var(--sv-font-ui);
+  transition: border-color var(--sv-motion-standard) ease, background var(--sv-motion-standard) ease, color var(--sv-motion-standard) ease, transform var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-story-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  border: 1px solid #ededed;
+  border-radius: var(--sv-radius-pill);
+  background: #ededed;
+  color: #090909;
+}
+body.storyverse-app-shell .sv-story-primary:hover,
+body.storyverse-app-shell .sv-story-primary:focus-visible {
+  border-color: #fff;
+  background: #fff;
+  color: #050505;
+  transform: translateY(-1px);
+}
+body.storyverse-app-shell .sv-story-primary:disabled {
+  border-color: #343434;
+  background: #202020;
+  color: #777;
+  cursor: not-allowed;
+  transform: none;
+}
+body.storyverse-app-shell .sv-story-action-arrow {
+  font-size: 13px;
+  transition: transform var(--sv-motion-standard) var(--sv-ease-standard);
+}
+body.storyverse-app-shell .sv-story-primary:hover .sv-story-action-arrow,
+body.storyverse-app-shell .sv-story-primary:focus-visible .sv-story-action-arrow { transform: translate(4px, -3px); }
+body.storyverse-app-shell .sv-story-secondary {
+  border-color: #383838;
+  border-radius: var(--sv-radius-pill);
+  background: #101010;
+  color: #ddd;
+}
+body.storyverse-app-shell .sv-story-secondary:hover,
+body.storyverse-app-shell .sv-story-secondary:focus-visible {
+  border-color: #777;
+  background: #191919;
+  color: #fff;
+  transform: translateY(-1px);
+}
+body.storyverse-app-shell .sv-story-text-action {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: #999;
+  font-size: 10px;
+}
+body.storyverse-app-shell .sv-story-text-action:hover,
+body.storyverse-app-shell .sv-story-text-action:focus-visible { color: #fff; }
+body.storyverse-app-shell .sv-story-text-action span { transition: transform var(--sv-motion-standard) ease; }
+body.storyverse-app-shell .sv-story-text-action:hover span,
+body.storyverse-app-shell .sv-story-text-action:focus-visible span { transform: translate(3px, -3px); }
+body.storyverse-app-shell .sv-story-list-action {
+  display: flex;
+  max-width: 560px;
+  align-items: end;
+  gap: 10px;
+  margin-top: 16px;
+}
+body.storyverse-app-shell .sv-story-list-action .field {
+  min-width: 190px;
+  color: #999;
+  font-size: 9px;
+}
+body.storyverse-app-shell .sv-story-list-action .field select {
+  border-color: #333;
+  background: #101010;
+  color: #eee;
+}
+body.storyverse-app-shell .sv-story-report-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding-top: 13px;
+  border-top: 1px solid #202020;
+  color: #727272;
+  font-size: 9px;
+}
+body.storyverse-app-shell .sv-story-report {
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #999;
+  font: 500 9px var(--sv-font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+body.storyverse-app-shell .sv-story-report:hover,
+body.storyverse-app-shell .sv-story-report:focus-visible { color: #fff; }
+body.storyverse-app-shell .sv-story-chapters {
+  padding: clamp(38px, 5vw, 60px) 0 30px;
+}
+body.storyverse-app-shell .sv-chapter-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+body.storyverse-app-shell .sv-chapter-heading .sv-story-eyebrow { margin-bottom: 10px; }
+body.storyverse-app-shell .sv-chapter-heading h2 {
+  margin: 0;
+  color: #f2f2f2;
+  font: 500 clamp(27px, 3vw, 38px)/1.1 var(--sv-font-display);
+  letter-spacing: -0.7px;
+}
+body.storyverse-app-shell .sv-chapter-heading p:not(.sv-story-eyebrow) {
+  margin: 8px 0 0;
+  color: #858585;
+  font-size: 11px;
+  line-height: 1.7;
+}
+body.storyverse-app-shell .sv-chapter-total {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border: 1px solid #2c2c2c;
+  border-radius: var(--sv-radius-pill);
+  color: #999;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+body.storyverse-app-shell .sv-chapter-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #262626;
+  list-style: none;
+}
+body.storyverse-app-shell .sv-chapter-item {
+  border-bottom: 1px solid #262626;
+  transition: border-color var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-chapter-open {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 44px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 12px;
+  border: 0;
+  background: transparent;
+  color: #eee;
+  text-align: left;
+  cursor: pointer;
+}
+body.storyverse-app-shell .sv-chapter-number {
+  color: #777;
+  font: 500 15px var(--sv-font-display);
+  font-variant-numeric: tabular-nums;
+}
+body.storyverse-app-shell .sv-chapter-copy { display: grid; min-width: 0; gap: 7px; }
+body.storyverse-app-shell .sv-chapter-copy strong {
+  color: #ddd;
+  font: 500 17px var(--sv-font-display);
+  overflow-wrap: anywhere;
+  transition: color var(--sv-motion-fast) ease;
+}
+body.storyverse-app-shell .sv-chapter-copy small {
+  color: #777;
+  font-size: 9px;
+}
+body.storyverse-app-shell .sv-chapter-arrow {
+  color: #777;
+  font-size: 15px;
+  transition: color var(--sv-motion-standard) ease, transform var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-chapter-open:hover .sv-chapter-copy strong,
+body.storyverse-app-shell .sv-chapter-open:focus-visible .sv-chapter-copy strong { color: #fff; }
+body.storyverse-app-shell .sv-chapter-open:hover .sv-chapter-arrow,
+body.storyverse-app-shell .sv-chapter-open:focus-visible .sv-chapter-arrow { color: #fff; transform: translate(3px, -3px); }
+body.storyverse-app-shell .sv-chapter-open:focus-visible,
+body.storyverse-app-shell .sv-story-back:focus-visible,
+body.storyverse-app-shell .sv-story-report:focus-visible,
+body.storyverse-app-shell .sv-story-author-link:focus-visible,
+body.storyverse-app-shell .sv-story-actions .btn:focus-visible,
+body.storyverse-app-shell .sv-story-list-action .btn:focus-visible {
+  outline: 2px solid var(--sv-color-focus);
+  outline-offset: 4px;
+}
+body.storyverse-app-shell .sv-chapter-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 25px 13px;
+}
+body.storyverse-app-shell .sv-chapter-empty-mark {
+  color: #777;
+  font: 500 18px var(--sv-font-display);
+}
+body.storyverse-app-shell .sv-chapter-empty strong { color: #ddd; font: 500 16px var(--sv-font-display); }
+body.storyverse-app-shell .sv-chapter-empty p { margin: 6px 0 0; color: #858585; font-size: 10px; line-height: 1.7; }
+@media (max-width: 760px) {
+  body.storyverse-app-shell .sv-story-detail-page { width: 100%; padding-top: 24px; }
+  body.storyverse-app-shell .sv-story-hero { grid-template-columns: 180px minmax(0, 1fr); gap: 25px; }
+  body.storyverse-app-shell .sv-story-content h1 { font-size: clamp(32px, 5.7vw, 46px); }
+  body.storyverse-app-shell .sv-story-summary { margin-top: 18px; font-size: 12px; }
+  body.storyverse-app-shell .sv-story-stats { gap: 22px; margin-top: 21px; }
+  body.storyverse-app-shell .sv-story-actions { gap: 7px; }
+  body.storyverse-app-shell .sv-story-actions .btn { padding: 9px 12px; }
+}
+@media (max-width: 560px) {
+  body.storyverse-app-shell .sv-story-detail-page { padding-top: 20px; }
+  body.storyverse-app-shell .sv-story-breadcrumb { margin-bottom: 27px; }
+  body.storyverse-app-shell .sv-story-hero { grid-template-columns: 1fr; gap: 27px; padding-bottom: 38px; }
+  body.storyverse-app-shell .sv-story-cover-column { width: min(210px, 62vw); margin: 0 auto; }
+  body.storyverse-app-shell .sv-story-cover-caption { margin-top: 14px; font-size: 6px; }
+  body.storyverse-app-shell .sv-story-content h1 { font-size: clamp(36px, 10vw, 48px); }
+  body.storyverse-app-shell .sv-story-summary { font-size: 12px; }
+  body.storyverse-app-shell .sv-story-stats { justify-content: flex-start; gap: 28px; }
+  body.storyverse-app-shell .sv-story-actions { align-items: stretch; }
+  body.storyverse-app-shell .sv-story-actions .btn { min-height: 42px; }
+  body.storyverse-app-shell .sv-story-list-action { align-items: stretch; flex-direction: column; }
+  body.storyverse-app-shell .sv-story-list-action .field,
+  body.storyverse-app-shell .sv-story-list-action .btn { width: 100%; }
+  body.storyverse-app-shell .sv-chapter-heading { align-items: flex-start; }
+  body.storyverse-app-shell .sv-chapter-total { margin-top: 5px; font-size: 7px; }
+  body.storyverse-app-shell .sv-chapter-open { grid-template-columns: 32px minmax(0, 1fr) 18px; gap: 10px; padding: 17px 4px; }
+  body.storyverse-app-shell .sv-chapter-copy strong { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.storyverse-app-shell .sv-story-cover-image,
+  body.storyverse-app-shell .sv-story-back span,
+  body.storyverse-app-shell .sv-story-action-arrow,
+  body.storyverse-app-shell .sv-story-text-action span,
+  body.storyverse-app-shell .sv-chapter-item,
+  body.storyverse-app-shell .sv-chapter-copy strong,
+  body.storyverse-app-shell .sv-chapter-arrow { transition: none !important; }
+}
+
 </style></head><body>
 <div class="shell"><header class="topbar">
 <a class="brand" href="/storyverse/"><span class="brand-mark">S</span><span>Story<span>Verse</span></span></a>
@@ -1173,7 +1628,82 @@ try{
   if(state.user&&!state.query&&state.genre==="All"){try{const rec=await api("/recommendations");if(rec.stories&&rec.stories.length){$("#genres").insertAdjacentHTML("beforebegin",'<section class="recommendation-block"><div class="section-title"><div><h2>Picked for you</h2><p>Suggestions shaped by your reading shelf and community favorites.</p></div></div><div class="story-grid">'+rec.stories.map(card).join("")+'</div></section>');}}catch{}}
 }catch(e){$("#story-grid").innerHTML=empty("Unable to load stories",esc(e.message));}
 }
-async function openStory(id){try{const [a,b]=await Promise.all([api("/stories/"+id),api("/stories/"+id+"/chapters")]);state.story=a.story;state.chapters=b.chapters||[];state.view="story";setNav();let saved={saved:false,liked:false};state.readingLists=[];if(state.user){const [savedData,listData]=await Promise.all([api("/me/library/check/"+id),api("/me/reading-lists")]);saved=savedData;state.readingLists=listData.lists||[];}app.innerHTML='<div class="reader-top"><button class="btn btn-quiet" data-view="discover">← Back to discover</button><span>'+esc(state.story.genre)+'</span></div><section class="story-detail"><div class="detail-cover"></div><div><p class="eyebrow">'+esc(state.story.genre.toUpperCase())+'</p><h1>'+esc(state.story.title)+'</h1><div class="detail-author"><button class="author-link" data-action="author" data-id="'+esc(state.story.authorId)+'">by '+esc(state.story.authorName)+'</button></div><p class="summary">'+esc(state.story.summary)+'</p><div class="tags">'+(state.story.tags||[]).map((t)=>'<span class="tag">'+esc(t)+'</span>').join("")+'</div><div class="actions"><button class="btn btn-primary" data-action="read-first" '+(!state.chapters.length?"disabled":"")+'>Start reading</button><button class="btn btn-outline" data-action="save">'+(saved.saved?"Saved to library":"＋ Add to library")+'</button><button class="btn btn-outline" data-action="like">'+(saved.liked?"♥ Liked":"♡ Like")+'</button><button class="btn btn-quiet" data-action="follow">Follow author</button><button class="btn btn-quiet" data-action="report-story">Report</button>'+(state.user?(state.readingLists.length?'<label class="field">Add to reading list<select id="story-reading-list">'+state.readingLists.map((list)=>'<option value="'+esc(list.id)+'">'+esc(list.name)+'</option>').join("")+'</select></label><button class="btn btn-outline" data-action="add-to-reading-list">Add to list</button>':'<button class="btn btn-quiet" data-view="library">Create a reading list in My Library</button>'):"")+'</div><div class="meta"><span>'+Number(state.story.views||0)+' reads</span><span>'+Number(state.story.likes||0)+' likes</span><span>'+state.chapters.length+' chapters</span></div></div></section><section class="chapter-box"><h3>Chapters</h3><p class="muted">Read at your own pace.</p>'+(state.chapters.length?state.chapters.map((c)=>'<div class="chapter-row"><div><button data-action="read-chapter" data-id="'+esc(c.id)+'">'+Number(c.order)+'. '+esc(c.title)+'</button><br><small>'+Number(c.wordCount||0)+' words · '+date(c.publishedAt)+'</small></div><button class="btn btn-quiet" data-action="read-chapter" data-id="'+esc(c.id)+'">Read →</button></div>').join(""):'<p class="muted">The author is still writing the first chapter.</p>')+'</section>';if(state.story.coverUrl){$(".detail-cover").style.backgroundImage="url("+JSON.stringify(state.story.coverUrl)+")";}}catch(e){toast(e.message,true);discover();}}
+async function openStory(id){
+ try{
+  const [storyResult,chapterResult]=await Promise.all([
+   api("/stories/"+id),
+   api("/stories/"+id+"/chapters")
+  ]);
+  state.story=storyResult.story;
+  state.chapters=chapterResult.chapters||[];
+  state.view="story";
+  setNav();
+
+  let saved={saved:false,liked:false};
+  state.readingLists=[];
+  if(state.user){
+   const [savedData,listData]=await Promise.all([
+    api("/me/library/check/"+id),
+    api("/me/reading-lists")
+   ]);
+   saved=savedData;
+   state.readingLists=listData.lists||[];
+  }
+
+  const coverMarkup=state.story.coverUrl
+   ? '<img class="sv-story-cover-image" src="'+esc(state.story.coverUrl)+'" alt="'+esc(state.story.title)+' book cover" loading="lazy" referrerpolicy="no-referrer">'
+   : '<div class="sv-story-cover-fallback" aria-label="No cover image"><span>STORYVERSE</span><strong>'+esc((state.story.title||"S").slice(0,1).toUpperCase())+'</strong><small>A STORY WAITING TO BE OPENED</small></div>';
+
+  const tagsMarkup=(state.story.tags||[]).map((tag)=>
+   '<span class="sv-story-tag">'+esc(tag)+'</span>'
+  ).join("");
+
+  const readingListMarkup=state.user
+   ? (state.readingLists.length
+      ? '<div class="sv-story-list-action"><label class="field" for="story-reading-list">Add to reading list<select id="story-reading-list">'+state.readingLists.map((list)=>
+          '<option value="'+esc(list.id)+'">'+esc(list.name)+'</option>'
+        ).join("")+'</select></label><button class="btn btn-outline sv-story-secondary" type="button" data-action="add-to-reading-list">Add to list</button></div>'
+      : '<button class="btn btn-quiet sv-story-text-action" type="button" data-view="library">Create a reading list in My Library <span aria-hidden="true">↗</span></button>')
+   : "";
+
+  const chaptersMarkup=state.chapters.length
+   ? state.chapters.map((chapter)=>
+      '<li class="sv-chapter-item"><button class="sv-chapter-open" type="button" data-action="read-chapter" data-id="'+esc(chapter.id)+'"><span class="sv-chapter-number">'+String(Number(chapter.order)).padStart(2,"0")+'</span><span class="sv-chapter-copy"><strong>'+esc(chapter.title)+'</strong><small>'+Number(chapter.wordCount||0).toLocaleString()+' words <span aria-hidden="true">·</span> '+date(chapter.publishedAt)+'</small></span><span class="sv-chapter-arrow" aria-hidden="true">↗</span></button></li>'
+    ).join("")
+   : '<li class="sv-chapter-empty"><span class="sv-chapter-empty-mark">01</span><div><strong>The first chapter is on its way.</strong><p>The author is still writing this story. Check back soon for the opening chapter.</p></div></li>';
+
+  app.innerHTML=
+   '<div class="sv-story-detail-page">'+
+    '<div class="sv-story-breadcrumb"><button class="sv-story-back" type="button" data-view="discover"><span aria-hidden="true">←</span> Back to Discover</button><span class="sv-story-breadcrumb-current">STORY DETAILS</span></div>'+
+    '<section class="sv-story-hero" aria-labelledby="sv-story-title">'+
+     '<div class="sv-story-cover-column"><div class="sv-story-cover-frame">'+coverMarkup+'</div><span class="sv-story-cover-caption">A STORYVERSE ORIGINAL EXPERIENCE</span></div>'+
+     '<div class="sv-story-content">'+
+      '<p class="sv-story-eyebrow"><span></span>'+esc(String(state.story.genre||"Fiction").toUpperCase())+'</p>'+
+      '<h1 id="sv-story-title">'+esc(state.story.title)+'</h1>'+
+      '<p class="sv-story-byline">Written by <button class="sv-story-author-link author-link" type="button" data-action="author" data-id="'+esc(state.story.authorId)+'">'+esc(state.story.authorName)+'</button></p>'+
+      '<p class="sv-story-summary">'+esc(state.story.summary||"A new story is waiting to be discovered.")+'</p>'+
+      (tagsMarkup?'<div class="sv-story-tags" aria-label="Story tags">'+tagsMarkup+'</div>':"")+
+      '<div class="sv-story-stats" aria-label="Story statistics"><div><strong>'+Number(state.story.views||0).toLocaleString()+'</strong><span>READS</span></div><div><strong>'+Number(state.story.likes||0).toLocaleString()+'</strong><span>LIKES</span></div><div><strong>'+state.chapters.length+'</strong><span>CHAPTERS</span></div></div>'+
+      '<div class="sv-story-actions">'+
+       '<button class="btn sv-story-primary" type="button" data-action="read-first" '+(!state.chapters.length?"disabled":"")+'><span>Start reading</span><span class="sv-story-action-arrow" aria-hidden="true">↗</span></button>'+
+       '<button class="btn btn-outline sv-story-secondary" type="button" data-action="save">'+(saved.saved?"Saved to library":"Add to library")+'</button>'+
+       '<button class="btn btn-outline sv-story-secondary" type="button" data-action="like">'+(saved.liked?"Liked":"Like story")+'</button>'+
+       '<button class="btn btn-quiet sv-story-text-action" type="button" data-action="follow">Follow author</button>'+
+      '</div>'+
+      readingListMarkup+
+      '<div class="sv-story-report-row"><span>Found something that needs attention?</span><button class="sv-story-report" type="button" data-action="report-story">Report this story</button></div>'+
+     '</div>'+
+    '</section>'+
+    '<section class="sv-story-chapters" aria-labelledby="sv-chapters-title">'+
+     '<div class="sv-chapter-heading"><div><p class="sv-story-eyebrow">THE READING JOURNEY</p><h2 id="sv-chapters-title">The chapters</h2><p>Take your time. There is always another page.</p></div><span class="sv-chapter-total">'+String(state.chapters.length).padStart(2,"0")+' CHAPTERS</span></div>'+
+     '<ol class="sv-chapter-list">'+chaptersMarkup+'</ol>'+
+    '</section>'+
+   '</div>';
+ }catch(error){
+  toast(error.message,true);
+  discover();
+ }
+}
 async function authorView(id){try{const [a,b]=await Promise.all([api("/authors/"+id),api("/authors/"+id+"/stories")]);const author=a.author;state.view="author";setNav();const avatar=author.avatarUrl?'<img class="author-avatar" src="'+esc(author.avatarUrl)+'" alt="'+esc(author.displayName)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="author-avatar" style="display:grid;place-items:center;font:700 30px Playfair Display;color:var(--brand)">'+esc((author.displayName||author.username||"A").slice(0,1).toUpperCase())+'</div>';app.innerHTML='<div class="reader-top"><button class="btn btn-quiet" data-view="discover">← Back to discover</button><span>Author profile</span></div><section class="author-profile">'+avatar+'<div><p class="eyebrow">STORYVERSE AUTHOR</p><h1>'+esc(author.displayName)+'</h1><p>@'+esc(author.username)+' · '+Number(author.followerCount)+' followers · '+Number(author.storyCount)+' stories</p><p>'+esc(author.bio||"This author is building their StoryVerse.")+'</p>'+(state.user&&state.user.id!==author.id?'<button class="btn btn-outline" data-action="follow-author" data-id="'+esc(author.id)+'">Follow / unfollow</button>':"")+'</div></section><div class="section-title"><div><h2>Published stories</h2><p>Explore stories by this writer.</p></div></div>'+(b.stories.length?'<div class="story-grid">'+b.stories.map(card).join("")+'</div>':empty("No published stories yet","When this author publishes a story, it will appear here."));}catch(e){toast(e.message,true);discover();}}
 async function profileView(){state.view="profile";setNav();if(!state.user){app.innerHTML=heading("Your profile","Sign in to manage your public author profile.")+empty("Your StoryVerse profile is waiting","Sign in to update your display name, bio and profile image.",'<button class="btn btn-primary" data-action="auth">Sign in</button>');return;}try{state.user=(await api("/auth/me")).user||state.user;setNav();const avatar=state.user.avatarUrl?'<img class="profile-avatar" src="'+esc(state.user.avatarUrl)+'" alt="Profile image" loading="lazy" referrerpolicy="no-referrer">':'<div class="profile-avatar">'+esc((state.user.displayName||state.user.username||"R").slice(0,1).toUpperCase())+'</div>';app.innerHTML=heading("Your profile","Manage the identity readers see across StoryVerse.")+'<div class="profile-layout"><aside class="profile-card">'+avatar+'<h2>'+esc(state.user.displayName)+'</h2><p>@'+esc(state.user.username)+'</p><p>'+esc(state.user.bio||"Add a short bio to introduce yourself to readers.")+'</p><p class="muted">'+esc(state.user.email)+'</p><p class="muted">Account type: '+(state.user.role==="admin"?"Administrator":"Member")+'</p><button class="btn btn-outline full" data-action="logout">Sign out</button></aside><form id="profile-form" class="profile-form form-stack"><h2>Profile details</h2><label class="field">Display name<input name="displayName" required minlength="2" maxlength="60" value="'+esc(state.user.displayName||"")+'"></label><label class="field">About you<textarea name="bio" maxlength="500" placeholder="Tell readers a little about yourself…">'+esc(state.user.bio||"")+'</textarea></label><label class="field">Profile image URL (HTTPS)<input name="avatarUrl" type="url" value="'+esc(state.user.avatarUrl||"")+'" placeholder="https://…"></label><p class="muted">Use a public HTTPS image URL. Direct file uploads require a separate image-storage service.</p><button class="btn btn-primary" type="submit">Save profile</button><p id="profile-error" class="field-error"></p></form><section class="profile-form security-card"><div><p class="eyebrow">ACCOUNT SECURITY</p><h2>Protect your account</h2><p>Change your password regularly and end other active sign-ins if you are using a shared or unfamiliar device.</p><div class="security-actions"><button class="btn btn-outline" type="button" data-action="logout-all">Sign out all devices</button></div></div><form id="password-form" class="form-stack"><h3>Change password</h3><label class="field">Current password<div class="password-control"><input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required maxlength="128"><button class="password-toggle" type="button" data-password-toggle="current-password">Show</button></div></label><label class="field">New password<div class="password-control"><input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="At least 12 characters"><button class="password-toggle" type="button" data-password-toggle="new-password">Show</button></div></label><label class="field">Confirm new password<div class="password-control"><input id="new-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Enter the new password again"><button class="password-toggle" type="button" data-password-toggle="new-password-confirm">Show</button></div></label><button class="btn btn-primary" type="submit">Update password</button><p id="password-error" class="field-error" role="alert"></p></form></section>'+(state.user.canClaimOwner?'<form id="owner-claim-form" class="profile-form form-stack" style="margin-top:16px"><h2>Activate owner access</h2><p class="muted">This one-time activation is reserved for the configured StoryVerse owner account.</p><label class="field">Owner activation code<input name="setupToken" type="password" required minlength="32" maxlength="160" autocomplete="off" placeholder="Enter your private activation code"></label><button class="btn btn-primary" type="submit">Activate owner access</button><p id="owner-claim-error" class="field-error"></p></form>':'')+'</div>';}catch(e){toast(e.message,true);}}
 async function notificationsView(){state.view="notifications";setNav();if(!state.user){app.innerHTML=heading("Notifications","Updates from the readers and writers you follow.")+empty("Sign in to see your updates","Your notifications will appear here when you follow authors or interact with stories.",'<button class="btn btn-primary" data-action="auth">Sign in</button>');return;}app.innerHTML=heading("Notifications","Updates from the readers and writers you follow.");try{const data=await api("/me/notifications");state.unreadNotifications=Number(data.unreadCount||0);setNav();const items=data.notifications||[];app.insertAdjacentHTML("beforeend",'<div class="notification-actions">'+(state.unreadNotifications?'<button class="btn btn-outline" data-action="mark-all-read">Mark all as read</button>':"")+'</div><section class="notification-list">'+(items.length?items.map((n)=>'<button class="notification-item '+(n.readAt?"read":"unread")+'" data-action="open-notification" data-id="'+esc(n.id)+'" data-story-id="'+esc(n.storyId)+'" data-chapter-id="'+esc(n.chapterId)+'"><span class="notification-dot"></span><span class="notification-copy"><strong>'+esc(n.title)+'</strong><p>'+esc(n.message)+'</p><small>'+date(n.createdAt)+'</small></span></button>').join(""):empty("You're all caught up","When someone follows you, likes your story or comments on your chapter, updates will appear here."))+'</section>');}catch(e){toast(e.message,true);}}
