@@ -46,4 +46,6 @@ assert.ok(html.includes("Forgot password?") && html.includes("Choose a new passw
 assert.ok(html.includes("Confirm password") && html.includes("password-strength"), "account creation must confirm and indicate password strength");
 assert.ok(html.includes("Sign out all devices") && html.includes("confirm-backdrop"), "account security must support confirmed global sign-out");
 assert.ok(html.includes("password-form") && html.includes("/auth/change-password"), "members must be able to change their password securely");
+assert.ok(server.includes('url.hash = new URLSearchParams({ resetToken: token }).toString()'), "password reset token must stay in the URL fragment rather than request query");
+assert.ok(html.includes('location.hash.replace(/^#/, "")') || html.includes('location.hash.replace(/^#/, "")'), "client must read reset token from the URL fragment");
 console.log("StoryVerse integration and inline client checks passed.");
