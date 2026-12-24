@@ -53,7 +53,7 @@ assert.ok(html.includes("Forgot password?") && html.includes("Choose a new passw
 assert.ok(html.includes('href="/storyverse/sign-in"') && html.includes('href="/storyverse/create-account"'), "sign-in and create-account must have distinct page URLs");
 assert.ok(html.includes('body.standalone-auth #backdrop.standalone-auth') && html.includes('document.body.classList.add("standalone-auth")'), "authentication routes must render as full pages instead of modal overlays");
 assert.ok(html.includes('$("#create-account-open").addEventListener("click",()=>auth("register"))'), "the main navigation must link directly to Create account");
-assert.ok(html.includes('location.assign("/storyverse/?welcome="+(mode==="register"?"created":"signed-in"))'), "successful authentication must return to the StoryVerse home page");
+assert.ok(html.includes('leaveAuthPage({push:false,replace:true,welcomeMessage:mode==="register"?"Your StoryVerse account is ready.":"Welcome back to StoryVerse."})'), "successful authentication must return to the StoryVerse home page without a hard reload");
 assert.ok(html.includes("Confirm password") && html.includes("password-strength"), "account creation must confirm and indicate password strength");
 assert.ok(html.includes("Sign out all devices") && html.includes("confirm-backdrop"), "account security must support confirmed global sign-out");
 assert.ok(html.includes("password-form") && html.includes("/auth/change-password"), "members must be able to change their password securely");
