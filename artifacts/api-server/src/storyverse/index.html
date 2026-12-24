@@ -2043,6 +2043,163 @@ body.storyverse-app-shell .sv-author-studio button:focus-visible{outline:2px sol
 @media(max-width:480px){body.storyverse-app-shell .sv-author-metrics>div{padding:12px}body.storyverse-app-shell .sv-author-metrics strong{font-size:22px}body.storyverse-app-shell .sv-author-story-heading{flex-direction:column}body.storyverse-app-shell .sv-author-story-title-line{align-items:flex-start;flex-direction:column;gap:7px}body.storyverse-app-shell .sv-author-chapters-heading{align-items:flex-start;flex-direction:column}body.storyverse-app-shell .sv-author-chapter-row{grid-template-columns:25px minmax(0,1fr);gap:7px;padding:9px}body.storyverse-app-shell .sv-author-chapter-actions{grid-column:2;justify-content:flex-start}body.storyverse-app-shell .sv-author-performance-row{grid-template-columns:minmax(0,1fr) 48px 48px;gap:7px}body.storyverse-app-shell .sv-author-performance-row>div:not(:first-child) strong{font-size:13px}body.storyverse-app-shell .sv-author-chapter-footer{align-items:flex-start;flex-direction:column}body.storyverse-app-shell .sv-author-chapter-footer>div{width:100%;justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){body.storyverse-app-shell .sv-author-primary,body.storyverse-app-shell .sv-author-loading span{transition:none!important;animation:none!important}}
 
+
+/* Step 08 — profile, social discovery, and activity surfaces. */
+body.storyverse-app-shell .sv-profile-page,
+body.storyverse-app-shell .sv-social-list-page,
+body.storyverse-app-shell .sv-notifications-page{display:grid;gap:30px;color:var(--sv-color-text)}
+body.storyverse-app-shell .sv-profile-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:25px 34px;align-items:center;padding:32px;border:1px solid #292929;border-radius:13px;background:radial-gradient(ellipse at 82% 0%,#1b1b1b 0,transparent 42%),linear-gradient(140deg,#101010,#080808);box-shadow:var(--sv-shadow-card)}
+body.storyverse-app-shell .sv-profile-identity{display:flex;align-items:center;gap:22px;min-width:0}
+body.storyverse-app-shell .sv-profile-avatar{width:92px;height:92px;flex:0 0 auto;border:1px solid #454545;border-radius:50%;object-fit:cover;background:#171717;color:#f3f3f3;display:grid;place-items:center;font:500 35px var(--sv-font-display)}
+body.storyverse-app-shell .sv-profile-name-block{min-width:0}
+body.storyverse-app-shell .sv-profile-overline{margin:0 0 10px;color:#888;font-size:8px;font-weight:700;letter-spacing:1.65px}
+body.storyverse-app-shell .sv-profile-name-block h1,
+body.storyverse-app-shell .sv-notifications-heading h1,
+body.storyverse-app-shell .sv-social-list-heading h1{margin:0;color:#f5f5f5;font:500 clamp(32px,4.4vw,47px)/1.08 var(--sv-font-display);letter-spacing:-.9px}
+body.storyverse-app-shell .sv-profile-handle{margin:7px 0 0;color:#929292;font-size:11px}
+body.storyverse-app-shell .sv-profile-bio{max-width:650px;margin:12px 0 0;color:#aaa;font-size:12px;line-height:1.8}
+body.storyverse-app-shell .sv-profile-private-line{display:inline-flex;align-items:center;gap:8px;margin-top:13px;color:#707070;font-size:9px}
+body.storyverse-app-shell .sv-profile-private-line i{font-style:normal;color:#555}
+body.storyverse-app-shell .sv-profile-side-actions{display:flex;align-items:flex-end;flex-direction:column;gap:13px}
+body.storyverse-app-shell .sv-profile-member-label{color:#686868;font-size:8px;font-weight:700;letter-spacing:1.5px}
+body.storyverse-app-shell .sv-profile-follow{display:inline-flex;align-items:center;justify-content:center;min-width:132px;gap:16px;padding:12px 16px;border:1px solid #ededed;border-radius:7px;background:#ededed;color:#090909;font:600 10px var(--sv-font-ui);transition:background var(--sv-motion-standard) ease,color var(--sv-motion-standard) ease,border-color var(--sv-motion-standard) ease,transform var(--sv-motion-standard) ease}
+body.storyverse-app-shell .sv-profile-follow:hover{transform:translateY(-2px);border-color:#fff;background:#fff;color:#000}
+body.storyverse-app-shell .sv-profile-follow[aria-pressed="true"]{border-color:#444;background:#151515;color:#eee}
+body.storyverse-app-shell .sv-profile-follow[aria-pressed="true"]:hover{border-color:#aaa;background:#eee;color:#090909}
+body.storyverse-app-shell .sv-profile-stat-row{grid-column:1/-1;display:flex;align-items:stretch;gap:0;padding-top:19px;border-top:1px solid #252525}
+body.storyverse-app-shell .sv-profile-stat{display:grid;min-width:112px;gap:5px;padding:0 26px;border:0;border-right:1px solid #292929;background:transparent;color:inherit;text-align:left;text-decoration:none;cursor:pointer}
+body.storyverse-app-shell .sv-profile-stat:first-child{padding-left:0}
+body.storyverse-app-shell .sv-profile-stat:last-child{border-right:0}
+body.storyverse-app-shell .sv-profile-stat strong{color:#f0f0f0;font:500 24px/1 var(--sv-font-display)}
+body.storyverse-app-shell .sv-profile-stat span{color:#838383;font-size:9px}
+body.storyverse-app-shell button.sv-profile-stat:hover strong,
+body.storyverse-app-shell a.sv-profile-stat:hover strong{color:#fff;text-decoration:underline;text-underline-offset:4px}
+body.storyverse-app-shell .sv-profile-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;align-items:start}
+body.storyverse-app-shell .sv-profile-panel{min-width:0;padding:24px;border:1px solid #292929;border-radius:11px;background:linear-gradient(145deg,#101010,#090909)}
+body.storyverse-app-shell .sv-profile-section{display:grid;gap:17px}
+body.storyverse-app-shell .sv-profile-section-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:0 0 18px}
+body.storyverse-app-shell .sv-profile-section-heading .sv-profile-overline{margin-bottom:8px}
+body.storyverse-app-shell .sv-profile-section-heading h2,
+body.storyverse-app-shell .sv-profile-panel h2,
+body.storyverse-app-shell .sv-profile-owner h2{margin:0;color:#eee;font:500 25px/1.1 var(--sv-font-display);letter-spacing:-.35px}
+body.storyverse-app-shell .sv-profile-section-heading p:not(.sv-profile-overline),
+body.storyverse-app-shell .sv-profile-owner>div>p:last-child{margin:7px 0 0;color:#858585;font-size:10px;line-height:1.7}
+body.storyverse-app-shell .sv-profile-section-count{padding-bottom:3px;color:#686868;font-size:8px;font-weight:700;letter-spacing:1.2px;white-space:nowrap}
+body.storyverse-app-shell .sv-profile-form{gap:12px}
+body.storyverse-app-shell .sv-profile-form h3{margin:3px 0 0;color:#ddd;font:500 18px var(--sv-font-display)}
+body.storyverse-app-shell .sv-profile-form .field{color:#aaa;font-size:9px;letter-spacing:.15px}
+body.storyverse-app-shell .sv-profile-form .field input,
+body.storyverse-app-shell .sv-profile-form .field textarea{border:1px solid #303030;border-radius:7px;background:#090909;color:#eee;font:11px var(--sv-font-ui);box-shadow:none}
+body.storyverse-app-shell .sv-profile-form .field input{min-height:42px}
+body.storyverse-app-shell .sv-profile-form .field textarea{min-height:104px}
+body.storyverse-app-shell .sv-profile-form .field input:focus,
+body.storyverse-app-shell .sv-profile-form .field textarea:focus{border-color:#777;box-shadow:0 0 0 3px #ffffff0d}
+body.storyverse-app-shell .sv-profile-form-note{margin:-2px 0 2px;color:#707070;font-size:9px;line-height:1.7}
+body.storyverse-app-shell .sv-profile-save{display:inline-flex;align-items:center;justify-content:space-between;gap:18px;min-height:42px;padding:11px 14px;border:1px solid #ededed;border-radius:7px;background:#ededed;color:#080808;font:600 10px var(--sv-font-ui);transition:transform var(--sv-motion-standard) ease,background var(--sv-motion-standard) ease}
+body.storyverse-app-shell .sv-profile-save:hover{transform:translateY(-2px);background:#fff}
+body.storyverse-app-shell .sv-profile-save span{font:normal 14px var(--sv-font-ui);transition:transform var(--sv-motion-standard) ease}
+body.storyverse-app-shell .sv-profile-save:hover span{transform:translate(4px,-3px)}
+body.storyverse-app-shell .sv-security-intro{display:grid;gap:10px;margin-bottom:17px;padding:14px;border:1px solid #252525;border-radius:8px;background:#0b0b0b}
+body.storyverse-app-shell .sv-security-intro p{margin:0;color:#858585;font-size:10px;line-height:1.7}
+body.storyverse-app-shell .sv-security-secondary{justify-self:start;padding:9px 12px;border:1px solid #3a3a3a;border-radius:7px;background:#151515;color:#ddd;font:600 9px var(--sv-font-ui)}
+body.storyverse-app-shell .sv-security-secondary:hover{border-color:#888;background:#eee;color:#090909}
+body.storyverse-app-shell .sv-profile-owner{grid-template-columns:1fr auto;align-items:center}
+body.storyverse-app-shell .sv-profile-owner .field{min-width:0}
+body.storyverse-app-shell .sv-profile-owner .field input{min-height:42px;padding:11px;border:1px solid #303030;border-radius:7px;background:#090909;color:#eee;font:11px var(--sv-font-ui)}
+body.storyverse-app-shell .sv-profile-story-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+body.storyverse-app-shell .sv-profile-story-grid .cover{height:170px;border:1px solid #292929;border-radius:8px;filter:saturate(.58)}
+body.storyverse-app-shell .sv-profile-story-grid .story-card h3{color:#eee;font:500 15px/1.3 var(--sv-font-display)}
+body.storyverse-app-shell .sv-profile-story-grid .author,
+body.storyverse-app-shell .sv-profile-story-grid .meta{color:#777}
+body.storyverse-app-shell .sv-writer-discovery{padding-top:4px}
+body.storyverse-app-shell .sv-social-people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.storyverse-app-shell .sv-social-person{min-width:0;border:1px solid #292929;border-radius:9px;background:linear-gradient(145deg,#111,#090909);transition:border-color var(--sv-motion-standard) ease,transform var(--sv-motion-standard) ease}
+body.storyverse-app-shell .sv-social-person:hover{transform:translateY(-2px);border-color:#505050}
+body.storyverse-app-shell .sv-social-person-main{display:flex;width:100%;align-items:center;gap:12px;padding:14px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+body.storyverse-app-shell .sv-social-avatar{width:42px;height:42px;flex:0 0 auto;border:1px solid #383838;border-radius:50%;object-fit:cover;background:#171717;color:#eee}
+body.storyverse-app-shell .sv-social-avatar-fallback{display:grid;place-items:center;font:500 17px var(--sv-font-display)}
+body.storyverse-app-shell .sv-social-person-copy{display:grid;gap:4px;min-width:0;flex:1}
+body.storyverse-app-shell .sv-social-person-copy strong{overflow:hidden;color:#eee;font-size:10px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+body.storyverse-app-shell .sv-social-person-copy small{color:#777;font-size:8px}
+body.storyverse-app-shell .sv-social-person-bio{overflow:hidden;max-width:100%;color:#8a8a8a;font-size:9px;line-height:1.5;text-overflow:ellipsis;white-space:nowrap}
+body.storyverse-app-shell .sv-social-person-arrow{align-self:center;color:#777;font:normal 14px var(--sv-font-ui);transition:transform var(--sv-motion-standard) ease,color var(--sv-motion-standard) ease}
+body.storyverse-app-shell .sv-social-person:hover .sv-social-person-arrow{transform:translate(3px,-3px);color:#fff}
+body.storyverse-app-shell .sv-social-list-page{display:grid;gap:24px}
+body.storyverse-app-shell .sv-social-list-heading{padding:27px;border-bottom:1px solid #252525;background:radial-gradient(ellipse at 90% 0%,#191919,transparent 48%)}
+body.storyverse-app-shell .sv-text-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 25px;padding:0;border:0;background:none;color:#888;font:600 10px var(--sv-font-ui);cursor:pointer}
+body.storyverse-app-shell .sv-text-back:hover{color:#fff}
+body.storyverse-app-shell .sv-social-list-heading>p:last-child{margin:10px 0 0;color:#888;font-size:11px}
+body.storyverse-app-shell .sv-notifications-heading{padding:9px 0 5px}
+body.storyverse-app-shell .sv-notifications-heading h1{font-size:48px}
+body.storyverse-app-shell .sv-notifications-heading>p:last-child{margin:10px 0 0;color:#888;font-size:11px;line-height:1.7}
+body.storyverse-app-shell .sv-notification-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid #282828}
+body.storyverse-app-shell .sv-notification-filter{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid #292929;border-radius:8px;background:#0c0c0c}
+body.storyverse-app-shell .sv-notification-filter button{display:inline-flex;align-items:center;gap:9px;padding:8px 10px;border:0;border-radius:5px;background:transparent;color:#858585;font:600 9px var(--sv-font-ui);cursor:pointer}
+body.storyverse-app-shell .sv-notification-filter button[aria-pressed="true"]{background:#ededed;color:#090909}
+body.storyverse-app-shell .sv-notification-filter button span{font-size:8px;opacity:.72}
+body.storyverse-app-shell .sv-notification-mark-all{display:inline-flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #393939;border-radius:7px;background:#151515;color:#ddd;font:600 9px var(--sv-font-ui)}
+body.storyverse-app-shell .sv-notification-mark-all:hover{border-color:#aaa;background:#ededed;color:#090909}
+body.storyverse-app-shell .sv-notification-mark-all span{font:normal 13px var(--sv-font-ui)}
+body.storyverse-app-shell .sv-notification-list{display:grid;gap:0;border-top:1px solid #171717}
+body.storyverse-app-shell .sv-notification-row{position:relative;display:flex;width:100%;align-items:center;gap:15px;padding:19px 14px;border:0;border-bottom:1px solid #242424;background:transparent;color:inherit;text-align:left;cursor:pointer;transition:background var(--sv-motion-standard) ease}
+body.storyverse-app-shell .sv-notification-row:hover{background:#0d0d0d}
+body.storyverse-app-shell .sv-notification-indicator{width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:#eee;box-shadow:0 0 0 4px #ffffff0a}
+body.storyverse-app-shell .sv-notification-row.is-read .sv-notification-indicator{background:#454545;box-shadow:none}
+body.storyverse-app-shell .sv-notification-main{display:grid;gap:5px;min-width:0;flex:1}
+body.storyverse-app-shell .sv-notification-meta{color:#777;font-size:8px;font-weight:700;letter-spacing:1px}
+body.storyverse-app-shell .sv-notification-meta i{margin:0 5px;color:#555;font-style:normal}
+body.storyverse-app-shell .sv-notification-main>strong{color:#eee;font-size:11px;font-weight:600}
+body.storyverse-app-shell .sv-notification-message{color:#929292;font-size:10px;line-height:1.6}
+body.storyverse-app-shell .sv-notification-row.is-read .sv-notification-main>strong{color:#aaa}
+body.storyverse-app-shell .sv-notification-arrow{color:#777;font:normal 14px var(--sv-font-ui);transition:transform var(--sv-motion-standard) ease,color var(--sv-motion-standard) ease}
+body.storyverse-app-shell .sv-notification-row:hover .sv-notification-arrow{transform:translate(3px,-3px);color:#fff}
+body.storyverse-app-shell .sv-notifications-loading,
+body.storyverse-app-shell .sv-social-loading{padding:22px 0;color:#888;font-size:10px}
+body.storyverse-app-shell .sv-profile-page .empty,
+body.storyverse-app-shell .sv-social-list-page .empty,
+body.storyverse-app-shell .sv-notifications-page .empty{border-color:#333;border-radius:9px;background:#0d0d0d;color:#929292}
+body.storyverse-app-shell .sv-profile-page .empty h3,
+body.storyverse-app-shell .sv-social-list-page .empty h3,
+body.storyverse-app-shell .sv-notifications-page .empty h3{color:#eee}
+body.storyverse-app-shell .sv-profile-page .empty p,
+body.storyverse-app-shell .sv-social-list-page .empty p,
+body.storyverse-app-shell .sv-notifications-page .empty p{color:#888}
+body.storyverse-app-shell .sv-profile-page .empty b,
+body.storyverse-app-shell .sv-social-list-page .empty b,
+body.storyverse-app-shell .sv-notifications-page .empty b{border:1px solid #333;border-radius:50%;background:#151515;color:#ddd}
+@media(max-width:980px){
+ body.storyverse-app-shell .sv-profile-story-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.storyverse-app-shell .sv-profile-workspace{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+ body.storyverse-app-shell .sv-profile-page{gap:24px}
+ body.storyverse-app-shell .sv-profile-hero{grid-template-columns:1fr;padding:22px;gap:20px}
+ body.storyverse-app-shell .sv-profile-identity{align-items:flex-start;gap:14px}
+ body.storyverse-app-shell .sv-profile-avatar{width:66px;height:66px;font-size:27px}
+ body.storyverse-app-shell .sv-profile-name-block h1{font-size:30px}
+ body.storyverse-app-shell .sv-profile-side-actions{align-items:flex-start;flex-direction:row;justify-content:space-between}
+ body.storyverse-app-shell .sv-profile-stat-row{gap:0;padding-top:16px}
+ body.storyverse-app-shell .sv-profile-stat{min-width:0;flex:1;padding:0 12px}
+ body.storyverse-app-shell .sv-profile-stat strong{font-size:21px}
+ body.storyverse-app-shell .sv-profile-panel{padding:18px}
+ body.storyverse-app-shell .sv-profile-owner{grid-template-columns:1fr}
+ body.storyverse-app-shell .sv-profile-story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+ body.storyverse-app-shell .sv-profile-story-grid .cover{height:148px}
+ body.storyverse-app-shell .sv-social-people-grid{grid-template-columns:1fr}
+ body.storyverse-app-shell .sv-notifications-heading h1{font-size:38px}
+ body.storyverse-app-shell .sv-notification-toolbar{align-items:flex-start;flex-direction:column}
+ body.storyverse-app-shell .sv-notification-row{padding:16px 7px;gap:11px}
+ body.storyverse-app-shell .sv-social-list-heading{padding:20px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.storyverse-app-shell .sv-profile-follow,
+ body.storyverse-app-shell .sv-profile-save,
+ body.storyverse-app-shell .sv-social-person,
+ body.storyverse-app-shell .sv-social-person-arrow,
+ body.storyverse-app-shell .sv-notification-row,
+ body.storyverse-app-shell .sv-notification-arrow{transition:none!important}
+}
+
 </style></head><body>
 <div class="shell"><header class="topbar">
 <a class="brand" href="/storyverse/"><span class="brand-mark">S</span><span>Story<span>Verse</span></span></a>
@@ -2125,7 +2282,7 @@ body.storyverse-app-shell .sv-author-studio button:focus-visible{outline:2px sol
 (() => {
 "use strict";
 const API="/api/storyverse",app=document.getElementById("app"),$=(q,r=document)=>r.querySelector(q);
-const state={user:null,view:"discover",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,writerAnalytics:null,writerFilter:"all",writerQuery:"",unreadNotifications:0,readingProgress:[],readingLists:[],librarySavedStories:[],libraryBookmarks:[],libraryTab:"overview",libraryQuery:"",authSessionChecking:true,authBusy:false};
+const state={user:null,view:"discover",notificationsFilter:"all",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,writerAnalytics:null,writerFilter:"all",writerQuery:"",unreadNotifications:0,readingProgress:[],readingLists:[],librarySavedStories:[],libraryBookmarks:[],libraryTab:"overview",libraryQuery:"",authSessionChecking:true,authBusy:false};
 const READER_PREFERENCES_KEY="storyverse.reader.preferences.v1";
 const READER_DEFAULTS=Object.freeze({theme:"light",fontSize:18,lineHeight:1.9});
 const READER_THEMES=new Set(["light","sepia","dark"]);
@@ -2331,9 +2488,151 @@ async function openStory(id){
   discover();
  }
 }
-async function authorView(id){try{const [a,b]=await Promise.all([api("/authors/"+id),api("/authors/"+id+"/stories")]);const author=a.author;state.view="author";setNav();const avatar=author.avatarUrl?'<img class="author-avatar" src="'+esc(author.avatarUrl)+'" alt="'+esc(author.displayName)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="author-avatar" style="display:grid;place-items:center;font:700 30px Playfair Display;color:var(--brand)">'+esc((author.displayName||author.username||"A").slice(0,1).toUpperCase())+'</div>';app.innerHTML='<div class="reader-top"><button class="btn btn-quiet" data-view="discover">← Back to discover</button><span>Author profile</span></div><section class="author-profile">'+avatar+'<div><p class="eyebrow">STORYVERSE AUTHOR</p><h1>'+esc(author.displayName)+'</h1><p>@'+esc(author.username)+' · '+Number(author.followerCount)+' followers · '+Number(author.storyCount)+' stories</p><p>'+esc(author.bio||"This author is building their StoryVerse.")+'</p>'+(state.user&&state.user.id!==author.id?'<button class="btn btn-outline" data-action="follow-author" data-id="'+esc(author.id)+'">Follow / unfollow</button>':"")+'</div></section><div class="section-title"><div><h2>Published stories</h2><p>Explore stories by this writer.</p></div></div>'+(b.stories.length?'<div class="story-grid">'+b.stories.map(card).join("")+'</div>':empty("No published stories yet","When this author publishes a story, it will appear here."));}catch(e){toast(e.message,true);discover();}}
-async function profileView(){state.view="profile";setNav();if(!state.user){app.innerHTML=heading("Your profile","Sign in to manage your public author profile.")+empty("Your StoryVerse profile is waiting","Sign in to update your display name, bio and profile image.",'<button class="btn btn-primary" data-action="auth">Sign in</button>');return;}try{state.user=(await api("/auth/me")).user||state.user;setNav();const avatar=state.user.avatarUrl?'<img class="profile-avatar" src="'+esc(state.user.avatarUrl)+'" alt="Profile image" loading="lazy" referrerpolicy="no-referrer">':'<div class="profile-avatar">'+esc((state.user.displayName||state.user.username||"R").slice(0,1).toUpperCase())+'</div>';app.innerHTML=heading("Your profile","Manage the identity readers see across StoryVerse.")+'<div class="profile-layout"><aside class="profile-card">'+avatar+'<h2>'+esc(state.user.displayName)+'</h2><p>@'+esc(state.user.username)+'</p><p>'+esc(state.user.bio||"Add a short bio to introduce yourself to readers.")+'</p><p class="muted">'+esc(state.user.email)+'</p><p class="muted">Account type: '+(state.user.role==="admin"?"Administrator":"Member")+'</p><button class="btn btn-outline full" data-action="logout">Sign out</button></aside><form id="profile-form" class="profile-form form-stack"><h2>Profile details</h2><label class="field">Display name<input name="displayName" required minlength="2" maxlength="60" value="'+esc(state.user.displayName||"")+'"></label><label class="field">About you<textarea name="bio" maxlength="500" placeholder="Tell readers a little about yourself…">'+esc(state.user.bio||"")+'</textarea></label><label class="field">Profile image URL (HTTPS)<input name="avatarUrl" type="url" value="'+esc(state.user.avatarUrl||"")+'" placeholder="https://…"></label><p class="muted">Use a public HTTPS image URL. Direct file uploads require a separate image-storage service.</p><button class="btn btn-primary" type="submit">Save profile</button><p id="profile-error" class="field-error"></p></form><section class="profile-form security-card"><div><p class="eyebrow">ACCOUNT SECURITY</p><h2>Protect your account</h2><p>Change your password regularly and end other active sign-ins if you are using a shared or unfamiliar device.</p><div class="security-actions"><button class="btn btn-outline" type="button" data-action="logout-all">Sign out all devices</button></div></div><form id="password-form" class="form-stack"><h3>Change password</h3><label class="field">Current password<div class="password-control"><input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required maxlength="128"><button class="password-toggle" type="button" data-password-toggle="current-password">Show</button></div></label><label class="field">New password<div class="password-control"><input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="At least 12 characters"><button class="password-toggle" type="button" data-password-toggle="new-password">Show</button></div></label><label class="field">Confirm new password<div class="password-control"><input id="new-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Enter the new password again"><button class="password-toggle" type="button" data-password-toggle="new-password-confirm">Show</button></div></label><button class="btn btn-primary" type="submit">Update password</button><p id="password-error" class="field-error" role="alert"></p></form></section>'+(state.user.canClaimOwner?'<form id="owner-claim-form" class="profile-form form-stack" style="margin-top:16px"><h2>Activate owner access</h2><p class="muted">This one-time activation is reserved for the configured StoryVerse owner account.</p><label class="field">Owner activation code<input name="setupToken" type="password" required minlength="32" maxlength="160" autocomplete="off" placeholder="Enter your private activation code"></label><button class="btn btn-primary" type="submit">Activate owner access</button><p id="owner-claim-error" class="field-error"></p></form>':'')+'</div>';}catch(e){toast(e.message,true);}}
-async function notificationsView(){state.view="notifications";setNav();if(!state.user){app.innerHTML=heading("Notifications","Updates from the readers and writers you follow.")+empty("Sign in to see your updates","Your notifications will appear here when you follow authors or interact with stories.",'<button class="btn btn-primary" data-action="auth">Sign in</button>');return;}app.innerHTML=heading("Notifications","Updates from the readers and writers you follow.");try{const data=await api("/me/notifications");state.unreadNotifications=Number(data.unreadCount||0);setNav();const items=data.notifications||[];app.insertAdjacentHTML("beforeend",'<div class="notification-actions">'+(state.unreadNotifications?'<button class="btn btn-outline" data-action="mark-all-read">Mark all as read</button>':"")+'</div><section class="notification-list">'+(items.length?items.map((n)=>'<button class="notification-item '+(n.readAt?"read":"unread")+'" data-action="open-notification" data-id="'+esc(n.id)+'" data-story-id="'+esc(n.storyId)+'" data-chapter-id="'+esc(n.chapterId)+'"><span class="notification-dot"></span><span class="notification-copy"><strong>'+esc(n.title)+'</strong><p>'+esc(n.message)+'</p><small>'+date(n.createdAt)+'</small></span></button>').join(""):empty("You're all caught up","When someone follows you, likes your story or comments on your chapter, updates will appear here."))+'</section>');}catch(e){toast(e.message,true);}}
+function profileAvatarMarkup(person,className){
+ const displayName=String(person?.displayName||person?.username||"Reader");
+ const initial=displayName.trim().slice(0,1).toUpperCase()||"R";
+ return person?.avatarUrl
+  ? '<img class="'+className+'" src="'+esc(person.avatarUrl)+'" alt="'+esc(displayName)+'" loading="lazy" referrerpolicy="no-referrer">'
+  : '<span class="'+className+' sv-social-avatar-fallback" aria-hidden="true">'+esc(initial)+'</span>';
+}
+function socialPersonCard(person){
+ return '<article class="sv-social-person">'+
+  '<button class="sv-social-person-main" type="button" data-action="author" data-id="'+esc(person.id)+'">'+
+   profileAvatarMarkup(person,"sv-social-avatar")+
+   '<span class="sv-social-person-copy"><strong>'+esc(person.displayName||person.username||"StoryVerse reader")+'</strong><small>@'+esc(person.username||"reader")+'</small>'+
+   (person.bio?'<span class="sv-social-person-bio">'+esc(person.bio)+'</span>':"")+
+   '</span><span class="sv-social-person-arrow" aria-hidden="true">↗</span>'+
+  '</button></article>';
+}
+async function socialListView(id,kind){
+ const listKind=kind==="following"?"following":"followers";
+ const label=listKind==="following"?"Following":"Followers";
+ state.view="social";setNav();
+ app.innerHTML='<div class="sv-social-loading"><span class="sv-profile-overline">COMMUNITY</span><p>Loading '+label.toLowerCase()+'…</p></div>';
+ try{
+  const data=await api("/authors/"+encodeURIComponent(id)+"/"+listKind);
+  const people=data.people||[];
+  app.innerHTML='<section class="sv-social-list-page">'+
+   '<div class="sv-social-list-heading"><button class="sv-text-back" type="button" data-action="author" data-id="'+esc(id)+'">← Back to profile</button>'+
+    '<p class="sv-profile-overline">STORYVERSE COMMUNITY</p><h1>'+label+'</h1><p>'+Number(data.total||people.length)+' people in this list. Select a reader to explore their profile.</p></div>'+
+   (people.length?'<div class="sv-social-people-grid">'+people.map(socialPersonCard).join("")+'</div>':empty("Nothing here yet",listKind==="following"?"This reader has not followed any writers yet.":"No one is following this writer yet."))+
+  '</section>';
+ }catch(error){toast(error.message,true);return authorView(id);}
+}
+async function authorView(id){
+ try{
+  const [profileResult,storyResult]=await Promise.all([
+   api("/authors/"+encodeURIComponent(id)),
+   api("/authors/"+encodeURIComponent(id)+"/stories")
+  ]);
+  const author=profileResult.author;
+  const stories=storyResult.stories||[];
+  const isSelf=Boolean(state.user&&state.user.id===author.id);
+  state.view="author";setNav();
+  const followAction=!state.user
+   ? '<button class="btn sv-profile-follow" type="button" data-action="auth">Sign in to follow</button>'
+   : !isSelf
+    ? '<button class="btn sv-profile-follow" type="button" data-action="follow-author" data-id="'+esc(author.id)+'" aria-pressed="'+String(Boolean(author.isFollowing))+'">'+(author.isFollowing?"Following":"Follow writer")+'</button>'
+    : '<button class="btn sv-profile-follow" type="button" data-view="profile">Edit profile</button>';
+  app.innerHTML='<section class="sv-profile-page sv-public-profile">'+
+   '<header class="sv-profile-hero">'+
+    '<div class="sv-profile-identity">'+profileAvatarMarkup(author,"sv-profile-avatar")+
+     '<div class="sv-profile-name-block"><p class="sv-profile-overline">STORYVERSE WRITER</p><h1>'+esc(author.displayName||author.username)+'</h1><p class="sv-profile-handle">@'+esc(author.username)+'</p>'+
+      '<p class="sv-profile-bio">'+esc(author.bio||"Building a world, one story at a time.")+'</p></div></div>'+
+    '<div class="sv-profile-side-actions">'+followAction+'<span class="sv-profile-member-label">PUBLIC PROFILE</span></div>'+
+    '<div class="sv-profile-stat-row">'+
+     '<button class="sv-profile-stat" type="button" data-action="open-follow-list" data-id="'+esc(author.id)+'" data-kind="followers"><strong>'+Number(author.followerCount||0)+'</strong><span>Followers</span></button>'+
+     '<button class="sv-profile-stat" type="button" data-action="open-follow-list" data-id="'+esc(author.id)+'" data-kind="following"><strong>'+Number(author.followingCount||0)+'</strong><span>Following</span></button>'+
+     '<a class="sv-profile-stat" href="#sv-profile-stories"><strong>'+Number(author.storyCount||0)+'</strong><span>Stories</span></a>'+
+    '</div></header>'+
+   '<section class="sv-profile-section" id="sv-profile-stories"><div class="sv-profile-section-heading"><div><p class="sv-profile-overline">THE AUTHOR’S SHELF</p><h2>Published stories</h2><p>Stories shared by '+esc(author.displayName||author.username)+'.</p></div><span class="sv-profile-section-count">'+String(stories.length).padStart(2,"0")+' STORIES</span></div>'+
+    (stories.length?'<div class="story-grid sv-profile-story-grid">'+stories.map(card).join("")+'</div>':empty("No published stories yet","When this writer publishes a story, it will appear here."))+
+   '</section></section>';
+ }catch(error){toast(error.message,true);discover();}
+}
+async function profileView(){
+ state.view="profile";setNav();
+ if(!state.user){
+  app.innerHTML=heading("Your profile","Sign in to manage your public author profile.")+
+   empty("Your StoryVerse profile is waiting","Sign in to update your display name, bio and profile image.",'<button class="btn btn-primary" data-action="auth">Sign in</button>');
+  return;
+ }
+ try{
+  state.user=(await api("/auth/me")).user||state.user;setNav();
+  const [profileResult,storyResult,discoveryResult]=await Promise.all([
+   api("/authors/"+encodeURIComponent(state.user.id)),
+   api("/authors/"+encodeURIComponent(state.user.id)+"/stories"),
+   api("/authors/discover")
+  ]);
+  const author=profileResult.author,stories=storyResult.stories||[],suggestions=discoveryResult.authors||[];
+  app.innerHTML='<section class="sv-profile-page">'+
+   '<header class="sv-profile-hero sv-own-profile-hero">'+
+    '<div class="sv-profile-identity">'+profileAvatarMarkup(state.user,"sv-profile-avatar")+
+     '<div class="sv-profile-name-block"><p class="sv-profile-overline">YOUR STORYVERSE IDENTITY</p><h1>'+esc(state.user.displayName||state.user.username)+'</h1><p class="sv-profile-handle">@'+esc(state.user.username)+'</p>'+
+      '<p class="sv-profile-bio">'+esc(state.user.bio||"Your author introduction will appear here. Add a few words to help readers discover your work.")+'</p>'+
+      '<span class="sv-profile-private-line">'+esc(state.user.email||"")+' <i aria-hidden="true">·</i> '+(state.user.role==="admin"?"Administrator":"Member")+'</span></div></div>'+
+    '<div class="sv-profile-side-actions"><span class="sv-profile-member-label">ACCOUNT & CREATOR PROFILE</span><button class="btn sv-profile-follow" type="button" data-action="logout">Sign out</button></div>'+
+    '<div class="sv-profile-stat-row">'+
+     '<button class="sv-profile-stat" type="button" data-action="open-follow-list" data-id="'+esc(author.id)+'" data-kind="followers"><strong>'+Number(author.followerCount||0)+'</strong><span>Followers</span></button>'+
+     '<button class="sv-profile-stat" type="button" data-action="open-follow-list" data-id="'+esc(author.id)+'" data-kind="following"><strong>'+Number(author.followingCount||0)+'</strong><span>Following</span></button>'+
+     '<span class="sv-profile-stat"><strong>'+Number(author.storyCount||0)+'</strong><span>Published stories</span></span>'+
+    '</div></header>'+
+   '<div class="sv-profile-workspace">'+
+    '<section class="sv-profile-panel"><div class="sv-profile-section-heading"><div><p class="sv-profile-overline">PUBLIC IDENTITY</p><h2>Profile details</h2><p>Shape how readers see you across StoryVerse.</p></div></div>'+
+     '<form id="profile-form" class="form-stack sv-profile-form">'+
+      '<label class="field">Display name<input name="displayName" required minlength="2" maxlength="60" value="'+esc(state.user.displayName||"")+'"></label>'+
+      '<label class="field">About you<textarea name="bio" maxlength="500" placeholder="Tell readers a little about yourself…">'+esc(state.user.bio||"")+'</textarea></label>'+
+      '<label class="field">Profile image URL (HTTPS)<input name="avatarUrl" type="url" value="'+esc(state.user.avatarUrl||"")+'" placeholder="https://…"></label>'+
+      '<p class="sv-profile-form-note">Use a public HTTPS image URL. Direct file uploads require a separate image-storage service.</p>'+
+      '<button class="btn sv-profile-save" type="submit">Save profile <span aria-hidden="true">↗</span></button><p id="profile-error" class="field-error" role="alert"></p>'+
+     '</form></section>'+
+    '<section class="sv-profile-panel sv-security-panel"><div class="sv-profile-section-heading"><div><p class="sv-profile-overline">ACCOUNT SECURITY</p><h2>Protect your account</h2><p>Manage your password and active sessions.</p></div></div>'+
+     '<div class="sv-security-intro"><p>Use a strong password and end other active sign-ins if you are using a shared or unfamiliar device.</p>'+
+      '<button class="btn sv-security-secondary" type="button" data-action="logout-all">Sign out all devices</button></div>'+
+     '<form id="password-form" class="form-stack sv-profile-form">'+
+      '<h3>Change password</h3>'+
+      '<label class="field">Current password<div class="password-control"><input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required maxlength="128"><button class="password-toggle" type="button" data-password-toggle="current-password">Show</button></div></label>'+
+      '<label class="field">New password<div class="password-control"><input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="At least 12 characters"><button class="password-toggle" type="button" data-password-toggle="new-password">Show</button></div></label>'+
+      '<label class="field">Confirm new password<div class="password-control"><input id="new-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Enter the new password again"><button class="password-toggle" type="button" data-password-toggle="new-password-confirm">Show</button></div></label>'+
+      '<button class="btn sv-profile-save" type="submit">Update password <span aria-hidden="true">↗</span></button><p id="password-error" class="field-error" role="alert"></p>'+
+     '</form></section></div>'+
+   (state.user.canClaimOwner?'<form id="owner-claim-form" class="sv-profile-panel sv-profile-owner form-stack"><div><p class="sv-profile-overline">OWNER VERIFICATION</p><h2>Activate owner access</h2><p>This one-time activation is reserved for the configured StoryVerse owner account.</p></div><label class="field">Owner activation code<input name="setupToken" type="password" required minlength="32" maxlength="160" autocomplete="off" placeholder="Enter your private activation code"></label><button class="btn sv-profile-save" type="submit">Activate owner access</button><p id="owner-claim-error" class="field-error"></p></form>':"")+
+   '<section class="sv-profile-section"><div class="sv-profile-section-heading"><div><p class="sv-profile-overline">YOUR CREATOR CATALOG</p><h2>Published stories</h2><p>Your public work, all in one place.</p></div><span class="sv-profile-section-count">'+String(stories.length).padStart(2,"0")+' STORIES</span></div>'+
+    (stories.length?'<div class="story-grid sv-profile-story-grid">'+stories.map(card).join("")+'</div>':empty("Your first story starts here","Published stories will appear here once you share them with readers.",'<button class="btn btn-outline" type="button" data-view="write">Open Author Studio</button>'))+
+   '</section>'+
+   '<section class="sv-profile-section sv-writer-discovery"><div class="sv-profile-section-heading"><div><p class="sv-profile-overline">FIND YOUR NEXT READ</p><h2>Discover writers</h2><p>Explore writers with published work on StoryVerse.</p></div><span class="sv-profile-section-count">'+String(suggestions.length).padStart(2,"0")+' WRITERS</span></div>'+
+    (suggestions.length?'<div class="sv-social-people-grid">'+suggestions.map(socialPersonCard).join("")+'</div>':empty("More writers are on the way","New writers will appear here as they publish their first story."))+
+   '</section></section>';
+ }catch(error){toast(error.message,true);app.innerHTML=heading("Your profile","Your account details could not be loaded.")+empty("Profile unavailable",error.message,'<button class="btn btn-outline" type="button" data-action="author" data-id="'+esc(state.user.id)+'">Try again</button>');}
+}
+async function notificationsView(){
+ state.view="notifications";setNav();
+ if(!state.user){
+  app.innerHTML=heading("Notifications","Updates from the readers and writers you follow.")+
+   empty("Sign in to see your updates","Your notifications will appear here when you follow authors or interact with stories.",'<button class="btn btn-primary" data-action="auth">Sign in</button>');
+  return;
+ }
+ app.innerHTML='<section class="sv-notifications-page"><div class="sv-notifications-heading"><p class="sv-profile-overline">YOUR STORYVERSE ACTIVITY</p><h1>Notifications</h1><p>Meaningful updates from the writers and readers around your work.</p></div><div class="sv-notifications-loading">Loading your activity…</div></section>';
+ try{
+  const data=await api("/me/notifications");
+  state.unreadNotifications=Number(data.unreadCount||0);setNav();
+  const items=data.notifications||[];
+  if(!["all","unread"].includes(state.notificationsFilter))state.notificationsFilter="all";
+  const visible=state.notificationsFilter==="unread"?items.filter((item)=>!item.readAt):items;
+  const filters='<div class="sv-notification-filter" role="group" aria-label="Notification filter">'+
+   '<button type="button" data-action="notification-filter" data-filter="all" aria-pressed="'+String(state.notificationsFilter==="all")+'">All activity <span>'+items.length+'</span></button>'+
+   '<button type="button" data-action="notification-filter" data-filter="unread" aria-pressed="'+String(state.notificationsFilter==="unread")+'">Unread <span>'+state.unreadNotifications+'</span></button></div>';
+  const markAll=state.unreadNotifications?'<button class="btn sv-notification-mark-all" type="button" data-action="mark-all-read">Mark all as read <span aria-hidden="true">↗</span></button>':"";
+  const rows=visible.map((item)=>'<button type="button" class="sv-notification-row '+(item.readAt?"is-read":"is-unread")+'" data-action="open-notification" data-id="'+esc(item.id)+'" data-actor-id="'+esc(item.actorId||"")+'" data-story-id="'+esc(item.storyId||"")+'" data-chapter-id="'+esc(item.chapterId||"")+'">'+
+   '<span class="sv-notification-indicator" aria-hidden="true"></span><span class="sv-notification-main"><span class="sv-notification-meta">'+esc(String(item.type||"activity").replace(/_/g," ").toUpperCase())+' <i aria-hidden="true">·</i> '+date(item.createdAt)+'</span><strong>'+esc(item.title)+'</strong><span class="sv-notification-message">'+esc(item.message)+'</span></span><span class="sv-notification-arrow" aria-hidden="true">↗</span></button>').join("");
+  const noResults=state.notificationsFilter==="unread"
+   ? empty("No unread activity","You are all caught up. New updates will appear here.")
+   : empty("You're all caught up","When someone follows you, likes your story or comments on your chapter, updates will appear here.");
+  const actions='<div class="sv-notification-toolbar">'+filters+markAll+'</div>';
+  const list=visible.length?'<section class="sv-notification-list" aria-label="Recent notifications">'+rows+'</section>':noResults;
+  app.innerHTML='<section class="sv-notifications-page"><div class="sv-notifications-heading"><p class="sv-profile-overline">YOUR STORYVERSE ACTIVITY</p><h1>Notifications</h1><p>Meaningful updates from the writers and readers around your work.</p></div>'+actions+list+'</section>';
+ }catch(error){toast(error.message,true);app.innerHTML=heading("Notifications","Your activity could not be loaded.")+empty("Notifications unavailable",error.message,'<button class="btn btn-outline" type="button" data-view="notifications">Try again</button>');}
+}
 async function readChapter(id,resumePercent=0){
  try{
   await saveReadingPosition();
@@ -2786,10 +3085,10 @@ async function leaveAuthPage(options={}){
 async function act(button){const name=button.dataset.action,id=button.dataset.id;try{
 if(name==="open-story")return openStory(id);
 if(name==="author")return authorView(id);
-if(name==="follow-author"){if(!state.user)return auth("login");const result=await api("/authors/"+id+"/follow",{method:"POST",body:"{}"});toast(result.following?"You are now following this author.":"You unfollowed this author.");return authorView(id);}
+if(name==="follow-author"){if(!state.user)return auth("login");const result=await api("/authors/"+id+"/follow",{method:"POST",body:"{}"});toast(result.following?"You are now following this author.":"You unfollowed this author.");if(button.dataset.return==="profile")return profileView();return authorView(id);}
 if(name==="logout"){if(!await confirmAction("Sign out of StoryVerse?","You will need to sign in again to access your library, bookmarks and writing studio.","Sign out"))return;await api("/auth/logout",{method:"POST",body:"{}"});state.user=null;state.unreadNotifications=0;toast("You have signed out.");setNav();return discover();}if(name==="logout-all"){if(!await confirmAction("Sign out on all devices?","This will end every active StoryVerse sign-in, including this device. You will need to sign in again.","Sign out everywhere"))return;await api("/auth/logout-all",{method:"POST",body:"{}"});state.user=null;state.unreadNotifications=0;toast("All active sign-ins have been ended.");setNav();return discover();}
-if(name==="mark-all-read"){await api("/me/notifications/read-all",{method:"POST",body:"{}"});await refreshNotificationBadge();return notificationsView();}
-if(name==="open-notification"){await api("/me/notifications/"+id+"/read",{method:"PATCH",body:"{}"});await refreshNotificationBadge();if(button.dataset.storyId){await openStory(button.dataset.storyId);if(button.dataset.chapterId)await readChapter(button.dataset.chapterId);return;}return notificationsView();}
+if(name==="mark-all-read"){await api("/me/notifications/read-all",{method:"POST",body:"{}"});state.notificationsFilter="all";await refreshNotificationBadge();return notificationsView();}if(name==="open-follow-list")return socialListView(id,button.dataset.kind);if(name==="notification-filter"){state.notificationsFilter=button.dataset.filter==="unread"?"unread":"all";return notificationsView();}
+if(name==="open-notification"){await api("/me/notifications/"+id+"/read",{method:"PATCH",body:"{}"});await refreshNotificationBadge();if(button.dataset.storyId){await openStory(button.dataset.storyId);if(button.dataset.chapterId)await readChapter(button.dataset.chapterId);return;}if(button.dataset.actorId)return authorView(button.dataset.actorId);return notificationsView();}
 if(name==="read-first"){if(state.chapters[0])return readChapter(state.chapters[0].id);}
 if(name==="read-chapter")return readChapter(id);
 if(name==="continue-reading")return readChapter(id,Number(button.dataset.scrollPercent||0));
