@@ -424,7 +424,7 @@ storyVerseApiRouter.post("/stories/:storyId/like", async (req, res): Promise<Res
   catch (error: unknown) { if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000)) throw error; }
   if (created) {
     const actorName = String(user["displayName"] || user["username"]);
-    await createNotifications(notifications, [String(story["authorId"])],
+    await createNotifications(notifications, [String(story["authorId"])], {
       type: "story_like", title: "Someone liked your story",
       message: actorName + " liked “" + String(story["title"]) + "”.",
       actorId: userId, actorName, storyId: id,
@@ -457,7 +457,7 @@ storyVerseApiRouter.post("/chapters/:chapterId/comments", async (req, res): Prom
   if (!story) return res.status(404).json({ error: "Story not found." });
   const displayName = String(user["displayName"] || user["username"]);
   await comments.insertOne({ chapterId: id, storyId: String(story["_id"]), userId: String(user["_id"]), displayName, body, createdAt: new Date() });
-  await createNotifications(notifications, [String(story["authorId"])],
+  await createNotifications(notifications, [String(story["authorId"])], {
     type: "new_comment", title: "New comment on your story",
     message: displayName + " commented on “" + String(story["title"]) + "”.",
     actorId: String(user["_id"]), actorName: displayName, storyId: String(story["_id"]), chapterId: id,
@@ -488,7 +488,7 @@ storyVerseApiRouter.post("/authors/:authorId/follow", async (req, res): Promise<
   catch (error: unknown) { if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000)) throw error; }
   if (created) {
     const actorName = String(user["displayName"] || user["username"]);
-    await createNotifications(notifications, [authorId],
+    await createNotifications(notifications, [authorId], {
       type: "new_follower", title: "You have a new follower",
       message: actorName + " started following your work.",
       actorId: followerId, actorName,
