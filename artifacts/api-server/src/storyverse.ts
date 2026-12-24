@@ -153,7 +153,7 @@ const storyVersePublicUrl = () => {
   const configured = process.env["STORYVERSE_PUBLIC_URL"]?.trim() || "https://z28-telegram-attendance-bot-pcs8.onrender.com/storyverse/";
   const url = new URL(configured);
   if (url.protocol !== "https:") throw new Error("StoryVerse public URL must use HTTPS.");
-  url.pathname = url.pathname.replace(/\\/+$/, "") + "/sign-in";
+  url.pathname = url.pathname.replace(/\/+$/, "") + "/sign-in";
   return url;
 };
 const validId = (id: string) => ObjectId.isValid(id) && new ObjectId(id).toHexString() === id.toLowerCase();
