@@ -76,7 +76,6 @@ assert.ok(leaveAuthSource.indexOf("await discover()") < leaveAuthSource.indexOf(
 assert.ok(!leaveAuthSource.includes('if(state.view!=="discover"||$("#app .loading"))'), "auth return must not skip Discover rendering because the initial placeholder reports the discover state");
 
 assert.ok(html.includes("authSessionChecking:true") && html.includes("state.authSessionChecking=false") && html.includes("state.authSessionChecking)return"), "auth submissions must wait until the initial session lookup completes");
-assert.ok(html.includes('if(state.view!=="discover"||$("#app .loading"))await discover()'), "leaving auth must restore the Discover view rather than reveal stale content");
 
 assert.ok(html.includes('window.addEventListener("popstate"') && html.includes('auth(mode,{updateUrl:false,focus:false})'), "browser Back and Forward must restore the selected authentication mode");
 assert.ok(html.indexOf('auth(resetToken?"reset":authMode,{immediate:true,updateUrl:false,focus:true})') < html.indexOf("await loadUser();state.authSessionChecking=false;"), "direct auth links must render the form before waiting for the session request");
