@@ -36,3 +36,7 @@ The foundation step deliberately does not replace the legacy page styles or glob
 - UI type: DM Sans.
 - Editorial headings and reading text: Playfair Display.
 - Motion: short, deliberate easing; disabled through reduced-motion preferences.
+
+## Shared application shell
+
+The shared navigation slice applies the dark editorial header, dropdown and mega-menu surfaces, compact hover/focus search, account actions, responsive mobile menu, and footer to every non-standalone-auth StoryVerse view. The dedicated sign-in and create-account pages remain outside this shell. Mobile navigation uses click/tap, synchronizes `aria-expanded`, closes after destination selection, and supports Escape.
