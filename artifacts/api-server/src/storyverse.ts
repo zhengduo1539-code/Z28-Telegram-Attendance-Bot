@@ -153,6 +153,7 @@ const storyVersePublicUrl = () => {
   const configured = process.env["STORYVERSE_PUBLIC_URL"]?.trim() || "https://z28-telegram-attendance-bot-pcs8.onrender.com/storyverse/";
   const url = new URL(configured);
   if (url.protocol !== "https:") throw new Error("StoryVerse public URL must use HTTPS.");
+  url.pathname = url.pathname.replace(/\\/+$/, "") + "/sign-in";
   return url;
 };
 const validId = (id: string) => ObjectId.isValid(id) && new ObjectId(id).toHexString() === id.toLowerCase();
@@ -182,7 +183,7 @@ const sameOrigin = (req: Request, res: Response) => {
 };
 
 export const storyVerseUiRouter = Router();
-storyVerseUiRouter.get(["/", ""], (_req, res) => { res.setHeader("Cache-Control", "no-store"); res.type("html").send(page); });
+storyVerseUiRouter.get(["/", "", "/sign-in", "/create-account"], (_req, res) => { res.setHeader("Cache-Control", "no-store"); res.type("html").send(page); });
 
 export const storyVerseApiRouter = Router();
 storyVerseApiRouter.use((req, res, next) => {
