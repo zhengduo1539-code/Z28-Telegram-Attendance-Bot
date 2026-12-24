@@ -13,7 +13,7 @@ const [server, app, html, build] = await Promise.all([
 for (const collection of ["storyverse_users","storyverse_stories","storyverse_chapters","storyverse_library","storyverse_likes","storyverse_follows","storyverse_comments","storyverse_reports","storyverse_notifications"]) {
   assert.ok(server.includes(collection), "missing isolated collection " + collection);
 }
-for (const route of ["/auth/register","/auth/login","/stories","/me/stories","/stories/:storyId/chapters","/chapters/:chapterId/comments","/admin/reports","/me/profile","/me/notifications","/me/notifications/count","/recommendations"]) {
+for (const route of ["/auth/register","/auth/login","/auth/claim-owner","/stories","/me/stories","/stories/:storyId/chapters","/chapters/:chapterId/comments","/admin/reports","/me/profile","/me/notifications","/me/notifications/count","/recommendations"]) {
   assert.ok(server.includes(route), "missing StoryVerse API route " + route);
 }
 assert.ok(app.includes('app.use("/storyverse", storyVerseUiRouter)'));
@@ -23,7 +23,9 @@ const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.equal(scripts.length, 1, "expected one inline StoryVerse application script");
 new vm.Script(scripts[0][1], { filename: "storyverse-inline.js" });
 assert.ok(html.includes("Author Studio") && html.includes("My Library") && html.includes("Discover"));
-assert.ok(html.includes("Profile details") && html.includes("Picked for you") && html.includes("Notifications"));
-assert.ok(server.includes('user["role"] = "admin"'), "owner role should be reconciled at login for an existing account");
+assert.ok(html.includes("Profile details") && html.includes("Picked for you") && html.includes("Notifications") && html.includes("Activate owner access"));
+assert.ok(html.includes("owner-claim-form"), "owner activation UI should be available to the configured account");
+assert.ok(server.includes('post("/auth/claim-owner"') && server.includes('STORYVERSE_ADMIN_SETUP_TOKEN'), "owner access must require a one-time activation token");
+assert.ok(server.includes('ownerSetupVerifiedAt'), "admin routes must require verified owner setup");
 assert.ok(server.includes('createNotifications(notifications'), "community events should create user-scoped notifications");
 console.log("StoryVerse integration and inline client checks passed.");
