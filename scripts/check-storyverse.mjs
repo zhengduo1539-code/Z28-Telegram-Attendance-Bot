@@ -56,7 +56,7 @@ assert.ok(html.includes('window.addEventListener("pagehide"') && html.includes('
 assert.ok(html.includes('if(state.view==="reader")await saveReadingPosition();'), "reader position must be saved before in-app navigation");
 assert.ok(html.includes("Bookmark chapter") && html.includes("Bookmarked chapters"), "reader UI must support chapter bookmarks");
 assert.ok(html.includes("Reading lists") && html.includes("reading-list-form"), "library UI must support personal reading lists");
-assert.ok(html.includes("Writer analytics") && html.includes("/me/analytics"), "Author Studio must display writer analytics");
+assert.ok(html.includes("Story performance") && html.includes("/me/analytics"), "Author Studio must display lifetime story performance analytics");
 assert.ok(server.includes('sv_password_reset_token_unique') && server.includes('sv_password_reset_expiry'), "password reset tokens must be hashed, unique and expire automatically");
 assert.ok(server.includes('randomBytes(32).toString("base64url")') && server.includes("tokenHash(token)"), "password reset tokens must be random and stored as hashes");
 assert.ok(server.includes("sessionVersion") && server.includes('post("/auth/logout-all"'), "password changes and global sign-out must invalidate old sessions");
