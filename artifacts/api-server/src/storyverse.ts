@@ -1,0 +1,388 @@
+import { Router, type Request, type Response } from "express";
+import { MongoClient, ObjectId, type Db, type Document } from "mongodb";
+import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
+import page from "./storyverse/index.html";
+
+const GENRES = ["Romance","Fantasy","Science Fiction","Mystery","Thriller","Young Adult","Adventure","Historical Fiction","Horror","Drama","Poetry","Fanfiction","Non-fiction"];
+const COOKIE = "storyverse_session";
+const TTL = 14 * 24 * 60 * 60;
+let client: MongoClient | undefined;
+let dbPromise: Promise<Db> | undefined;
+let indexesPromise: Promise<void> | undefined;
+
+const getDb = async (): Promise<Db> => {
+  const uri = process.env["MONGODB_URI"]?.trim();
+  if (!uri) throw new Error("StoryVerse database is not configured.");
+  if (!client) client = new MongoClient(uri, { appName: "storyverse-platform", serverSelectionTimeoutMS: 10000, maxPoolSize: 10 });
+  if (!dbPromise) dbPromise = client.connect().then(() => client!.db()).catch((error: unknown) => { dbPromise = undefined; throw error; });
+  return dbPromise;
+};
+export const closeStoryVerseDatabase = async (): Promise<void> => {
+  if (!client) return;
+  await client.close().catch(() => undefined);
+  client = undefined; dbPromise = undefined; indexesPromise = undefined;
+};
+const ensureIndexes = async (db: Db): Promise<void> => {
+  if (!indexesPromise) indexesPromise = Promise.all([
+    db.collection("storyverse_users").createIndex({ emailLower: 1 }, { unique: true, name: "sv_users_email_unique" }),
+    db.collection("storyverse_users").createIndex({ usernameLower: 1 }, { unique: true, name: "sv_users_username_unique" }),
+    db.collection("storyverse_stories").createIndex({ status: 1, publishedAt: -1 }, { name: "sv_story_discovery" }),
+    db.collection("storyverse_stories").createIndex({ authorId: 1, updatedAt: -1 }, { name: "sv_story_author" }),
+    db.collection("storyverse_chapters").createIndex({ storyId: 1, order: 1 }, { unique: true, name: "sv_chapter_order_unique" }),
+    db.collection("storyverse_library").createIndex({ userId: 1, storyId: 1 }, { unique: true, name: "sv_library_unique" }),
+    db.collection("storyverse_likes").createIndex({ userId: 1, storyId: 1 }, { unique: true, name: "sv_like_unique" }),
+    db.collection("storyverse_follows").createIndex({ followerId: 1, authorId: 1 }, { unique: true, name: "sv_follow_unique" }),
+    db.collection("storyverse_comments").createIndex({ chapterId: 1, createdAt: 1 }, { name: "sv_comments_chapter" }),
+    db.collection("storyverse_reports").createIndex({ status: 1, createdAt: -1 }, { name: "sv_reports_queue" }),
+  ]).then(() => undefined).catch((error: unknown) => { indexesPromise = undefined; throw error; });
+  await indexesPromise;
+};
+const dbStore = async () => {
+  const db = await getDb(); await ensureIndexes(db);
+  return {
+    users: db.collection("storyverse_users"), stories: db.collection("storyverse_stories"),
+    chapters: db.collection("storyverse_chapters"), library: db.collection("storyverse_library"),
+    likes: db.collection("storyverse_likes"), follows: db.collection("storyverse_follows"),
+    comments: db.collection("storyverse_comments"), reports: db.collection("storyverse_reports"),
+  };
+};
+const secret = () => process.env["STORYVERSE_SESSION_SECRET"]?.trim() || "";
+const sign = (body: string) => createHmac("sha256", secret()).update(body).digest("base64url");
+const equal = (left: string, right: string) => {
+  const a = Buffer.from(left); const b = Buffer.from(right);
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+const sessionToken = (id: string) => {
+  const data = Buffer.from(JSON.stringify({ sub: id, exp: Math.floor(Date.now() / 1000) + TTL, nonce: randomBytes(12).toString("hex") })).toString("base64url");
+  return data + "." + sign(data);
+};
+const sessionUserId = (req: Request): string | undefined => {
+  if (secret().length < 32) return undefined;
+  const cookie = (req.headers.cookie || "").split(";").map((x) => x.trim()).find((x) => x.startsWith(COOKIE + "="));
+  if (!cookie) return undefined;
+  const parts = decodeURIComponent(cookie.slice(COOKIE.length + 1)).split(".");
+  if (parts.length !== 2 || !equal(parts[1] || "", sign(parts[0] || ""))) return undefined;
+  try {
+    const payload = JSON.parse(Buffer.from(parts[0] || "", "base64url").toString("utf8")) as { sub: string; exp: number };
+    return payload.sub && payload.exp > Math.floor(Date.now() / 1000) ? payload.sub : undefined;
+  } catch { return undefined; }
+};
+const setCookie = (req: Request, res: Response, id: string) => {
+  const secure = req.secure || process.env["NODE_ENV"] === "production";
+  res.setHeader("Set-Cookie", COOKIE + "=" + encodeURIComponent(sessionToken(id)) + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + TTL + (secure ? "; Secure" : ""));
+};
+const clearCookie = (req: Request, res: Response) => {
+  const secure = req.secure || process.env["NODE_ENV"] === "production";
+  res.setHeader("Set-Cookie", COOKIE + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" + (secure ? "; Secure" : ""));
+};
+const userFor = async (req: Request): Promise<Document | undefined> => {
+  const id = sessionUserId(req); if (!id) return undefined;
+  const { users } = await dbStore(); return (await users.findOne({ _id: id })) || undefined;
+};
+const requireUser = async (req: Request, res: Response) => {
+  const user = await userFor(req); if (!user) res.status(401).json({ error: "Sign in to continue." }); return user;
+};
+const requireAdmin = async (req: Request, res: Response) => {
+  const user = await requireUser(req, res);
+  if (!user) return undefined;
+  if (user["role"] !== "admin") { res.status(403).json({ error: "Administrator access is required." }); return undefined; }
+  return user;
+};
+const clean = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
+const validId = (id: string) => ObjectId.isValid(id) && new ObjectId(id).toHexString() === id.toLowerCase();
+const slug = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "story";
+const safeRegex = (value: string) => value.split("").map((c) => "\\^$.*+?()[]{}|".includes(c) ? "\\" + c : c).join("");
+const dto = (story: Document) => ({
+  id: String(story["_id"]), authorId: String(story["authorId"]), authorName: String(story["authorName"] || "Unknown author"),
+  title: String(story["title"] || ""), summary: String(story["summary"] || ""), genre: String(story["genre"] || "General"),
+  tags: Array.isArray(story["tags"]) ? story["tags"] : [], coverUrl: String(story["coverUrl"] || ""),
+  status: String(story["status"] || "draft"), views: Number(story["views"] || 0), likes: Number(story["likes"] || 0),
+  chapterCount: Number(story["chapterCount"] || 0),
+  publishedAt: story["publishedAt"] ? new Date(story["publishedAt"]).toISOString() : null,
+  updatedAt: new Date(story["updatedAt"] || Date.now()).toISOString(),
+});
+const buckets = new Map<string, { count: number; reset: number }>();
+const limited = (req: Request, res: Response, name: string, limit: number, ms: number) => {
+  const now = Date.now(); const key = name + ":" + (req.ip || req.socket.remoteAddress || "unknown"); const item = buckets.get(key);
+  if (!item || item.reset <= now) { buckets.set(key, { count: 1, reset: now + ms }); return true; }
+  if (item.count >= limit) { res.setHeader("Retry-After", String(Math.ceil((item.reset - now) / 1000))); res.status(429).json({ error: "Too many attempts. Please try again later." }); return false; }
+  item.count += 1; return true;
+};
+const sameOrigin = (req: Request, res: Response) => {
+  if (req.header("sec-fetch-site") === "cross-site") { res.status(403).json({ error: "Cross-site request blocked." }); return false; }
+  const origin = req.header("origin");
+  if (origin) { try { if (new URL(origin).host !== req.get("host")) { res.status(403).json({ error: "Request origin could not be verified." }); return false; } } catch { res.status(403).json({ error: "Request origin could not be verified." }); return false; } }
+  return true;
+};
+
+export const storyVerseUiRouter = Router();
+storyVerseUiRouter.get(["/", ""], (_req, res) => { res.setHeader("Cache-Control", "no-store"); res.type("html").send(page); });
+
+export const storyVerseApiRouter = Router();
+storyVerseApiRouter.use((req, res, next) => {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+  if (!sameOrigin(req, res)) return;
+  next();
+});
+storyVerseApiRouter.get("/status", (_req, res) => res.json({
+  service: "storyverse", databaseConfigured: Boolean(process.env["MONGODB_URI"]?.trim()),
+  sessionConfigured: secret().length >= 32, genres: GENRES,
+}));
+
+storyVerseApiRouter.post("/auth/register", async (req, res) => {
+  if (!limited(req, res, "register", 5, 3600000)) return;
+  if (secret().length < 32) return res.status(503).json({ error: "StoryVerse sign-in is not configured yet." });
+  const username = clean(req.body?.username, 24); const email = clean(req.body?.email, 254).toLowerCase();
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  const displayName = clean(req.body?.displayName, 60) || username;
+  if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) return res.status(400).json({ error: "Username must be 3–24 characters using letters, numbers or underscores." });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Enter a valid email address." });
+  if (password.length < 10 || password.length > 120) return res.status(400).json({ error: "Password must be at least 10 characters." });
+  const { users } = await dbStore(); const salt = randomBytes(16).toString("hex"); const passwordHash = scryptSync(password, salt, 64).toString("hex"); const id = randomUUID();
+  const adminEmail = process.env["STORYVERSE_ADMIN_EMAIL"]?.trim().toLowerCase();
+  try {
+    await users.insertOne({ _id: id, username, usernameLower: username.toLowerCase(), displayName, email, emailLower: email, bio: "", passwordSalt: salt, passwordHash, role: adminEmail && adminEmail === email ? "admin" : "reader", createdAt: new Date() });
+  } catch (error: unknown) {
+    if (typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000) return res.status(409).json({ error: "That email or username is already registered." });
+    throw error;
+  }
+  setCookie(req, res, id); res.status(201).json({ user: { id, username, displayName, email, bio: "", role: adminEmail === email ? "admin" : "reader" } });
+});
+storyVerseApiRouter.post("/auth/login", async (req, res) => {
+  if (!limited(req, res, "login", 8, 900000)) return;
+  if (secret().length < 32) return res.status(503).json({ error: "StoryVerse sign-in is not configured yet." });
+  const email = clean(req.body?.email, 254).toLowerCase(); const password = typeof req.body?.password === "string" ? req.body.password : "";
+  const { users } = await dbStore(); const user = await users.findOne({ emailLower: email });
+  if (!user || !user["passwordSalt"] || !user["passwordHash"]) return res.status(401).json({ error: "Email or password is incorrect." });
+  const attempted = scryptSync(password, String(user["passwordSalt"]), 64).toString("hex");
+  if (!equal(attempted, String(user["passwordHash"]))) return res.status(401).json({ error: "Email or password is incorrect." });
+  setCookie(req, res, String(user["_id"])); res.setHeader("Cache-Control", "no-store");
+  res.json({ user: { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", role: user["role"] } });
+});
+storyVerseApiRouter.post("/auth/logout", (req, res) => { clearCookie(req, res); res.json({ ok: true }); });
+storyVerseApiRouter.get("/auth/me", async (req, res) => {
+  const user = await userFor(req); res.setHeader("Cache-Control", "no-store");
+  res.json({ user: user ? { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", role: user["role"] } : null });
+});
+storyVerseApiRouter.get("/genres", (_req, res) => res.json({ genres: GENRES }));
+
+storyVerseApiRouter.get("/stories", async (req, res) => {
+  const { stories } = await dbStore(); const filter: Document = { status: "published" };
+  const genre = clean(req.query.genre, 60); const q = clean(req.query.q, 80);
+  if (genre && genre !== "All") filter["genre"] = genre;
+  if (q) { const regex = new RegExp(safeRegex(q), "i"); filter["$or"] = [{ title: regex }, { summary: regex }, { authorName: regex }, { tags: regex }]; }
+  const sort: Record<string, 1 | -1> = clean(req.query.sort, 20) === "popular" ? { likes: -1, views: -1 } : { publishedAt: -1 };
+  const rows = await stories.find(filter).sort(sort).limit(40).toArray(); res.setHeader("Cache-Control", "no-store"); res.json({ stories: rows.map(dto) });
+});
+storyVerseApiRouter.get("/stories/:storyId", async (req, res) => {
+  const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
+  const { stories, chapters } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id) });
+  if (!story) return res.status(404).json({ error: "Story not found." });
+  if (story["status"] !== "published") { const user = await userFor(req); if (!user || String(user["_id"]) !== String(story["authorId"])) return res.status(404).json({ error: "Story not found." }); }
+  if (story["status"] === "published") await stories.updateOne({ _id: story["_id"] }, { $inc: { views: 1 } });
+  const chapterCount = await chapters.countDocuments({ storyId: id, status: "published" });
+  res.json({ story: dto({ ...story, chapterCount, views: Number(story["views"] || 0) + (story["status"] === "published" ? 1 : 0) }) });
+});
+storyVerseApiRouter.get("/stories/:storyId/chapters", async (req, res) => {
+  const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
+  const { stories, chapters } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id) }); if (!story) return res.status(404).json({ error: "Story not found." });
+  const user = await userFor(req); const owner = Boolean(user && String(user["_id"]) === String(story["authorId"]));
+  if (story["status"] !== "published" && !owner) return res.status(404).json({ error: "Story not found." });
+  const filter: Document = { storyId: id }; if (!owner) filter["status"] = "published";
+  const rows = await chapters.find(filter).sort({ order: 1 }).toArray();
+  res.json({ chapters: rows.map((item) => ({ id: String(item["_id"]), title: item["title"], order: item["order"], wordCount: item["wordCount"], status: item["status"], publishedAt: item["publishedAt"] || null })) });
+});
+storyVerseApiRouter.get("/chapters/:chapterId", async (req, res) => {
+  const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
+  const { chapters, stories } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id) }); if (!chapter) return res.status(404).json({ error: "Chapter not found." });
+  const story = await stories.findOne({ _id: new ObjectId(String(chapter["storyId"])) }); if (!story) return res.status(404).json({ error: "Story not found." });
+  const user = await userFor(req); const owner = Boolean(user && String(user["_id"]) === String(story["authorId"]));
+  if ((story["status"] !== "published" || chapter["status"] !== "published") && !owner) return res.status(404).json({ error: "Chapter not found." });
+  res.json({ chapter: { id, storyId: String(chapter["storyId"]), title: chapter["title"], content: chapter["content"], order: chapter["order"], wordCount: chapter["wordCount"] }, story: dto(story) });
+});
+
+storyVerseApiRouter.post("/stories", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const title = clean(req.body?.title, 120); const summary = clean(req.body?.summary, 1200); const genre = clean(req.body?.genre, 60) || "Romance";
+  const coverUrl = clean(req.body?.coverUrl, 500); const tags = Array.isArray(req.body?.tags) ? req.body.tags.map((x: unknown) => clean(x, 24)).filter(Boolean).slice(0, 8) : [];
+  if (title.length < 3 || summary.length < 20) return res.status(400).json({ error: "Add a title and a description of at least 20 characters." });
+  if (!GENRES.includes(genre as (typeof GENRES)[number])) return res.status(400).json({ error: "Choose a valid genre." });
+  if (coverUrl && !/^https:\/\/[^ ]+$/i.test(coverUrl)) return res.status(400).json({ error: "Cover image must use HTTPS." });
+  const { stories } = await dbStore(); const now = new Date();
+  const result = await stories.insertOne({ authorId: String(user["_id"]), authorName: String(user["displayName"] || user["username"]), title, slug: slug(title), summary, genre, tags, coverUrl, status: "draft", views: 0, likes: 0, chapterCount: 0, createdAt: now, updatedAt: now });
+  res.status(201).json({ story: { id: result.insertedId.toHexString(), title, status: "draft" } });
+});
+storyVerseApiRouter.get("/me/stories", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const { stories, chapters } = await dbStore(); const rows = await stories.find({ authorId: String(user["_id"]) }).sort({ updatedAt: -1 }).limit(60).toArray();
+  const result = await Promise.all(rows.map(async (row) => dto({ ...row, chapterCount: await chapters.countDocuments({ storyId: String(row["_id"]) }) })));
+  res.json({ stories: result });
+});
+storyVerseApiRouter.patch("/stories/:storyId", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
+  const { stories } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
+  if (!story) return res.status(404).json({ error: "Story not found." });
+  const update: Document = { updatedAt: new Date() };
+  if (req.body?.title !== undefined) { const value = clean(req.body.title, 120); if (value.length < 3) return res.status(400).json({ error: "Title must contain at least 3 characters." }); update["title"] = value; update["slug"] = slug(value); }
+  if (req.body?.summary !== undefined) { const value = clean(req.body.summary, 1200); if (value.length < 20) return res.status(400).json({ error: "Description must contain at least 20 characters." }); update["summary"] = value; }
+  if (req.body?.genre !== undefined) { const value = clean(req.body.genre, 60); if (!GENRES.includes(value)) return res.status(400).json({ error: "Choose a valid genre." }); update["genre"] = value; }
+  if (req.body?.tags !== undefined) update["tags"] = Array.isArray(req.body.tags) ? req.body.tags.map((x: unknown) => clean(x, 24)).filter(Boolean).slice(0, 8) : [];
+  if (req.body?.coverUrl !== undefined) { const value = clean(req.body.coverUrl, 500); if (value && !/^https:\/\/[^ ]+$/i.test(value)) return res.status(400).json({ error: "Cover image must use HTTPS." }); update["coverUrl"] = value; }
+  await stories.updateOne({ _id: story["_id"] }, { $set: update }); res.json({ story: dto((await stories.findOne({ _id: story["_id"] })) as Document) });
+});
+storyVerseApiRouter.post("/stories/:storyId/chapters", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
+  const title = clean(req.body?.title, 120); const content = typeof req.body?.content === "string" ? req.body.content.trim().slice(0, 80000) : "";
+  if (title.length < 2 || content.length < 50) return res.status(400).json({ error: "A chapter needs a title and at least 50 characters." });
+  const { stories, chapters } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
+  if (!story) return res.status(404).json({ error: "Story not found." });
+  const order = (await chapters.countDocuments({ storyId: id })) + 1; const now = new Date();
+  const result = await chapters.insertOne({ storyId: id, authorId: String(user["_id"]), title, content, order, wordCount: content.split(/\s+/).filter(Boolean).length, status: "draft", createdAt: now, updatedAt: now });
+  await stories.updateOne({ _id: story["_id"] }, { $set: { chapterCount: order, updatedAt: now } });
+  res.status(201).json({ chapter: { id: result.insertedId.toHexString(), title, order } });
+});
+storyVerseApiRouter.patch("/chapters/:chapterId", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
+  const { chapters } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
+  if (!chapter) return res.status(404).json({ error: "Chapter not found." });
+  const update: Document = { updatedAt: new Date() };
+  if (req.body?.title !== undefined) { const value = clean(req.body.title, 120); if (value.length < 2) return res.status(400).json({ error: "Chapter title is too short." }); update["title"] = value; }
+  if (req.body?.content !== undefined) { const value = typeof req.body.content === "string" ? req.body.content.trim().slice(0, 80000) : ""; if (value.length < 50) return res.status(400).json({ error: "Chapter text must contain at least 50 characters." }); update["content"] = value; update["wordCount"] = value.split(/\s+/).filter(Boolean).length; }
+  await chapters.updateOne({ _id: chapter["_id"] }, { $set: update }); res.json({ saved: true });
+});
+storyVerseApiRouter.post("/chapters/:chapterId/publish", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
+  const { chapters, stories } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
+  if (!chapter) return res.status(404).json({ error: "Chapter not found." });
+  await chapters.updateOne({ _id: chapter["_id"] }, { $set: { status: "published", publishedAt: new Date(), updatedAt: new Date() } });
+  const count = await chapters.countDocuments({ storyId: String(chapter["storyId"]), status: "published" });
+  await stories.updateOne({ _id: new ObjectId(String(chapter["storyId"])) }, { $set: { chapterCount: count, updatedAt: new Date() } });
+  res.json({ published: true });
+});
+storyVerseApiRouter.post("/stories/:storyId/publish", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
+  const { stories, chapters } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
+  if (!story) return res.status(404).json({ error: "Story not found." });
+  const count = await chapters.countDocuments({ storyId: id, status: "published" });
+  if (!count) return res.status(400).json({ error: "Publish at least one chapter first." });
+  await stories.updateOne({ _id: story["_id"] }, { $set: { status: "published", publishedAt: new Date(), chapterCount: count, updatedAt: new Date() } });
+  res.json({ published: true });
+});
+
+storyVerseApiRouter.get("/me/library", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const { library, stories } = await dbStore(); const saved = await library.find({ userId: String(user["_id"]) }).sort({ createdAt: -1 }).limit(100).toArray();
+  const rows = await Promise.all(saved.map((item) => stories.findOne({ _id: new ObjectId(String(item["storyId"])), status: "published" })));
+  res.json({ stories: rows.filter(Boolean).map((item) => dto(item as Document)) });
+});
+storyVerseApiRouter.post("/stories/:storyId/library", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
+  const { library, stories } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id), status: "published" });
+  if (!story) return res.status(404).json({ error: "Story not found." });
+  try { await library.insertOne({ userId: String(user["_id"]), storyId: id, createdAt: new Date() }); }
+  catch (error: unknown) { if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000)) throw error; }
+  res.json({ saved: true });
+});
+storyVerseApiRouter.delete("/stories/:storyId/library", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
+  const { library } = await dbStore(); await library.deleteOne({ userId: String(user["_id"]), storyId: id }); res.json({ saved: false });
+});
+storyVerseApiRouter.post("/stories/:storyId/like", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
+  const { likes, stories } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id), status: "published" });
+  if (!story) return res.status(404).json({ error: "Story not found." });
+  const userId = String(user["_id"]); const existing = await likes.findOne({ userId, storyId: id });
+  if (existing) { await likes.deleteOne({ _id: existing["_id"] }); await stories.updateOne({ _id: story["_id"] }, { $inc: { likes: -1 } }); return res.json({ liked: false }); }
+  try { await likes.insertOne({ userId, storyId: id, createdAt: new Date() }); await stories.updateOne({ _id: story["_id"] }, { $inc: { likes: 1 } }); }
+  catch (error: unknown) { if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000)) throw error; }
+  res.json({ liked: true });
+});
+storyVerseApiRouter.get("/me/library/check/:storyId", async (req, res) => {
+  const user = await userFor(req); if (!user) return res.json({ saved: false, liked: false });
+  const id = String(req.params.storyId || ""); if (!validId(id)) return res.json({ saved: false, liked: false });
+  const { library, likes } = await dbStore(); const userId = String(user["_id"]);
+  const [saved, liked] = await Promise.all([library.findOne({ userId, storyId: id }), likes.findOne({ userId, storyId: id })]);
+  res.json({ saved: Boolean(saved), liked: Boolean(liked) });
+});
+storyVerseApiRouter.get("/chapters/:chapterId/comments", async (req, res) => {
+  const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
+  const { chapters, comments } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), status: "published" });
+  if (!chapter) return res.status(404).json({ error: "Chapter not found." });
+  const rows = await comments.find({ chapterId: id }).sort({ createdAt: 1 }).limit(100).toArray();
+  res.json({ comments: rows.map((item) => ({ id: String(item["_id"]), displayName: String(item["displayName"]), body: String(item["body"]), createdAt: new Date(item["createdAt"]).toISOString() })) });
+});
+storyVerseApiRouter.post("/chapters/:chapterId/comments", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  if (!limited(req, res, "comment", 20, 3600000)) return;
+  const id = String(req.params.chapterId || ""); const body = clean(req.body?.body, 1000);
+  if (!validId(id) || body.length < 2) return res.status(400).json({ error: "Write a comment before posting." });
+  const { chapters, stories, comments } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), status: "published" });
+  if (!chapter) return res.status(404).json({ error: "Chapter not found." });
+  const story = await stories.findOne({ _id: new ObjectId(String(chapter["storyId"])), status: "published" });
+  if (!story) return res.status(404).json({ error: "Story not found." });
+  await comments.insertOne({ chapterId: id, storyId: String(story["_id"]), userId: String(user["_id"]), displayName: String(user["displayName"] || user["username"]), body, createdAt: new Date() });
+  res.status(201).json({ posted: true });
+});
+storyVerseApiRouter.get("/authors/:authorId", async (req, res) => {
+  const id = String(req.params.authorId || ""); const { users, stories, follows } = await dbStore();
+  const author = await users.findOne({ _id: id }, { projection: { username: 1, displayName: 1, bio: 1 } });
+  if (!author) return res.status(404).json({ error: "Author not found." });
+  const [storyCount, followerCount] = await Promise.all([stories.countDocuments({ authorId: id, status: "published" }), follows.countDocuments({ authorId: id })]);
+  res.json({ author: { id, username: author["username"], displayName: author["displayName"], bio: author["bio"] || "", storyCount, followerCount } });
+});
+storyVerseApiRouter.get("/authors/:authorId/stories", async (req, res) => {
+  const id = String(req.params.authorId || ""); const { stories } = await dbStore();
+  const rows = await stories.find({ authorId: id, status: "published" }).sort({ publishedAt: -1 }).limit(40).toArray(); res.json({ stories: rows.map(dto) });
+});
+storyVerseApiRouter.post("/authors/:authorId/follow", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const authorId = String(req.params.authorId || ""); const followerId = String(user["_id"]);
+  if (!authorId || authorId === followerId) return res.status(400).json({ error: "This author cannot be followed." });
+  const { users, follows } = await dbStore(); if (!(await users.findOne({ _id: authorId }))) return res.status(404).json({ error: "Author not found." });
+  const old = await follows.findOne({ followerId, authorId });
+  if (old) { await follows.deleteOne({ _id: old["_id"] }); return res.json({ following: false }); }
+  try { await follows.insertOne({ followerId, authorId, createdAt: new Date() }); }
+  catch (error: unknown) { if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000)) throw error; }
+  res.json({ following: true });
+});
+storyVerseApiRouter.post("/reports", async (req, res) => {
+  const user = await requireUser(req, res); if (!user) return;
+  const targetType = clean(req.body?.targetType, 20); const targetId = clean(req.body?.targetId, 40); const reason = clean(req.body?.reason, 80); const details = clean(req.body?.details, 1000);
+  if (!["story", "chapter", "comment"].includes(targetType) || !validId(targetId) || reason.length < 3) return res.status(400).json({ error: "Choose content and a report reason." });
+  const { reports } = await dbStore(); await reports.insertOne({ targetType, targetId, reason, details, reporterId: String(user["_id"]), status: "open", createdAt: new Date() });
+  res.status(201).json({ submitted: true });
+});
+storyVerseApiRouter.get("/admin/overview", async (req, res) => {
+  const admin = await requireAdmin(req, res); if (!admin) return;
+  const { users, stories, reports } = await dbStore();
+  const [userCount, storyCount, drafts, openReports] = await Promise.all([users.countDocuments({}), stories.countDocuments({}), stories.countDocuments({ status: "draft" }), reports.countDocuments({ status: "open" })]);
+  res.json({ userCount, storyCount, drafts, openReports });
+});
+storyVerseApiRouter.get("/admin/reports", async (req, res) => {
+  const admin = await requireAdmin(req, res); if (!admin) return;
+  const { reports } = await dbStore(); const rows = await reports.find({ status: "open" }).sort({ createdAt: -1 }).limit(100).toArray();
+  res.json({ reports: rows.map((item) => ({ id: String(item["_id"]), targetType: item["targetType"], targetId: item["targetId"], reason: item["reason"], details: item["details"] || "", createdAt: new Date(item["createdAt"]).toISOString() })) });
+});
+storyVerseApiRouter.patch("/admin/reports/:reportId", async (req, res) => {
+  const admin = await requireAdmin(req, res); if (!admin) return;
+  const id = String(req.params.reportId || ""); if (!validId(id)) return res.status(404).json({ error: "Report not found." });
+  const status = req.body?.status === "dismissed" ? "dismissed" : "resolved"; const { reports } = await dbStore();
+  const result = await reports.updateOne({ _id: new ObjectId(id), status: "open" }, { $set: { status, resolvedAt: new Date(), resolvedBy: String(admin["_id"]) } });
+  res.status(result.matchedCount ? 200 : 404).json({ resolved: result.matchedCount > 0 });
+});
+storyVerseApiRouter.delete("/admin/stories/:storyId", async (req, res) => {
+  const admin = await requireAdmin(req, res); if (!admin) return;
+  const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
+  const { stories, chapters, comments, library, likes } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id) });
+  if (!story) return res.status(404).json({ error: "Story not found." });
+  await Promise.all([chapters.deleteMany({ storyId: id }), comments.deleteMany({ storyId: id }), library.deleteMany({ storyId: id }), likes.deleteMany({ storyId: id }), stories.deleteOne({ _id: story["_id"] })]);
+  res.json({ removed: true });
+});

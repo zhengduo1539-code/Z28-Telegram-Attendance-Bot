@@ -2,6 +2,7 @@ import app from "./app";
 import { MongoClient } from "mongodb";
 import { logger } from "./lib/logger";
 import { startTelegramBot } from "./bot";
+import { closeStoryVerseDatabase } from "./storyverse";
 
 
 const purgeSupportCustomerDataOnce = async (): Promise<void> => {
@@ -156,6 +157,7 @@ const shutdown = (signal: NodeJS.Signals) => {
   const stopRuntime = async () => {
     try {
       await telegramRuntime?.stop();
+      await closeStoryVerseDatabase();
     } catch (error: unknown) {
       logger.error({ err: error }, "Failed to stop Telegram runtime cleanly");
     }
