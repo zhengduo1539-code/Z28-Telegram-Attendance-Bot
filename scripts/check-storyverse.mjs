@@ -137,7 +137,7 @@ assert.ok(html.includes('id="sv-story-title"') && html.includes('class="sv-story
 assert.ok(html.includes('data-action="read-first"') && html.includes('data-action="read-chapter"'), "Story Detail must preserve Start Reading and per-chapter navigation actions");
 assert.ok(html.includes('data-action="save"') && html.includes('data-action="like"') && html.includes('data-action="follow"') && html.includes('data-action="report-story"'), "Story Detail must preserve save, like, follow, and report actions");
 assert.ok(html.includes('data-action="add-to-reading-list"') && html.includes('id="story-reading-list"'), "Story Detail must preserve adding a story to a member reading list");
-assert.ok(html.includes('data-action="author"') && html.includes('data-id="'+esc(state.story.authorId)+'"') === false || html.includes('data-action="author"'), "Story Detail must preserve navigation to its author profile");
+assert.ok(html.includes('data-action="author"') && html.includes('class="sv-story-author-link author-link"'), "Story Detail must preserve navigation to its author profile");
 assert.ok(html.includes('class="sv-chapter-list"') && html.includes('class="sv-chapter-item"') && html.includes('class="sv-chapter-empty"'), "Story Detail must show an ordered chapter list and a deliberate empty state");
 assert.ok(html.includes('body.storyverse-app-shell .sv-story-detail-page') && html.includes('body.storyverse-app-shell .sv-story-hero'), "Story Detail styling must be scoped to the shared dark application shell");
 assert.ok(html.includes('@media (max-width: 560px)') && html.includes('sv-story-cover-column') && html.includes('sv-chapter-open'), "Story Detail layout must adapt its cover, actions, and chapter list to mobile screens");
