@@ -1,0 +1,38 @@
+# StoryVerse Design System
+
+## Purpose
+
+This is the shared visual contract for the StoryVerse product. It follows the existing dark editorial homepage: near-black canvas, layered charcoal surfaces, restrained borders, white primary actions, muted supporting text, and literary display typography.
+
+## Foundation file
+
+- `artifacts/api-server/src/storyverse/design-system.css` owns semantic visual tokens.
+- `storyverse.ts` injects the token stylesheet into the StoryVerse document head.
+- `build.mjs` loads the CSS file as text, keeping it scoped to the StoryVerse page.
+- `scripts/check-storyverse.mjs` verifies the loader, injection point, design tokens, and reader palette contracts.
+
+## Token rules
+
+Use `--sv-color-*` for semantic color, `--sv-font-*` for typefaces, `--sv-space-*` for spacing, `--sv-radius-*` for shape, and `--sv-motion-*` for motion duration. Avoid introducing new hard-coded values when a semantic token already exists.
+
+## Reader separation
+
+Reading comfort is not forced to match the dark application shell. The default reader palette remains paper-light, with optional `data-reader-theme="sepia"` and `data-reader-theme="dark"` token sets. The Reader UI can adopt these palettes in its own implementation step without restyling the rest of the platform.
+
+## Change isolation
+
+The foundation step deliberately does not replace the legacy page styles or globally recolor existing screens. Each subsequent page migration must:
+1. Use shared semantic tokens.
+2. Preserve current API routes and user data behavior.
+3. Keep keyboard focus visible and respect reduced-motion preferences.
+4. Add regression assertions for the page being changed.
+5. Pass CI before merge and Production deployment.
+
+## Visual direction
+
+- Shell: `#050505` canvas, `#0d0d0d` surface, `#151515` raised surface.
+- Text: `#f5f5f5` primary, `#929292` muted.
+- Accent: light monochrome action with dark foreground.
+- UI type: DM Sans.
+- Editorial headings and reading text: Playfair Display.
+- Motion: short, deliberate easing; disabled through reduced-motion preferences.
