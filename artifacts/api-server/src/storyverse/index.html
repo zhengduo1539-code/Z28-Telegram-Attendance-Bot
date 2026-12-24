@@ -2096,9 +2096,14 @@ async function readChapter(id,resumePercent=0){
  try{
   await saveReadingPosition();
   const safeResumePercent=Math.max(0,Math.min(100,Number(resumePercent)||0));
+  const previousStoryId=state.story?.id;
   const data=await api("/chapters/"+id);
   state.chapter=data.chapter;
   state.story=data.story;
+  if(previousStoryId!==data.story.id||!Array.isArray(state.chapters)||!state.chapters.some((chapter)=>chapter.id===id)){
+   const chapterList=await api("/stories/"+data.story.id+"/chapters");
+   state.chapters=chapterList.chapters||[];
+  }
   state.view="reader";
   setNav();
 
