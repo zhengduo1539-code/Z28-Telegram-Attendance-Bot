@@ -144,4 +144,21 @@ assert.ok(html.includes('@media (max-width: 560px)') && html.includes('sv-story-
 assert.ok(html.includes('prefers-reduced-motion: reduce') && html.includes('sv-story-cover-image'), "Story Detail hover motion must respect reduced-motion preferences");
 assert.ok(html.includes('aria-labelledby="sv-story-title"') && html.includes('aria-labelledby="sv-chapters-title"') && html.includes('aria-label="Story statistics"'), "Story Detail sections must expose accessible names");
 
+
+assert.ok(html.includes('const READER_PREFERENCES_KEY="storyverse.reader.preferences.v1"') && html.includes("function normalizeReaderPreferences(value)"), "reader preferences must be stored separately with validated defaults");
+assert.ok(html.includes('localStorage.setItem(READER_PREFERENCES_KEY,JSON.stringify(readerPreferences))') && html.includes('localStorage.getItem(READER_PREFERENCES_KEY)'), "reader preferences must persist locally between visits");
+assert.ok(html.includes('READER_THEMES=new Set(["light","sepia","dark"])') && html.includes('READER_LINE_HEIGHTS=new Set([1.7,1.9,2.1])'), "reader theme and line-spacing choices must be allow-listed");
+assert.ok(html.includes('Math.max(16,Math.min(24,Math.round(fontSize)))'), "reader font-size preference must be bounded");
+assert.ok(html.includes('data-reader-theme-choice="') && html.includes('id="reader-font-size"') && html.includes('id="reader-line-height"'), "reader must expose theme, text size, and line-spacing controls");
+assert.ok(html.includes('app.addEventListener("click",async(event)=>{const themeButton=event.target.closest("[data-reader-theme-choice]")') && html.includes('updateReaderPreferences({fontSize:event.target.value})') && html.includes('updateReaderPreferences({lineHeight:event.target.value})'), "reader preference controls must update the live reader");
+assert.ok(html.includes('body.storyverse-app-shell .sv-reader[data-reader-theme="sepia"] .sv-reader-paper') && html.includes('body.storyverse-app-shell .sv-reader[data-reader-theme="dark"] .sv-reader-paper'), "reader must provide independent paper, sepia, and night palettes");
+assert.ok(html.includes('sv-reader-progress-panel') && html.includes('aria-valuenow="\'+progressPercent+\'"'), "reader must show accessible chapter progress");
+assert.ok(html.includes('api("/me/reading-progress"') && html.includes('scrollPercent:safeResumePercent') && html.includes('window.scrollTo(0,contentTop+maxScroll*(safeResumePercent/100))'), "reader progress save and exact scroll restoration must remain available");
+assert.ok(html.includes('api("/me/bookmarks/check/"+id)') && html.includes('data-action="bookmark-chapter"') && html.includes('data-action="remove-bookmark"'), "reader bookmark state and bookmark actions must remain connected to the existing API");
+assert.ok(html.includes('api("/chapters/"+id+"/comments")') && html.includes('id="comment-form"'), "reader comments must continue to use the chapter comments API");
+assert.ok(html.includes('const publishedChapters=state.chapters.filter((item)=>item.status==="published")') && html.includes('data-action="read-chapter"'), "chapter navigation must use the published chapter sequence");
+assert.ok(html.includes('body.storyverse-app-shell .sv-reader-text') && html.includes('var(--sv-reader-font-size)') && html.includes('var(--sv-reader-line-height)'), "reader typography must respond to its preferences");
+assert.ok(html.includes('body.storyverse-app-shell .sv-reader-settings') && html.includes('sv-reader-chapter-nav') && html.includes('sv-reader-comments'), "reader must use the shared dark frame with distinct paper, navigation, and community sections");
+assert.ok(html.includes('prefers-reduced-motion: reduce') && html.includes('sv-reader-paper'), "reader theme transitions must respect reduced-motion preferences");
+
 console.log("StoryVerse integration and inline client checks passed.");
