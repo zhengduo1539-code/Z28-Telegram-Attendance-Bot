@@ -179,4 +179,23 @@ assert.ok(html.includes('sv-library-reading-grid') && html.includes('sv-library-
 assert.ok(html.includes('@media(max-width:720px)') && html.includes('sv-library-create-list') && html.includes('sv-library-bookmark-card'), "Library must support responsive mobile layouts");
 assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-library-loading'), "Library loading animation must respect reduced-motion preferences");
 
+
+assert.ok(html.includes('writerAnalytics:null,writerFilter:"all",writerQuery:""'), "Author Studio must track analytics, story filters, and search state");
+assert.ok(html.includes('function renderAuthorStoryList()') && html.includes('function renderAuthorStudio()') && html.includes('async function write()'), "Author Studio must render a dedicated workspace and catalog");
+assert.ok(html.includes('api("/me/stories")') && html.includes('api("/me/analytics")'), "Author Studio must continue to load stories and lifetime analytics from existing APIs");
+assert.ok(html.includes('data-writer-filter="all"') && html.includes('data-writer-filter="draft"') && html.includes('data-writer-filter="published"') && html.includes('id="writer-story-search"'), "Author Studio must provide status filters and a story search");
+assert.ok(html.includes('state.writerFilter=writerFilter.dataset.writerFilter') && html.includes('state.writerQuery=event.target.value') && html.includes('renderAuthorStoryList()'), "Author Studio filter and search controls must update the catalog");
+assert.ok(html.includes('data-action="select-story"') && html.includes('data-action="new-story"') && html.includes('data-action="reload-author-studio"'), "Author Studio must preserve story selection, creation, and recovery actions");
+assert.ok(html.includes('id="new-story-form"') && html.includes('name="title" required minlength="3" maxlength="120"') && html.includes('name="summary" required minlength="20" maxlength="1200"'), "New story creation must retain server validation requirements");
+assert.ok(html.includes('id="story-form"') && html.includes('data-action="save-meta"') && html.includes('data-action="publish-story"'), "Story details must remain editable and publishable through existing actions");
+assert.ok(html.includes('api("/stories/"+id+"/publish"') && html.includes('api("/stories/"+id+"/library"')===false, "Author story publishing must continue to use its existing publish endpoint");
+assert.ok(html.includes('data-action="new-chapter"') && html.includes('data-action="edit-chapter"') && html.includes('data-action="publish-chapter"'), "Author Studio must retain chapter creation, editing, and publishing actions");
+assert.ok(html.includes('id="chapter-form"') && html.includes('name="content" required minlength="50" maxlength="80000"') && html.includes('writer-word-count') && html.includes('writer-character-count'), "Chapter editor must retain content limits and live word/character counts");
+assert.ok(html.includes('api("/stories/"+state.selectedStory.id+"/chapters"') && html.includes('api("/chapters/"+id,{method:"PATCH"') && html.includes('api("/chapters/"+id+"/publish"'), "Chapter operations must continue to use existing endpoints");
+assert.ok(html.includes('data-action="cancel-chapter-editor"') && html.includes('data-action="cancel-new-story"'), "Author editor must provide safe cancel/close navigation");
+assert.ok(html.includes('body.storyverse-app-shell .sv-author-studio') && html.includes('sv-author-metrics') && html.includes('sv-author-workspace') && html.includes('sv-author-analytics'), "Author Studio must use the shared dark editorial app shell");
+assert.ok(html.includes('sv-author-story-list') && html.includes('sv-author-chapter-list') && html.includes('sv-author-performance-list'), "Author Studio must separate the story catalog, chapter list, and analytics");
+assert.ok(html.includes('@media(max-width:760px)') && html.includes('sv-author-chapter-row'), "Author Studio must adapt its workspace and chapter list to mobile screens");
+assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-author-loading'), "Author Studio loading motion must respect reduced-motion preferences");
+
 console.log("StoryVerse integration and inline client checks passed.");
