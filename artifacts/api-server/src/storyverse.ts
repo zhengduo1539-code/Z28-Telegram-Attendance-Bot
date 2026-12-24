@@ -243,7 +243,7 @@ storyVerseApiRouter.post("/auth/forgot-password", async (req, res): Promise<Resp
     await passwordResets.updateMany({ userId: String(user["_id"]), usedAt: { $exists: false } }, { $set: { usedAt: now, replacedAt: now } });
     await passwordResets.insertOne({ _id: randomUUID(), userId: String(user["_id"]), tokenHash: digest, createdAt: now, expiresAt });
     const url = storyVersePublicUrl();
-    url.searchParams.set("resetToken", token);
+    url.hash = new URLSearchParams({ resetToken: token }).toString();
     const actionUrl = url.toString();
     const displayName = emailHtml(String(user["displayName"] || user["username"] || "reader"));
     const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:32px auto;padding:28px;border:1px solid #e9e6de;border-radius:16px;color:#27251f"><h1 style="color:#5c4bd8">Reset your StoryVerse password</h1><p>Hello ' + displayName + ',</p><p>We received a request to reset your StoryVerse password. This link expires in 15 minutes and can only be used once.</p><p style="margin:28px 0"><a href="' + actionUrl + '" style="background:#5c4bd8;color:white;text-decoration:none;padding:13px 20px;border-radius:24px;display:inline-block">Choose a new password</a></p><p>If you did not request this, you can safely ignore this email. Your password will not change.</p><p style="font-size:12px;color:#77756d">For your security, never share this link with anyone.</p></div>';
