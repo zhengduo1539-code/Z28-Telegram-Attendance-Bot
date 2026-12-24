@@ -266,7 +266,7 @@ function renderAuthMode(mode,options={}){
  }
 }
 function auth(mode,options={}){
- if((state.authBusy||state.authSessionChecking)&&mode!==state.authMode)return;
+ if(state.authBusy&&mode!==state.authMode)return;
  const wasStandalone=document.body.classList.contains("standalone-auth");
  showAuthSurface();
  const previous=state.authMode;
