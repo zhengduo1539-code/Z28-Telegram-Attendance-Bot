@@ -59,4 +59,9 @@ assert.ok(html.includes("Sign out all devices") && html.includes("confirm-backdr
 assert.ok(html.includes("password-form") && html.includes("/auth/change-password"), "members must be able to change their password securely");
 assert.ok(server.includes('url.hash = new URLSearchParams({ resetToken: token }).toString()'), "password reset token must stay in the URL fragment rather than request query");
 assert.ok(html.includes("location.hash.replace"), "client must read reset token from the URL fragment");
+assert.ok(html.includes('class="auth-visual"') && html.includes('class="auth-book"'), "standalone authentication pages must include StoryVerse-specific 3D book artwork");
+assert.ok(html.includes("perspective:1100px") && html.includes("transform-style:preserve-3d") && html.includes("auth-book-float"), "book illustration must use layered 3D perspective and subtle motion");
+assert.ok(!/\\bcube\\b/i.test(html), "StoryVerse authentication artwork must not contain a cube motif");
+assert.ok(html.includes("@media(prefers-reduced-motion:reduce)") && html.includes(".auth-book,.auth-book-note{animation:none!important}"), "decorative 3D motion must respect reduced-motion preferences");
+assert.ok(html.includes("auth-modal-layout") && html.includes("auth-content") && html.includes("auth-visual-footer"), "authentication pages must use the responsive split-panel layout");
 console.log("StoryVerse integration and inline client checks passed.");
