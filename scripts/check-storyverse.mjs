@@ -161,4 +161,22 @@ assert.ok(html.includes('body.storyverse-app-shell .sv-reader-text') && html.inc
 assert.ok(html.includes('body.storyverse-app-shell .sv-reader-settings') && html.includes('sv-reader-chapter-nav') && html.includes('sv-reader-comments'), "reader must use the shared dark frame with distinct paper, navigation, and community sections");
 assert.ok(html.includes('prefers-reduced-motion: reduce') && html.includes('sv-reader-paper'), "reader theme transitions must respect reduced-motion preferences");
 
+
+assert.ok(html.includes('librarySavedStories:[],libraryBookmarks:[],libraryTab:"overview",libraryQuery:""'), "Library must maintain separate saved-story, bookmark, tab, and search state");
+assert.ok(html.includes('function renderLibrary(){') && html.includes('async function library(){'), "Library must expose a dedicated renderer and data loader");
+assert.ok(html.includes('api("/me/library")') && html.includes('api("/me/reading-progress")') && html.includes('api("/me/bookmarks")') && html.includes('api("/me/reading-lists")'), "Library must use its existing four API sources");
+assert.ok(html.includes('libraryTabButton("overview","Overview",history.length)') && html.includes('libraryTabButton("saved","Saved stories",saved.length)') && html.includes('libraryTabButton("lists","Reading lists",lists.length)') && html.includes('libraryTabButton("bookmarks","Bookmarks",bookmarks.length)') && html.includes('libraryTabButton("history","Reading history",history.length)'), "Library must provide the five requested sections");
+assert.ok(html.includes('role="tablist" aria-label="Library sections"') && html.includes('role="tab" data-library-tab=') && html.includes('aria-selected="'+String(active)+'"'), "Library tabs must announce their selected state accessibly");
+assert.ok(html.includes('id="library-story-search"') && html.includes('state.libraryQuery=event.target.value') && html.includes('libraryStoryCard(story,index)'), "Saved-story search must filter local results");
+assert.ok(html.includes('data-action="remove-saved-story"') && html.includes('api("/stories/"+id+"/library",{method:"DELETE"})'), "Saved stories must be removable through the existing library endpoint");
+assert.ok(html.includes('data-action="continue-reading"') && html.includes('data-scroll-percent="'+Number(item.scrollPercent||0)'), "Reading history must carry the exact saved chapter scroll position into Reader");
+assert.ok(html.includes('data-action="remove-progress"') && html.includes('api("/me/reading-progress/"+id,{method:"DELETE"})'), "Reading history removal must use the existing progress API");
+assert.ok(html.includes('data-action="open-bookmark"') && html.includes('data-action="remove-bookmark"'), "Bookmarked chapters must be openable and removable");
+assert.ok(html.includes('id="reading-list-form"') && html.includes('data-action="delete-reading-list"') && html.includes('data-action="remove-list-story"'), "Reading lists must support creation, deletion, and story removal");
+assert.ok(html.includes('data-action="reload-library"') && html.includes('Your library could not be loaded'), "Library loading errors must have a recovery action");
+assert.ok(html.includes('body.storyverse-app-shell .sv-library-page') && html.includes('sv-library-stats') && html.includes('sv-library-tabs'), "Library visuals must be scoped to the shared dark shell");
+assert.ok(html.includes('sv-library-reading-grid') && html.includes('sv-library-story-grid') && html.includes('sv-library-list-grid') && html.includes('sv-library-bookmark-stack'), "Library must have dedicated reading, saved story, reading list, and bookmark surfaces");
+assert.ok(html.includes('@media(max-width:720px)') && html.includes('sv-library-create-list') && html.includes('sv-library-bookmark-card'), "Library must support responsive mobile layouts");
+assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-library-loading'), "Library loading animation must respect reduced-motion preferences");
+
 console.log("StoryVerse integration and inline client checks passed.");
