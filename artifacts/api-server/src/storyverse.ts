@@ -40,7 +40,7 @@ const ensureIndexes = async (db: Db): Promise<void> => {
 const dbStore = async () => {
   const db = await getDb(); await ensureIndexes(db);
   return {
-    users: db.collection("storyverse_users"), stories: db.collection("storyverse_stories"),
+    users: db.collection<Document & { _id: string }>("storyverse_users"), stories: db.collection("storyverse_stories"),
     chapters: db.collection("storyverse_chapters"), library: db.collection("storyverse_library"),
     likes: db.collection("storyverse_likes"), follows: db.collection("storyverse_follows"),
     comments: db.collection("storyverse_comments"), reports: db.collection("storyverse_reports"),
@@ -129,7 +129,7 @@ storyVerseApiRouter.get("/status", (_req, res) => res.json({
   sessionConfigured: secret().length >= 32, genres: GENRES,
 }));
 
-storyVerseApiRouter.post("/auth/register", async (req, res) => {
+storyVerseApiRouter.post("/auth/register", async (req, res): Promise<Response | void> => {
   if (!limited(req, res, "register", 5, 3600000)) return;
   if (secret().length < 32) return res.status(503).json({ error: "StoryVerse sign-in is not configured yet." });
   const username = clean(req.body?.username, 24); const email = clean(req.body?.email, 254).toLowerCase();
@@ -148,7 +148,7 @@ storyVerseApiRouter.post("/auth/register", async (req, res) => {
   }
   setCookie(req, res, id); res.status(201).json({ user: { id, username, displayName, email, bio: "", role: adminEmail === email ? "admin" : "reader" } });
 });
-storyVerseApiRouter.post("/auth/login", async (req, res) => {
+storyVerseApiRouter.post("/auth/login", async (req, res): Promise<Response | void> => {
   if (!limited(req, res, "login", 8, 900000)) return;
   if (secret().length < 32) return res.status(503).json({ error: "StoryVerse sign-in is not configured yet." });
   const email = clean(req.body?.email, 254).toLowerCase(); const password = typeof req.body?.password === "string" ? req.body.password : "";
@@ -160,13 +160,13 @@ storyVerseApiRouter.post("/auth/login", async (req, res) => {
   res.json({ user: { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", role: user["role"] } });
 });
 storyVerseApiRouter.post("/auth/logout", (req, res) => { clearCookie(req, res); res.json({ ok: true }); });
-storyVerseApiRouter.get("/auth/me", async (req, res) => {
+storyVerseApiRouter.get("/auth/me", async (req, res): Promise<Response | void> => {
   const user = await userFor(req); res.setHeader("Cache-Control", "no-store");
   res.json({ user: user ? { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", role: user["role"] } : null });
 });
 storyVerseApiRouter.get("/genres", (_req, res) => res.json({ genres: GENRES }));
 
-storyVerseApiRouter.get("/stories", async (req, res) => {
+storyVerseApiRouter.get("/stories", async (req, res): Promise<Response | void> => {
   const { stories } = await dbStore(); const filter: Document = { status: "published" };
   const genre = clean(req.query.genre, 60); const q = clean(req.query.q, 80);
   if (genre && genre !== "All") filter["genre"] = genre;
@@ -174,7 +174,7 @@ storyVerseApiRouter.get("/stories", async (req, res) => {
   const sort: Record<string, 1 | -1> = clean(req.query.sort, 20) === "popular" ? { likes: -1, views: -1 } : { publishedAt: -1 };
   const rows = await stories.find(filter).sort(sort).limit(40).toArray(); res.setHeader("Cache-Control", "no-store"); res.json({ stories: rows.map(dto) });
 });
-storyVerseApiRouter.get("/stories/:storyId", async (req, res) => {
+storyVerseApiRouter.get("/stories/:storyId", async (req, res): Promise<Response | void> => {
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
   const { stories, chapters } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id) });
   if (!story) return res.status(404).json({ error: "Story not found." });
@@ -183,7 +183,7 @@ storyVerseApiRouter.get("/stories/:storyId", async (req, res) => {
   const chapterCount = await chapters.countDocuments({ storyId: id, status: "published" });
   res.json({ story: dto({ ...story, chapterCount, views: Number(story["views"] || 0) + (story["status"] === "published" ? 1 : 0) }) });
 });
-storyVerseApiRouter.get("/stories/:storyId/chapters", async (req, res) => {
+storyVerseApiRouter.get("/stories/:storyId/chapters", async (req, res): Promise<Response | void> => {
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
   const { stories, chapters } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id) }); if (!story) return res.status(404).json({ error: "Story not found." });
   const user = await userFor(req); const owner = Boolean(user && String(user["_id"]) === String(story["authorId"]));
@@ -192,7 +192,7 @@ storyVerseApiRouter.get("/stories/:storyId/chapters", async (req, res) => {
   const rows = await chapters.find(filter).sort({ order: 1 }).toArray();
   res.json({ chapters: rows.map((item) => ({ id: String(item["_id"]), title: item["title"], order: item["order"], wordCount: item["wordCount"], status: item["status"], publishedAt: item["publishedAt"] || null })) });
 });
-storyVerseApiRouter.get("/chapters/:chapterId", async (req, res) => {
+storyVerseApiRouter.get("/chapters/:chapterId", async (req, res): Promise<Response | void> => {
   const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
   const { chapters, stories } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id) }); if (!chapter) return res.status(404).json({ error: "Chapter not found." });
   const story = await stories.findOne({ _id: new ObjectId(String(chapter["storyId"])) }); if (!story) return res.status(404).json({ error: "Story not found." });
@@ -201,7 +201,7 @@ storyVerseApiRouter.get("/chapters/:chapterId", async (req, res) => {
   res.json({ chapter: { id, storyId: String(chapter["storyId"]), title: chapter["title"], content: chapter["content"], order: chapter["order"], wordCount: chapter["wordCount"] }, story: dto(story) });
 });
 
-storyVerseApiRouter.post("/stories", async (req, res) => {
+storyVerseApiRouter.post("/stories", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const title = clean(req.body?.title, 120); const summary = clean(req.body?.summary, 1200); const genre = clean(req.body?.genre, 60) || "Romance";
   const coverUrl = clean(req.body?.coverUrl, 500); const tags = Array.isArray(req.body?.tags) ? req.body.tags.map((x: unknown) => clean(x, 24)).filter(Boolean).slice(0, 8) : [];
@@ -212,13 +212,13 @@ storyVerseApiRouter.post("/stories", async (req, res) => {
   const result = await stories.insertOne({ authorId: String(user["_id"]), authorName: String(user["displayName"] || user["username"]), title, slug: slug(title), summary, genre, tags, coverUrl, status: "draft", views: 0, likes: 0, chapterCount: 0, createdAt: now, updatedAt: now });
   res.status(201).json({ story: { id: result.insertedId.toHexString(), title, status: "draft" } });
 });
-storyVerseApiRouter.get("/me/stories", async (req, res) => {
+storyVerseApiRouter.get("/me/stories", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const { stories, chapters } = await dbStore(); const rows = await stories.find({ authorId: String(user["_id"]) }).sort({ updatedAt: -1 }).limit(60).toArray();
   const result = await Promise.all(rows.map(async (row) => dto({ ...row, chapterCount: await chapters.countDocuments({ storyId: String(row["_id"]) }) })));
   res.json({ stories: result });
 });
-storyVerseApiRouter.patch("/stories/:storyId", async (req, res) => {
+storyVerseApiRouter.patch("/stories/:storyId", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
   const { stories } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
@@ -231,7 +231,7 @@ storyVerseApiRouter.patch("/stories/:storyId", async (req, res) => {
   if (req.body?.coverUrl !== undefined) { const value = clean(req.body.coverUrl, 500); if (value && !/^https:\/\/[^ ]+$/i.test(value)) return res.status(400).json({ error: "Cover image must use HTTPS." }); update["coverUrl"] = value; }
   await stories.updateOne({ _id: story["_id"] }, { $set: update }); res.json({ story: dto((await stories.findOne({ _id: story["_id"] })) as Document) });
 });
-storyVerseApiRouter.post("/stories/:storyId/chapters", async (req, res) => {
+storyVerseApiRouter.post("/stories/:storyId/chapters", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
   const title = clean(req.body?.title, 120); const content = typeof req.body?.content === "string" ? req.body.content.trim().slice(0, 80000) : "";
@@ -243,7 +243,7 @@ storyVerseApiRouter.post("/stories/:storyId/chapters", async (req, res) => {
   await stories.updateOne({ _id: story["_id"] }, { $set: { chapterCount: order, updatedAt: now } });
   res.status(201).json({ chapter: { id: result.insertedId.toHexString(), title, order } });
 });
-storyVerseApiRouter.patch("/chapters/:chapterId", async (req, res) => {
+storyVerseApiRouter.patch("/chapters/:chapterId", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
   const { chapters } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
@@ -253,7 +253,7 @@ storyVerseApiRouter.patch("/chapters/:chapterId", async (req, res) => {
   if (req.body?.content !== undefined) { const value = typeof req.body.content === "string" ? req.body.content.trim().slice(0, 80000) : ""; if (value.length < 50) return res.status(400).json({ error: "Chapter text must contain at least 50 characters." }); update["content"] = value; update["wordCount"] = value.split(/\s+/).filter(Boolean).length; }
   await chapters.updateOne({ _id: chapter["_id"] }, { $set: update }); res.json({ saved: true });
 });
-storyVerseApiRouter.post("/chapters/:chapterId/publish", async (req, res) => {
+storyVerseApiRouter.post("/chapters/:chapterId/publish", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
   const { chapters, stories } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
@@ -263,7 +263,7 @@ storyVerseApiRouter.post("/chapters/:chapterId/publish", async (req, res) => {
   await stories.updateOne({ _id: new ObjectId(String(chapter["storyId"])) }, { $set: { chapterCount: count, updatedAt: new Date() } });
   res.json({ published: true });
 });
-storyVerseApiRouter.post("/stories/:storyId/publish", async (req, res) => {
+storyVerseApiRouter.post("/stories/:storyId/publish", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
   const { stories, chapters } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
@@ -274,13 +274,13 @@ storyVerseApiRouter.post("/stories/:storyId/publish", async (req, res) => {
   res.json({ published: true });
 });
 
-storyVerseApiRouter.get("/me/library", async (req, res) => {
+storyVerseApiRouter.get("/me/library", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const { library, stories } = await dbStore(); const saved = await library.find({ userId: String(user["_id"]) }).sort({ createdAt: -1 }).limit(100).toArray();
   const rows = await Promise.all(saved.map((item) => stories.findOne({ _id: new ObjectId(String(item["storyId"])), status: "published" })));
   res.json({ stories: rows.filter(Boolean).map((item) => dto(item as Document)) });
 });
-storyVerseApiRouter.post("/stories/:storyId/library", async (req, res) => {
+storyVerseApiRouter.post("/stories/:storyId/library", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
   const { library, stories } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id), status: "published" });
@@ -289,12 +289,12 @@ storyVerseApiRouter.post("/stories/:storyId/library", async (req, res) => {
   catch (error: unknown) { if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000)) throw error; }
   res.json({ saved: true });
 });
-storyVerseApiRouter.delete("/stories/:storyId/library", async (req, res) => {
+storyVerseApiRouter.delete("/stories/:storyId/library", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
   const { library } = await dbStore(); await library.deleteOne({ userId: String(user["_id"]), storyId: id }); res.json({ saved: false });
 });
-storyVerseApiRouter.post("/stories/:storyId/like", async (req, res) => {
+storyVerseApiRouter.post("/stories/:storyId/like", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
   const { likes, stories } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id), status: "published" });
@@ -305,21 +305,21 @@ storyVerseApiRouter.post("/stories/:storyId/like", async (req, res) => {
   catch (error: unknown) { if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000)) throw error; }
   res.json({ liked: true });
 });
-storyVerseApiRouter.get("/me/library/check/:storyId", async (req, res) => {
+storyVerseApiRouter.get("/me/library/check/:storyId", async (req, res): Promise<Response | void> => {
   const user = await userFor(req); if (!user) return res.json({ saved: false, liked: false });
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.json({ saved: false, liked: false });
   const { library, likes } = await dbStore(); const userId = String(user["_id"]);
   const [saved, liked] = await Promise.all([library.findOne({ userId, storyId: id }), likes.findOne({ userId, storyId: id })]);
   res.json({ saved: Boolean(saved), liked: Boolean(liked) });
 });
-storyVerseApiRouter.get("/chapters/:chapterId/comments", async (req, res) => {
+storyVerseApiRouter.get("/chapters/:chapterId/comments", async (req, res): Promise<Response | void> => {
   const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
   const { chapters, comments } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), status: "published" });
   if (!chapter) return res.status(404).json({ error: "Chapter not found." });
   const rows = await comments.find({ chapterId: id }).sort({ createdAt: 1 }).limit(100).toArray();
   res.json({ comments: rows.map((item) => ({ id: String(item["_id"]), displayName: String(item["displayName"]), body: String(item["body"]), createdAt: new Date(item["createdAt"]).toISOString() })) });
 });
-storyVerseApiRouter.post("/chapters/:chapterId/comments", async (req, res) => {
+storyVerseApiRouter.post("/chapters/:chapterId/comments", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   if (!limited(req, res, "comment", 20, 3600000)) return;
   const id = String(req.params.chapterId || ""); const body = clean(req.body?.body, 1000);
@@ -331,18 +331,18 @@ storyVerseApiRouter.post("/chapters/:chapterId/comments", async (req, res) => {
   await comments.insertOne({ chapterId: id, storyId: String(story["_id"]), userId: String(user["_id"]), displayName: String(user["displayName"] || user["username"]), body, createdAt: new Date() });
   res.status(201).json({ posted: true });
 });
-storyVerseApiRouter.get("/authors/:authorId", async (req, res) => {
+storyVerseApiRouter.get("/authors/:authorId", async (req, res): Promise<Response | void> => {
   const id = String(req.params.authorId || ""); const { users, stories, follows } = await dbStore();
   const author = await users.findOne({ _id: id }, { projection: { username: 1, displayName: 1, bio: 1 } });
   if (!author) return res.status(404).json({ error: "Author not found." });
   const [storyCount, followerCount] = await Promise.all([stories.countDocuments({ authorId: id, status: "published" }), follows.countDocuments({ authorId: id })]);
   res.json({ author: { id, username: author["username"], displayName: author["displayName"], bio: author["bio"] || "", storyCount, followerCount } });
 });
-storyVerseApiRouter.get("/authors/:authorId/stories", async (req, res) => {
+storyVerseApiRouter.get("/authors/:authorId/stories", async (req, res): Promise<Response | void> => {
   const id = String(req.params.authorId || ""); const { stories } = await dbStore();
   const rows = await stories.find({ authorId: id, status: "published" }).sort({ publishedAt: -1 }).limit(40).toArray(); res.json({ stories: rows.map(dto) });
 });
-storyVerseApiRouter.post("/authors/:authorId/follow", async (req, res) => {
+storyVerseApiRouter.post("/authors/:authorId/follow", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const authorId = String(req.params.authorId || ""); const followerId = String(user["_id"]);
   if (!authorId || authorId === followerId) return res.status(400).json({ error: "This author cannot be followed." });
@@ -353,32 +353,32 @@ storyVerseApiRouter.post("/authors/:authorId/follow", async (req, res) => {
   catch (error: unknown) { if (!(typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000)) throw error; }
   res.json({ following: true });
 });
-storyVerseApiRouter.post("/reports", async (req, res) => {
+storyVerseApiRouter.post("/reports", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const targetType = clean(req.body?.targetType, 20); const targetId = clean(req.body?.targetId, 40); const reason = clean(req.body?.reason, 80); const details = clean(req.body?.details, 1000);
   if (!["story", "chapter", "comment"].includes(targetType) || !validId(targetId) || reason.length < 3) return res.status(400).json({ error: "Choose content and a report reason." });
   const { reports } = await dbStore(); await reports.insertOne({ targetType, targetId, reason, details, reporterId: String(user["_id"]), status: "open", createdAt: new Date() });
   res.status(201).json({ submitted: true });
 });
-storyVerseApiRouter.get("/admin/overview", async (req, res) => {
+storyVerseApiRouter.get("/admin/overview", async (req, res): Promise<Response | void> => {
   const admin = await requireAdmin(req, res); if (!admin) return;
   const { users, stories, reports } = await dbStore();
   const [userCount, storyCount, drafts, openReports] = await Promise.all([users.countDocuments({}), stories.countDocuments({}), stories.countDocuments({ status: "draft" }), reports.countDocuments({ status: "open" })]);
   res.json({ userCount, storyCount, drafts, openReports });
 });
-storyVerseApiRouter.get("/admin/reports", async (req, res) => {
+storyVerseApiRouter.get("/admin/reports", async (req, res): Promise<Response | void> => {
   const admin = await requireAdmin(req, res); if (!admin) return;
   const { reports } = await dbStore(); const rows = await reports.find({ status: "open" }).sort({ createdAt: -1 }).limit(100).toArray();
   res.json({ reports: rows.map((item) => ({ id: String(item["_id"]), targetType: item["targetType"], targetId: item["targetId"], reason: item["reason"], details: item["details"] || "", createdAt: new Date(item["createdAt"]).toISOString() })) });
 });
-storyVerseApiRouter.patch("/admin/reports/:reportId", async (req, res) => {
+storyVerseApiRouter.patch("/admin/reports/:reportId", async (req, res): Promise<Response | void> => {
   const admin = await requireAdmin(req, res); if (!admin) return;
   const id = String(req.params.reportId || ""); if (!validId(id)) return res.status(404).json({ error: "Report not found." });
   const status = req.body?.status === "dismissed" ? "dismissed" : "resolved"; const { reports } = await dbStore();
   const result = await reports.updateOne({ _id: new ObjectId(id), status: "open" }, { $set: { status, resolvedAt: new Date(), resolvedBy: String(admin["_id"]) } });
   res.status(result.matchedCount ? 200 : 404).json({ resolved: result.matchedCount > 0 });
 });
-storyVerseApiRouter.delete("/admin/stories/:storyId", async (req, res) => {
+storyVerseApiRouter.delete("/admin/stories/:storyId", async (req, res): Promise<Response | void> => {
   const admin = await requireAdmin(req, res); if (!admin) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
   const { stories, chapters, comments, library, likes } = await dbStore(); const story = await stories.findOne({ _id: new ObjectId(id) });
