@@ -48,3 +48,8 @@ Story Detail uses the shared dark editorial shell and a dedicated responsive pag
 ## Reading Experience
 
 The Reader uses an independent paper surface inside the shared dark StoryVerse shell. Readers can choose Paper, Sepia, or Night themes, adjust text size within validated bounds, and select a line-spacing preset. These presentation preferences are stored locally under a dedicated versioned key; account reading progress remains in the existing StoryVerse API and is not mixed with local preferences. Chapter navigation uses published chapters, bookmarks use the existing bookmark endpoints, comments continue to use the chapter comments endpoint, and scroll position continues to save and restore as a chapter percentage.
+
+
+## My Library
+
+My Library is the signed-in reader's private reading workspace. It combines five sections — Overview, Saved Stories, Reading Lists, Bookmarks, and Reading History — using the existing /me/library, /me/reading-progress, /me/bookmarks, and /me/reading-lists endpoints. Saved-story search filters the already-loaded shelf locally. Existing create/delete list, remove-list-story, remove-bookmark, and reading-progress actions remain API-backed. Continue Reading carries the account-saved chapter and scroll percentage into Reader. The Library introduces no schema or new API requirements.
