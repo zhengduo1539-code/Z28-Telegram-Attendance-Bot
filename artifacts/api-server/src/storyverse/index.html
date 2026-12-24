@@ -2200,6 +2200,31 @@ body.storyverse-app-shell .sv-notifications-page .empty b{border:1px solid #333;
  body.storyverse-app-shell .sv-notification-arrow{transition:none!important}
 }
 
+
+/* STORYVERSE_PHASE_09_SEARCH_DISCOVERY */
+body.storyverse-app-shell .sv-discovery-search{display:grid;gap:14px;padding:18px 20px;margin:0 0 18px;background:linear-gradient(145deg,#111 0%,#171717 100%);border:1px solid #303030;border-radius:16px;color:#f5f5f5}
+body.storyverse-app-shell .sv-discovery-search>label{display:flex;align-items:center;gap:12px}
+body.storyverse-app-shell .sv-discovery-search-mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid #383838;border-radius:10px;color:#d6d6d6;font-size:20px}
+body.storyverse-app-shell .sv-discovery-search-copy{display:grid;gap:3px}
+body.storyverse-app-shell .sv-discovery-search-copy strong{font-size:12px;font-weight:600;letter-spacing:.01em}
+body.storyverse-app-shell .sv-discovery-search-copy small{font-size:10px;color:#888}
+body.storyverse-app-shell .sv-discovery-search-controls{display:flex;gap:8px;align-items:center}
+body.storyverse-app-shell .sv-discovery-search-controls input{flex:1;min-width:0;height:42px;padding:0 13px;border:1px solid #393939;border-radius:8px;background:#090909;color:#f4f4f4;font:12px "DM Sans",sans-serif;outline:0}
+body.storyverse-app-shell .sv-discovery-search-controls input:focus{border-color:#aaa;box-shadow:0 0 0 3px #ffffff14}
+body.storyverse-app-shell .sv-discovery-search-submit,body.storyverse-app-shell .sv-discovery-search-clear{height:42px;padding:0 15px;border-radius:8px;font:600 11px "DM Sans",sans-serif;cursor:pointer}
+body.storyverse-app-shell .sv-discovery-search-submit{border:1px solid #fff;background:#fff;color:#090909}
+body.storyverse-app-shell .sv-discovery-search-clear{border:1px solid #414141;background:transparent;color:#ccc}
+body.storyverse-app-shell .sv-discovery-search-clear[hidden]{display:none}
+body.storyverse-app-shell .sv-results-bar #sv-results-summary{margin-top:7px;color:#858585}
+body.storyverse-app-shell .sv-recommendation-panel{padding:22px;margin:0 0 26px;background:#101010;border:1px solid #292929;border-radius:16px}
+body.storyverse-app-shell .sv-recommendation-panel .section-title{align-items:center}
+body.storyverse-app-shell .sv-recommendation-panel .section-title h2{color:#f2f2f2}
+body.storyverse-app-shell .sv-recommendation-panel .section-title p:not(.eyebrow){color:#888}
+body.storyverse-app-shell .sv-recommendation-panel .eyebrow{color:#aaa}
+body.storyverse-app-shell .sv-recommendation-note{padding:7px 9px;border:1px solid #383838;border-radius:30px;color:#aaa;font-size:8px;letter-spacing:1px;white-space:nowrap}
+@media(max-width:640px){body.storyverse-app-shell .sv-discovery-search{padding:15px}.sv-discovery-search-controls{flex-wrap:wrap}body.storyverse-app-shell .sv-discovery-search-controls input{flex-basis:100%}body.storyverse-app-shell .sv-discovery-search-submit,body.storyverse-app-shell .sv-discovery-search-clear{flex:1}body.storyverse-app-shell .sv-recommendation-panel{padding:16px}}
+@media(prefers-reduced-motion:reduce){body.storyverse-app-shell .sv-discovery-search *{transition:none!important}}
+
 </style></head><body>
 <div class="shell"><header class="topbar">
 <a class="brand" href="/storyverse/"><span class="brand-mark">S</span><span>Story<span>Verse</span></span></a>
@@ -2388,7 +2413,8 @@ app.innerHTML=`
   <div class="genre-row" id="genres"></div>
   <div class="columns sv-discovery-columns">
     <section class="sv-library-main">
-      <div class="sv-results-bar"><div><p class="eyebrow">EXPLORE STORYVERSE</p><h2 id="shelf-title">Stories to discover</h2><p>Follow your curiosity. Your next read is here.</p></div><label class="sv-sort-label">Sort by<select id="sort" class="field"><option value="latest">Latest</option><option value="popular">Popular</option></select></label></div>
+      <form class="sv-discovery-search" id="sv-discovery-search" role="search"><label for="sv-discovery-query"><span class="sv-discovery-search-mark" aria-hidden="true">⌕</span><span class="sv-discovery-search-copy"><strong>Search the collection</strong><small>Titles, authors, descriptions and tags</small></span></label><div class="sv-discovery-search-controls"><input id="sv-discovery-query" name="q" type="search" maxlength="80" value="" placeholder="Try a title, author or keyword" autocomplete="off"><button class="sv-discovery-search-submit" type="submit">Search <span aria-hidden="true">↗</span></button><button class="sv-discovery-search-clear" id="sv-discovery-clear" type="button">Clear</button></div></form>
+      <div class="sv-results-bar"><div><p class="eyebrow">EXPLORE STORYVERSE</p><h2 id="shelf-title">Stories to discover</h2><p id="sv-results-summary">Follow your curiosity. Your next read is here.</p></div><label class="sv-sort-label">Sort by<select id="sort" class="field"><option value="latest">Latest</option><option value="popular">Popular</option></select></label></div>
       <div class="story-grid" id="story-grid"></div>
     </section>
     <aside class="sv-discovery-aside">
@@ -2403,13 +2429,14 @@ app.innerHTML=`
   <article class="sv-feature-card"><span class="sv-feature-number">03 / CONTINUE</span><div class="sv-feature-symbol">↗</div><h3>Pick up where you left off.</h3><p>Keep your library and reading progress together, so the next chapter is never far away.</p><button type="button" class="sv-feature-link" data-view="library">Go to My Library <span>↗</span></button></article>
 </section>
 <section class="sv-bottom-cta"><div><p class="eyebrow">THE NEXT CHAPTER STARTS HERE</p><h2>Every world begins<br>with a first page.</h2><p>Discover a story to read, or start writing the one only you can tell.</p></div><div class="sv-bottom-actions"><a class="btn sv-bottom-button" href="#story-discovery"><span>Explore stories</span><i class="sv-action-arrow" aria-hidden="true">↗</i></a><button class="btn sv-bottom-button sv-bottom-button-secondary" data-view="write"><span>Start writing</span><i class="sv-action-arrow" aria-hidden="true">↗</i></button></div></section>`;
+const discoverySearch=$("#sv-discovery-search");if(discoverySearch)discoverySearch.addEventListener("submit",(event)=>{event.preventDefault();state.query=$("#sv-discovery-query").value.trim().slice(0,80);state.genre="All";discover();});const discoveryClear=$("#sv-discovery-clear");if(discoveryClear)discoveryClear.addEventListener("click",()=>{state.query="";$("#search").value="";discover();});
 try{
   if(state.user){try{const reading=await api("/me/reading-progress");state.readingProgress=reading.progress||[];const shelf=readingShelf(state.readingProgress);if(shelf) $(".hero").insertAdjacentHTML("afterend",shelf);}catch{state.readingProgress=[];}}
   const g=await api("/genres");state.genres=["All",...(g.genres||[])];$("#genres").innerHTML=state.genres.map((x)=>'<button class="genre-chip'+(x===state.genre?" active":"")+'" data-genre="'+esc(x)+'">'+esc(x)+'</button>').join("");
-  $("#sort").value=state.sort;const p=new URLSearchParams({sort:state.sort});if(state.genre!=="All")p.set("genre",state.genre);if(state.query)p.set("q",state.query);
-  const data=await api("/stories?"+p);state.stories=data.stories||[];$("#story-grid").innerHTML=state.stories.length?state.stories.map(card).join(""):empty("A new universe is taking shape","No published stories yet. Be the first to share a story with the StoryVerse community.",'<button class="btn sv-empty-action" data-view="write">Write the first story <span>↗</span></button>');
+  $("#sort").value=state.sort;$("#sv-discovery-query").value=state.query||"";$("#search").value=state.query||"";$("#sv-discovery-clear").hidden=!state.query;const p=new URLSearchParams({sort:state.sort});if(state.genre!=="All")p.set("genre",state.genre);if(state.query)p.set("q",state.query);
+  const data=await api("/stories?"+p);state.stories=data.stories||[];$("#story-grid").innerHTML=state.stories.length?state.stories.map(card).join(""):empty(state.query?"No stories found":"A new universe is taking shape",state.query?"Try a different title, author, genre or keyword.":"No published stories yet. Be the first to share a story with the StoryVerse community.",state.query?'<button class="btn sv-empty-action" type="button" data-action="clear-discovery-search">Clear search</button>':'<button class="btn sv-empty-action" data-view="write">Write the first story <span>↗</span></button>');$("#sv-results-summary").textContent=state.stories.length+" "+(state.stories.length===1?"story":"stories")+" found"+(state.query?" for “"+state.query+"”":state.genre!=="All"?" in "+state.genre:"")+" · "+(state.sort==="popular"?"Popular":"Latest");
   $("#shelf-title").textContent=state.query?"Search results":state.genre==="All"?"Stories to discover":state.genre+" stories";
-  if(state.user&&!state.query&&state.genre==="All"){try{const rec=await api("/recommendations");if(rec.stories&&rec.stories.length){$("#genres").insertAdjacentHTML("beforebegin",'<section class="recommendation-block"><div class="section-title"><div><h2>Picked for you</h2><p>Suggestions shaped by your reading shelf and community favorites.</p></div></div><div class="story-grid">'+rec.stories.map(card).join("")+'</div></section>');}}catch{}}
+  if(state.user&&!state.query&&state.genre==="All"){try{const rec=await api("/recommendations");if(rec.stories&&rec.stories.length){const personalized=rec.basis==="reading_interests";$("#genres").insertAdjacentHTML("beforebegin",'<section class="recommendation-block sv-recommendation-panel"><div class="section-title"><div><p class="eyebrow">A CURATED READING PATH</p><h2>'+(personalized?"Picked for your reading taste":"Community favorites") +'</h2><p>'+(personalized?"Inspired by the genres in your saved and liked stories.":"Popular stories to help you discover your first favorite.")+'</p></div><span class="sv-recommendation-note">'+(personalized?"PERSONALIZED":"COMMUNITY") +'</span></div><div class="story-grid">'+rec.stories.map(card).join("")+'</div></section>');}}catch{}}
 }catch(e){$("#story-grid").innerHTML=empty("Unable to load stories",esc(e.message));}
 }
 async function openStory(id){
@@ -3121,7 +3148,7 @@ if(name==="new-chapter")return chapterForm(null);
 if(name==="edit-chapter"){const d=await api("/chapters/"+id);return chapterForm({id,...d.chapter});}
 if(name==="publish-chapter"){await api("/chapters/"+id+"/publish",{method:"POST",body:"{}"});toast("Chapter published.");return selectStory(state.selectedStory.id);}
 }catch(e){toast(e.message,true);}}
-app.addEventListener("click",async(event)=>{const writerFilter=event.target.closest("[data-writer-filter]");if(writerFilter){state.writerFilter=writerFilter.dataset.writerFilter;document.querySelectorAll("[data-writer-filter]").forEach((button)=>button.setAttribute("aria-pressed",String(button===writerFilter)));const list=$("#writer-list");if(list)list.innerHTML=renderAuthorStoryList();return;}const libraryTab=event.target.closest("[data-library-tab]");if(libraryTab){state.libraryTab=libraryTab.dataset.libraryTab;state.libraryQuery="";renderLibrary();return;}const clearLibrarySearch=event.target.closest("[data-action=\"clear-library-search\"]");if(clearLibrarySearch){state.libraryQuery="";renderLibrary();return;}const themeButton=event.target.closest("[data-reader-theme-choice]");if(themeButton){updateReaderPreferences({theme:themeButton.dataset.readerThemeChoice});return;}const b=event.target.closest("[data-view]");if(b){if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();return;}const g=event.target.closest("[data-genre]");if(g){state.genre=g.dataset.genre;discover();return;}const a=event.target.closest("[data-action]");if(a){if(state.view==="reader"&&a.dataset.action!=="read-chapter")await saveReadingPosition();act(a);}});
+app.addEventListener("click",async(event)=>{const writerFilter=event.target.closest("[data-writer-filter]");if(writerFilter){state.writerFilter=writerFilter.dataset.writerFilter;document.querySelectorAll("[data-writer-filter]").forEach((button)=>button.setAttribute("aria-pressed",String(button===writerFilter)));const list=$("#writer-list");if(list)list.innerHTML=renderAuthorStoryList();return;}const libraryTab=event.target.closest("[data-library-tab]");if(libraryTab){state.libraryTab=libraryTab.dataset.libraryTab;state.libraryQuery="";renderLibrary();return;}const clearLibrarySearch=event.target.closest("[data-action=\"clear-library-search\"]");if(clearLibrarySearch){state.libraryQuery="";renderLibrary();return;}const themeButton=event.target.closest("[data-reader-theme-choice]");if(themeButton){updateReaderPreferences({theme:themeButton.dataset.readerThemeChoice});return;}const b=event.target.closest("[data-view]");if(b){if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();return;}const g=event.target.closest("[data-genre]");if(g){state.genre=g.dataset.genre;discover();return;}const a=event.target.closest("[data-action]");if(a){if(a.dataset.action==="clear-discovery-search"){state.query="";$("#search").value="";discover();return;}if(state.view==="reader"&&a.dataset.action!=="read-chapter")await saveReadingPosition();act(a);}});
 document.addEventListener("click",(event)=>{
  const tab=event.target.closest("[data-auth-page]");
  if(tab&&document.body.classList.contains("standalone-auth")){event.preventDefault();auth(tab.dataset.authPage);return;}
