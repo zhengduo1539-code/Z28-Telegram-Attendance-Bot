@@ -198,4 +198,24 @@ assert.ok(html.includes('sv-author-story-list') && html.includes('sv-author-chap
 assert.ok(html.includes('@media(max-width:760px)') && html.includes('sv-author-chapter-row'), "Author Studio must adapt its workspace and chapter list to mobile screens");
 assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-author-loading'), "Author Studio loading motion must respect reduced-motion preferences");
 
+
+assert.ok(server.includes('get("/authors/discover"'), "social discovery must only return public writers with published work");
+assert.ok(server.includes('get("/authors/:authorId/followers"') && server.includes('get("/authors/:authorId/following"'), "member profiles must expose follower and following lists");
+assert.ok(server.includes('followingCount, isFollowing: Boolean(followed)'), "public author profiles must report following counts and the current viewer relationship");
+assert.ok(server.includes('limit(60)') && server.includes('Cache-Control", "no-store"'), "social lists must be bounded and profile responses must not be cached");
+assert.ok(html.includes('async function socialListView(id,kind)') && html.includes('data-action="open-follow-list"'), "profile follower and following counts must open the corresponding social lists");
+assert.ok(html.includes('data-kind="followers"') && html.includes('data-kind="following"') && html.includes('data-action="author"'), "social lists must preserve author navigation for each listed member");
+assert.ok(html.includes('data-action="follow-author"') && html.includes('aria-pressed="\'+String(Boolean(author.isFollowing))'), "public profile follow control must reflect the server-confirmed relationship");
+assert.ok(html.includes('api("/authors/discover")') && html.includes("Discover writers"), "member profile must surface public writer discovery");
+assert.ok(html.includes('id="profile-form"') && html.includes('id="password-form"') && html.includes('id="owner-claim-form"'), "profile redesign must preserve existing profile, password, and owner activation form contracts");
+assert.ok(html.includes('api("/me/profile",{method:"PATCH"') && html.includes('api("/auth/change-password",{method:"POST"'), "profile editing and password changes must continue using existing API actions");
+assert.ok(html.includes('async function notificationsView()') && html.includes('data-action="notification-filter"') && html.includes('data-filter="unread"'), "notifications must offer all activity and unread-only filters");
+assert.ok(html.includes('data-actor-id="') && html.includes('button.dataset.actorId)return authorView(button.dataset.actorId)'), "follow notifications must navigate to the actor profile");
+assert.ok(html.includes('state.notificationsFilter="all"') && html.includes('data-action="mark-all-read"'), "mark all as read must clear the unread filter and refresh the notification badge");
+assert.ok(html.includes('body.storyverse-app-shell .sv-profile-hero') && html.includes('body.storyverse-app-shell .sv-social-person') && html.includes('body.storyverse-app-shell .sv-notification-row'), "Profile, Social Discovery, and Notifications styling must be scoped to the shared dark shell");
+assert.ok(html.includes('sv-profile-stat-row') && html.includes('sv-profile-story-grid') && html.includes('sv-profile-workspace'), "profile surfaces must include social metrics, published work, and account management");
+assert.ok(html.includes('sv-notification-toolbar') && html.includes('sv-notification-list') && html.includes('sv-notification-arrow'), "notifications must use a structured, accessible activity list");
+assert.ok(html.includes('@media(max-width:720px)') && html.includes('sv-profile-workspace'), "profile and social surfaces must provide responsive mobile layouts");
+assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-notification-arrow'), "social and notification motion must respect reduced-motion preferences");
+
 console.log("StoryVerse integration and inline client checks passed.");

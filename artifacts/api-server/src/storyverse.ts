@@ -893,12 +893,91 @@ storyVerseApiRouter.post("/chapters/:chapterId/comments", async (req, res): Prom
   });
   res.status(201).json({ posted: true });
 });
+storyVerseApiRouter.get("/authors/discover", async (req, res): Promise<Response | void> => {
+  const viewer = await userFor(req);
+  const viewerId = viewer ? String(viewer["_id"]) : "";
+  const { users, stories, follows } = await dbStore();
+  const filter: Document = viewerId ? { _id: { $ne: viewerId } } : {};
+  const candidates = await users.find(filter, { projection: { username: 1, displayName: 1, bio: 1, avatarUrl: 1 } })
+    .sort({ createdAt: -1 }).limit(24).toArray();
+  const authors = await Promise.all(candidates.map(async (person) => {
+    const id = String(person["_id"]);
+    const [storyCount, followerCount, followed] = await Promise.all([
+      stories.countDocuments({ authorId: id, status: "published" }),
+      follows.countDocuments({ authorId: id }),
+      viewerId ? follows.findOne({ followerId: viewerId, authorId: id }) : Promise.resolve(null),
+    ]);
+    return {
+      id, username: person["username"], displayName: person["displayName"],
+      bio: person["bio"] || "", avatarUrl: person["avatarUrl"] || "",
+      storyCount, followerCount, isFollowing: Boolean(followed),
+    };
+  }));
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ authors: authors.filter((person) => person.storyCount > 0)
+    .sort((a, b) => b.followerCount - a.followerCount || b.storyCount - a.storyCount)
+    .slice(0, 8) });
+});
+storyVerseApiRouter.get("/authors/:authorId/followers", async (req, res): Promise<Response | void> => {
+  const id = String(req.params.authorId || "");
+  const { users, follows } = await dbStore();
+  const author = await users.findOne({ _id: id }, { projection: { _id: 1 } });
+  if (!author) return res.status(404).json({ error: "Author not found." });
+  const [rows, total] = await Promise.all([
+    follows.find({ authorId: id }).sort({ createdAt: -1 }).limit(60).toArray(),
+    follows.countDocuments({ authorId: id }),
+  ]);
+  const ids = rows.map((item) => String(item["followerId"] || "")).filter(Boolean);
+  const peopleRows = ids.length ? await users.find({ _id: { $in: ids } }, {
+    projection: { username: 1, displayName: 1, bio: 1, avatarUrl: 1 },
+  }).toArray() : [];
+  const byId = new Map(peopleRows.map((person) => [String(person["_id"]), person]));
+  const people = ids.map((personId) => byId.get(personId)).filter(Boolean).map((person) => ({
+    id: String(person!["_id"]), username: person!["username"], displayName: person!["displayName"],
+    bio: person!["bio"] || "", avatarUrl: person!["avatarUrl"] || "",
+  }));
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ people, total });
+});
+storyVerseApiRouter.get("/authors/:authorId/following", async (req, res): Promise<Response | void> => {
+  const id = String(req.params.authorId || "");
+  const { users, follows } = await dbStore();
+  const author = await users.findOne({ _id: id }, { projection: { _id: 1 } });
+  if (!author) return res.status(404).json({ error: "Author not found." });
+  const [rows, total] = await Promise.all([
+    follows.find({ followerId: id }).sort({ createdAt: -1 }).limit(60).toArray(),
+    follows.countDocuments({ followerId: id }),
+  ]);
+  const ids = rows.map((item) => String(item["authorId"] || "")).filter(Boolean);
+  const peopleRows = ids.length ? await users.find({ _id: { $in: ids } }, {
+    projection: { username: 1, displayName: 1, bio: 1, avatarUrl: 1 },
+  }).toArray() : [];
+  const byId = new Map(peopleRows.map((person) => [String(person["_id"]), person]));
+  const people = ids.map((personId) => byId.get(personId)).filter(Boolean).map((person) => ({
+    id: String(person!["_id"]), username: person!["username"], displayName: person!["displayName"],
+    bio: person!["bio"] || "", avatarUrl: person!["avatarUrl"] || "",
+  }));
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ people, total });
+});
 storyVerseApiRouter.get("/authors/:authorId", async (req, res): Promise<Response | void> => {
   const id = String(req.params.authorId || ""); const { users, stories, follows } = await dbStore();
   const author = await users.findOne({ _id: id }, { projection: { username: 1, displayName: 1, bio: 1, avatarUrl: 1 } });
   if (!author) return res.status(404).json({ error: "Author not found." });
-  const [storyCount, followerCount] = await Promise.all([stories.countDocuments({ authorId: id, status: "published" }), follows.countDocuments({ authorId: id })]);
-  res.json({ author: { id, username: author["username"], displayName: author["displayName"], bio: author["bio"] || "", avatarUrl: author["avatarUrl"] || "", storyCount, followerCount } });
+  const viewer = await userFor(req);
+  const viewerId = viewer ? String(viewer["_id"]) : "";
+  const [storyCount, followerCount, followingCount, followed] = await Promise.all([
+    stories.countDocuments({ authorId: id, status: "published" }),
+    follows.countDocuments({ authorId: id }),
+    follows.countDocuments({ followerId: id }),
+    viewerId && viewerId !== id ? follows.findOne({ followerId: viewerId, authorId: id }) : Promise.resolve(null),
+  ]);
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ author: {
+    id, username: author["username"], displayName: author["displayName"],
+    bio: author["bio"] || "", avatarUrl: author["avatarUrl"] || "",
+    storyCount, followerCount, followingCount, isFollowing: Boolean(followed),
+  } });
 });
 storyVerseApiRouter.get("/authors/:authorId/stories", async (req, res): Promise<Response | void> => {
   const id = String(req.params.authorId || ""); const { stories } = await dbStore();
