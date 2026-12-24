@@ -276,7 +276,7 @@ function auth(mode,options={}){
  }
  if(previous===mode&&!options.force)return;
  const content=$("#auth-mode-content");
- const shouldAnimate=!options.immediate&&Boolean(previous)&&previous!==mode&&!options.animate===false&&Boolean(content);
+ const shouldAnimate=!options.immediate&&Boolean(previous)&&previous!==mode&&options.animate!==false&&Boolean(content);
  const preserveEmail=options.preserveEmail!==undefined?options.preserveEmail:Boolean(previous&&["login","register","forgot"].includes(previous)&&["login","register","forgot"].includes(mode));
  if(shouldAnimate){
   if(authSwitchTimer)window.clearTimeout(authSwitchTimer);
@@ -300,6 +300,7 @@ async function leaveAuthPage(options={}){
  if(push||replace)history[replace?"replaceState":"pushState"]({storyVerseHome:true},"","/storyverse/");
  const backdrop=$("#backdrop");
  const finish=async()=>{
+  $("#auth-form").reset();state.authMode=null;state.authBusy=false;
   backdrop.classList.add("hidden");
   backdrop.classList.remove("standalone-auth","auth-page-leaving");
   document.body.classList.remove("standalone-auth");
