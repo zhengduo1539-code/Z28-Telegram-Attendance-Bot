@@ -18,7 +18,7 @@ for (const route of ["/auth/register","/auth/login","/auth/forgot-password","/au
 }
 assert.ok(app.includes('app.use("/storyverse", storyVerseUiRouter)'));
 assert.ok(server.includes('get(["/", "", "/sign-in", "/create-account"]'), "sign-in and create-account need dedicated StoryVerse page routes");
-assert.ok(server.includes('url.pathname = url.pathname.replace(/\\\\/+$/, "") + "/sign-in"'), "password reset emails must target the dedicated sign-in page");
+assert.ok(server.includes('url.pathname = url.pathname.replace(/\/+$/, "") + "/sign-in"'), "password reset emails must target the dedicated sign-in page");
 assert.ok(app.includes('app.use("/api/storyverse", storyVerseApiRouter)'));
 assert.ok(build.includes("storyverse\\/index\\.html"), "StoryVerse HTML text loader is not enabled");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
