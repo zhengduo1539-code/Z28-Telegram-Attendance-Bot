@@ -10,10 +10,10 @@ const [server, app, html, build] = await Promise.all([
   read("artifacts/api-server/src/storyverse/index.html"),
   read("artifacts/api-server/build.mjs"),
 ]);
-for (const collection of ["storyverse_users","storyverse_stories","storyverse_chapters","storyverse_library","storyverse_likes","storyverse_follows","storyverse_comments","storyverse_reports","storyverse_notifications","storyverse_reading_progress"]) {
+for (const collection of ["storyverse_users","storyverse_stories","storyverse_chapters","storyverse_library","storyverse_likes","storyverse_follows","storyverse_comments","storyverse_reports","storyverse_notifications","storyverse_reading_progress","storyverse_bookmarks","storyverse_reading_lists"]) {
   assert.ok(server.includes(collection), "missing isolated collection " + collection);
 }
-for (const route of ["/auth/register","/auth/login","/auth/claim-owner","/stories","/me/stories","/stories/:storyId/chapters","/chapters/:chapterId/comments","/admin/reports","/me/profile","/me/notifications","/me/notifications/count","/recommendations","/me/reading-progress"]) {
+for (const route of ["/auth/register","/auth/login","/auth/claim-owner","/stories","/me/stories","/stories/:storyId/chapters","/chapters/:chapterId/comments","/admin/reports","/me/profile","/me/notifications","/me/notifications/count","/recommendations","/me/reading-progress","/me/bookmarks","/me/reading-lists","/me/analytics"]) {
   assert.ok(server.includes(route), "missing StoryVerse API route " + route);
 }
 assert.ok(app.includes('app.use("/storyverse", storyVerseUiRouter)'));
@@ -31,5 +31,11 @@ assert.ok(server.includes('ownerSlot: "storyverse-owner"'), "only one verified S
 assert.ok(server.includes('createNotifications(notifications'), "community events should create user-scoped notifications");
 assert.ok(server.includes('post("/me/reading-progress"') && server.includes('delete("/me/reading-progress/:storyId"'), "reading progress must be account-scoped and removable");
 assert.ok(server.includes('sv_reading_progress_unique'), "reading progress needs one record per user/story");
+assert.ok(server.includes('sv_bookmark_unique'), "chapter bookmarks need one record per member/chapter");
+assert.ok(server.includes('sv_reading_list_name_unique'), "reading list names must be unique per member");
+assert.ok(server.includes("storyverse_bookmarks") && server.includes("storyverse_reading_lists"), "reader tools must use isolated StoryVerse collections");
 assert.ok(html.includes("Continue reading") && html.includes("reading-progress") && html.includes('data-action="continue-reading"'), "reader UI must show and resume saved progress");
+assert.ok(html.includes("Bookmark chapter") && html.includes("Bookmarked chapters"), "reader UI must support chapter bookmarks");
+assert.ok(html.includes("Reading lists") && html.includes("reading-list-form"), "library UI must support personal reading lists");
+assert.ok(html.includes("Writer analytics") && html.includes("/me/analytics"), "Author Studio must display writer analytics");
 console.log("StoryVerse integration and inline client checks passed.");
