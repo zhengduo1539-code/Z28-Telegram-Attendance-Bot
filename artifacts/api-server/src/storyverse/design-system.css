@@ -1,0 +1,119 @@
+/*
+ * StoryVerse Design System — Foundation v1
+ *
+ * Shared semantic tokens only. Page-specific components are migrated in
+ * separate, testable steps so this foundation does not silently restyle
+ * existing screens.
+ */
+:root {
+  /* Editorial shell: dark, quiet, and high-contrast. */
+  --sv-color-canvas: #050505;
+  --sv-color-surface: #0d0d0d;
+  --sv-color-surface-raised: #151515;
+  --sv-color-surface-overlay: #1b1b1b;
+  --sv-color-border: #262626;
+  --sv-color-border-strong: #3a3a3a;
+  --sv-color-text: #f5f5f5;
+  --sv-color-text-muted: #929292;
+  --sv-color-text-subtle: #707070;
+  --sv-color-accent: #ededed;
+  --sv-color-accent-contrast: #090909;
+  --sv-color-accent-hover: #ffffff;
+  --sv-color-focus: rgba(255, 255, 255, 0.72);
+  --sv-color-danger: #e17b78;
+  --sv-color-success: #8bc5a5;
+  --sv-color-warning: #d8b477;
+
+  /* Typography: restrained UI and literary display hierarchy. */
+  --sv-font-ui: "DM Sans", sans-serif;
+  --sv-font-display: "Playfair Display", Georgia, serif;
+  --sv-font-reading: "Playfair Display", Georgia, serif;
+  --sv-text-xs: 0.6875rem;
+  --sv-text-sm: 0.8125rem;
+  --sv-text-md: 0.9375rem;
+  --sv-text-lg: 1.125rem;
+  --sv-text-xl: 1.5rem;
+  --sv-leading-body: 1.65;
+  --sv-leading-heading: 1.08;
+  --sv-leading-reading: 1.9;
+
+  /* Spacing scale — 4px base. */
+  --sv-space-1: 0.25rem;
+  --sv-space-2: 0.5rem;
+  --sv-space-3: 0.75rem;
+  --sv-space-4: 1rem;
+  --sv-space-5: 1.25rem;
+  --sv-space-6: 1.5rem;
+  --sv-space-8: 2rem;
+  --sv-space-10: 2.5rem;
+  --sv-space-12: 3rem;
+  --sv-space-16: 4rem;
+
+  /* Shape, elevation, and layout. */
+  --sv-radius-sm: 0.375rem;
+  --sv-radius-md: 0.625rem;
+  --sv-radius-lg: 0.875rem;
+  --sv-radius-xl: 1.125rem;
+  --sv-radius-pill: 999px;
+  --sv-shadow-card: 0 12px 36px rgba(0, 0, 0, 0.24);
+  --sv-shadow-elevated: 0 24px 72px rgba(0, 0, 0, 0.48);
+  --sv-content-width: 1360px;
+  --sv-header-height: 62px;
+  --sv-page-gutter: clamp(1rem, 4vw, 3.5rem);
+
+  /* Interaction and motion. */
+  --sv-motion-fast: 140ms;
+  --sv-motion-standard: 220ms;
+  --sv-motion-slow: 360ms;
+  --sv-ease-standard: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --sv-ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+  --sv-layer-header: 10;
+  --sv-layer-menu: 20;
+  --sv-layer-dialog: 30;
+  --sv-layer-toast: 60;
+
+  /* Reader surface is intentionally independent from the site shell. */
+  --sv-reader-page: #fff;
+  --sv-reader-text: #302e2a;
+  --sv-reader-muted: #77736c;
+  --sv-reader-border: #e9e6de;
+  --sv-reader-selection: rgba(92, 75, 216, 0.16);
+}
+
+/* Optional reading palettes; the reader can adopt these without changing
+   the shared navigation, library, author tools, or account surfaces. */
+[data-reader-theme="sepia"] {
+  --sv-reader-page: #f3ead9;
+  --sv-reader-text: #453b2e;
+  --sv-reader-muted: #817360;
+  --sv-reader-border: #e1d4bd;
+  --sv-reader-selection: rgba(143, 105, 56, 0.18);
+}
+
+[data-reader-theme="dark"] {
+  --sv-reader-page: #171717;
+  --sv-reader-text: #e5e1da;
+  --sv-reader-muted: #a39d93;
+  --sv-reader-border: #37332e;
+  --sv-reader-selection: rgba(225, 220, 210, 0.18);
+}
+
+/* Reusable accessibility utility. Applied deliberately by each UI slice. */
+.sv-focus-ring:focus-visible {
+  outline: 2px solid var(--sv-color-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sv-motion-fast: 0ms;
+    --sv-motion-standard: 0ms;
+    --sv-motion-slow: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .sv-focus-ring:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
