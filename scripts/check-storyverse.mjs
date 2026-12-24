@@ -68,6 +68,9 @@ assert.ok(html.includes('id="auth-mode-content"') && html.includes('classList.ad
 assert.ok(html.includes('event.preventDefault();auth(tab.dataset.authPage)') && html.includes('history.pushState({storyVerseAuth:mode}'), "sign-in and create-account tabs must switch in-page while synchronizing their URLs");
 assert.ok(!html.includes('location.assign(mode==="register"?"/storyverse/create-account":"/storyverse/sign-in")'), "auth mode switching must not trigger full-page navigation");
 assert.ok(html.includes("async function leaveAuthPage") && html.includes('history.replaceState({storyVerseHome:true},"","/storyverse/")'), "returning to StoryVerse must use a smooth in-app transition and avoid a redundant reload after authentication");
+assert.ok(html.includes("authSessionChecking:true") && html.includes("state.authSessionChecking=false") && html.includes("state.authSessionChecking)return"), "auth submissions must wait until the initial session lookup completes");
+assert.ok(html.includes('if(state.view!=="discover"||$("#app .loading"))await discover()'), "leaving auth must restore the Discover view rather than reveal stale content");
+
 assert.ok(html.includes('window.addEventListener("popstate"') && html.includes('auth(mode,{updateUrl:false,focus:false})'), "browser Back and Forward must restore the selected authentication mode");
 assert.ok(html.indexOf('auth(resetToken?"reset":authMode,{immediate:true,updateUrl:false,focus:true})') < html.indexOf("await loadUser();if(state.user&&!resetToken)"), "direct auth links must render the form before waiting for the session request");
 assert.ok(html.includes("auth-page-leaving") && html.includes("auth-home-arrive"), "leaving authentication and returning home must use coordinated motion");
