@@ -196,6 +196,13 @@ storyVerseApiRouter.patch("/me/profile", async (req, res): Promise<Response | vo
   res.json({ user: { id: String(user["_id"]), username: user["username"], displayName, email: user["email"], bio, avatarUrl, role: user["role"] } });
 });
 storyVerseApiRouter.get("/genres", (_req, res) => res.json({ genres: GENRES }));
+storyVerseApiRouter.get("/me/notifications/count", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const { notifications } = await dbStore(); const userId = String(user["_id"]);
+  const unreadCount = await notifications.countDocuments({ userId, readAt: null });
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ unreadCount });
+});
 storyVerseApiRouter.get("/me/notifications", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const { notifications } = await dbStore(); const userId = String(user["_id"]);
@@ -206,7 +213,7 @@ storyVerseApiRouter.get("/me/notifications", async (req, res): Promise<Response 
   res.setHeader("Cache-Control", "no-store");
   res.json({ unreadCount, notifications: rows.map((item) => ({
     id: String(item["_id"]), type: String(item["type"]), title: String(item["title"]),
-    message: String(item["message"]), actorName: String(item["actorName"] || ""),
+    message: String(item["message"]), actorId: String(item["actorId"] || ""), actorName: String(item["actorName"] || ""),
     storyId: String(item["storyId"] || ""), chapterId: String(item["chapterId"] || ""),
     readAt: item["readAt"] ? new Date(item["readAt"]).toISOString() : null,
     createdAt: new Date(item["createdAt"]).toISOString(),
