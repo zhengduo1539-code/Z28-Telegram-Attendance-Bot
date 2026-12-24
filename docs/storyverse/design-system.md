@@ -53,3 +53,8 @@ The Reader uses an independent paper surface inside the shared dark StoryVerse s
 ## My Library
 
 My Library is the signed-in reader's private reading workspace. It combines five sections — Overview, Saved Stories, Reading Lists, Bookmarks, and Reading History — using the existing /me/library, /me/reading-progress, /me/bookmarks, and /me/reading-lists endpoints. Saved-story search filters the already-loaded shelf locally. Existing create/delete list, remove-list-story, remove-bookmark, and reading-progress actions remain API-backed. Continue Reading carries the account-saved chapter and scroll percentage into Reader. The Library introduces no schema or new API requirements.
+
+
+## Author Studio
+
+Author Studio gives each signed-in writer one workspace for catalog management, story metadata, chapter drafting/publishing, and lifetime performance. The catalog filters All, Draft, and Published stories and searches the already-loaded list locally. Story creation, story metadata updates, chapter create/edit/publish, story publish, and analytics continue to use the existing StoryVerse endpoints and validation rules. Analytics are lifetime totals, not daily time series. No database schema or new API is introduced.
