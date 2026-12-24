@@ -593,6 +593,418 @@ body.storyverse-dark-home .sv-small-action .sv-action-arrow,body.storyverse-dark
  body.storyverse-dark-home .sv-mega-feature,body.storyverse-dark-home .sv-mega-feature:before,body.storyverse-dark-home .sv-library-main .story-card:after,body.storyverse-dark-home .sv-hero-button,body.storyverse-dark-home .sv-action-arrow{transition:none!important}
 }
 
+
+/* Step 03 — one shared application shell for every non-auth StoryVerse view. */
+body.storyverse-app-shell {
+  background: var(--sv-color-canvas);
+  color: var(--sv-color-text);
+  --ink: var(--sv-color-text);
+  --muted: var(--sv-color-text-muted);
+  --paper: var(--sv-color-canvas);
+  --panel: var(--sv-color-surface);
+  --line: var(--sv-color-border);
+  --brand: var(--sv-color-accent);
+  --soft: var(--sv-color-surface-raised);
+  --shadow: var(--sv-shadow-card);
+  color-scheme: dark;
+}
+body.storyverse-app-shell .shell {
+  min-height: 100vh;
+  background: var(--sv-color-canvas);
+  color: var(--sv-color-text);
+}
+body.storyverse-app-shell .topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--sv-layer-header);
+  height: var(--sv-header-height);
+  gap: 28px;
+  padding: 0 max(calc((100vw - var(--sv-content-width)) / 2), 28px);
+  border-bottom: 1px solid #1d1d1d;
+  background: rgba(5, 5, 5, 0.88);
+  backdrop-filter: blur(20px);
+}
+body.storyverse-app-shell .brand {
+  color: #f2f2f2;
+  font-size: 19px;
+  letter-spacing: -0.6px;
+}
+body.storyverse-app-shell .brand > span:last-child > span { color: #f2f2f2; }
+body.storyverse-app-shell .brand-mark {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #555;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff, #888);
+  color: #080808;
+  font-size: 18px;
+  box-shadow: 0 0 20px #ffffff12;
+}
+body.storyverse-app-shell #main-nav {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 27px;
+}
+body.storyverse-app-shell .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: #999;
+  font: 500 11px var(--sv-font-ui);
+  letter-spacing: 0.05px;
+  transition: color var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .nav-link:hover,
+body.storyverse-app-shell .nav-link:focus-visible,
+body.storyverse-app-shell .nav-link.active { color: #fff; }
+body.storyverse-app-shell .nav-link.active:after { display: none; }
+body.storyverse-app-shell .sv-nav-arrow {
+  display: inline-block;
+  font-size: 12px;
+  opacity: 0.56;
+  transition: transform var(--sv-motion-standard) var(--sv-ease-standard), opacity var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-direct-nav:hover .sv-nav-arrow,
+body.storyverse-app-shell .sv-direct-nav:focus-visible .sv-nav-arrow {
+  opacity: 1;
+  transform: translate(3px, -3px);
+}
+body.storyverse-app-shell .sv-nav-group {
+  position: relative;
+  display: flex;
+  height: 100%;
+  align-items: center;
+}
+body.storyverse-app-shell .sv-nav-trigger .sv-nav-chevron {
+  display: inline-block;
+  margin-left: 1px;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.58;
+  transform: translateY(-1px);
+  transition: transform var(--sv-motion-standard) ease, opacity var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-nav-group:hover .sv-nav-chevron,
+body.storyverse-app-shell .sv-nav-group:focus-within .sv-nav-chevron,
+body.storyverse-app-shell .sv-nav-group.is-open .sv-nav-chevron {
+  opacity: 1;
+  transform: rotate(180deg) translateY(1px);
+}
+body.storyverse-app-shell .sv-nav-dropdown {
+  position: absolute;
+  z-index: var(--sv-layer-menu);
+  top: calc(100% - 2px);
+  left: -18px;
+  width: 294px;
+  padding: 13px 10px 10px;
+  border: 1px solid #292929;
+  border-radius: 13px;
+  background: rgba(13, 13, 13, 0.97);
+  box-shadow: var(--sv-shadow-elevated);
+  backdrop-filter: blur(22px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(9px) scale(0.985);
+  transform-origin: top left;
+  transition: opacity var(--sv-motion-standard) ease, transform var(--sv-motion-standard) var(--sv-ease-standard), visibility var(--sv-motion-standard);
+}
+body.storyverse-app-shell .sv-nav-dropdown-right { left: auto; right: -18px; }
+body.storyverse-app-shell .sv-nav-group:hover .sv-nav-dropdown,
+body.storyverse-app-shell .sv-nav-group:focus-within .sv-nav-dropdown,
+body.storyverse-app-shell .sv-nav-group.is-open .sv-nav-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+body.storyverse-app-shell .sv-dropdown-label {
+  margin: 2px 11px 8px;
+  color: #777;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+body.storyverse-app-shell .sv-dropdown-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #eee;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--sv-motion-fast) ease, color var(--sv-motion-fast) ease;
+}
+body.storyverse-app-shell .sv-dropdown-item:hover,
+body.storyverse-app-shell .sv-dropdown-item:focus-visible { background: #1c1c1c; color: #fff; }
+body.storyverse-app-shell .sv-dropdown-item > span:first-child { display: grid; gap: 4px; min-width: 0; }
+body.storyverse-app-shell .sv-dropdown-item b { font-size: 11px; font-weight: 600; }
+body.storyverse-app-shell .sv-dropdown-item small { color: #858585; font-size: 9px; font-weight: 400; }
+body.storyverse-app-shell .sv-dropdown-item > i {
+  color: #858585;
+  font-size: 13px;
+  font-style: normal;
+  transition: transform var(--sv-motion-standard) ease, color var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-dropdown-item:hover > i,
+body.storyverse-app-shell .sv-dropdown-item:focus-visible > i { color: #fff; transform: translate(4px, -3px); }
+body.storyverse-app-shell .sv-dropdown-item.hidden,
+body.storyverse-app-shell .sv-mega-feature.hidden { display: none !important; }
+body.storyverse-app-shell .sv-nav-group .sv-nav-dropdown.sv-mega-dropdown {
+  display: grid;
+  width: 468px;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #292929;
+  background: rgba(8, 8, 8, 0.98);
+  box-shadow: 0 24px 78px #000d;
+  backdrop-filter: blur(24px);
+}
+body.storyverse-app-shell .sv-mega-links { min-width: 0; padding: 2px 0; }
+body.storyverse-app-shell .sv-mega-links .sv-dropdown-label { margin: 5px 11px 9px; }
+body.storyverse-app-shell .sv-mega-feature {
+  position: relative;
+  display: flex;
+  min-height: 174px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 7px;
+  overflow: hidden;
+  padding: 15px;
+  border: 1px solid #303030;
+  border-radius: 9px;
+  background: radial-gradient(ellipse at 80% 10%, #343434 0, transparent 48%), linear-gradient(145deg, #1d1d1d, #0c0c0c);
+  color: #f0f0f0;
+  text-decoration: none;
+  transition: border-color var(--sv-motion-standard) ease, background var(--sv-motion-standard) ease, transform var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-mega-feature:before {
+  position: absolute;
+  top: -42px;
+  right: -35px;
+  width: 135px;
+  height: 135px;
+  border: 1px solid #ffffff18;
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px #ffffff04, 0 0 0 38px #ffffff03;
+  content: "";
+  transition: transform var(--sv-motion-slow) ease, border-color var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-mega-feature:hover,
+body.storyverse-app-shell .sv-mega-feature:focus-visible {
+  border-color: #666;
+  background: radial-gradient(ellipse at 80% 10%, #414141 0, transparent 48%), linear-gradient(145deg, #252525, #111);
+  transform: translateY(-2px);
+}
+body.storyverse-app-shell .sv-mega-feature:hover:before,
+body.storyverse-app-shell .sv-mega-feature:focus-visible:before { border-color: #ffffff30; transform: scale(1.13); }
+body.storyverse-app-shell .sv-mega-feature-kicker {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  color: #8e8e8e;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+body.storyverse-app-shell .sv-mega-feature-mark {
+  position: absolute;
+  top: 38px;
+  right: 17px;
+  color: #777;
+  font: italic 36px var(--sv-font-display);
+  opacity: 0.7;
+}
+body.storyverse-app-shell .sv-mega-feature b {
+  position: relative;
+  z-index: 1;
+  max-width: 150px;
+  color: #f2f2f2;
+  font: 500 17px/1.14 var(--sv-font-display);
+}
+body.storyverse-app-shell .sv-mega-feature small {
+  position: relative;
+  z-index: 1;
+  max-width: 155px;
+  color: #929292;
+  font-size: 8px;
+  line-height: 1.65;
+}
+body.storyverse-app-shell .sv-mega-feature > i {
+  position: absolute;
+  right: 13px;
+  bottom: 14px;
+  color: #aaa;
+  font: normal 14px var(--sv-font-ui);
+  transition: transform var(--sv-motion-standard) ease, color var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .sv-mega-feature:hover > i,
+body.storyverse-app-shell .sv-mega-feature:focus-visible > i { color: #fff; transform: translate(4px, -3px); }
+body.storyverse-app-shell .top-tools { gap: 17px; }
+body.storyverse-app-shell .search {
+  position: relative;
+  flex: 0 0 auto;
+  width: 36px;
+  min-width: 36px;
+  height: 35px;
+  gap: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid #222;
+  border-radius: 8px;
+  background: #101010;
+  color: #888;
+  cursor: text;
+  transition: width var(--sv-motion-standard) ease, min-width var(--sv-motion-standard) ease, border-color var(--sv-motion-standard) ease, background var(--sv-motion-standard) ease;
+}
+body.storyverse-app-shell .search > span {
+  flex: 0 0 14px;
+  color: #b4b4b4;
+  font-size: 18px;
+  line-height: 1;
+  transition: color var(--sv-motion-fast) ease, transform var(--sv-motion-fast) ease;
+}
+body.storyverse-app-shell .search input {
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  opacity: 0;
+  color: #eee;
+  font-size: 10px;
+  transition: width var(--sv-motion-standard) ease, opacity var(--sv-motion-fast) ease;
+}
+body.storyverse-app-shell .search:hover,
+body.storyverse-app-shell .search:focus-within {
+  width: 220px;
+  min-width: 220px;
+  gap: 8px;
+  padding: 0 12px;
+  border-color: #555;
+  background: #101010;
+}
+body.storyverse-app-shell .search:hover > span,
+body.storyverse-app-shell .search:focus-within > span { color: #fff; transform: scale(1.04); }
+body.storyverse-app-shell .search:hover input,
+body.storyverse-app-shell .search:focus-within input { width: 100%; opacity: 1; }
+body.storyverse-app-shell .top-tools .btn { border-radius: var(--sv-radius-pill); padding: 9px 14px; font-size: 10px; }
+body.storyverse-app-shell .btn-quiet { background: transparent; color: #aaa; }
+body.storyverse-app-shell .btn-quiet:hover { color: #fff; }
+body.storyverse-app-shell .btn-outline { border: 1px solid #ededed; background: #ededed; color: #090909; box-shadow: 0 4px 18px #ffffff0a; }
+body.storyverse-app-shell .btn-outline:hover,
+body.storyverse-app-shell .btn-outline:focus-visible { border-color: #fff; background: #fff; color: #050505; transform: translateY(-1px); }
+body.storyverse-app-shell .top-tools #create-account-open { border: 1px solid #ededed; background: #ededed; color: #090909; box-shadow: 0 4px 18px #ffffff0a; }
+body.storyverse-app-shell .top-tools #create-account-open:hover,
+body.storyverse-app-shell .top-tools #create-account-open:focus-visible { border-color: #fff; background: #fff; color: #050505; transform: translateY(-1px); }
+body.storyverse-app-shell .profile { border: 1px solid #3b3b3b; background: #141414; color: #fff; }
+body.storyverse-app-shell .mobile-menu { display: none; color: #eee; }
+body.storyverse-app-shell #app { width: min(var(--sv-content-width), 92vw); margin: 0 auto 92px; }
+body.storyverse-app-shell footer {
+  border-top: 1px solid #202020;
+  background: #050505;
+  color: #777;
+}
+body.storyverse-app-shell .nav-link:focus-visible,
+body.storyverse-app-shell .sv-dropdown-item:focus-visible,
+body.storyverse-app-shell .sv-mega-feature:focus-visible,
+body.storyverse-app-shell .top-tools .btn:focus-visible,
+body.storyverse-app-shell .profile:focus-visible,
+body.storyverse-app-shell .mobile-menu:focus-visible {
+  outline: 2px solid var(--sv-color-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  body.storyverse-app-shell .topbar { height: 64px; padding: 0 16px; gap: 8px; }
+  body.storyverse-app-shell #main-nav {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    height: auto;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+    padding: 10px 15px 15px;
+    border-bottom: 1px solid #292929;
+    background: rgba(7, 7, 7, 0.98);
+  }
+  body.storyverse-app-shell #main-nav.open { display: flex; }
+  body.storyverse-app-shell .nav-link { width: 100%; justify-content: space-between; padding: 12px 5px; text-align: left; }
+  body.storyverse-app-shell .sv-nav-group { display: block; height: auto; }
+  body.storyverse-app-shell .sv-nav-trigger { display: flex; }
+  body.storyverse-app-shell .sv-nav-dropdown,
+  body.storyverse-app-shell .sv-nav-dropdown-right {
+    position: static;
+    width: 100%;
+    max-height: 0;
+    overflow: hidden;
+    padding: 0 7px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: none;
+    transition: max-height var(--sv-motion-standard) ease, opacity var(--sv-motion-fast) ease, padding var(--sv-motion-fast) ease;
+  }
+  body.storyverse-app-shell .sv-nav-group:hover .sv-nav-dropdown,
+  body.storyverse-app-shell .sv-nav-group:focus-within .sv-nav-dropdown,
+  body.storyverse-app-shell .sv-nav-group.is-open .sv-nav-dropdown {
+    max-height: 260px;
+    padding: 5px 7px 10px;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  body.storyverse-app-shell .sv-dropdown-item { padding: 10px; }
+  body.storyverse-app-shell .sv-nav-group .sv-nav-dropdown.sv-mega-dropdown {
+    grid-template-columns: 1fr;
+    width: 100%;
+    gap: 0;
+    padding: 5px 7px 10px;
+  }
+  body.storyverse-app-shell .sv-mega-feature { display: none; }
+  body.storyverse-app-shell .top-tools { margin-left: auto; gap: 7px; }
+  body.storyverse-app-shell .search:hover,
+  body.storyverse-app-shell .search:focus-within { width: min(190px, 48vw); min-width: min(190px, 48vw); }
+  body.storyverse-app-shell .top-tools .btn { padding: 9px 11px; }
+  body.storyverse-app-shell .mobile-menu {
+    display: block;
+    border: 0;
+    background: transparent;
+    color: #eee;
+    font-size: 20px;
+  }
+  body.storyverse-app-shell #app { width: calc(100% - 32px); margin: 0 auto 55px; }
+}
+@media (max-width: 430px) {
+  body.storyverse-app-shell .brand { font-size: 17px; }
+  body.storyverse-app-shell .brand-mark { width: 26px; height: 26px; }
+  body.storyverse-app-shell .top-tools { gap: 5px; }
+  body.storyverse-app-shell .top-tools .btn { padding: 8px 9px; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.storyverse-app-shell .sv-nav-dropdown,
+  body.storyverse-app-shell .sv-mega-feature,
+  body.storyverse-app-shell .sv-mega-feature:before,
+  body.storyverse-app-shell .sv-nav-arrow,
+  body.storyverse-app-shell .sv-nav-chevron,
+  body.storyverse-app-shell .search,
+  body.storyverse-app-shell .search input { transition: none !important; }
+}
+
 </style></head><body>
 <div class="shell"><header class="topbar">
 <a class="brand" href="/storyverse/"><span class="brand-mark">S</span><span>Story<span>Verse</span></span></a>
@@ -642,7 +1054,7 @@ body.storyverse-dark-home .sv-small-action .sv-action-arrow,body.storyverse-dark
     </div>
   </div>
 </nav>
-<div class="top-tools"><label class="search" aria-label="Search StoryVerse"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find your next story" aria-label="Find your next story"></label><button class="btn btn-quiet" id="auth-open">Sign in</button><button class="btn btn-outline" id="create-account-open">Create account</button><button class="profile hidden" id="profile"></button></div><button class="mobile-menu" id="mobile-menu">☰</button></header>
+<div class="top-tools"><label class="search" aria-label="Search StoryVerse"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find your next story" aria-label="Find your next story"></label><button class="btn btn-quiet" id="auth-open">Sign in</button><button class="btn btn-outline" id="create-account-open">Create account</button><button class="profile hidden" id="profile"></button></div><button class="mobile-menu" id="mobile-menu" type="button" aria-label="Toggle navigation" aria-controls="main-nav" aria-expanded="false">☰</button></header>
 <main id="app"><div class="loading"><i></i><span>Opening your next chapter…</span></div></main>
 <footer><span>© <span id="year"></span> StoryVerse</span><span>Made for stories and the people who love them.</span><span>Respect creators · Share original work</span></footer></div>
 <div class="backdrop hidden" id="backdrop"><section class="modal auth-modal-layout" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button class="close" id="close-modal">×</button>
@@ -688,7 +1100,7 @@ async function saveReadingPosition(){if(readingPositionTimer){window.clearTimeou
 window.addEventListener("scroll",()=>{if(!readingPositionPayload())return;if(readingPositionTimer)window.clearTimeout(readingPositionTimer);readingPositionTimer=window.setTimeout(()=>{void saveReadingPosition();},1200);},{passive:true});
 window.addEventListener("pagehide",()=>{if(readingPositionTimer){window.clearTimeout(readingPositionTimer);readingPositionTimer=0;}const payload=readingPositionPayload();if(payload&&navigator.sendBeacon){const body=new Blob([JSON.stringify(payload)],{type:"application/json"});navigator.sendBeacon(API+"/me/reading-progress",body);}},{passive:true});
 
-function setNav(){document.body.classList.toggle("storyverse-dark-home",state.view==="discover"&&!document.body.classList.contains("standalone-auth"));document.querySelectorAll(".nav-link,.sv-dropdown-item[data-view]").forEach((b)=>b.classList.toggle("active",b.dataset.view===state.view));$("#auth-open").classList.toggle("hidden",Boolean(state.user));$("#create-account-open").classList.toggle("hidden",Boolean(state.user));$("#profile").classList.toggle("hidden",!state.user);$("#notifications-nav").classList.toggle("hidden",!state.user);$("#profile-nav").classList.toggle("hidden",!state.user);if(state.user)$("#profile").textContent=(state.user.displayName||state.user.username||"R").slice(0,1).toUpperCase();$("#admin-nav").classList.toggle("hidden",!state.user||state.user.role!=="admin");const badge=$("#notification-count");badge.textContent=state.unreadNotifications>99?"99+":String(state.unreadNotifications);badge.classList.toggle("hidden",!state.unreadNotifications);}
+function setNav(){document.body.classList.toggle("storyverse-dark-home",state.view==="discover"&&!document.body.classList.contains("standalone-auth"));document.body.classList.toggle("storyverse-app-shell",!document.body.classList.contains("standalone-auth"));document.querySelectorAll(".nav-link,.sv-dropdown-item[data-view]").forEach((b)=>b.classList.toggle("active",b.dataset.view===state.view));$("#auth-open").classList.toggle("hidden",Boolean(state.user));$("#create-account-open").classList.toggle("hidden",Boolean(state.user));$("#profile").classList.toggle("hidden",!state.user);$("#notifications-nav").classList.toggle("hidden",!state.user);$("#profile-nav").classList.toggle("hidden",!state.user);if(state.user)$("#profile").textContent=(state.user.displayName||state.user.username||"R").slice(0,1).toUpperCase();$("#admin-nav").classList.toggle("hidden",!state.user||state.user.role!=="admin");const badge=$("#notification-count");badge.textContent=state.unreadNotifications>99?"99+":String(state.unreadNotifications);badge.classList.toggle("hidden",!state.unreadNotifications);}
 async function refreshNotificationBadge(){if(!state.user){state.unreadNotifications=0;setNav();return;}try{state.unreadNotifications=Number((await api("/me/notifications/count")).unreadCount||0);}catch{}setNav();}
 async function loadUser(){try{state.user=(await api("/auth/me")).user||null;}catch{state.user=null;}await refreshNotificationBadge();setNav();}
 const cover=(s,i)=>'<div class="cover tone-'+(i%6)+'"'+(s.coverUrl?' style="background-image:linear-gradient(0deg,#17142d99,transparent 78%),url(&quot;'+esc(s.coverUrl)+'&quot;)"':"")+'><span class="cover-genre">'+esc(s.genre)+'</span><span class="cover-title">'+esc(s.title)+'</span></div>';
@@ -936,7 +1348,7 @@ document.querySelectorAll("#main-nav .sv-nav-group").forEach((group)=>{
  group.addEventListener("focusin",()=>trigger.setAttribute("aria-expanded","true"));
  group.addEventListener("focusout",(event)=>{if(!group.contains(event.relatedTarget)&&!group.classList.contains("is-open"))trigger.setAttribute("aria-expanded","false");});
 });
-$("#main-nav").addEventListener("click",async(event)=>{const toggle=event.target.closest("[data-nav-toggle]");if(toggle){const group=toggle.closest(".sv-nav-group");const opening=!group.classList.contains("is-open");$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(opening){group.classList.add("is-open");toggle.setAttribute("aria-expanded","true");}else toggle.setAttribute("aria-expanded","false");return;}const b=event.target.closest("[data-view]");if(!b)return;$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();});
+$("#main-nav").addEventListener("click",async(event)=>{const toggle=event.target.closest("[data-nav-toggle]");if(toggle){const group=toggle.closest(".sv-nav-group");const opening=!group.classList.contains("is-open");$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(opening){group.classList.add("is-open");toggle.setAttribute("aria-expanded","true");}else toggle.setAttribute("aria-expanded","false");return;}const b=event.target.closest("[data-view]");if(!b)return;$("#main-nav").classList.remove("open");$("#mobile-menu").setAttribute("aria-expanded","false");$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();});
 app.addEventListener("change",(event)=>{if(event.target.id==="sort"){state.sort=event.target.value;discover();}});
 document.addEventListener("submit",async(event)=>{const form=event.target;if(form.id==="owner-claim-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());$("#owner-claim-error").textContent="Verifying owner access…";try{const d=await api("/auth/claim-owner",{method:"POST",body:JSON.stringify(p)});state.user=d.user;await refreshNotificationBadge();toast("StoryVerse owner access activated.");return profileView();}catch(e){$("#owner-claim-error").textContent=e.message;}}if(form.id==="profile-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());try{const d=await api("/me/profile",{method:"PATCH",body:JSON.stringify(p)});state.user=d.user;toast("Your profile has been updated.");return profileView();}catch(e){$("#profile-error").textContent=e.message;}}if(form.id==="password-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());if(p.newPassword!==p.confirmPassword){$("#password-error").textContent="The new passwords do not match.";return;}delete p.confirmPassword;$("#password-error").textContent="";try{await api("/auth/change-password",{method:"POST",body:JSON.stringify(p)});form.reset();toast("Password updated. Other active sign-ins were invalidated.");return profileView();}catch(e){$("#password-error").textContent=e.message;return;}}
 if(form.id==="new-story-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());p.tags=String(p.tags||"").split(",").map((x)=>x.trim()).filter(Boolean);try{const d=await api("/stories",{method:"POST",body:JSON.stringify(p)});toast("Draft created. Add your first chapter.");state.selectedStory=null;await write();await selectStory(d.story.id);}catch(e){$("#writer-error").textContent=e.message;}}
@@ -976,7 +1388,9 @@ if(form.id==="auth-form"){
 }
 });
 document.addEventListener("submit",async(event)=>{const form=event.target;if(!form||form.id!=="reading-list-form")return;event.preventDefault();const values=Object.fromEntries(new FormData(form).entries());try{await api("/me/reading-lists",{method:"POST",body:JSON.stringify(values)});toast("Reading list created.");await library();}catch(error){toast(error.message,true);}});
-$("#auth-open").addEventListener("click",()=>auth("login"));$("#create-account-open").addEventListener("click",()=>auth("register"));$("#close-modal").addEventListener("click",()=>void leaveAuthPage({push:true}));$("#backdrop").addEventListener("click",(e)=>{if(e.target.id==="backdrop"&&!document.body.classList.contains("standalone-auth"))$("#backdrop").classList.add("hidden");});$("#mobile-menu").addEventListener("click",()=>$("#main-nav").classList.toggle("open"));
+$("#auth-open").addEventListener("click",()=>auth("login"));$("#create-account-open").addEventListener("click",()=>auth("register"));$("#close-modal").addEventListener("click",()=>void leaveAuthPage({push:true}));$("#backdrop").addEventListener("click",(e)=>{if(e.target.id==="backdrop"&&!document.body.classList.contains("standalone-auth"))$("#backdrop").classList.add("hidden");});$("#mobile-menu").addEventListener("click",()=>{const nav=$("#main-nav"),open=nav.classList.toggle("open");$("#mobile-menu").setAttribute("aria-expanded",String(open));});
+document.addEventListener("click",(event)=>{if(event.target.closest("#main-nav a")){$("#main-nav").classList.remove("open");$("#mobile-menu").setAttribute("aria-expanded","false");}});
+document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){$("#main-nav").classList.remove("open");$("#mobile-menu").setAttribute("aria-expanded","false");}});
 $("#search").addEventListener("keydown",(e)=>{if(e.key==="Enter"){state.query=e.target.value.trim();state.genre="All";discover();}});
 $("#profile").addEventListener("click",async()=>{if(state.user){if(state.view==="reader")await saveReadingPosition();profileView();}});
 $("#year").textContent=String(new Date().getFullYear());
