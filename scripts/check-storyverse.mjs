@@ -4,11 +4,12 @@ import vm from "node:vm";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
-const [server, app, html, build] = await Promise.all([
+const [server, app, html, build, designSystem] = await Promise.all([
   read("artifacts/api-server/src/storyverse.ts"),
   read("artifacts/api-server/src/app.ts"),
   read("artifacts/api-server/src/storyverse/index.html"),
   read("artifacts/api-server/build.mjs"),
+  read("artifacts/api-server/src/storyverse/design-system.css"),
 ]);
 for (const collection of ["storyverse_users","storyverse_stories","storyverse_chapters","storyverse_library","storyverse_likes","storyverse_follows","storyverse_comments","storyverse_reports","storyverse_notifications","storyverse_reading_progress","storyverse_bookmarks","storyverse_reading_lists","storyverse_password_resets"]) {
   assert.ok(server.includes(collection), "missing isolated collection " + collection);
@@ -21,6 +22,17 @@ assert.ok(server.includes('get(["/", "", "/sign-in", "/create-account"]'), "sign
 assert.ok(server.includes("url.pathname = url.pathname.replace(") && server.includes(' + "/sign-in";'), "password reset emails must target the dedicated sign-in page");
 assert.ok(app.includes('app.use("/api/storyverse", storyVerseApiRouter)'));
 assert.ok(build.includes("storyverse\\/index\\.html"), "StoryVerse HTML text loader is not enabled");
+assert.ok(build.includes("design-system\\\\.css"), "StoryVerse design-system CSS text loader is not enabled");
+assert.ok(server.includes('import designSystem from "./storyverse/design-system.css"'), "StoryVerse design-system tokens must be imported separately");
+assert.ok(server.includes('page.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->"'), "StoryVerse design-system tokens must be injected into the page head");
+assert.ok(html.includes("<!-- STORYVERSE_DESIGN_SYSTEM -->"), "StoryVerse design-system injection point is missing");
+for (const token of [
+  "--sv-color-canvas: #050505", "--sv-color-surface: #0d0d0d", "--sv-color-text: #f5f5f5",
+  "--sv-color-border: #262626", "--sv-font-ui: \"DM Sans\", sans-serif",
+  "--sv-font-display: \"Playfair Display\", Georgia, serif", "--sv-reader-page: #fff",
+  '[data-reader-theme="sepia"]', '[data-reader-theme="dark"]',
+  "--sv-motion-fast: 140ms", ".sv-focus-ring:focus-visible",
+]) assert.ok(designSystem.includes(token), "missing StoryVerse design token or accessibility rule: " + token);
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.equal(scripts.length, 1, "expected one inline StoryVerse application script");
 new vm.Script(scripts[0][1], { filename: "storyverse-inline.js" });
