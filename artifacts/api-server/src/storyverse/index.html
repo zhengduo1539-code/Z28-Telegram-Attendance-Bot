@@ -359,7 +359,7 @@ const empty=(title,message,action)=>'<div class="empty"><b>✦</b><h3>'+title+'<
 const heading=(title,sub)=>'<div class="page-heading"><div><p class="eyebrow">STORYVERSE</p><h1>'+title+'</h1><p>'+sub+'</p></div></div>';
 async function discover(){
 state.view="discover";setNav();
-app.innerHTML=\`
+app.innerHTML=`
 <section class="hero sv-home-hero">
   <div class="sv-home-copy">
     <p class="eyebrow sv-home-kicker"><span class="sv-kicker-dot"></span> DISCOVER · READ · CREATE</p>
@@ -407,7 +407,7 @@ app.innerHTML=\`
   <article class="sv-feature-card"><span class="sv-feature-number">02 / CREATE</span><div class="sv-feature-symbol">Aa</div><h3>Your story deserves a home.</h3><p>Write chapter by chapter, shape your author profile, and share your work with the StoryVerse community.</p><button type="button" class="sv-feature-link" data-view="write">Visit Author Studio <span aria-hidden="true">↗</span></button></article>
   <article class="sv-feature-card"><span class="sv-feature-number">03 / CONTINUE</span><div class="sv-feature-symbol">↗</div><h3>Pick up where you left off.</h3><p>Keep your library and reading progress together, so the next chapter is never far away.</p><button type="button" class="sv-feature-link" data-view="library">Go to My Library <span aria-hidden="true">↗</span></button></article>
 </section>
-<section class="sv-bottom-cta"><div><p class="eyebrow">THE NEXT CHAPTER STARTS HERE</p><h2>Every world begins<br>with a first page.</h2><p>Discover a story to read, or start writing the one only you can tell.</p></div><div class="sv-bottom-actions"><a class="btn btn-light" href="#story-discovery">Explore stories <span aria-hidden="true">↗</span></a><button class="btn btn-ghost-light" data-view="write">Start writing <span aria-hidden="true">→</span></button></div></section>\`;
+<section class="sv-bottom-cta"><div><p class="eyebrow">THE NEXT CHAPTER STARTS HERE</p><h2>Every world begins<br>with a first page.</h2><p>Discover a story to read, or start writing the one only you can tell.</p></div><div class="sv-bottom-actions"><a class="btn btn-light" href="#story-discovery">Explore stories <span aria-hidden="true">↗</span></a><button class="btn btn-ghost-light" data-view="write">Start writing <span aria-hidden="true">→</span></button></div></section>`;
 try{
   if(state.user){try{const reading=await api("/me/reading-progress");state.readingProgress=reading.progress||[];const shelf=readingShelf(state.readingProgress);if(shelf) $(".hero").insertAdjacentHTML("afterend",shelf);}catch{state.readingProgress=[];}}
   const g=await api("/genres");state.genres=["All",...(g.genres||[])];$("#genres").innerHTML=state.genres.map((x)=>'<button class="genre-chip'+(x===state.genre?" active":"")+'" data-genre="'+esc(x)+'">'+esc(x)+'</button>').join("");
