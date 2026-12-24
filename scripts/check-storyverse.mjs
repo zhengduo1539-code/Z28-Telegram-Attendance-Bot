@@ -72,7 +72,7 @@ assert.ok(html.includes("authSessionChecking:true") && html.includes("state.auth
 assert.ok(html.includes('if(state.view!=="discover"||$("#app .loading"))await discover()'), "leaving auth must restore the Discover view rather than reveal stale content");
 
 assert.ok(html.includes('window.addEventListener("popstate"') && html.includes('auth(mode,{updateUrl:false,focus:false})'), "browser Back and Forward must restore the selected authentication mode");
-assert.ok(html.indexOf('auth(resetToken?"reset":authMode,{immediate:true,updateUrl:false,focus:true})') < html.indexOf("await loadUser();if(state.user&&!resetToken)"), "direct auth links must render the form before waiting for the session request");
+assert.ok(html.indexOf('auth(resetToken?"reset":authMode,{immediate:true,updateUrl:false,focus:true})') < html.indexOf("await loadUser();state.authSessionChecking=false;"), "direct auth links must render the form before waiting for the session request");
 assert.ok(html.includes("auth-page-leaving") && html.includes("auth-home-arrive"), "leaving authentication and returning home must use coordinated motion");
 
 console.log("StoryVerse integration and inline client checks passed.");
