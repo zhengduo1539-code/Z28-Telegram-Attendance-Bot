@@ -381,7 +381,7 @@ if(form.id==="auth-form"){
  if(state.authBusy)return;
  const p=Object.fromEntries(new FormData(form).entries()),mode=state.authMode,submit=$("#auth-submit");
  $("#auth-error").textContent="";
- if((mode==="login"||mode==="register"||mode==="forgot")&&!$("#auth-email").checkValidity()){$("#auth-error").textContent="Enter a valid email address.";$ ("#auth-email").focus();return;}
+ if((mode==="login"||mode==="register"||mode==="forgot")&&!$("#auth-email").checkValidity()){$("#auth-error").textContent="Enter a valid email address.";$("#auth-email").focus();return;}
  if((mode==="register"||mode==="reset")&&p.password!==p.confirmPassword){$("#auth-error").textContent="The passwords do not match.";return;}
  if((mode==="register"||mode==="reset")&&p.password.length<12){$("#auth-error").textContent="Use at least 12 characters for a stronger password.";return;}
  if(mode==="forgot"){
