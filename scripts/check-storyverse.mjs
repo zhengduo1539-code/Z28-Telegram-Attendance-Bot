@@ -105,4 +105,8 @@ assert.ok(html.includes('sv-hero-button-secondary:hover') && html.includes('tran
 assert.ok(html.includes('.sv-library-main .story-card:hover:after') && html.includes('content:"↗"'), "story cards must reveal a monochrome arrow affordance on hover");
 assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-mega-feature'), "new hover transitions must respect reduced-motion preferences");
 
+
+assert.ok(html.includes('body.storyverse-dark-home .sv-nav-group .sv-nav-dropdown.sv-mega-dropdown{display:grid') && html.includes('width:468px'), "desktop mega-menu width must override the compact dropdown base style");
+assert.ok(html.includes('pointerenter",()=>trigger.setAttribute("aria-expanded","true")') && html.includes('pointerleave"'), "hover-opened navigation menus must keep aria-expanded synchronized");
+
 console.log("StoryVerse integration and inline client checks passed.");
