@@ -299,6 +299,9 @@ async function leaveAuthPage(options={}){
  const push=options.push!==false,replace=Boolean(options.replace),immediate=Boolean(options.immediate);
  if(replace)history.replaceState({storyVerseHome:true},"","/storyverse/");else if(push)history.pushState({storyVerseHome:true},"","/storyverse/");
  const backdrop=$("#backdrop");
+ // Render the same authenticated Discover home used on a normal sign-in before revealing it.
+ // Keeping the auth panel in place during this request prevents a blank or stale homepage flash.
+ await discover();
  const finish=async()=>{
   $("#auth-form").reset();state.authMode=null;state.authBusy=false;
   backdrop.classList.add("hidden");
@@ -306,7 +309,6 @@ async function leaveAuthPage(options={}){
   document.body.classList.remove("standalone-auth");
   document.body.classList.add("auth-returning");
   document.title="StoryVerse — Stories worth staying for";
-  if(state.view!=="discover"||$("#app .loading"))await discover();
   setNav();
   window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   if(options.welcomeMessage)toast(options.welcomeMessage);
@@ -402,7 +404,7 @@ if(form.id==="auth-form"){
  setAuthBusy(true);submit.disabled=true;submit.textContent=mode==="register"?"Creating account…":"Signing in…";
  try{
   const d=await api(mode==="register"?"/auth/register":"/auth/login",{method:"POST",body:JSON.stringify(p)});
-  state.user=d.user;await refreshNotificationBadge();setNav();setAuthBusy(false);
+  state.user=d.user;await refreshNotificationBadge();setNav();setAuthBusy(false);submit.textContent="Opening StoryVerse…";
   await leaveAuthPage({push:false,replace:true,welcomeMessage:mode==="register"?"Your StoryVerse account is ready.":"Welcome back to StoryVerse."});
  }
  catch(e){$("#auth-error").textContent=e.message;}
