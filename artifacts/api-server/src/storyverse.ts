@@ -26,6 +26,7 @@ const ensureIndexes = async (db: Db): Promise<void> => {
   if (!indexesPromise) indexesPromise = Promise.all([
     db.collection("storyverse_users").createIndex({ emailLower: 1 }, { unique: true, name: "sv_users_email_unique" }),
     db.collection("storyverse_users").createIndex({ usernameLower: 1 }, { unique: true, name: "sv_users_username_unique" }),
+    db.collection("storyverse_users").createIndex({ ownerSlot: 1 }, { unique: true, partialFilterExpression: { ownerSlot: { $exists: true } }, name: "sv_single_owner_slot" }),
     db.collection("storyverse_stories").createIndex({ status: 1, publishedAt: -1 }, { name: "sv_story_discovery" }),
     db.collection("storyverse_stories").createIndex({ authorId: 1, updatedAt: -1 }, { name: "sv_story_author" }),
     db.collection("storyverse_chapters").createIndex({ storyId: 1, order: 1 }, { unique: true, name: "sv_chapter_order_unique" }),
@@ -57,9 +58,14 @@ const createNotifications = async (
   const recipients = [...new Set(recipientIds)].filter((id) => id && id !== input.actorId);
   if (!recipients.length) return;
   const createdAt = new Date();
-  await notifications.insertMany(recipients.map((userId) => ({
-    userId, ...input, readAt: null, createdAt,
-  })));
+  try {
+    await notifications.insertMany(recipients.map((userId) => ({
+      userId, ...input, readAt: null, createdAt,
+    })));
+  } catch {
+    // Notification delivery must not turn a successfully saved reader action into an API failure.
+    console.warn("[StoryVerse] Notification fan-out failed.");
+  }
 };
 const secret = () => process.env["STORYVERSE_SESSION_SECRET"]?.trim() || "";
 const sign = (body: string) => createHmac("sha256", secret()).update(body).digest("base64url");
@@ -185,11 +191,22 @@ storyVerseApiRouter.post("/auth/claim-owner", async (req, res): Promise<Response
   if (!adminEmail || !setupToken || setupToken.length < 32) return res.status(503).json({ error: "Owner activation is not configured." });
   if (String(user["emailLower"] || "").toLowerCase() !== adminEmail || !equal(suppliedToken, setupToken)) return res.status(403).json({ error: "Owner email or activation code is incorrect." });
   const { users } = await dbStore();
-  const existingOwner = await users.findOne({ role: "admin", ownerSetupVerifiedAt: { $exists: true } });
+  const existingOwner = await users.findOne({ ownerSlot: "storyverse-owner" });
   if (existingOwner && String(existingOwner["_id"]) !== String(user["_id"])) return res.status(409).json({ error: "A verified StoryVerse owner is already assigned." });
   if (user["role"] === "admin" && user["ownerSetupVerifiedAt"]) return res.status(409).json({ error: "Owner access is already activated." });
   const activatedAt = new Date();
-  await users.updateOne({ _id: user["_id"] }, { $set: { role: "admin", ownerSetupVerifiedAt: activatedAt } });
+  try {
+    const activation = await users.updateOne(
+      { _id: user["_id"], ownerSlot: { $exists: false } },
+      { $set: { role: "admin", ownerSlot: "storyverse-owner", ownerSetupVerifiedAt: activatedAt } },
+    );
+    if (!activation.matchedCount) return res.status(409).json({ error: "Owner access is already activated." });
+  } catch (error: unknown) {
+    if (typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000) {
+      return res.status(409).json({ error: "A verified StoryVerse owner is already assigned." });
+    }
+    throw error;
+  }
   res.json({ user: { id: String(user["_id"]), username: user["username"], displayName: user["displayName"], email: user["email"], bio: user["bio"] || "", avatarUrl: user["avatarUrl"] || "", role: "admin", canClaimOwner: false } });
 });
 storyVerseApiRouter.post("/auth/logout", (req, res) => { clearCookie(req, res); res.json({ ok: true }); });
