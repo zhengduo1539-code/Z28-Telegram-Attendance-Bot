@@ -265,9 +265,11 @@ storyVerseApiRouter.get("/me/reading-progress", async (req, res): Promise<Respon
 });
 storyVerseApiRouter.post("/me/reading-progress", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
-  const storyId = clean(req.body?.storyId, 40);
-  const chapterId = clean(req.body?.chapterId, 40);
-  if (!validId(storyId) || !validId(chapterId)) return res.status(400).json({ error: "A valid story and chapter are required." });
+  const rawStoryId = clean(req.body?.storyId, 40);
+  const rawChapterId = clean(req.body?.chapterId, 40);
+  if (!validId(rawStoryId) || !validId(rawChapterId)) return res.status(400).json({ error: "A valid story and chapter are required." });
+  const storyId = new ObjectId(rawStoryId).toHexString();
+  const chapterId = new ObjectId(rawChapterId).toHexString();
   const { stories, chapters, readingProgress } = await dbStore();
   const [story, chapter] = await Promise.all([
     stories.findOne({ _id: new ObjectId(storyId), status: "published" }),
@@ -275,18 +277,26 @@ storyVerseApiRouter.post("/me/reading-progress", async (req, res): Promise<Respo
   ]);
   if (!story || !chapter) return res.status(404).json({ error: "Published story or chapter not found." });
   const now = new Date();
-  await readingProgress.updateOne(
-    { userId: String(user["_id"]), storyId },
-    { $set: { chapterId, chapterOrder: Number(chapter["order"] || 1), lastReadAt: now, updatedAt: now }, $setOnInsert: { createdAt: now } },
-    { upsert: true },
-  );
+  const filter = { userId: String(user["_id"]), storyId };
+  const update = { $set: { chapterId, chapterOrder: Number(chapter["order"] || 1), lastReadAt: now, updatedAt: now }, $setOnInsert: { createdAt: now } };
+  try {
+    await readingProgress.updateOne(filter, update, { upsert: true });
+  } catch (error: unknown) {
+    // A near-simultaneous chapter navigation can race on the unique user/story key.
+    if (typeof error === "object" && error !== null && "code" in error && (error as { code?: number }).code === 11000) {
+      await readingProgress.updateOne(filter, { $set: update.$set });
+    } else {
+      throw error;
+    }
+  }
   res.setHeader("Cache-Control", "no-store");
   res.json({ saved: true, storyId, chapterId, chapterOrder: Number(chapter["order"] || 1), lastReadAt: now.toISOString() });
 });
 storyVerseApiRouter.delete("/me/reading-progress/:storyId", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
-  const storyId = String(req.params.storyId || "");
-  if (!validId(storyId)) return res.status(404).json({ error: "Reading history item not found." });
+  const rawStoryId = String(req.params.storyId || "");
+  if (!validId(rawStoryId)) return res.status(404).json({ error: "Reading history item not found." });
+  const storyId = new ObjectId(rawStoryId).toHexString();
   const { readingProgress } = await dbStore();
   await readingProgress.deleteOne({ userId: String(user["_id"]), storyId });
   res.json({ removed: true });
