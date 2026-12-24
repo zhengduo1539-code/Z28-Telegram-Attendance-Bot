@@ -297,7 +297,7 @@ function auth(mode,options={}){
 }
 async function leaveAuthPage(options={}){
  const push=options.push!==false,replace=Boolean(options.replace),immediate=Boolean(options.immediate);
- if(push||replace)history[replace?"replaceState":"pushState"]({storyVerseHome:true},"","/storyverse/");
+ if(replace)history.replaceState({storyVerseHome:true},"","/storyverse/");else if(push)history.pushState({storyVerseHome:true},"","/storyverse/");
  const backdrop=$("#backdrop");
  const finish=async()=>{
   $("#auth-form").reset();state.authMode=null;state.authBusy=false;
