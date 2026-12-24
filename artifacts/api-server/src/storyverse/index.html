@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f6f2">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505">
 <meta name="description" content="StoryVerse — discover stories, find your next favorite, and share the worlds you create."><title>StoryVerse — Stories worth staying for</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -299,10 +299,283 @@ footer{background:#fff;border-top-color:#e9e9e7;color:#858585;font-size:9px}
  .sv-sort-label{min-width:98px}
 }
 
+
+/* Dark editorial homepage, subtle motion, and responsive menus */
+body.storyverse-dark-home{background:#050505;color:#f4f4f4;--ink:#f4f4f4;--muted:#969696;--paper:#050505;--panel:#0d0d0d;--line:#262626;--brand:#ededed;--soft:#171717;--shadow:0 22px 70px #0007;color-scheme:dark}
+body.storyverse-dark-home .shell{background:#050505;color:#f4f4f4}
+body.storyverse-dark-home .topbar{height:62px;background:rgba(5,5,5,.86);border-bottom:1px solid #1d1d1d;padding:0 max(calc((100vw - 1360px)/2),28px);gap:28px;backdrop-filter:blur(20px)}
+body.storyverse-dark-home .brand{color:#f2f2f2;font-size:19px;letter-spacing:-.6px}
+body.storyverse-dark-home .brand>span:last-child>span{color:#f2f2f2}
+body.storyverse-dark-home .brand-mark{width:28px;height:28px;border:1px solid #555;background:linear-gradient(145deg,#fff,#888);color:#080808;border-radius:50%;font-size:18px;box-shadow:0 0 20px #ffffff12}
+body.storyverse-dark-home #main-nav{height:100%;align-items:center;gap:27px}
+body.storyverse-dark-home .nav-link{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#999;font:500 11px "DM Sans",sans-serif;letter-spacing:.05px;padding:10px 0;transition:color .2s ease}
+body.storyverse-dark-home .nav-link:hover,body.storyverse-dark-home .nav-link:focus-visible,body.storyverse-dark-home .nav-link.active{color:#fff}
+body.storyverse-dark-home .nav-link.active:after{display:none}
+body.storyverse-dark-home .sv-nav-arrow{display:inline-block;font-size:12px;opacity:.56;transition:transform .24s ease,opacity .24s ease}
+body.storyverse-dark-home .sv-direct-nav:hover .sv-nav-arrow{opacity:1;transform:translate(3px,-3px)}
+body.storyverse-dark-home .sv-nav-group{position:relative;display:flex;align-items:center;height:100%}
+body.storyverse-dark-home .sv-nav-trigger .sv-nav-chevron{display:inline-block;margin-left:1px;font-size:13px;line-height:1;opacity:.58;transform:translateY(-1px);transition:transform .24s ease,opacity .24s ease}
+body.storyverse-dark-home .sv-nav-group:hover .sv-nav-chevron,body.storyverse-dark-home .sv-nav-group:focus-within .sv-nav-chevron,body.storyverse-dark-home .sv-nav-group.is-open .sv-nav-chevron{opacity:1;transform:rotate(180deg) translateY(1px)}
+body.storyverse-dark-home .sv-nav-dropdown{position:absolute;z-index:50;top:calc(100% - 2px);left:-18px;width:294px;padding:13px 10px 10px;border:1px solid #292929;border-radius:13px;background:rgba(13,13,13,.96);box-shadow:0 22px 70px #000b;backdrop-filter:blur(22px);opacity:0;visibility:hidden;transform:translateY(9px) scale(.985);transform-origin:top left;transition:opacity .2s ease,transform .2s ease,visibility .2s}
+body.storyverse-dark-home .sv-nav-dropdown-right{left:auto;right:-18px}
+body.storyverse-dark-home .sv-nav-group:hover .sv-nav-dropdown,body.storyverse-dark-home .sv-nav-group:focus-within .sv-nav-dropdown,body.storyverse-dark-home .sv-nav-group.is-open .sv-nav-dropdown{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+body.storyverse-dark-home .sv-dropdown-label{margin:2px 11px 8px;color:#777;font-size:8px;font-weight:700;letter-spacing:1.4px}
+body.storyverse-dark-home .sv-dropdown-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 11px;border:0;border-radius:8px;background:transparent;color:#eee;text-align:left;text-decoration:none;cursor:pointer;transition:background .18s ease,color .18s ease}
+body.storyverse-dark-home .sv-dropdown-item:hover,body.storyverse-dark-home .sv-dropdown-item:focus-visible{background:#1c1c1c;color:#fff}
+body.storyverse-dark-home .sv-dropdown-item>span:first-child{display:grid;gap:4px;min-width:0}
+body.storyverse-dark-home .sv-dropdown-item b{font-size:11px;font-weight:600}
+body.storyverse-dark-home .sv-dropdown-item small{color:#858585;font-size:9px;font-weight:400}
+body.storyverse-dark-home .sv-dropdown-item>i{font-style:normal;color:#858585;font-size:13px;transition:transform .22s ease,color .22s ease}
+body.storyverse-dark-home .sv-dropdown-item:hover>i{color:#fff;transform:translate(4px,-3px)}
+body.storyverse-dark-home .sv-dropdown-item.hidden{display:none!important}
+body.storyverse-dark-home .top-tools{gap:17px}
+body.storyverse-dark-home .search{width:min(225px,19vw);height:35px;border:1px solid #222;border-radius:8px;background:#101010;color:#888}
+body.storyverse-dark-home .search:focus-within{border-color:#555;box-shadow:0 0 0 3px #ffffff0a}
+body.storyverse-dark-home .search input{color:#eee;font-size:10px}
+body.storyverse-dark-home .top-tools .btn{border-radius:999px;padding:9px 14px;font-size:10px}
+body.storyverse-dark-home .btn-quiet{background:transparent;color:#aaa}
+body.storyverse-dark-home .btn-quiet:hover{color:#fff}
+body.storyverse-dark-home .btn-outline{border:1px solid #363636;background:#111;color:#eee}
+body.storyverse-dark-home .btn-outline:hover{border-color:#888;background:#f4f4f4;color:#090909}
+body.storyverse-dark-home .top-tools #create-account-open{border:1px solid #474747;background:#171717;color:#fff;box-shadow:0 0 20px #ffffff08}
+body.storyverse-dark-home .top-tools #create-account-open:hover{border-color:#fff;background:#f5f5f5;color:#050505}
+body.storyverse-dark-home .profile{border:1px solid #3b3b3b;background:#141414;color:#fff}
+body.storyverse-dark-home .mobile-menu{color:#eee}
+body.storyverse-dark-home #app{width:min(1360px,92vw);margin:0 auto 92px}
+body.storyverse-dark-home .sv-home-hero{position:relative;isolation:isolate;min-height:min(690px,calc(100svh - 62px));display:grid;grid-template-columns:minmax(0,1fr) minmax(430px,1fr);align-items:center;gap:28px;padding:52px 0 62px;border-radius:0;background:transparent;color:#f4f4f4;box-shadow:none;overflow:visible}
+body.storyverse-dark-home .sv-home-hero:before{content:"";position:absolute;z-index:-2;inset:-20px -8vw 0;background:radial-gradient(ellipse at 76% 34%,rgba(255,255,255,.075),transparent 32%),radial-gradient(ellipse at 47% 67%,rgba(120,120,120,.055),transparent 42%);pointer-events:none}
+body.storyverse-dark-home .sv-home-hero:after{content:"";display:block;position:absolute;z-index:-1;left:-12vw;right:-12vw;bottom:43px;height:155px;border:0;border-radius:0;background:linear-gradient(12deg,transparent 37%,rgba(255,255,255,.018) 44%,rgba(255,255,255,.065) 47%,rgba(255,255,255,.014) 50%,transparent 58%);transform:rotate(-3deg);pointer-events:none}
+body.storyverse-dark-home .sv-home-copy{position:relative;z-index:3;max-width:620px;padding-left:6px}
+body.storyverse-dark-home .sv-home-kicker{display:inline-flex;align-items:center;gap:9px;padding:0;border:0;border-radius:0;background:none;color:#929292!important;font-size:9px;letter-spacing:1.8px;margin:0 0 25px}
+body.storyverse-dark-home .sv-kicker-dot{width:6px;height:6px;border-radius:50%;background:#e8e8e8;box-shadow:0 0 13px #fff8}
+body.storyverse-dark-home .sv-home-hero h1{max-width:650px;margin:0 0 23px;color:#f7f7f7;font:500 clamp(66px,7.1vw,96px)/.94 "Playfair Display",Georgia,serif;letter-spacing:-4.2px}
+body.storyverse-dark-home .sv-home-hero h1 em{color:#bdbdbd;font-style:normal;font-weight:400}
+body.storyverse-dark-home .sv-home-description{max-width:450px;margin:0 0 27px;color:#989898;font-size:13px;line-height:1.85}
+body.storyverse-dark-home .sv-home-actions{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+body.storyverse-dark-home .sv-hero-button{display:inline-flex;align-items:center;justify-content:space-between;gap:23px;min-width:142px;height:43px;padding:0 15px;border-radius:9px;font:600 10px "DM Sans",sans-serif;text-decoration:none;transition:background .22s ease,color .22s ease,border-color .22s ease,transform .22s ease,box-shadow .22s ease}
+body.storyverse-dark-home .sv-hero-button-primary{border:1px solid #3a3a3a;background:#151515;color:#f5f5f5}
+body.storyverse-dark-home .sv-hero-button-secondary{border:1px solid #292929;background:transparent;color:#aaa}
+body.storyverse-dark-home .sv-hero-button:hover,body.storyverse-dark-home .sv-hero-button:focus-visible{transform:translateY(-2px);border-color:#f5f5f5;background:#f5f5f5;color:#080808;box-shadow:0 8px 26px #fff1}
+body.storyverse-dark-home .sv-action-arrow{display:inline-block;color:inherit;font:normal 15px/1 "DM Sans",sans-serif;transition:transform .24s cubic-bezier(.2,.75,.25,1),opacity .2s ease;opacity:.72}
+body.storyverse-dark-home .sv-hero-button:hover .sv-action-arrow,body.storyverse-dark-home .sv-hero-button:focus-visible .sv-action-arrow,body.storyverse-dark-home .sv-small-action:hover .sv-action-arrow,body.storyverse-dark-home .sv-bottom-button:hover .sv-action-arrow{opacity:1;transform:translate(4px,-3px)}
+body.storyverse-dark-home .sv-home-footnote{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:31px;color:#777;font-size:9px}
+body.storyverse-dark-home .sv-home-footnote span{display:inline-flex;align-items:center;gap:9px}
+body.storyverse-dark-home .sv-footnote-dot{width:5px;height:5px;background:#cfcfcf;box-shadow:0 0 10px #fff7}
+body.storyverse-dark-home .sv-home-art{position:relative;min-height:525px;display:grid;place-items:center;isolation:isolate;overflow:visible}
+body.storyverse-dark-home .sv-book-aura{position:absolute;z-index:-3;width:520px;height:450px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.095),rgba(255,255,255,.026) 34%,transparent 69%);filter:blur(22px)}
+body.storyverse-dark-home .sv-book-orbit{position:absolute;z-index:-2;border:1px solid rgba(255,255,255,.055);border-radius:50%;transform:rotate(-18deg)}
+body.storyverse-dark-home .sv-book-orbit-one{width:500px;height:340px}
+body.storyverse-dark-home .sv-book-orbit-two{width:600px;height:410px;border-color:rgba(255,255,255,.028);transform:rotate(16deg)}
+body.storyverse-dark-home .sv-book-scene{position:relative;width:min(100%,590px);height:485px;perspective:1350px;perspective-origin:50% 45%}
+body.storyverse-dark-home .sv-book-stage{position:absolute;left:50%;top:48%;width:460px;height:330px;transform:translate(-50%,-50%);transform-style:preserve-3d;filter:drop-shadow(0 32px 35px #000c)}
+body.storyverse-dark-home .sv-open-book{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(48deg) rotateZ(-18deg) rotateY(-7deg);animation:svBookDrift 11s ease-in-out infinite}
+body.storyverse-dark-home .sv-book-cover-layer{position:absolute;left:3%;top:7%;width:94%;height:86%;border-radius:10px 10px 15px 15px;background:linear-gradient(145deg,#383838,#080808 53%,#1c1c1c);border:1px solid #575757;transform:translateZ(-18px);box-shadow:0 17px 35px #000,inset 0 0 24px #ffffff08}
+body.storyverse-dark-home .sv-book-page{position:absolute;top:4%;width:50%;height:88%;overflow:hidden;border:1px solid #777;border-bottom-color:#252525;background:linear-gradient(145deg,#555,#191919 40%,#080808 88%);box-shadow:inset 0 0 25px #ffffff0b,0 8px 12px #000b;transform-style:preserve-3d}
+body.storyverse-dark-home .sv-book-page-left{left:2%;border-radius:14px 2px 3px 12px;transform-origin:right center;transform:rotateY(-12deg) skewY(4deg)}
+body.storyverse-dark-home .sv-book-page-right{right:2%;border-radius:2px 14px 12px 3px;transform-origin:left center;transform:rotateY(12deg) skewY(-4deg);background:linear-gradient(215deg,#484848,#171717 45%,#070707 90%)}
+body.storyverse-dark-home .sv-book-page:before{content:"";position:absolute;inset:12% 10%;border-top:1px solid #ffffff22;border-bottom:1px solid #ffffff12;background:repeating-linear-gradient(to bottom,transparent 0 15px,rgba(255,255,255,.105) 15px 16px,transparent 16px 27px);opacity:.42;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+body.storyverse-dark-home .sv-book-page-right:before{inset:12% 12% 22% 13%}
+body.storyverse-dark-home .sv-book-page:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 33%,transparent 68%,rgba(0,0,0,.4));pointer-events:none}
+body.storyverse-dark-home .sv-page-ornament{position:absolute;left:50%;top:50%;width:38px;height:38px;border:1px solid #ffffff42;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 18px #ffffff12}
+body.storyverse-dark-home .sv-page-ornament:after{content:"S";position:absolute;inset:0;display:grid;place-items:center;color:#d9d9d9;font:italic 23px "Playfair Display",serif}
+body.storyverse-dark-home .sv-book-spine{position:absolute;z-index:4;left:49%;top:5%;width:2%;height:86%;border-radius:50%;background:linear-gradient(90deg,#050505,#999,#111);transform:translateZ(8px);box-shadow:0 0 20px #000}
+body.storyverse-dark-home .sv-book-page-edge{position:absolute;top:8%;width:47%;height:84%;border-radius:9px;background:repeating-linear-gradient(to bottom,#b9b9b9 0 1px,#464646 1px 2px,#171717 2px 4px);opacity:.5;transform:translateZ(-5px)}
+body.storyverse-dark-home .sv-book-edge-left{left:3%;clip-path:polygon(0 0,100% 9%,100% 100%,0 91%)}
+body.storyverse-dark-home .sv-book-edge-right{right:3%;clip-path:polygon(0 9%,100% 0,100% 91%,0 100%)}
+body.storyverse-dark-home .sv-book-ribbon{position:absolute;z-index:6;left:51%;bottom:0;width:4px;height:62px;background:linear-gradient(#d3d3d3,#5a5a5a);transform:translateZ(12px) rotate(3deg);box-shadow:0 4px 9px #000}
+body.storyverse-dark-home .sv-book-shadow{position:absolute;left:14%;right:5%;bottom:2%;height:45px;border-radius:50%;background:#000;filter:blur(22px);transform:rotate(-10deg)}
+@keyframes svBookDrift{0%,100%{transform:rotateX(48deg) rotateZ(-18deg) rotateY(-7deg) translateY(0)}50%{transform:rotateX(51deg) rotateZ(-13deg) rotateY(5deg) translateY(-13px)}}
+body.storyverse-dark-home .sv-book-caption{position:absolute;right:3%;bottom:13px;display:flex;align-items:center;gap:9px;color:#747474;font-size:8px;letter-spacing:1.7px}
+body.storyverse-dark-home .sv-caption-dot{width:5px;height:5px;border-radius:50%;background:#ddd;box-shadow:0 0 11px #fff7}
+body.storyverse-dark-home .sv-book-caption i{margin-left:10px;color:#555;font-style:normal;letter-spacing:1px}
+body.storyverse-dark-home .sv-floating-note{position:absolute;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(16,16,16,.82);border:1px solid #303030;border-radius:9px;box-shadow:0 14px 35px #0008;backdrop-filter:blur(12px)}
+body.storyverse-dark-home .sv-floating-note b{display:block;color:#e4e4e4;font-size:9px;font-weight:600}
+body.storyverse-dark-home .sv-floating-note small{display:block;margin-top:3px;color:#777;font-size:8px}
+body.storyverse-dark-home .sv-note-mark,body.storyverse-dark-home .sv-reading-mark{width:27px;height:27px;display:grid;place-items:center;border:1px solid #3a3a3a;border-radius:7px;background:linear-gradient(145deg,#282828,#101010);color:#eee;font:600 15px "Playfair Display"}
+body.storyverse-dark-home .sv-reading-mark{color:#bcbcbc;font-style:italic}
+body.storyverse-dark-home .sv-floating-note-top{right:0;top:53px}
+body.storyverse-dark-home .sv-floating-note-bottom{left:-5px;bottom:45px}
+body.storyverse-dark-home .sv-trust-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 0;margin:4px 0 56px;border-top:1px solid #202020;border-bottom:1px solid #202020}
+body.storyverse-dark-home .sv-trust-label{color:#707070;font-size:8px;font-weight:700;letter-spacing:1.65px}
+body.storyverse-dark-home .sv-trust-strip>div{display:flex;align-items:center;gap:19px;color:#aaa;font-size:10px;font-weight:500}
+body.storyverse-dark-home .sv-trust-strip i{width:3px;height:3px;border-radius:50%;background:#555}
+body.storyverse-dark-home .sv-home-library{scroll-margin-top:85px;padding-top:3px}
+body.storyverse-dark-home .sv-section-intro{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:18px}
+body.storyverse-dark-home .sv-section-intro h2{margin:0;color:#f2f2f2;font:500 clamp(32px,3.5vw,46px)/1.1 "Playfair Display",serif;letter-spacing:-1.4px}
+body.storyverse-dark-home .sv-section-intro .eyebrow{margin:0 0 10px;color:#999;font-size:8px;letter-spacing:1.65px}
+body.storyverse-dark-home .sv-section-intro>div>p:last-child{margin:9px 0 0;color:#858585;font-size:11px;line-height:1.7}
+body.storyverse-dark-home .sv-section-side-note{max-width:190px;padding-bottom:6px;color:#777;font:italic 12px "Playfair Display",serif;text-align:right}
+body.storyverse-dark-home .sv-home-library .genre-row{margin:20px 0 24px;gap:7px}
+body.storyverse-dark-home .sv-home-library .genre-chip{border:1px solid #292929;border-radius:7px;padding:9px 13px;background:#101010;color:#aaa;font-size:9px;font-weight:600;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+body.storyverse-dark-home .sv-home-library .genre-chip:hover,body.storyverse-dark-home .sv-home-library .genre-chip.active{border-color:#777;background:#ededed;color:#090909;transform:translateY(-1px)}
+body.storyverse-dark-home .sv-discovery-columns{grid-template-columns:minmax(0,1fr) 255px;gap:30px}
+body.storyverse-dark-home .sv-library-main{min-width:0}
+body.storyverse-dark-home .sv-results-bar{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:5px 0 18px}
+body.storyverse-dark-home .sv-results-bar .eyebrow{margin:0 0 8px;color:#777;font-size:8px;letter-spacing:1.4px}
+body.storyverse-dark-home .sv-results-bar h2{margin:0;color:#eee;font:500 23px "Playfair Display",serif;letter-spacing:-.4px}
+body.storyverse-dark-home .sv-results-bar p:not(.eyebrow){margin:6px 0 0;color:#777;font-size:10px}
+body.storyverse-dark-home .sv-sort-label{display:grid;gap:5px;min-width:115px;color:#888;font-size:9px;font-weight:600}
+body.storyverse-dark-home .sv-sort-label select{width:100%;height:36px;padding:0 10px;border:1px solid #292929;border-radius:7px;background:#111;font:10px "DM Sans";color:#ddd}
+body.storyverse-dark-home .sv-library-main .story-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:27px 18px}
+body.storyverse-dark-home .sv-library-main .story-card{transition:transform .22s ease}
+body.storyverse-dark-home .sv-library-main .story-card:hover{transform:translateY(-4px)}
+body.storyverse-dark-home .sv-library-main .cover{height:205px;border:1px solid #292929;border-radius:9px;box-shadow:0 9px 25px #0008;filter:saturate(.55)}
+body.storyverse-dark-home .sv-library-main .story-card h3{color:#ededed;font:500 16px/1.28 "Playfair Display",serif;margin:11px 0 4px}
+body.storyverse-dark-home .sv-library-main .author{color:#858585;font-size:10px}
+body.storyverse-dark-home .sv-library-main .meta{color:#686868;font-size:9px}
+body.storyverse-dark-home .sv-discovery-aside{display:grid;align-content:start;gap:12px;padding-top:48px}
+body.storyverse-dark-home .sv-discovery-aside .side-card{position:relative;overflow:hidden;margin:0;border:1px solid #282828;border-radius:10px;padding:19px;background:linear-gradient(145deg,#111,#090909)}
+body.storyverse-dark-home .sv-discovery-aside .side-card .eyebrow{margin:0 0 16px;color:#777;font-size:8px;letter-spacing:1.3px}
+body.storyverse-dark-home .sv-aside-mark{position:absolute;right:17px;top:15px;color:#292929;font:500 21px "Playfair Display"}
+body.storyverse-dark-home .sv-discovery-aside .side-card h3{max-width:190px;margin:0 0 9px;color:#eee;font:500 19px/1.18 "Playfair Display",serif}
+body.storyverse-dark-home .sv-discovery-aside .side-card p:not(.eyebrow){font-size:10px;line-height:1.75;color:#858585;margin:0 0 15px}
+body.storyverse-dark-home .sv-small-action{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid #333;border-radius:7px;background:#151515;color:#ddd;padding:10px 12px;text-align:left;font:600 9px "DM Sans";transition:background .2s ease,color .2s ease,border-color .2s ease}
+body.storyverse-dark-home .sv-small-action:hover{border-color:#eee;background:#eee;color:#080808}
+body.storyverse-dark-home .sv-discovery-aside .sv-writer-card{background:linear-gradient(145deg,#171717,#080808);border-color:#333}
+body.storyverse-dark-home .sv-discovery-aside .sv-writer-card .eyebrow{color:#aaa}
+body.storyverse-dark-home .sv-discovery-aside .sv-writer-card .sv-aside-mark{color:#353535}
+body.storyverse-dark-home .sv-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:66px 0 43px}
+body.storyverse-dark-home .sv-feature-card{position:relative;min-height:210px;padding:21px;border:1px solid #252525;border-radius:10px;background:linear-gradient(145deg,#101010,#080808)}
+body.storyverse-dark-home .sv-feature-number{font-size:8px;font-weight:700;letter-spacing:1.2px;color:#707070}
+body.storyverse-dark-home .sv-feature-symbol{width:36px;height:36px;display:grid;place-items:center;margin:17px 0 12px;border:1px solid #303030;border-radius:9px;background:#151515;color:#ddd;font:600 16px "Playfair Display"}
+body.storyverse-dark-home .sv-feature-card h3{margin:0 0 8px;color:#eee;font:500 18px "Playfair Display"}
+body.storyverse-dark-home .sv-feature-card p{max-width:310px;margin:0 0 14px;color:#858585;font-size:10px;line-height:1.8}
+body.storyverse-dark-home .sv-feature-card a,body.storyverse-dark-home .sv-feature-link{display:inline-flex;align-items:center;gap:7px;border:0;padding:0;background:none;color:#d0d0d0;text-decoration:none;font:600 10px "DM Sans";cursor:pointer;transition:color .2s ease}
+body.storyverse-dark-home .sv-feature-card a:hover,body.storyverse-dark-home .sv-feature-link:hover{color:#fff}
+body.storyverse-dark-home .sv-feature-card a span,body.storyverse-dark-home .sv-feature-link span{transition:transform .22s ease}
+body.storyverse-dark-home .sv-feature-card a:hover span,body.storyverse-dark-home .sv-feature-link:hover span{transform:translate(4px,-3px)}
+body.storyverse-dark-home .sv-bottom-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:34px 38px;border:1px solid #242424;border-radius:11px;background:radial-gradient(ellipse at 82% 15%,#202020 0,transparent 40%),#0c0c0c;color:#fff}
+body.storyverse-dark-home .sv-bottom-cta .eyebrow{margin:0 0 10px;color:#888;font-size:8px;letter-spacing:1.3px}
+body.storyverse-dark-home .sv-bottom-cta h2{margin:0 0 10px;color:#f5f5f5;font:500 clamp(27px,3vw,36px)/1.14 "Playfair Display",serif;letter-spacing:-.7px}
+body.storyverse-dark-home .sv-bottom-cta p:not(.eyebrow){margin:0;color:#888;font-size:11px;line-height:1.7}
+body.storyverse-dark-home .sv-bottom-actions{display:flex;gap:9px;flex-wrap:wrap}
+body.storyverse-dark-home .sv-bottom-button{display:inline-flex;align-items:center;justify-content:space-between;gap:20px;min-width:138px;padding:12px 14px;border:1px solid #3a3a3a;border-radius:8px;background:#171717;color:#eee;font:600 10px "DM Sans";text-decoration:none;transition:background .22s ease,color .22s ease,border-color .22s ease,transform .22s ease}
+body.storyverse-dark-home .sv-bottom-button:hover{transform:translateY(-2px);border-color:#eee;background:#eee;color:#080808}
+body.storyverse-dark-home .sv-bottom-button-secondary{background:transparent}
+body.storyverse-dark-home .reading-shelf,body.storyverse-dark-home .recommendation-block{border:1px solid #282828;border-radius:10px;background:#0d0d0d;box-shadow:0 8px 30px #0006}
+body.storyverse-dark-home .reading-shelf .section-title h2,body.storyverse-dark-home .recommendation-block .section-title h2{color:#eee}
+body.storyverse-dark-home .reading-card{border-color:#292929;background:#111}
+body.storyverse-dark-home .reading-card h3{color:#eee}
+body.storyverse-dark-home .reading-card p,body.storyverse-dark-home .reading-percent{color:#888}
+body.storyverse-dark-home .reading-meter{background:#252525}
+body.storyverse-dark-home .reading-meter span{background:#bbb}
+body.storyverse-dark-home .recommendation-block .section-title p{color:#888}
+body.storyverse-dark-home .empty{border-color:#363636;background:#0e0e0e;color:#999}
+body.storyverse-dark-home .empty h3{color:#eee}
+body.storyverse-dark-home .empty p{color:#909090}
+body.storyverse-dark-home .empty b{border:1px solid #333;background:#171717;color:#eee}
+body.storyverse-dark-home .sv-empty-action{display:inline-flex;align-items:center;gap:13px;border:1px solid #3b3b3b;border-radius:8px;background:#181818;color:#eee;padding:10px 14px;font:600 10px "DM Sans";transition:all .2s ease}
+body.storyverse-dark-home .sv-empty-action:hover{background:#eee;color:#050505;border-color:#eee}
+body.storyverse-dark-home footer{border-top:1px solid #202020;background:#050505;color:#666}
+@media(max-width:1050px){
+ body.storyverse-dark-home .sv-home-hero{grid-template-columns:minmax(0,1fr) minmax(370px,.95fr);gap:8px}
+ body.storyverse-dark-home .sv-home-hero h1{font-size:clamp(62px,7vw,82px)}
+ body.storyverse-dark-home .sv-book-stage{width:410px;height:300px}
+ body.storyverse-dark-home .sv-book-scene{height:450px}
+ body.storyverse-dark-home .sv-discovery-columns{grid-template-columns:minmax(0,1fr) 225px;gap:19px}
+ body.storyverse-dark-home .sv-library-main .story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ body.storyverse-dark-home .topbar{height:64px;padding:0 16px;gap:8px}
+ body.storyverse-dark-home #main-nav{display:none;position:absolute;top:64px;left:0;right:0;height:auto;align-items:stretch;flex-direction:column;gap:0;padding:10px 15px 15px;background:rgba(7,7,7,.98);border-bottom:1px solid #292929}
+ body.storyverse-dark-home #main-nav.open{display:flex}
+ body.storyverse-dark-home .nav-link{width:100%;justify-content:space-between;padding:12px 5px;text-align:left}
+ body.storyverse-dark-home .sv-nav-group{display:block;height:auto}
+ body.storyverse-dark-home .sv-nav-trigger{display:flex}
+ body.storyverse-dark-home .sv-nav-dropdown,body.storyverse-dark-home .sv-nav-dropdown-right{position:static;width:100%;max-height:0;overflow:hidden;padding:0 7px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;opacity:0;visibility:hidden;transform:none;transition:max-height .25s ease,opacity .2s ease,padding .2s ease}
+ body.storyverse-dark-home .sv-nav-group:hover .sv-nav-dropdown,body.storyverse-dark-home .sv-nav-group:focus-within .sv-nav-dropdown,body.storyverse-dark-home .sv-nav-group.is-open .sv-nav-dropdown{max-height:260px;padding:5px 7px 10px;opacity:1;visibility:visible;transform:none}
+ body.storyverse-dark-home .sv-dropdown-item{padding:10px}
+ body.storyverse-dark-home .top-tools{margin-left:auto;gap:7px}
+ body.storyverse-dark-home .search{width:36px;padding:0 10px}
+ body.storyverse-dark-home .search input{width:0;opacity:0}
+ body.storyverse-dark-home .search:focus-within{width:155px}
+ body.storyverse-dark-home .search:focus-within input{width:100%;opacity:1}
+ body.storyverse-dark-home .top-tools .btn{padding:9px 11px}
+ body.storyverse-dark-home .mobile-menu{display:block;border:0;background:none;color:#eee;font-size:20px}
+ body.storyverse-dark-home #app{width:calc(100% - 32px);margin:0 auto 55px}
+ body.storyverse-dark-home .sv-home-hero{grid-template-columns:1fr;gap:0;min-height:0;padding:72px 0 30px}
+ body.storyverse-dark-home .sv-home-copy{padding-left:0}
+ body.storyverse-dark-home .sv-home-hero h1{font-size:clamp(58px,12vw,76px);letter-spacing:-2.8px}
+ body.storyverse-dark-home .sv-home-description{max-width:470px;font-size:12px}
+ body.storyverse-dark-home .sv-home-art{min-height:390px;margin:10px 0 0}
+ body.storyverse-dark-home .sv-book-scene{height:370px;width:100%}
+ body.storyverse-dark-home .sv-book-stage{width:min(400px,94vw);height:270px}
+ body.storyverse-dark-home .sv-book-orbit-one{width:390px;height:260px}
+ body.storyverse-dark-home .sv-book-orbit-two{width:450px;height:310px}
+ body.storyverse-dark-home .sv-floating-note-top{right:0;top:24px}
+ body.storyverse-dark-home .sv-floating-note-bottom{left:0;bottom:19px}
+ body.storyverse-dark-home .sv-book-caption{right:4%;bottom:0}
+ body.storyverse-dark-home .sv-trust-strip{align-items:flex-start;flex-direction:column;gap:11px;margin:7px 0 37px;padding:15px 0}
+ body.storyverse-dark-home .sv-trust-strip>div{gap:13px;font-size:9px}
+ body.storyverse-dark-home .sv-section-intro{align-items:flex-start;flex-direction:column;gap:9px}
+ body.storyverse-dark-home .sv-section-side-note{max-width:none;text-align:left}
+ body.storyverse-dark-home .sv-discovery-columns{grid-template-columns:1fr}
+ body.storyverse-dark-home .sv-discovery-aside{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:0}
+ body.storyverse-dark-home .sv-discovery-aside .side-card{padding:15px}
+ body.storyverse-dark-home .sv-library-main .cover{height:170px}
+ body.storyverse-dark-home .sv-feature-grid{grid-template-columns:1fr;margin:42px 0 27px}
+ body.storyverse-dark-home .sv-feature-card{min-height:0;padding:19px}
+ body.storyverse-dark-home .sv-feature-symbol{margin:12px 0}
+ body.storyverse-dark-home .sv-bottom-cta{align-items:flex-start;flex-direction:column;padding:25px 22px}
+ body.storyverse-dark-home .sv-bottom-actions{width:100%}
+ body.storyverse-dark-home .sv-bottom-actions .btn{flex:1}
+}
+@media(max-width:430px){
+ body.storyverse-dark-home .brand{font-size:17px}
+ body.storyverse-dark-home .brand-mark{width:26px;height:26px}
+ body.storyverse-dark-home .top-tools{gap:5px}
+ body.storyverse-dark-home .top-tools .btn{padding:8px 9px;font-size:9px}
+ body.storyverse-dark-home .sv-home-hero h1{font-size:56px}
+ body.storyverse-dark-home .sv-home-art{min-height:340px}
+ body.storyverse-dark-home .sv-book-scene{height:330px}
+ body.storyverse-dark-home .sv-book-stage{width:330px;height:230px}
+ body.storyverse-dark-home .sv-floating-note{padding:8px 9px}
+ body.storyverse-dark-home .sv-floating-note small{font-size:7px}
+ body.storyverse-dark-home .sv-trust-strip>div{gap:9px;font-size:8px}
+ body.storyverse-dark-home .sv-discovery-aside{grid-template-columns:1fr}
+ body.storyverse-dark-home .sv-library-main .story-grid{gap:18px 12px}
+ body.storyverse-dark-home .sv-library-main .cover{height:145px}
+ body.storyverse-dark-home .sv-library-main .story-card h3{font-size:14px}
+ body.storyverse-dark-home .sv-results-bar{align-items:flex-start}
+ body.storyverse-dark-home .sv-results-bar h2{font-size:20px}
+ body.storyverse-dark-home .sv-sort-label{min-width:98px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.storyverse-dark-home .sv-open-book{animation:none!important}
+ body.storyverse-dark-home .sv-nav-dropdown,body.storyverse-dark-home .sv-action-arrow,body.storyverse-dark-home .sv-nav-chevron,body.storyverse-dark-home .sv-hero-button{transition:none!important}
+}
+
 </style></head><body>
 <div class="shell"><header class="topbar">
 <a class="brand" href="/storyverse/"><span class="brand-mark">S</span><span>Story<span>Verse</span></span></a>
-<nav id="main-nav"><button class="nav-link active" data-view="discover">Discover</button><button class="nav-link" data-view="library">My Library</button><button class="nav-link hidden" id="notifications-nav" data-view="notifications">Notifications<span class="nav-count hidden" id="notification-count"></span></button><button class="nav-link" data-view="write">Write</button><button class="nav-link hidden" id="profile-nav" data-view="profile">Profile</button><button class="nav-link hidden" id="admin-nav" data-view="admin">Admin</button></nav>
+<nav id="main-nav" aria-label="Main navigation">
+  <button class="nav-link active sv-direct-nav" data-view="discover">Discover <span class="sv-nav-arrow" aria-hidden="true">↗</span></button>
+  <div class="sv-nav-group">
+    <button class="nav-link sv-nav-trigger" type="button" data-nav-toggle aria-haspopup="true" aria-expanded="false">Readers <span class="sv-nav-chevron" aria-hidden="true">⌄</span></button>
+    <div class="sv-nav-dropdown" role="menu">
+      <p class="sv-dropdown-label">YOUR READING SPACE</p>
+      <button class="sv-dropdown-item" role="menuitem" data-view="library"><span><b>My Library</b><small>Saved stories, bookmarks and lists</small></span><i aria-hidden="true">↗</i></button>
+      <a class="sv-dropdown-item" role="menuitem" href="#story-discovery"><span><b>Explore genres</b><small>Find a world worth getting lost in</small></span><i aria-hidden="true">↗</i></a>
+    </div>
+  </div>
+  <div class="sv-nav-group">
+    <button class="nav-link sv-nav-trigger" type="button" data-nav-toggle aria-haspopup="true" aria-expanded="false">Writers <span class="sv-nav-chevron" aria-hidden="true">⌄</span></button>
+    <div class="sv-nav-dropdown" role="menu">
+      <p class="sv-dropdown-label">CREATE SOMETHING ORIGINAL</p>
+      <button class="sv-dropdown-item" role="menuitem" data-view="write"><span><b>Author Studio</b><small>Build your story, one chapter at a time</small></span><i aria-hidden="true">↗</i></button>
+      <button class="sv-dropdown-item hidden" role="menuitem" id="profile-nav" data-view="profile"><span><b>Your profile</b><small>Manage your author identity</small></span><i aria-hidden="true">↗</i></button>
+    </div>
+  </div>
+  <div class="sv-nav-group">
+    <button class="nav-link sv-nav-trigger" type="button" data-nav-toggle aria-haspopup="true" aria-expanded="false">Community <span class="sv-nav-chevron" aria-hidden="true">⌄</span></button>
+    <div class="sv-nav-dropdown sv-nav-dropdown-right" role="menu">
+      <p class="sv-dropdown-label">STAY CONNECTED</p>
+      <button class="sv-dropdown-item hidden" role="menuitem" id="notifications-nav" data-view="notifications"><span><b>Notifications</b><small>Updates from readers and writers</small></span><span class="nav-count hidden" id="notification-count"></span><i aria-hidden="true">↗</i></button>
+      <button class="sv-dropdown-item hidden" role="menuitem" id="admin-nav" data-view="admin"><span><b>Owner console</b><small>Moderation and community safety</small></span><i aria-hidden="true">↗</i></button>
+      <a class="sv-dropdown-item" role="menuitem" href="#story-discovery"><span><b>Discover the community</b><small>Meet new stories and voices</small></span><i aria-hidden="true">↗</i></a>
+    </div>
+  </div>
+</nav>
 <div class="top-tools"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find your next story"></label><button class="btn btn-quiet" id="auth-open">Sign in</button><button class="btn btn-outline" id="create-account-open">Create account</button><button class="profile hidden" id="profile"></button></div><button class="mobile-menu" id="mobile-menu">☰</button></header>
 <main id="app"><div class="loading"><i></i><span>Opening your next chapter…</span></div></main>
 <footer><span>© <span id="year"></span> StoryVerse</span><span>Made for stories and the people who love them.</span><span>Respect creators · Share original work</span></footer></div>
@@ -349,7 +622,7 @@ async function saveReadingPosition(){if(readingPositionTimer){window.clearTimeou
 window.addEventListener("scroll",()=>{if(!readingPositionPayload())return;if(readingPositionTimer)window.clearTimeout(readingPositionTimer);readingPositionTimer=window.setTimeout(()=>{void saveReadingPosition();},1200);},{passive:true});
 window.addEventListener("pagehide",()=>{if(readingPositionTimer){window.clearTimeout(readingPositionTimer);readingPositionTimer=0;}const payload=readingPositionPayload();if(payload&&navigator.sendBeacon){const body=new Blob([JSON.stringify(payload)],{type:"application/json"});navigator.sendBeacon(API+"/me/reading-progress",body);}},{passive:true});
 
-function setNav(){document.querySelectorAll(".nav-link").forEach((b)=>b.classList.toggle("active",b.dataset.view===state.view));$("#auth-open").classList.toggle("hidden",Boolean(state.user));$("#create-account-open").classList.toggle("hidden",Boolean(state.user));$("#profile").classList.toggle("hidden",!state.user);$("#notifications-nav").classList.toggle("hidden",!state.user);$("#profile-nav").classList.toggle("hidden",!state.user);if(state.user)$("#profile").textContent=(state.user.displayName||state.user.username||"R").slice(0,1).toUpperCase();$("#admin-nav").classList.toggle("hidden",!state.user||state.user.role!=="admin");const badge=$("#notification-count");badge.textContent=state.unreadNotifications>99?"99+":String(state.unreadNotifications);badge.classList.toggle("hidden",!state.unreadNotifications);}
+function setNav(){document.body.classList.toggle("storyverse-dark-home",state.view==="discover"&&!document.body.classList.contains("standalone-auth"));document.querySelectorAll(".nav-link,.sv-dropdown-item[data-view]").forEach((b)=>b.classList.toggle("active",b.dataset.view===state.view));$("#auth-open").classList.toggle("hidden",Boolean(state.user));$("#create-account-open").classList.toggle("hidden",Boolean(state.user));$("#profile").classList.toggle("hidden",!state.user);$("#notifications-nav").classList.toggle("hidden",!state.user);$("#profile-nav").classList.toggle("hidden",!state.user);if(state.user)$("#profile").textContent=(state.user.displayName||state.user.username||"R").slice(0,1).toUpperCase();$("#admin-nav").classList.toggle("hidden",!state.user||state.user.role!=="admin");const badge=$("#notification-count");badge.textContent=state.unreadNotifications>99?"99+":String(state.unreadNotifications);badge.classList.toggle("hidden",!state.unreadNotifications);}
 async function refreshNotificationBadge(){if(!state.user){state.unreadNotifications=0;setNav();return;}try{state.unreadNotifications=Number((await api("/me/notifications/count")).unreadCount||0);}catch{}setNav();}
 async function loadUser(){try{state.user=(await api("/auth/me")).user||null;}catch{state.user=null;}await refreshNotificationBadge();setNav();}
 const cover=(s,i)=>'<div class="cover tone-'+(i%6)+'"'+(s.coverUrl?' style="background-image:linear-gradient(0deg,#17142d99,transparent 78%),url(&quot;'+esc(s.coverUrl)+'&quot;)"':"")+'><span class="cover-genre">'+esc(s.genre)+'</span><span class="cover-title">'+esc(s.title)+'</span></div>';
@@ -362,34 +635,39 @@ state.view="discover";setNav();
 app.innerHTML=`
 <section class="hero sv-home-hero">
   <div class="sv-home-copy">
-    <p class="eyebrow sv-home-kicker"><span class="sv-kicker-dot"></span> DISCOVER · READ · CREATE</p>
-    <h1>Stories that <span>stay with you.</span></h1>
-    <p class="sv-home-description">Find your next favorite world, follow the voices you love, and make room for stories that stay with you long after the last page.</p>
+    <p class="eyebrow sv-home-kicker"><span class="sv-kicker-dot"></span> A UNIVERSE OF STORIES</p>
+    <h1>Stories worth<br><em>staying for.</em></h1>
+    <p class="sv-home-description">Find your next favorite world. Follow the voices you love. And discover the kind of story that stays with you long after the last page.</p>
     <div class="sv-home-actions">
-      <a class="btn btn-primary" href="#story-discovery">Explore stories <span aria-hidden="true">↗</span></a>
-      <button class="btn btn-outline" data-view="write">Start writing <span aria-hidden="true">→</span></button>
+      <a class="btn sv-hero-button sv-hero-button-primary" href="#story-discovery"><span>Explore stories</span><i class="sv-action-arrow" aria-hidden="true">↗</i></a>
+      <button class="btn sv-hero-button sv-hero-button-secondary" data-view="write"><span>Start writing</span><i class="sv-action-arrow" aria-hidden="true">↗</i></button>
     </div>
-    <div class="sv-home-footnote"><span><i class="sv-footnote-dot"></i> A home for readers and writers</span><span>One page at a time.</span></div>
+    <div class="sv-home-footnote"><span><i class="sv-footnote-dot"></i> Made for readers and writers</span><span>One page at a time.</span></div>
   </div>
   <div class="sv-home-art" aria-hidden="true">
-    <div class="sv-art-orbit sv-art-orbit-one"></div><div class="sv-art-orbit sv-art-orbit-two"></div>
-    <div class="sv-floating-note sv-floating-note-top"><span class="sv-note-mark">S</span><span><b>Find your next world</b><small>Stories worth exploring</small></span></div>
-    <div class="sv-preview-panel">
-      <div class="sv-preview-top"><span class="sv-preview-brand"><i></i> STORYVERSE</span><span class="sv-preview-menu">•••</span></div>
-      <div class="sv-preview-heading"><span>YOUR NEXT CHAPTER</span><strong>There is always<br>a story to find.</strong></div>
-      <div class="sv-preview-covers">
-        <div class="sv-preview-cover sv-preview-cover-one"><span>FICTION</span><b>Beyond<br>the page</b></div>
-        <div class="sv-preview-cover sv-preview-cover-two"><span>FANTASY</span><b>Into the<br>unknown</b></div>
-        <div class="sv-preview-cover sv-preview-cover-three"><span>MYSTERY</span><b>Every clue<br>matters</b></div>
+    <div class="sv-book-aura"></div>
+    <div class="sv-book-orbit sv-book-orbit-one"></div><div class="sv-book-orbit sv-book-orbit-two"></div>
+    <div class="sv-book-scene">
+      <div class="sv-book-stage">
+        <div class="sv-open-book">
+          <div class="sv-book-cover-layer"></div>
+          <div class="sv-book-page sv-book-page-left"><span class="sv-page-lines"></span><span class="sv-page-ornament"></span></div>
+          <div class="sv-book-page sv-book-page-right"><span class="sv-page-lines"></span><span class="sv-page-ornament"></span></div>
+          <div class="sv-book-spine"></div>
+          <div class="sv-book-page-edge sv-book-edge-left"></div><div class="sv-book-page-edge sv-book-edge-right"></div>
+          <div class="sv-book-ribbon"></div>
+        </div>
       </div>
-      <div class="sv-preview-bottom"><span><i></i> A world waiting to be opened</span><b>↗</b></div>
+      <div class="sv-book-shadow"></div>
     </div>
-    <div class="sv-floating-note sv-floating-note-bottom"><span class="sv-reading-mark">Aa</span><span><b>Read at your pace</b><small>Pick up where you left off</small></span></div>
+    <div class="sv-book-caption"><span class="sv-caption-dot"></span><span>OPEN A WORLD OF YOUR OWN</span><i>01 / 03</i></div>
+    <div class="sv-floating-note sv-floating-note-top"><span class="sv-note-mark">S</span><span><b>Stories with depth</b><small>Worlds worth discovering</small></span></div>
+    <div class="sv-floating-note sv-floating-note-bottom"><span class="sv-reading-mark">Aa</span><span><b>Your next chapter</b><small>Always one page away</small></span></div>
   </div>
 </section>
-<div class="sv-trust-strip"><span class="sv-trust-label">MADE FOR EVERY KIND OF STORY</span><div><span>Discover</span><i></i><span>Read</span><i></i><span>Write</span><i></i><span>Share</span></div></div>
+<div class="sv-trust-strip"><span class="sv-trust-label">A HOME FOR EVERY KIND OF STORY</span><div><span>Discover</span><i></i><span>Read</span><i></i><span>Create</span><i></i><span>Belong</span></div></div>
 <section class="sv-home-library" id="story-discovery">
-  <div class="sv-section-intro"><div><p class="eyebrow">THE STORY COLLECTION</p><h2>Find your next favorite.</h2><p>Fresh voices, new perspectives, and worlds waiting beyond the first page.</p></div><span class="sv-section-side-note">A good story can take you anywhere.</span></div>
+  <div class="sv-section-intro"><div><p class="eyebrow">THE STORY COLLECTION</p><h2>Find your next favorite.</h2><p>Fresh voices. New perspectives. Worlds waiting beyond the first page.</p></div><span class="sv-section-side-note">A good story takes you somewhere.</span></div>
   <div class="genre-row" id="genres"></div>
   <div class="columns sv-discovery-columns">
     <section class="sv-library-main">
@@ -397,22 +675,22 @@ app.innerHTML=`
       <div class="story-grid" id="story-grid"></div>
     </section>
     <aside class="sv-discovery-aside">
-      <div class="side-card sv-reader-card"><p class="eyebrow">FOR READERS</p><div class="sv-aside-mark">01</div><h3>Keep the stories you love close.</h3><p>Save stories to your library and return whenever you have a moment to read.</p><button class="btn btn-outline full" data-view="library">Open my library <span aria-hidden="true">→</span></button></div>
-      <div class="side-card sv-writer-card"><p class="eyebrow">FOR WRITERS</p><div class="sv-aside-mark">02</div><h3>Give your ideas a place to grow.</h3><p>Shape your chapters, build your world, and share your original work with readers.</p><button class="btn btn-primary full" data-view="write">Open author studio <span aria-hidden="true">↗</span></button></div>
+      <div class="side-card sv-reader-card"><p class="eyebrow">FOR READERS</p><div class="sv-aside-mark">01</div><h3>Keep the stories you love close.</h3><p>Save stories to your library and return whenever you have a moment to read.</p><button class="btn sv-small-action" data-view="library"><span>Open my library</span><i class="sv-action-arrow" aria-hidden="true">↗</i></button></div>
+      <div class="side-card sv-writer-card"><p class="eyebrow">FOR WRITERS</p><div class="sv-aside-mark">02</div><h3>Give your ideas a place to grow.</h3><p>Shape your chapters, build your world, and share your original work with readers.</p><button class="btn sv-small-action" data-view="write"><span>Open author studio</span><i class="sv-action-arrow" aria-hidden="true">↗</i></button></div>
     </aside>
   </div>
 </section>
 <section class="sv-feature-grid">
-  <article class="sv-feature-card"><span class="sv-feature-number">01 / DISCOVER</span><div class="sv-feature-symbol">⌕</div><h3>More than a reading list.</h3><p>Explore genres, discover new voices, and find stories that match the way you feel today.</p><a href="#story-discovery">Browse the collection <span aria-hidden="true">↗</span></a></article>
-  <article class="sv-feature-card"><span class="sv-feature-number">02 / CREATE</span><div class="sv-feature-symbol">Aa</div><h3>Your story deserves a home.</h3><p>Write chapter by chapter, shape your author profile, and share your work with the StoryVerse community.</p><button type="button" class="sv-feature-link" data-view="write">Visit Author Studio <span aria-hidden="true">↗</span></button></article>
-  <article class="sv-feature-card"><span class="sv-feature-number">03 / CONTINUE</span><div class="sv-feature-symbol">↗</div><h3>Pick up where you left off.</h3><p>Keep your library and reading progress together, so the next chapter is never far away.</p><button type="button" class="sv-feature-link" data-view="library">Go to My Library <span aria-hidden="true">↗</span></button></article>
+  <article class="sv-feature-card"><span class="sv-feature-number">01 / DISCOVER</span><div class="sv-feature-symbol">⌕</div><h3>More than a reading list.</h3><p>Explore genres, discover new voices, and find stories that match the way you feel today.</p><a href="#story-discovery">Browse the collection <span>↗</span></a></article>
+  <article class="sv-feature-card"><span class="sv-feature-number">02 / CREATE</span><div class="sv-feature-symbol">Aa</div><h3>Your story deserves a home.</h3><p>Write chapter by chapter, shape your author profile, and share your work with the community.</p><button type="button" class="sv-feature-link" data-view="write">Visit Author Studio <span>↗</span></button></article>
+  <article class="sv-feature-card"><span class="sv-feature-number">03 / CONTINUE</span><div class="sv-feature-symbol">↗</div><h3>Pick up where you left off.</h3><p>Keep your library and reading progress together, so the next chapter is never far away.</p><button type="button" class="sv-feature-link" data-view="library">Go to My Library <span>↗</span></button></article>
 </section>
-<section class="sv-bottom-cta"><div><p class="eyebrow">THE NEXT CHAPTER STARTS HERE</p><h2>Every world begins<br>with a first page.</h2><p>Discover a story to read, or start writing the one only you can tell.</p></div><div class="sv-bottom-actions"><a class="btn btn-light" href="#story-discovery">Explore stories <span aria-hidden="true">↗</span></a><button class="btn btn-ghost-light" data-view="write">Start writing <span aria-hidden="true">→</span></button></div></section>`;
+<section class="sv-bottom-cta"><div><p class="eyebrow">THE NEXT CHAPTER STARTS HERE</p><h2>Every world begins<br>with a first page.</h2><p>Discover a story to read, or start writing the one only you can tell.</p></div><div class="sv-bottom-actions"><a class="btn sv-bottom-button" href="#story-discovery"><span>Explore stories</span><i class="sv-action-arrow" aria-hidden="true">↗</i></a><button class="btn sv-bottom-button sv-bottom-button-secondary" data-view="write"><span>Start writing</span><i class="sv-action-arrow" aria-hidden="true">↗</i></button></div></section>`;
 try{
   if(state.user){try{const reading=await api("/me/reading-progress");state.readingProgress=reading.progress||[];const shelf=readingShelf(state.readingProgress);if(shelf) $(".hero").insertAdjacentHTML("afterend",shelf);}catch{state.readingProgress=[];}}
   const g=await api("/genres");state.genres=["All",...(g.genres||[])];$("#genres").innerHTML=state.genres.map((x)=>'<button class="genre-chip'+(x===state.genre?" active":"")+'" data-genre="'+esc(x)+'">'+esc(x)+'</button>').join("");
   $("#sort").value=state.sort;const p=new URLSearchParams({sort:state.sort});if(state.genre!=="All")p.set("genre",state.genre);if(state.query)p.set("q",state.query);
-  const data=await api("/stories?"+p);state.stories=data.stories||[];$("#story-grid").innerHTML=state.stories.length?state.stories.map(card).join(""):empty("A new universe is taking shape","No published stories yet. Be the first to share a story with the StoryVerse community.",'<button class="btn btn-primary" data-view="write">Write the first story</button>');
+  const data=await api("/stories?"+p);state.stories=data.stories||[];$("#story-grid").innerHTML=state.stories.length?state.stories.map(card).join(""):empty("A new universe is taking shape","No published stories yet. Be the first to share a story with the StoryVerse community.",'<button class="btn sv-empty-action" data-view="write">Write the first story <span>↗</span></button>');
   $("#shelf-title").textContent=state.query?"Search results":state.genre==="All"?"Stories to discover":state.genre+" stories";
   if(state.user&&!state.query&&state.genre==="All"){try{const rec=await api("/recommendations");if(rec.stories&&rec.stories.length){$("#genres").insertAdjacentHTML("beforebegin",'<section class="recommendation-block"><div class="section-title"><div><h2>Picked for you</h2><p>Suggestions shaped by your reading shelf and community favorites.</p></div></div><div class="story-grid">'+rec.stories.map(card).join("")+'</div></section>');}}catch{}}
 }catch(e){$("#story-grid").innerHTML=empty("Unable to load stories",esc(e.message));}
@@ -582,8 +860,9 @@ window.addEventListener("popstate",()=>{
 });
 document.addEventListener("click",(event)=>{const toggle=event.target.closest("[data-password-toggle]");if(!toggle)return;const input=$("#"+toggle.dataset.passwordToggle);if(!input)return;const showing=input.type==="password";input.type=showing?"text":"password";toggle.textContent=showing?"Hide":"Show";toggle.setAttribute("aria-label",showing?"Hide password":"Show password");});
 $("#auth-password").addEventListener("input",updatePasswordStrength);
-document.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&!$("#confirm-backdrop").classList.contains("hidden")){$("#confirm-cancel").click();}else if(event.key==="Escape"&&!$("#backdrop").classList.contains("hidden"))$("#backdrop").classList.add("hidden");});
-$("#main-nav").addEventListener("click",async(event)=>{const b=event.target.closest("[data-view]");if(!b)return;if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();});
+document.addEventListener("click",(event)=>{if(!event.target.closest("#main-nav .sv-nav-group")||event.target.closest("#main-nav a"))$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});});
+document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(!$("#confirm-backdrop").classList.contains("hidden")){$("#confirm-cancel").click();}else if(!$("#backdrop").classList.contains("hidden"))$("#backdrop").classList.add("hidden");}});
+$("#main-nav").addEventListener("click",async(event)=>{const toggle=event.target.closest("[data-nav-toggle]");if(toggle){const group=toggle.closest(".sv-nav-group");const opening=!group.classList.contains("is-open");$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(opening){group.classList.add("is-open");toggle.setAttribute("aria-expanded","true");}else toggle.setAttribute("aria-expanded","false");return;}const b=event.target.closest("[data-view]");if(!b)return;$("#main-nav").querySelectorAll(".sv-nav-group.is-open").forEach((item)=>{item.classList.remove("is-open");item.querySelector("[data-nav-toggle]")?.setAttribute("aria-expanded","false");});if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();});
 app.addEventListener("change",(event)=>{if(event.target.id==="sort"){state.sort=event.target.value;discover();}});
 document.addEventListener("submit",async(event)=>{const form=event.target;if(form.id==="owner-claim-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());$("#owner-claim-error").textContent="Verifying owner access…";try{const d=await api("/auth/claim-owner",{method:"POST",body:JSON.stringify(p)});state.user=d.user;await refreshNotificationBadge();toast("StoryVerse owner access activated.");return profileView();}catch(e){$("#owner-claim-error").textContent=e.message;}}if(form.id==="profile-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());try{const d=await api("/me/profile",{method:"PATCH",body:JSON.stringify(p)});state.user=d.user;toast("Your profile has been updated.");return profileView();}catch(e){$("#profile-error").textContent=e.message;}}if(form.id==="password-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());if(p.newPassword!==p.confirmPassword){$("#password-error").textContent="The new passwords do not match.";return;}delete p.confirmPassword;$("#password-error").textContent="";try{await api("/auth/change-password",{method:"POST",body:JSON.stringify(p)});form.reset();toast("Password updated. Other active sign-ins were invalidated.");return profileView();}catch(e){$("#password-error").textContent=e.message;return;}}
 if(form.id==="new-story-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());p.tags=String(p.tags||"").split(",").map((x)=>x.trim()).filter(Boolean);try{const d=await api("/stories",{method:"POST",body:JSON.stringify(p)});toast("Draft created. Add your first chapter.");state.selectedStory=null;await write();await selectStory(d.story.id);}catch(e){$("#writer-error").textContent=e.message;}}

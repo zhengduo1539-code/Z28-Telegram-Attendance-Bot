@@ -82,10 +82,18 @@ assert.ok(html.indexOf('auth(resetToken?"reset":authMode,{immediate:true,updateU
 assert.ok(html.includes("auth-page-leaving") && html.includes("auth-home-arrive"), "leaving authentication and returning home must use coordinated motion");
 
 
-assert.ok(html.includes('class="hero sv-home-hero"') && html.includes('class="sv-preview-panel"'), "StoryVerse Discover must use the new landing hero and editorial preview");
+assert.ok(html.includes('class="hero sv-home-hero"') && html.includes('class="sv-open-book"'), "StoryVerse Discover must use the dark editorial hero and layered 3D book artwork");
 assert.ok(html.includes('id="story-discovery"') && html.includes('id="genres"') && html.includes('id="story-grid"'), "homepage refresh must preserve the live story discovery, genre filters, and result grid");
 assert.ok(html.includes('data-view="write"') && html.includes('data-view="library"'), "homepage CTAs must continue to route into Author Studio and My Library");
 assert.ok(html.includes('class="sv-feature-grid"') && html.includes('class="sv-bottom-cta"'), "homepage must include product feature and closing CTA sections");
 assert.ok(html.includes('$(".hero").insertAdjacentHTML("afterend",shelf)'), "signed-in Continue Reading must remain immediately below the homepage hero");
+
+
+assert.ok(html.includes('content="#050505"') && html.includes("storyverse-dark-home"), "StoryVerse Discover must use its dark monochrome theme without changing the standalone auth surface");
+assert.ok(html.includes('class="sv-open-book"') && html.includes("svBookDrift") && html.includes("prefers-reduced-motion"), "dark homepage must use a gently animated layered book illustration with reduced-motion support");
+assert.ok(html.includes('data-nav-toggle') && html.includes('sv-nav-dropdown') && html.includes('aria-expanded'), "navigation must expose accessible hover and click dropdown menus");
+assert.ok(html.includes("sv-action-arrow") && html.includes("translate(4px,-3px)") && html.includes("sv-hero-button:hover"), "homepage CTA arrows must animate on hover and focus");
+assert.ok(html.includes('function setNav(){document.body.classList.toggle("storyverse-dark-home",state.view==="discover"&&!document.body.classList.contains("standalone-auth"))'), "dark theme must be limited to Discover and not dedicated sign-in pages");
+assert.ok(html.includes('id="story-discovery"') && html.includes('id="genres"') && html.includes('id="story-grid"') && html.includes('data-view="library"') && html.includes('data-view="write"'), "dark homepage must preserve discovery and reader/writer navigation");
 
 console.log("StoryVerse integration and inline client checks passed.");
