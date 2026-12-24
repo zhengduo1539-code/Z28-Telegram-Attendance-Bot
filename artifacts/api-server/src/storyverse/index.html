@@ -183,7 +183,7 @@ body.auth-returning .shell>header,body.auth-returning #app,body.auth-returning .
 (() => {
 "use strict";
 const API="/api/storyverse",app=document.getElementById("app"),$=(q,r=document)=>r.querySelector(q);
-const state={user:null,view:"discover",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,unreadNotifications:0,readingProgress:[],readingLists:[]};
+const state={user:null,view:"discover",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,unreadNotifications:0,readingProgress:[],readingLists:[],authSessionChecking:true,authBusy:false};
 const esc=(v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=(message,error=false)=>{const node=document.createElement("div");node.className="toast"+(error?" error":"");node.textContent=message;$("#toasts").append(node);setTimeout(()=>node.remove(),3300);};
 function confirmAction(title,message,confirmLabel){return new Promise((resolve)=>{const overlay=$("#confirm-backdrop");let done=false;const finish=(value)=>{if(done)return;done=true;overlay.classList.add("hidden");$("#confirm-cancel").removeEventListener("click",cancel);$("#confirm-accept").removeEventListener("click",accept);document.removeEventListener("keydown",keyHandler);resolve(value);};const cancel=()=>finish(false),accept=()=>finish(true),keyHandler=(event)=>{if(event.key==="Escape")finish(false);};$("#confirm-title").textContent=title;$("#confirm-message").textContent=message;$("#confirm-accept").textContent=confirmLabel||"Confirm";$("#confirm-cancel").addEventListener("click",cancel);$("#confirm-accept").addEventListener("click",accept);document.addEventListener("keydown",keyHandler);overlay.classList.remove("hidden");$("#confirm-cancel").focus();});}
@@ -254,7 +254,7 @@ function renderAuthMode(mode,options={}){
  $("#auth-title").textContent=reg?"Create your StoryVerse account":forgot?"Reset your password":reset?"Choose a new password":"Welcome back";
  $("#auth-intro").textContent=reg?"Join readers and writers building worlds together.":forgot?"Enter your account email and we will send a secure reset link.":reset?"Choose a new password for your StoryVerse account.":"Sign in to save stories and join the community.";
  $("#auth-submit").textContent=reg?"Create account":forgot?"Send reset link":reset?"Update password":"Sign in";
- $("#auth-submit").disabled=false;
+ $("#auth-submit").disabled=Boolean(state.authBusy||state.authSessionChecking);
  document.title=(reg?"Create account":forgot?"Forgot password":reset?"Reset password":"Sign in")+" · StoryVerse";
  $("#auth-page-back").classList.remove("hidden");
  updatePasswordStrength();
@@ -266,7 +266,7 @@ function renderAuthMode(mode,options={}){
  }
 }
 function auth(mode,options={}){
- if(state.authBusy&&mode!==state.authMode)return;
+ if((state.authBusy||state.authSessionChecking)&&mode!==state.authMode)return;
  const wasStandalone=document.body.classList.contains("standalone-auth");
  showAuthSurface();
  const previous=state.authMode;
@@ -306,7 +306,7 @@ async function leaveAuthPage(options={}){
   document.body.classList.remove("standalone-auth");
   document.body.classList.add("auth-returning");
   document.title="StoryVerse — Stories worth staying for";
-  if($("#app .loading"))await discover();
+  if(state.view!=="discover"||$("#app .loading"))await discover();
   setNav();
   window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   if(options.welcomeMessage)toast(options.welcomeMessage);
@@ -378,7 +378,7 @@ if(form.id==="chapter-form"){event.preventDefault();const p=Object.fromEntries(n
 if(form.id==="comment-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());try{await api("/chapters/"+state.chapter.id+"/comments",{method:"POST",body:JSON.stringify(p)});toast("Comment posted.");readChapter(state.chapter.id);}catch(e){toast(e.message,true);}}
 if(form.id==="auth-form"){
  event.preventDefault();
- if(state.authBusy)return;
+ if(state.authBusy||state.authSessionChecking)return;
  const p=Object.fromEntries(new FormData(form).entries()),mode=state.authMode,submit=$("#auth-submit");
  $("#auth-error").textContent="";
  if((mode==="login"||mode==="register"||mode==="forgot")&&!$("#auth-email").checkValidity()){$("#auth-error").textContent="Enter a valid email address.";$("#auth-email").focus();return;}
@@ -415,6 +415,6 @@ $("#search").addEventListener("keydown",(e)=>{if(e.key==="Enter"){state.query=e.
 $("#profile").addEventListener("click",async()=>{if(state.user){if(state.view==="reader")await saveReadingPosition();profileView();}});
 $("#year").textContent=String(new Date().getFullYear());
 window.setInterval(()=>{if(state.user&&!document.hidden)refreshNotificationBadge();},60000);
-(async()=>{const resetToken=new URLSearchParams(location.hash.replace(/^#/,"")).get("resetToken");let authMode=location.pathname==="/storyverse/create-account"?"register":location.pathname==="/storyverse/sign-in"?"login":null;if(resetToken&&!authMode){history.replaceState({},document.title,"/storyverse/sign-in"+location.hash);authMode="login";}if(authMode){showAuthSurface();auth(resetToken?"reset":authMode,{immediate:true,updateUrl:false,focus:true});if(resetToken){$("#reset-token").value=resetToken;history.replaceState({},document.title,location.pathname+location.search);}await loadUser();if(state.user&&!resetToken){location.replace("/storyverse/");return;}return;}await loadUser();await discover();const welcome=new URLSearchParams(location.search).get("welcome");if(welcome==="created")toast("Your StoryVerse account is ready.");if(welcome==="signed-in")toast("Welcome back to StoryVerse.");if(welcome){history.replaceState({},document.title,location.pathname);}})();
+(async()=>{const resetToken=new URLSearchParams(location.hash.replace(/^#/,"")).get("resetToken");let authMode=location.pathname==="/storyverse/create-account"?"register":location.pathname==="/storyverse/sign-in"?"login":null;if(resetToken&&!authMode){history.replaceState({},document.title,"/storyverse/sign-in"+location.hash);authMode="login";}if(authMode){showAuthSurface();auth(resetToken?"reset":authMode,{immediate:true,updateUrl:false,focus:true});if(resetToken){$("#reset-token").value=resetToken;history.replaceState({},document.title,location.pathname+location.search);}await loadUser();state.authSessionChecking=false;if(state.user&&!resetToken){location.replace("/storyverse/");return;}$("#auth-submit").disabled=false;return;}await loadUser();state.authSessionChecking=false;if(document.body.classList.contains("standalone-auth"))$("#auth-submit").disabled=false;await discover();const welcome=new URLSearchParams(location.search).get("welcome");if(welcome==="created")toast("Your StoryVerse account is ready.");if(welcome==="signed-in")toast("Welcome back to StoryVerse.");if(welcome){history.replaceState({},document.title,location.pathname);}})();
 })();
 </script></body></html>
