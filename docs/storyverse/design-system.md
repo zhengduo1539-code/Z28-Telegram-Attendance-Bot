@@ -40,3 +40,7 @@ The foundation step deliberately does not replace the legacy page styles or glob
 ## Shared application shell
 
 The shared navigation slice applies the dark editorial header, dropdown and mega-menu surfaces, compact hover/focus search, account actions, responsive mobile menu, and footer to every non-standalone-auth StoryVerse view. The dedicated sign-in and create-account pages remain outside this shell. Mobile navigation uses click/tap, synchronizes `aria-expanded`, closes after destination selection, and supports Escape.
+
+## Story Detail page
+
+Story Detail uses the shared dark editorial shell and a dedicated responsive page slice. Its visual contract includes a framed 2:3 cover, literary title/byline/summary hierarchy, restrained story statistics, monochrome reading and library actions, and an ordered chapter list with keyboard-visible focus. The existing story/chapter API calls and all existing data-action names remain the integration contract. The empty-chapter state is explicit and the Start Reading control is disabled until a chapter exists.
