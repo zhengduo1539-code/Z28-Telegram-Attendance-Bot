@@ -17,6 +17,8 @@ for (const route of ["/auth/register","/auth/login","/auth/forgot-password","/au
   assert.ok(server.includes(route), "missing StoryVerse API route " + route);
 }
 assert.ok(app.includes('app.use("/storyverse", storyVerseUiRouter)'));
+assert.ok(server.includes('get(["/", "", "/sign-in", "/create-account"]'), "sign-in and create-account need dedicated StoryVerse page routes");
+assert.ok(server.includes('url.pathname = url.pathname.replace(/\\\\/+$/, "") + "/sign-in"'), "password reset emails must target the dedicated sign-in page");
 assert.ok(app.includes('app.use("/api/storyverse", storyVerseApiRouter)'));
 assert.ok(build.includes("storyverse\\/index\\.html"), "StoryVerse HTML text loader is not enabled");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
@@ -48,6 +50,10 @@ assert.ok(server.includes('randomBytes(32).toString("base64url")') && server.inc
 assert.ok(server.includes("sessionVersion") && server.includes('post("/auth/logout-all"'), "password changes and global sign-out must invalidate old sessions");
 assert.ok(server.includes("emailDeliveryConfigured") && server.includes("api.resend.com/emails"), "password recovery email delivery must be explicitly configured");
 assert.ok(html.includes("Forgot password?") && html.includes("Choose a new password"), "auth UI must expose password recovery and reset");
+assert.ok(html.includes('href="/storyverse/sign-in"') && html.includes('href="/storyverse/create-account"'), "sign-in and create-account must have distinct page URLs");
+assert.ok(html.includes('body.standalone-auth #backdrop.standalone-auth') && html.includes('document.body.classList.add("standalone-auth")'), "authentication routes must render as full pages instead of modal overlays");
+assert.ok(html.includes('$("#create-account-open").addEventListener("click",()=>auth("register"))'), "the main navigation must link directly to Create account");
+assert.ok(html.includes('location.assign("/storyverse/?welcome="+(mode==="register"?"created":"signed-in"))'), "successful authentication must return to the StoryVerse home page");
 assert.ok(html.includes("Confirm password") && html.includes("password-strength"), "account creation must confirm and indicate password strength");
 assert.ok(html.includes("Sign out all devices") && html.includes("confirm-backdrop"), "account security must support confirmed global sign-out");
 assert.ok(html.includes("password-form") && html.includes("/auth/change-password"), "members must be able to change their password securely");
