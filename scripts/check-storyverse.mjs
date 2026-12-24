@@ -69,7 +69,7 @@ assert.ok(html.includes('event.preventDefault();auth(tab.dataset.authPage)') && 
 assert.ok(!html.includes('location.assign(mode==="register"?"/storyverse/create-account":"/storyverse/sign-in")'), "auth mode switching must not trigger full-page navigation");
 assert.ok(html.includes("async function leaveAuthPage") && html.includes('history.replaceState({storyVerseHome:true},"","/storyverse/")'), "returning to StoryVerse must use a smooth in-app transition and avoid a redundant reload after authentication");
 const leaveAuthStart=html.indexOf("async function leaveAuthPage(");
-const leaveAuthEnd=html.indexOf("\\nasync function act",leaveAuthStart);
+const leaveAuthEnd=html.indexOf("\nasync function act",leaveAuthStart);
 const leaveAuthSource=html.slice(leaveAuthStart,leaveAuthEnd);
 assert.ok(leaveAuthSource.includes("await discover()"), "returning from authentication must render the canonical Discover home using the signed-in user state");
 assert.ok(leaveAuthSource.indexOf("await discover()") < leaveAuthSource.indexOf('backdrop.classList.add("hidden")'), "the complete signed-in home must be ready before the authentication panel is removed");
