@@ -96,4 +96,17 @@ assert.ok(html.includes("sv-action-arrow") && html.includes("translate(4px,-3px)
 assert.ok(html.includes('function setNav(){document.body.classList.toggle("storyverse-dark-home",state.view==="discover"&&!document.body.classList.contains("standalone-auth"))'), "dark theme must be limited to Discover and not dedicated sign-in pages");
 assert.ok(html.includes('id="story-discovery"') && html.includes('id="genres"') && html.includes('id="story-grid"') && html.includes('data-view="library"') && html.includes('data-view="write"'), "dark homepage must preserve discovery and reader/writer navigation");
 
+
+assert.ok(html.includes('sv-mega-dropdown') && html.includes('sv-mega-feature-reader') && html.includes('sv-mega-feature-writer') && html.includes('sv-mega-feature-community'), "StoryVerse navigation dropdowns must use consistent editorial mega-menu cards");
+assert.ok(html.includes('width:468px') && html.includes('sv-mega-feature:hover>i'), "desktop mega menus must use the reference width and animate their corner arrows on hover");
+assert.ok(html.includes('background:#ededed;color:#090909') && html.includes('#create-account-open:hover'), "header Create account CTA must use a light primary button that brightens on hover");
+assert.ok(html.includes('body.storyverse-dark-home .search:hover input') && html.includes('width:220px'), "header search must stay compact until hover or focus expands it");
+assert.ok(html.includes('sv-hero-button-secondary:hover') && html.includes('transform:translate(5px,-3px)'), "secondary hero CTA must be a text link with the same arrow hover motion");
+assert.ok(html.includes('.sv-library-main .story-card:hover:after') && html.includes('content:"↗"'), "story cards must reveal a monochrome arrow affordance on hover");
+assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-mega-feature'), "new hover transitions must respect reduced-motion preferences");
+
+
+assert.ok(html.includes('body.storyverse-dark-home .sv-nav-group .sv-nav-dropdown.sv-mega-dropdown{display:grid') && html.includes('width:468px'), "desktop mega-menu width must override the compact dropdown base style");
+assert.ok(html.includes('pointerenter",()=>trigger.setAttribute("aria-expanded","true")') && html.includes('pointerleave"'), "hover-opened navigation menus must keep aria-expanded synchronized");
+
 console.log("StoryVerse integration and inline client checks passed.");
