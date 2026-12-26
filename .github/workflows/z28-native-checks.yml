@@ -38,3 +38,7 @@ jobs:
         run: npm run typecheck
       - name: Expo project diagnostics
         run: npx expo-doctor
+      - name: Android bundle validation
+        run: npx expo export --platform android
+      - name: iOS bundle validation
+        run: npx expo export --platform ios
