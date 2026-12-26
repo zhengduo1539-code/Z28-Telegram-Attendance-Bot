@@ -91,3 +91,8 @@ The reader now supports keyboard navigation between adjacent published chapters 
 ## Phase 19 — personalized reader home
 
 The Discover home combines the existing account-scoped Continue Reading shelf with recommendations based on real reader activity. Recommendation signals are weighted toward recently read stories, then saved stories, then liked stories; up to three strongest genres inform discovery. Newly updated published stories from followed authors are prioritized ahead of genre matches, with community popularity used only to fill remaining slots. The API excludes stories already in the reader's saved, liked, or reading-progress history, returns at most twelve results, and labels the recommendation basis so the UI does not imply personalization when no reader signals exist. All lookups are scoped to the authenticated account and existing StoryVerse collections; no schema migration or Z28 Attendance Bot changes are introduced.
+
+
+## Phase 20 — reading list management
+
+Readers can rename an existing private reading list inline from My Library. Names are trimmed and bounded to 40 characters, must contain at least two characters, and are unique case-insensitively per account. The API requires an authenticated user, scopes both lookup and update to that owner, returns 404 for lists not owned by the requester, and returns 409 for duplicate names. Existing list contents and story-library saves are unchanged. The UI includes save/cancel states and retains the existing create, add, remove, and delete workflows.
