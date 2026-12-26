@@ -22,6 +22,7 @@ import {
 } from "expo-audio";
 import { deleteStoredAudio, formatBytes, importAudioFiles, loadLibrary, saveLibrary } from "./src/storage";
 import { EMPTY_LIBRARY, type LibraryData, type Playlist, type RepeatMode, type Track } from "./src/types";
+import { readPwaBackup, restorePwaBackup } from "./src/migration";
 
 type Tab = "Songs" | "Albums" | "Playlists" | "Favorites" | "Settings";
 
@@ -188,7 +189,8 @@ export default function App() {
 
   useEffect(() => {
     player.loop = data.repeatMode === "one";
-  }, [data.repeatMode, player]);
+    player.volume = data.volume ?? 0.85;
+  }, [data.repeatMode, data.volume, player]);
 
   const playTrack = useCallback((track: Track) => {
     if (data.currentTrackId === track.id) {
@@ -301,6 +303,79 @@ export default function App() {
       setBusy(false);
     }
   }, [busy, commit, data]);
+
+  const importPwaBackup = useCallback(async () => {
+    if (busy) return;
+    setBusy(true);
+    setMessage("Choose a Z28 full-library backup from Files…");
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: "application/json",
+        multiple: false,
+        copyToCacheDirectory: true
+      });
+      if (result.canceled) {
+        setMessage("Backup restore cancelled.");
+        return;
+      }
+
+      const selected = result.assets[0];
+      if (!selected) {
+        setMessage("No backup file was selected.");
+        return;
+      }
+
+      setMessage("Checking your Z28 backup…");
+      const backup = await readPwaBackup(selected);
+      setBusy(false);
+
+      Alert.alert(
+        "Restore your old Z28 library?",
+        backup.tracks.length + " tracks and " + backup.playlists.length +
+          " playlists were found. Existing native music will be kept and duplicate audio will be skipped.",
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Restore",
+            onPress: () => {
+              setBusy(true);
+              setMessage("Restoring music from your old Z28 backup…");
+              void restorePwaBackup(backup, data)
+                .then(({ data: next, added, duplicates, playlistsAdded, failed }) => {
+                  commit(next);
+                  if (!data.currentTrackId && next.currentTrackId) {
+                    const restoredCurrent = next.tracks.find((track) => track.id === next.currentTrackId);
+                    if (restoredCurrent) player.replace({ uri: restoredCurrent.uri });
+                  }
+                  setMessage(
+                    added + " restored · " + duplicates + " duplicates skipped · " +
+                    failed + " failed"
+                  );
+                  Alert.alert(
+                    "Restore complete",
+                    added + " songs added, " + playlistsAdded + " playlists restored, " +
+                    duplicates + " duplicates skipped." +
+                    (failed ? "\n" + failed + " files could not be restored." : "")
+                  );
+                })
+                .catch((error: unknown) => {
+                  const detail = error instanceof Error ? error.message : "The backup could not be restored.";
+                  setMessage(detail);
+                  Alert.alert("Restore failed", detail);
+                })
+                .finally(() => setBusy(false));
+            }
+          }
+        ]
+      );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "The backup file could not be read.";
+      setMessage(detail);
+      Alert.alert("Backup could not be opened", detail);
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, commit, data, player]);
 
   const toggleFavorite = useCallback((track: Track) => {
     const tracks = data.tracks.map((item) =>
@@ -570,6 +645,8 @@ export default function App() {
               <Text style={styles.settingsCopy}>Local app storage can still be removed when the app is uninstalled or app data is cleared. Keep an external backup of important audio files.</Text>
             </View>
             <Button label="＋  IMPORT MUSIC" onPress={() => void importSongs()} disabled={busy || !ready} />
+            <Button secondary label="RESTORE OLD Z28 BACKUP" onPress={() => void importPwaBackup()} disabled={busy || !ready} />
+            <Text style={styles.settingsCopy}>Choose the JSON backup made by the previous Z28 web player. Audio, favorites, playlists and playback preferences will be copied into this app.</Text>
           </View>
         )}
 
