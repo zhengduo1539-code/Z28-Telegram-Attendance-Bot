@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from "expo-file-system";
 import type { LibraryData, Track } from "./types";
 import { EMPTY_LIBRARY } from "./types";
+import { readMp3Tags, deleteArtwork } from "./metadata";
 
 const musicDirectory = new Directory(Paths.document, "Z28Music");
 const libraryFile = new File(Paths.document, "z28-native-library-v1.json");
@@ -114,12 +115,14 @@ export async function importAudioFiles(
       const id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
       destination = new File(musicDirectory, id + "-" + safeFileName(asset.name));
       await source.copy(destination);
+      const tags = extension === "mp3" ? await readMp3Tags(destination.uri, id) : {};
 
       const track: Track = {
         id,
-        title: titleFromFileName(asset.name),
-        artist: "Unknown Artist",
-        album: "Local Music",
+        title: tags.title || titleFromFileName(asset.name),
+        artist: tags.artist || "Unknown Artist",
+        album: tags.album || "Local Music",
+        coverUri: tags.coverUri,
         fileName: asset.name,
         uri: destination.uri,
         size: destination.size,
@@ -144,9 +147,10 @@ export async function importAudioFiles(
   };
 }
 
-export async function deleteStoredAudio(uri: string): Promise<void> {
+export async function deleteStoredAudio(uri: string, coverUri?: string): Promise<void> {
   const file = new File(uri);
   if (file.exists) file.delete();
+  await deleteArtwork(coverUri);
 }
 
 export function formatBytes(bytes: number): string {
