@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  type AlertButton,
   Keyboard,
   Modal,
   Platform,
@@ -352,12 +353,20 @@ export default function App() {
         setMessage("Added to " + playlist.name);
       }
     }));
-    Alert.alert(track.title, "Choose an action", [
-      { text: track.favorite ? "Remove from Favorites" : "Add to Favorites", onPress: () => toggleFavorite(track) },
-      ...(playlistActions.length ? [{ text: "Add to Playlist", onPress: () => Alert.alert("Choose playlist", undefined, playlistActions) }] : []),
+    const actions: AlertButton[] = [
+      { text: track.favorite ? "Remove from Favorites" : "Add to Favorites", onPress: () => toggleFavorite(track) }
+    ];
+    if (playlistActions.length > 0) {
+      actions.push({
+        text: "Add to Playlist",
+        onPress: () => Alert.alert("Choose playlist", undefined, playlistActions)
+      });
+    }
+    actions.push(
       { text: "Remove Song", style: "destructive", onPress: () => removeTrack(track) },
       { text: "Cancel", style: "cancel" }
-    ]);
+    );
+    Alert.alert(track.title, "Choose an action", actions);
   }, [commit, data, removeTrack, toggleFavorite]);
 
   const createPlaylist = useCallback(() => {
