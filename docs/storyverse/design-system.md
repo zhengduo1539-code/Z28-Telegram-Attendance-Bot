@@ -86,3 +86,8 @@ The public story collection supports three server-backed sort modes: latest publ
 ## Phase 18 — reader keyboard navigation
 
 The reader now supports keyboard navigation between adjacent published chapters with the left/right arrow keys, toggles focus mode with `F`, and exits focus mode with `Escape`. Shortcuts are ignored while the user is typing or interacting with controls, and navigation remains within the current story's published chapter list. A concise shortcut hint is displayed on larger screens and omitted on narrow screens to preserve the reading layout. No API, database, or Z28 Attendance Bot changes are required.
+
+
+## Phase 19 — personalized reader home
+
+The Discover home combines the existing account-scoped Continue Reading shelf with recommendations based on real reader activity. Recommendation signals are weighted toward recently read stories, then saved stories, then liked stories; up to three strongest genres inform discovery. Newly updated published stories from followed authors are prioritized ahead of genre matches, with community popularity used only to fill remaining slots. The API excludes stories already in the reader's saved, liked, or reading-progress history, returns at most twelve results, and labels the recommendation basis so the UI does not imply personalization when no reader signals exist. All lookups are scoped to the authenticated account and existing StoryVerse collections; no schema migration or Z28 Attendance Bot changes are introduced.

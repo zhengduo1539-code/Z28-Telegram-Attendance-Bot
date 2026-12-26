@@ -624,38 +624,64 @@ storyVerseApiRouter.get("/stories", async (req, res): Promise<Response | void> =
 });
 storyVerseApiRouter.get("/recommendations", async (req, res): Promise<Response | void> => {
   const user = await userFor(req);
-  const { stories, library, likes } = await dbStore();
+  const { stories, library, likes, follows, readingProgress } = await dbStore();
   const excluded = new Set<string>();
+  const selected = new Map<string, Document>();
   let preferredGenres: string[] = [];
+  let followedAuthorIds: string[] = [];
   if (user) {
     const userId = String(user["_id"]);
-    const [savedRows, likedRows] = await Promise.all([
+    const [savedRows, likedRows, progressRows, followRows] = await Promise.all([
       library.find({ userId }).sort({ createdAt: -1 }).limit(40).toArray(),
       likes.find({ userId }).sort({ createdAt: -1 }).limit(40).toArray(),
+      readingProgress.find({ userId }).sort({ lastReadAt: -1 }).limit(40).toArray(),
+      follows.find({ followerId: userId }).sort({ createdAt: -1 }).limit(100).toArray(),
     ]);
-    const seedIds = [...new Set([...savedRows, ...likedRows].map((row) => String(row["storyId"])))].filter(validId);
+    const progressIds = progressRows.map((row) => String(row["storyId"] || "")).filter(validId);
+    const savedIds = savedRows.map((row) => String(row["storyId"] || "")).filter(validId);
+    const likedIds = likedRows.map((row) => String(row["storyId"] || "")).filter(validId);
+    const seedIds = [...new Set([...progressIds, ...savedIds, ...likedIds])];
     seedIds.forEach((id) => excluded.add(id));
+    followedAuthorIds = [...new Set(followRows.map((row) => String(row["authorId"] || "")).filter(Boolean))];
     if (seedIds.length) {
       const seeds = await stories.find({ _id: { $in: seedIds.map((id) => new ObjectId(id)) }, status: "published" }).toArray();
       const scores = new Map<string, number>();
       for (const seed of seeds) {
         const genreName = String(seed["genre"] || "");
-        if (genreName) scores.set(genreName, (scores.get(genreName) || 0) + 1);
+        if (genreName) {
+          const storyId = String(seed["_id"]);
+          const weight = progressIds.includes(storyId) ? 3 : savedIds.includes(storyId) ? 2 : 1;
+          scores.set(genreName, (scores.get(genreName) || 0) + weight);
+        }
       }
       preferredGenres = [...scores.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name]) => name);
     }
+    if (followedAuthorIds.length) {
+      const followedStories = await stories.find({
+        status: "published", authorId: { $in: followedAuthorIds },
+        _id: { $nin: [...excluded].filter(validId).map((id) => new ObjectId(id)) },
+      }).sort({ updatedAt: -1, publishedAt: -1 }).limit(12).toArray();
+      for (const story of followedStories) selected.set(String(story["_id"]), story);
+    }
   }
-  const filter: Document = { status: "published" };
-  if (preferredGenres.length) filter["genre"] = { $in: preferredGenres };
-  if (excluded.size) filter["_id"] = { $nin: [...excluded].map((id) => new ObjectId(id)) };
-  let rows = await stories.find(filter).sort({ likes: -1, views: -1, publishedAt: -1 }).limit(12).toArray();
-  if (rows.length < 12 && preferredGenres.length) {
-    const more = await stories.find({ status: "published", _id: { $nin: [...excluded, ...rows.map((row) => String(row["_id"]))].filter(validId).map((id) => new ObjectId(id)) } })
-      .sort({ likes: -1, views: -1, publishedAt: -1 }).limit(12 - rows.length).toArray();
-    rows = rows.concat(more);
+  const remaining = 12 - selected.size;
+  if (remaining > 0) {
+    const omitIds = [...new Set([...excluded, ...selected.keys()])].filter(validId).map((id) => new ObjectId(id));
+    const filter: Document = { status: "published" };
+    if (preferredGenres.length) filter["genre"] = { $in: preferredGenres };
+    if (omitIds.length) filter["_id"] = { $nin: omitIds };
+    const genreRows = await stories.find(filter).sort({ likes: -1, views: -1, publishedAt: -1 }).limit(remaining).toArray();
+    for (const story of genreRows) selected.set(String(story["_id"]), story);
   }
+  if (selected.size < 12) {
+    const omitIds = [...new Set([...excluded, ...selected.keys()])].filter(validId).map((id) => new ObjectId(id));
+    const communityRows = await stories.find({ status: "published", ...(omitIds.length ? { _id: { $nin: omitIds } } : {}) })
+      .sort({ likes: -1, views: -1, publishedAt: -1 }).limit(12 - selected.size).toArray();
+    for (const story of communityRows) selected.set(String(story["_id"]), story);
+  }
+  const basis = followedAuthorIds.length ? "followed_authors" : preferredGenres.length ? "reading_interests" : "community_popularity";
   res.setHeader("Cache-Control", "no-store");
-  res.json({ stories: rows.map(dto), basis: preferredGenres.length ? "reading_interests" : "community_popularity" });
+  res.json({ stories: [...selected.values()].slice(0, 12).map(dto), basis });
 });
 storyVerseApiRouter.get("/stories/:storyId", async (req, res): Promise<Response | void> => {
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
