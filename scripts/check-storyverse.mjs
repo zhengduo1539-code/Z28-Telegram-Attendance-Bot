@@ -204,6 +204,11 @@ assert.ok(html.includes('id="new-story-form"') && html.includes('name="title" re
 assert.ok(html.includes('id="story-form"') && html.includes('data-action="save-meta"') && html.includes('data-action="publish-story"'), "Story details must remain editable and publishable through existing actions");
 assert.ok(html.includes('if(name==="publish-story"){await api("/stories/"+state.selectedStory.id+"/publish"') && html.includes("const readyToPublish=publishedCount>0"), "Story publishing must retain the existing endpoint and require at least one published chapter");
 assert.ok(html.includes('data-action="new-chapter"') && html.includes('data-action="edit-chapter"') && html.includes('data-action="publish-chapter"'), "Author Studio must retain chapter creation, editing, and publishing actions");
+assert.ok(server.includes('post("/stories/:storyId/unpublish"') && server.includes('post("/chapters/:chapterId/unpublish"'), "authors must be able to unpublish stories and chapters through dedicated authenticated routes");
+assert.ok(server.includes('publishedCount=await chapters.countDocuments({storyId,status:"published"})'), "unpublishing a chapter must recalculate published chapter totals");
+assert.ok(html.includes('data-action="unpublish-story"') && html.includes('data-action="unpublish-chapter"'), "Author Studio must expose story and chapter unpublish controls");
+assert.ok(html.includes('confirmAction("Move story to drafts?"') && html.includes('confirmAction("Move chapter to drafts?"'), "unpublishing must require explicit confirmation");
+
 assert.ok(html.includes('id="chapter-form"') && html.includes('name="content" required minlength="50" maxlength="80000"') && html.includes('writer-word-count') && html.includes('writer-character-count'), "Chapter editor must retain content limits and live word/character counts");
 assert.ok(html.includes('api("/stories/"+state.selectedStory.id+"/chapters"') && html.includes('api("/chapters/"+id,{method:"PATCH"') && html.includes('api("/chapters/"+id+"/publish"'), "Chapter operations must continue to use existing endpoints");
 assert.ok(html.includes('data-action="cancel-chapter-editor"') && html.includes('data-action="cancel-new-story"'), "Author editor must provide safe cancel/close navigation");

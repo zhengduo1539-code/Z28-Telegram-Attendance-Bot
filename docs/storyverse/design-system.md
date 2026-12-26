@@ -63,3 +63,8 @@ Author Studio gives each signed-in writer one workspace for catalog management, 
 ## Creator Engagement Dashboard
 
 Author Studio includes a creator-only engagement snapshot sourced from the existing StoryVerse comments, chapters, and stories collections. The authenticated `/me/engagement` endpoint scopes every query to stories owned by the current account and returns per-story root-comment, reply, and active-thread counts plus the 20 most recent discussion entries. Recent entries omit account IDs and open directly in the relevant published chapter reader. No new collection, schema migration, or public analytics endpoint is introduced.
+
+
+## Publishing lifecycle controls
+
+Author Studio supports moving a published story or chapter back to drafts without deleting its content. Both lifecycle endpoints require the authenticated author to own the target. Unpublishing a chapter recalculates the story's published chapter count and automatically returns the story to draft when no published chapters remain. Author Studio asks for confirmation before either action. Existing publish endpoints and reader visibility rules remain unchanged; no scheduler or new collection is introduced.
