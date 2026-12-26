@@ -43,6 +43,8 @@ for (const token of [
   '[data-reader-theme="sepia"]', '[data-reader-theme="dark"]',
   "--sv-motion-fast: 140ms", ".sv-focus-ring:focus-visible",
 ]) assert.ok(designSystem.includes(token), "missing StoryVerse design token or accessibility rule: " + token);
+assert.ok(redesignStyles.includes("--sv-theme-canvas:#111827") && redesignStyles.includes("--sv-theme-gold:#d8b66d"), "Bookara-inspired navy and gold palette must be present");
+assert.ok(redesignStyles.includes(".sv-home-hero::before") && redesignStyles.includes(".auth-visual") && redesignStyles.includes(".sv-author-analytics"), "homepage, authentication and author analytics need the shared visual direction");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.equal(scripts.length, 1, "expected one inline StoryVerse application script");
 new vm.Script(scripts[0][1], { filename: "storyverse-inline.js" });

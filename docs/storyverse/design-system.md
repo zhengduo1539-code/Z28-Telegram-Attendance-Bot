@@ -122,3 +122,10 @@ The redesign layer is injected after the semantic foundation and application sty
 The shared StoryVerse API client now applies a 15-second request timeout, relays caller cancellation, requests JSON explicitly, tolerates non-JSON error responses, and translates network/timeout failures into actionable messages. A rate-limited client error boundary surfaces uncaught JavaScript errors and unhandled promise rejections without flooding readers with repeated toasts.
 
 The API server's central error middleware now writes structured error logs containing the exception, HTTP method, path, and status code. Request bodies, credentials, and user-submitted content are deliberately excluded. This improves diagnosis of failures that previously returned generic 500 responses without a StoryVerse-specific server log. Existing route-level validation and generic client-facing 500 responses remain unchanged.
+
+
+## Phase 4 — Bookara-inspired navy and gold dashboard
+
+The interface now uses a midnight navy canvas, layered slate-blue surfaces, warm-white editorial typography, and restrained antique-gold accents. The homepage hero combines the existing layered open-book artwork with a subtle bookshelf-inspired background treatment. Navigation, genre controls, story cards, reading shelves, account settings, story detail panels, and author analytics share the same visual language.
+
+Authentication retains the book-inspired split layout, but its illustration and accents now use the same navy-and-gold identity with a warm paper form surface for readability. Reader paper themes remain independent. This phase changes presentation and navigation labels only: existing API routes, form handlers, session behavior, StoryVerse collections, and Z28 Attendance Bot functionality remain untouched. Mobile breakpoints, reduced-motion handling, and visible keyboard focus remain explicit requirements.

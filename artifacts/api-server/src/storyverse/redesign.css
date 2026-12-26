@@ -316,3 +316,219 @@ body.storyverse-app-shell .hidden { display:none!important; }
   body.storyverse-app-shell *::before,
   body.storyverse-app-shell *::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
 }
+
+
+/* Phase 4 — Bookara-inspired editorial dashboard (presentation-only). */
+:root{
+ --sv-theme-canvas:#111827;--sv-theme-surface:#182234;--sv-theme-raised:#202c40;
+ --sv-theme-overlay:#29364b;--sv-theme-border:#354256;--sv-theme-border-strong:#59677d;
+ --sv-theme-text:#f3efe6;--sv-theme-muted:#b4b4b0;--sv-theme-subtle:#8992a1;
+ --sv-theme-gold:#d8b66d;--sv-theme-gold-bright:#efcf87;--sv-theme-gold-deep:#9f783c;
+}
+body.storyverse-app-shell,body.storyverse-app-shell .shell{background:var(--sv-theme-canvas);color:var(--sv-theme-text)}
+body.storyverse-app-shell{background:radial-gradient(ellipse at 50% -22%,rgba(61,79,111,.18),transparent 50%),var(--sv-theme-canvas)}
+body.storyverse-app-shell .topbar{min-height:72px;padding-inline:clamp(18px,4vw,64px);background:rgba(17,24,39,.94);border-bottom:1px solid #354154;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+body.storyverse-app-shell .brand{color:#f5f0e6;letter-spacing:-.55px}
+body.storyverse-app-shell .brand-mark{color:#151a23;background:linear-gradient(145deg,#f0d58f,#bb9650);border:1px solid #f2d995;border-radius:9px;box-shadow:0 5px 20px rgba(216,182,109,.18)}
+body.storyverse-app-shell .brand>span:last-child>span{color:var(--sv-theme-gold)}
+body.storyverse-app-shell #main-nav{gap:clamp(8px,1.4vw,22px)}
+body.storyverse-app-shell #main-nav .nav-link{min-height:38px;padding:0 10px;color:#a9b0bb;font-size:11px;font-weight:600;letter-spacing:.12px;border-radius:7px;transition:background .18s ease,color .18s ease}
+body.storyverse-app-shell #main-nav .nav-link::after{display:none}
+body.storyverse-app-shell #main-nav .nav-link:hover,
+body.storyverse-app-shell #main-nav .nav-link:focus-visible,
+body.storyverse-app-shell #main-nav .nav-link.active{color:#f1d28b;background:rgba(216,182,109,.09)}
+body.storyverse-app-shell .sv-nav-chevron{color:#c2a86f}
+body.storyverse-app-shell .sv-nav-dropdown{border:1px solid #3c485c;background:#1a2537;color:#f1eee7;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+body.storyverse-app-shell .sv-dropdown-label{color:#d0b477}
+body.storyverse-app-shell .sv-dropdown-item{color:#eee8dc;border-color:#344155}
+body.storyverse-app-shell .sv-dropdown-item:hover{background:#243147}
+body.storyverse-app-shell .sv-dropdown-item small{color:#a3aab5}
+body.storyverse-app-shell .sv-mega-feature{border-color:#536078;background:linear-gradient(145deg,#29374d,#172133);color:#f5f0e6}
+body.storyverse-app-shell .sv-mega-feature-mark{color:#e4c477}
+body.storyverse-app-shell .top-tools{gap:9px}
+body.storyverse-app-shell .search{border:1px solid #39465a;border-radius:8px;background:#1a2638;color:#d0d2d4}
+body.storyverse-app-shell .search input{color:#f2efe8}
+body.storyverse-app-shell .search input::placeholder{color:#8c96a5}
+body.storyverse-app-shell .btn{border-radius:7px}
+body.storyverse-app-shell .btn-primary,body.storyverse-app-shell .btn-primary.full,
+body.storyverse-app-shell .sv-hero-button-primary,body.storyverse-app-shell .sv-story-primary{
+ border:1px solid #e8c97e;background:linear-gradient(135deg,#e8cc87,#c39a50);color:#1c2028;box-shadow:0 8px 22px rgba(184,144,69,.16)
+}
+body.storyverse-app-shell .btn-primary:hover,body.storyverse-app-shell .sv-hero-button-primary:hover,body.storyverse-app-shell .sv-story-primary:hover{background:linear-gradient(135deg,#f2d995,#d0a95d);color:#171b22}
+body.storyverse-app-shell .btn-outline,body.storyverse-app-shell .sv-hero-button-secondary,body.storyverse-app-shell .sv-story-secondary{border:1px solid #59677d;background:rgba(25,36,54,.6);color:#ede7db}
+body.storyverse-app-shell .btn-outline:hover,body.storyverse-app-shell .sv-hero-button-secondary:hover,body.storyverse-app-shell .sv-story-secondary:hover{border-color:#d3b46d;background:rgba(216,182,109,.1);color:#f4d995}
+body.storyverse-app-shell .btn-quiet{color:#bdc1c7}
+body.storyverse-app-shell #app{width:min(1360px,calc(100% - 56px));margin:30px auto 72px}
+body.storyverse-app-shell .sv-home-hero{
+ position:relative;isolation:isolate;min-height:520px;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);
+ padding:clamp(34px,5.2vw,72px);border:1px solid #46536a;border-radius:15px;
+ background:
+  linear-gradient(90deg,rgba(10,16,27,.98) 0%,rgba(14,22,36,.94) 38%,rgba(15,24,39,.62) 70%,rgba(13,21,35,.56) 100%),
+  radial-gradient(ellipse at 78% 43%,rgba(199,155,76,.24),transparent 35%),
+  repeating-linear-gradient(90deg,transparent 0 29px,rgba(211,177,111,.13) 30px 32px,transparent 33px 48px),
+  repeating-linear-gradient(0deg,transparent 0 104px,rgba(216,182,109,.22) 105px 110px),
+  linear-gradient(135deg,#1e2b41,#0e1726 60%,#111c2d);
+ box-shadow:0 26px 72px rgba(0,0,0,.34);overflow:hidden
+}
+body.storyverse-app-shell .sv-home-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent 0 57%,rgba(5,9,16,.12) 75%,rgba(5,9,16,.55)),repeating-linear-gradient(90deg,transparent 0 52px,rgba(9,14,23,.42) 53px 59px,transparent 60px 78px);opacity:.75}
+body.storyverse-app-shell .sv-home-copy,body.storyverse-app-shell .sv-home-art{position:relative;z-index:1}
+body.storyverse-app-shell .sv-home-kicker{color:#d7bd82!important;letter-spacing:2.1px}
+body.storyverse-app-shell .sv-kicker-dot,body.storyverse-app-shell .sv-footnote-dot{background:#d9b96e;box-shadow:0 0 0 4px rgba(216,182,109,.13)}
+body.storyverse-app-shell .sv-home-hero h1{color:#f6f0e2;font-size:clamp(46px,5.5vw,74px);letter-spacing:-2.8px;text-shadow:0 8px 42px rgba(0,0,0,.35)}
+body.storyverse-app-shell .sv-home-hero h1 em,body.storyverse-app-shell .sv-home-hero h1 span{color:#e1c17b;font-style:italic}
+body.storyverse-app-shell .sv-home-description{color:#c1c2c3}
+body.storyverse-app-shell .sv-home-footnote{color:#a6a6a2}
+body.storyverse-app-shell .sv-book-aura{background:radial-gradient(ellipse,rgba(224,185,105,.22),rgba(190,145,65,.06) 45%,transparent 72%);filter:blur(9px)}
+body.storyverse-app-shell .sv-book-orbit{border-color:rgba(220,188,123,.28);opacity:.75}
+body.storyverse-app-shell .sv-book-orbit-two{border-color:rgba(220,188,123,.17)}
+body.storyverse-app-shell .sv-book-scene{filter:drop-shadow(0 24px 32px rgba(0,0,0,.4))}
+body.storyverse-app-shell .sv-open-book{filter:drop-shadow(0 28px 34px rgba(0,0,0,.5))}
+body.storyverse-app-shell .sv-book-cover-layer{background:linear-gradient(135deg,#9b7441,#4c3828 52%,#201d1b)!important;border-color:#c6a66b!important}
+body.storyverse-app-shell .sv-book-page{background:linear-gradient(135deg,#f1e7cc,#cbbd9e)!important;border-color:#b8a57e!important}
+body.storyverse-app-shell .sv-book-spine{background:linear-gradient(90deg,#3a2d20,#9b7645,#35291d)!important}
+body.storyverse-app-shell .sv-book-page-edge{background:#c9b58d!important}
+body.storyverse-app-shell .sv-book-ribbon{background:#bd9250!important}
+body.storyverse-app-shell .sv-book-caption{color:#c7b991}
+body.storyverse-app-shell .sv-floating-note{border:1px solid rgba(219,190,128,.25);background:rgba(17,26,41,.84);color:#eee7d8;box-shadow:0 14px 38px rgba(0,0,0,.28);backdrop-filter:blur(14px)}
+body.storyverse-app-shell .sv-floating-note small{color:#aeb3bb}
+body.storyverse-app-shell .sv-note-mark,body.storyverse-app-shell .sv-reading-mark{background:rgba(216,182,109,.14);color:#e4c783}
+body.storyverse-app-shell .sv-trust-strip{border-block:1px solid #354258;color:#aeb4bd}
+body.storyverse-app-shell .sv-trust-label{color:#d7bd82}
+body.storyverse-app-shell .sv-trust-strip>div>i{background:#b99554}
+body.storyverse-app-shell .sv-home-library{margin-top:54px}
+body.storyverse-app-shell .sv-section-intro h2,body.storyverse-app-shell .section-title h2,body.storyverse-app-shell .page-heading h1{color:#f3eee4}
+body.storyverse-app-shell .sv-section-intro>div>p:last-child,body.storyverse-app-shell .section-title p,body.storyverse-app-shell .page-heading p{color:#a4abb5}
+body.storyverse-app-shell .sv-section-side-note{color:#9b9da1}
+body.storyverse-app-shell .eyebrow,body.storyverse-app-shell .sv-profile-overline,body.storyverse-app-shell .sv-author-overline{color:#d0b477}
+body.storyverse-app-shell .genre-row{gap:8px;margin:20px 0 26px}
+body.storyverse-app-shell .genre-chip{border:1px solid #3a485d;border-radius:6px;background:#182438;color:#b9bec6}
+body.storyverse-app-shell .genre-chip.active,body.storyverse-app-shell .genre-chip:hover{border-color:#d7b66c;background:rgba(216,182,109,.16);color:#f1d391}
+body.storyverse-app-shell .sv-discovery-search,body.storyverse-app-shell .sv-recommendation-panel,body.storyverse-app-shell .recommendation-block,body.storyverse-app-shell .reading-shelf{
+ border:1px solid #3a485d;border-radius:12px;background:linear-gradient(145deg,#1a2638,#151f30);color:#f1ede4;box-shadow:0 14px 36px rgba(0,0,0,.17)
+}
+body.storyverse-app-shell .sv-discovery-search{padding:20px 22px}
+body.storyverse-app-shell .sv-discovery-search-copy strong{color:#f2ead9}
+body.storyverse-app-shell .sv-discovery-search-copy small,body.storyverse-app-shell .sv-results-bar p{color:#a5acb7}
+body.storyverse-app-shell .sv-discovery-search-controls input,body.storyverse-app-shell .field input,body.storyverse-app-shell .field textarea,body.storyverse-app-shell .field select{border:1px solid #48566b;border-radius:7px;background:#111b2b;color:#f2eee5}
+body.storyverse-app-shell .field{color:#d0c9b9}
+body.storyverse-app-shell .field input::placeholder,body.storyverse-app-shell .field textarea::placeholder{color:#8b96a5}
+body.storyverse-app-shell .field input:focus,body.storyverse-app-shell .field textarea:focus,body.storyverse-app-shell .field select:focus,body.storyverse-app-shell .sv-discovery-search-controls input:focus{border-color:#d4b36b;box-shadow:0 0 0 3px rgba(216,182,109,.12)}
+body.storyverse-app-shell .sv-discovery-search-submit,body.storyverse-app-shell .sv-empty-action,body.storyverse-app-shell .sv-small-action{border-color:#d5b56f;background:linear-gradient(135deg,#e6ca83,#c59d55);color:#1a202c}
+body.storyverse-app-shell .sv-discovery-search-clear{color:#d8c28e}
+body.storyverse-app-shell .story-grid{gap:24px 20px}
+body.storyverse-app-shell .story-card{padding:0 0 13px;border:1px solid transparent;border-radius:10px;overflow:hidden;transition:transform .22s ease,border-color .22s ease,background .22s ease}
+body.storyverse-app-shell .story-card:hover{transform:translateY(-3px);border-color:#53627a;background:rgba(35,48,69,.52)}
+body.storyverse-app-shell .story-card .cover{border:1px solid #526078;border-radius:8px;filter:none;box-shadow:0 14px 28px rgba(0,0,0,.26)}
+body.storyverse-app-shell .story-card:hover .cover{filter:saturate(1.08)}
+body.storyverse-app-shell .story-card h3{color:#f0e8d8;font-size:15px}
+body.storyverse-app-shell .story-card .author{color:#b2b5bb}
+body.storyverse-app-shell .story-card .meta{color:#d1b879}
+body.storyverse-app-shell .cover-genre{background:rgba(12,19,31,.78);border:1px solid rgba(226,198,129,.25)}
+body.storyverse-app-shell .cover-title{text-shadow:0 2px 12px rgba(0,0,0,.72)}
+body.storyverse-app-shell .sv-discovery-aside .side-card,body.storyverse-app-shell .side-card,
+body.storyverse-app-shell .writer-menu,body.storyverse-app-shell .writer-panel,body.storyverse-app-shell .profile-card,
+body.storyverse-app-shell .profile-form,body.storyverse-app-shell .chapter-box,body.storyverse-app-shell .comment-box,
+body.storyverse-app-shell .story-detail,body.storyverse-app-shell .sv-profile-panel,
+body.storyverse-app-shell .sv-author-editor,body.storyverse-app-shell .sv-author-analytics{
+ border:1px solid #38475d;border-radius:11px;background:linear-gradient(150deg,#1b2739,#141f30);color:#f0ece3;box-shadow:0 16px 38px rgba(0,0,0,.16)
+}
+body.storyverse-app-shell .side-card h3,body.storyverse-app-shell .writer-menu h3,body.storyverse-app-shell .writer-panel h2,
+body.storyverse-app-shell .chapter-box h3,body.storyverse-app-shell .comment-box h3,body.storyverse-app-shell .story-detail h1,
+body.storyverse-app-shell .profile-card h2,body.storyverse-app-shell .sv-profile-panel h2,body.storyverse-app-shell .sv-author-analytics h2{color:#f1e9d9}
+body.storyverse-app-shell .side-card p,body.storyverse-app-shell .writer-panel>p,body.storyverse-app-shell .profile-card p{color:#adb4be}
+body.storyverse-app-shell .sv-reader-card .eyebrow,body.storyverse-app-shell .sv-writer-card .eyebrow{color:#d6b978}
+body.storyverse-app-shell .sv-aside-mark{color:rgba(221,190,119,.24)}
+body.storyverse-app-shell .sv-feature-grid{gap:16px;margin:52px 0 36px}
+body.storyverse-app-shell .sv-feature-card{border:1px solid #38475d;border-radius:10px;background:#192538;color:#eee8dc}
+body.storyverse-app-shell .sv-feature-number{color:#d3b778}
+body.storyverse-app-shell .sv-feature-symbol{background:rgba(216,182,109,.13);color:#e2c47f}
+body.storyverse-app-shell .sv-feature-card h3{color:#f1e9da}
+body.storyverse-app-shell .sv-feature-card p{color:#aab1bc}
+body.storyverse-app-shell .sv-feature-card a,body.storyverse-app-shell .sv-feature-link{color:#e0c47f}
+body.storyverse-app-shell .sv-bottom-cta{border:1px solid #59637a;border-radius:12px;background:radial-gradient(ellipse at 88% 10%,rgba(202,160,83,.2),transparent 42%),linear-gradient(120deg,#24324a,#121c2d)}
+body.storyverse-app-shell .sv-bottom-cta .eyebrow{color:#e0c17a}
+body.storyverse-app-shell .sv-bottom-cta h2{color:#f5efdf}
+body.storyverse-app-shell .sv-bottom-cta p:not(.eyebrow){color:#c0c3c8}
+body.storyverse-app-shell .sv-author-analytics-heading>span{color:#e0c17a;border-color:#78633a}
+body.storyverse-app-shell .sv-author-performance-row{border-color:#3b4a60}
+body.storyverse-app-shell .sv-author-performance-row strong{color:#f2eadb}
+body.storyverse-app-shell .sv-author-performance-row small{color:#aab2be}
+body.storyverse-app-shell .sv-author-performance-empty{color:#abb3bf}
+body.storyverse-app-shell .sv-profile-hero{border-color:#46546a;background:radial-gradient(ellipse at 84% 0%,rgba(210,172,101,.16),transparent 42%),linear-gradient(140deg,#1c293d,#111b2b)}
+body.storyverse-app-shell .sv-profile-avatar{border-color:#8f774b;background:#273248;color:#f3d58f}
+body.storyverse-app-shell .sv-profile-name-block h1,body.storyverse-app-shell .sv-notifications-heading h1,body.storyverse-app-shell .sv-social-list-heading h1{color:#f3eddf}
+body.storyverse-app-shell .sv-profile-handle,body.storyverse-app-shell .sv-profile-bio,body.storyverse-app-shell .sv-profile-private-line{color:#b1b7c1}
+body.storyverse-app-shell .sv-profile-panel{padding:24px}
+body.storyverse-app-shell .sv-security-intro{border-color:#3a485d;background:rgba(12,20,33,.4)}
+body.storyverse-app-shell .sv-security-intro p{color:#b3b8c0}
+body.storyverse-app-shell .sv-profile-save,body.storyverse-app-shell .sv-security-secondary{border:1px solid #d8b66d;background:#d8b66d;color:#1a2029}
+body.storyverse-app-shell .sv-story-hero{border-color:#45536a;background:radial-gradient(ellipse at 12% 0%,rgba(214,177,101,.13),transparent 48%),linear-gradient(145deg,#1a2739,#111b2b)}
+body.storyverse-app-shell .sv-story-title,body.storyverse-app-shell .sv-story-hero h1{color:#f3eddf}
+body.storyverse-app-shell .sv-story-eyebrow,body.storyverse-app-shell .sv-story-cover-caption{color:#d3b879}
+body.storyverse-app-shell .sv-story-tag{border-color:#5c6170;background:#28344a;color:#e1d3b0}
+body.storyverse-app-shell .sv-reader,body.storyverse-app-shell .reader-progress,body.storyverse-app-shell .sv-reader-toolbar{border-color:#3a485d;background:#1a2638;color:#eee8dc}
+body.storyverse-app-shell .reader-paper{background:var(--sv-reader-page)}
+body.storyverse-app-shell .notification-item{border-color:#3b4b61;background:#192538;color:#f0ece3}
+body.storyverse-app-shell .notification-item.unread{border-color:#b99758;background:#273147}
+body.storyverse-app-shell footer{border-color:#354258;color:#9098a5}
+body.storyverse-app-shell .modal{border-color:#48556a;background:#1a2638;color:#eee8dc}
+body.storyverse-app-shell .modal h2{color:#f4ead6}
+body.storyverse-app-shell .modal .field{color:#d2c5a6}
+body.storyverse-app-shell .modal .field input{background:#111b2b;color:#eee;border-color:#46556b}
+body.storyverse-app-shell .confirm-modal{border:1px solid #4a566a;background:#1b273a;color:#eee8dc}
+body.storyverse-app-shell .confirm-modal h2{color:#f3d38a}
+body.storyverse-app-shell .toast{border:1px solid #52617a;background:#202d42;color:#f3eee4}
+body.storyverse-app-shell .toast.error{border-color:#965d57;background:#341f24;color:#f6dedd}
+body.storyverse-app-shell :is(button,a,input,textarea,select):focus-visible{outline:2px solid #e2c47e;outline-offset:3px}
+body.storyverse-app-shell .hidden{display:none!important}
+
+/* Book-inspired authentication: navy illustration + warm paper form. */
+.auth-modal-layout{border:1px solid #786743!important;border-radius:18px!important;background:#f3efe5!important;box-shadow:0 36px 100px rgba(0,0,0,.5)!important}
+.auth-visual{background:radial-gradient(ellipse at 58% 58%,rgba(209,170,93,.24),transparent 40%),radial-gradient(ellipse at 0 100%,rgba(68,88,121,.38),transparent 48%),linear-gradient(145deg,#101a2b 0%,#1c2b42 55%,#101827 100%)!important}
+.auth-visual-brand>span:last-child>span{color:#e1c47f!important}
+.auth-visual-mark{color:#1b202b!important;border-color:#e7ce91!important;background:linear-gradient(145deg,#f0d58f,#bd9653)!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
+.auth-visual-eyebrow{color:#e1c47f!important}
+.auth-visual-copy h1 em{color:#e4c77f!important}
+.auth-visual-copy>p:last-child{color:#d0d3d6!important}
+.auth-book-glow{background:radial-gradient(ellipse,rgba(221,185,108,.3),transparent 68%)!important}
+.auth-book-cover{background:linear-gradient(145deg,#c39b58,#5b4128 60%,#1b1d22)!important;border-color:#e0bf77!important}
+.auth-book-page{background:linear-gradient(145deg,#f0e6cc,#cbbd9f)!important}
+.auth-book-spine{background:linear-gradient(90deg,#463321,#bb9558,#403020)!important}
+.auth-book-ribbon{background:#b88c4b!important}
+.auth-content{background:linear-gradient(180deg,#f8f4eb,#eee8dc)!important}
+.auth-content .eyebrow{color:#927441!important}
+.auth-content h2{color:#252b36!important}
+.auth-content .auth-page-subtitle{color:#666a70!important}
+.auth-content .tabs{background:#e6e0d3!important}
+.auth-content .auth-tab{color:#6e7074!important}
+.auth-content .auth-tab.active{color:#242a35!important;background:#fffdf8!important;box-shadow:0 2px 9px rgba(31,37,48,.1)!important}
+.auth-content .field{color:#444a54!important}
+.auth-content .field input{border-color:#d7d0c2!important;background:#fffdf8!important;color:#202631!important}
+.auth-content .field input:focus{border-color:#b89653!important;box-shadow:0 0 0 3px rgba(184,150,83,.15)!important}
+.auth-content .btn-primary{border:1px solid #bc9752!important;background:linear-gradient(135deg,#e6ca84,#c49b54)!important;color:#1d2430!important;box-shadow:0 8px 18px rgba(167,129,60,.2)!important}
+.auth-content .auth-links button{color:#8b6c38!important}
+.auth-content .fine,.auth-content .auth-page-bottom{color:#777a80!important}
+@media(max-width:980px){body.storyverse-app-shell #app{width:calc(100% - 42px)}}
+@media(max-width:720px){
+ body.storyverse-app-shell .topbar{min-height:65px;padding-inline:16px}
+ body.storyverse-app-shell #app{width:calc(100% - 30px);margin:20px auto 86px}
+ body.storyverse-app-shell .sv-home-hero{min-height:0;grid-template-columns:1fr;gap:8px;padding:26px 22px 18px;background:linear-gradient(180deg,rgba(10,16,27,.95),rgba(14,22,36,.84)),radial-gradient(ellipse at 72% 66%,rgba(199,155,76,.24),transparent 44%),repeating-linear-gradient(0deg,transparent 0 86px,rgba(216,182,109,.14) 87px 90px),linear-gradient(135deg,#1e2b41,#0e1726)}
+ body.storyverse-app-shell .sv-home-hero h1{font-size:clamp(42px,11vw,58px);letter-spacing:-2px}
+ body.storyverse-app-shell .sv-home-art{min-height:270px;margin:0 -8px}
+ body.storyverse-app-shell .story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}
+ body.storyverse-app-shell .sv-feature-grid{grid-template-columns:1fr;gap:12px;margin-top:38px}
+ body.storyverse-app-shell .sv-bottom-cta{align-items:flex-start;flex-direction:column;padding:26px 22px}
+ body.storyverse-app-shell .sv-profile-hero{grid-template-columns:1fr;padding:22px}
+ body.storyverse-app-shell .sv-profile-identity{align-items:flex-start;gap:14px}
+ body.storyverse-app-shell .sv-profile-avatar{width:68px;height:68px}
+ .auth-modal-layout{grid-template-columns:1fr!important;width:min(560px,100%)!important;min-height:0!important;max-height:min(92vh,860px);overflow:auto!important}
+ .auth-visual{min-height:250px!important;padding:22px 24px 18px!important;grid-template-rows:auto auto minmax(95px,1fr) auto!important}
+ .auth-visual-copy{margin-top:24px!important}
+ .auth-visual-copy h1{font-size:29px!important}
+ .auth-book-stage{transform:scale(.58);transform-origin:top right;right:-18px;top:86px}
+ .auth-visual-footer{display:none!important}
+ .auth-content{padding:28px 24px 30px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.storyverse-app-shell *,body.storyverse-app-shell *::before,body.storyverse-app-shell *::after,.auth-modal-layout *,.auth-modal-layout *::before,.auth-modal-layout *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
