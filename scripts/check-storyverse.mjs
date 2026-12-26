@@ -266,6 +266,6 @@ assert.ok(html.includes("chapter-save-status") && html.includes("setTimeout(save
 // Phase 16 UI: the active (last-declared) chapter editor must own auto-save, preview, checklist and revision controls.
 const activeEditor = html.slice(html.lastIndexOf("function chapterForm(chapter){"), html.indexOf("\nlet authSwitchTimer", html.lastIndexOf("function chapterForm(chapter){")));
 assert.ok(activeEditor.includes("setTimeout(saveDraft,900)") && activeEditor.includes("chapter-save-status"), "active chapter editor must auto-save with status");
-assert.ok(activeEditor.includes("preview-chapter") && activeEditor.includes("sv-chapter-preview") && activeEditor.includes("PRIVATE PREVIEW"), "chapter preview must remain private and render current draft content");
+assert.ok(activeEditor.includes("preview-chapter") && activeEditor.includes("sv-chapter-preview") && html.includes("PRIVATE PREVIEW") && html.includes("body.split(/\\n{2,}/)"), "chapter preview must remain private and render current draft content");
 assert.ok(activeEditor.includes("chapter-revisions") && activeEditor.includes("BEFORE YOU PUBLISH") && activeEditor.includes("sv-chapter-checklist"), "active chapter editor must expose revision history and publishing checklist");
 assert.ok(html.includes('if(name==="restore-chapter-revision")') && html.includes('"/revisions/"+button.dataset.revisionId+"/restore"'), "revision restore action must be wired to the authenticated API");
