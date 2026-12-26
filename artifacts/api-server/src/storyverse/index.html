@@ -1622,6 +1622,18 @@ body.storyverse-app-shell .sv-reader-settings-note {
   font-size: 8px;
   line-height: 1.6;
 }
+body.storyverse-app-shell .sv-reader-reading-tools { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 20px; }
+body.storyverse-app-shell .sv-reader-reading-meta { color:var(--sv-reader-muted); font:500 9px var(--sv-font-ui); letter-spacing:.25px; }
+body.storyverse-app-shell .sv-reader-focus-toggle { border:1px solid var(--sv-reader-border); border-radius:999px; padding:7px 11px; background:transparent; color:var(--sv-reader-text); font:600 9px var(--sv-font-ui); cursor:pointer; }
+body.storyverse-app-shell .sv-reader-focus-toggle:hover, body.storyverse-app-shell .sv-reader-focus-toggle:focus-visible { border-color:var(--sv-reader-muted); outline-offset:3px; }
+body.storyverse-app-shell .sv-reader.is-focus-mode { max-width:900px; }
+body.storyverse-app-shell .sv-reader.is-focus-mode .sv-reader-topline,
+body.storyverse-app-shell .sv-reader.is-focus-mode .sv-reader-progress-panel,
+body.storyverse-app-shell .sv-reader.is-focus-mode .sv-reader-settings,
+body.storyverse-app-shell .sv-reader.is-focus-mode .sv-reader-chapter-nav,
+body.storyverse-app-shell .sv-reader.is-focus-mode .sv-reader-comments { display:none; }
+body.storyverse-app-shell .sv-reader.is-focus-mode .sv-reader-paper { min-height:calc(100vh - 42px); padding:clamp(34px,8vw,100px); }
+@media(max-width:720px){body.storyverse-app-shell .sv-reader-reading-tools{align-items:flex-start;flex-direction:column;gap:8px}}
 body.storyverse-app-shell .sv-reader-paper {
   --sv-reader-font-size: 18px;
   --sv-reader-line-height: 1.9;
@@ -2711,6 +2723,8 @@ async function readChapter(id,resumePercent=0){
    '<button class="sv-reader-theme-button" type="button" data-reader-theme-choice="'+item.key+'" aria-pressed="'+String(readerPreferences.theme===item.key)+'">'+item.label+'</button>'
   ).join("");
 
+  const chapterWords=String(state.chapter.content||"").trim().split(/\s+/).filter(Boolean).length;
+  const chapterReadingMinutes=Math.max(1,Math.ceil(chapterWords/220));
   app.innerHTML=
    '<div class="reader sv-reader">'+
     '<div class="reader-top sv-reader-topline"><button class="btn btn-quiet sv-reader-back" type="button" data-action="back-story"><span aria-hidden="true">←</span> '+esc(state.story.title)+'</button><span>CHAPTER '+String(Number(state.chapter.order)).padStart(2,"0")+'</span></div>'+
@@ -2729,7 +2743,7 @@ async function readChapter(id,resumePercent=0){
      '<p class="sv-reader-settings-note">Your reading preferences are saved on this device. Your chapter progress is saved separately to your account.</p>'+
     '</section>'+
     '<article class="reader-paper sv-reader-paper" aria-labelledby="sv-reader-chapter-title">'+
-     '<header class="sv-reader-paper-heading"><p class="eyebrow">'+esc(String(state.story.title).toUpperCase())+'</p><h1 id="sv-reader-chapter-title">'+esc(state.chapter.title)+'</h1><div class="sv-reader-paper-rule"></div></header>'+
+     '<header class="sv-reader-paper-heading"><div class="sv-reader-reading-tools"><span class="sv-reader-reading-meta" id="sv-reader-reading-meta">'+chapterWords.toLocaleString()+' words · '+chapterReadingMinutes+' min read</span><button class="sv-reader-focus-toggle" type="button" data-action="reader-focus" aria-pressed="false">Focus mode <span aria-hidden="true">↗</span></button></div><p class="eyebrow">'+esc(String(state.story.title).toUpperCase())+'</p><h1 id="sv-reader-chapter-title">'+esc(state.chapter.title)+'</h1><div class="sv-reader-paper-rule"></div></header>'+
      '<div class="reader-text sv-reader-text">'+esc(state.chapter.content)+'</div>'+
      '<footer class="sv-reader-paper-footer"><span>STORYVERSE</span><span>END OF CURRENT VIEW</span></footer>'+
     '</article>'+
@@ -2986,7 +3000,7 @@ function chapterForm(chapter){
    '<input type="hidden" name="chapterId" value="'+esc(editing?chapter.id:"")+'">'+
    '<label class="sv-author-field">Chapter title<input name="title" required minlength="2" maxlength="120" value="'+esc(editing?chapter.title:"")+'" placeholder="Chapter title"></label>'+
    '<label class="sv-author-field">Chapter text<textarea name="content" required minlength="50" maxlength="80000" rows="15" placeholder="Let the story unfold…">'+esc(editing?chapter.content:"")+'</textarea><small>At least 50 characters · Up to 80,000 characters</small></label>'+
-   '<div class="sv-author-chapter-footer"><span><strong id="writer-word-count">0</strong> words <i aria-hidden="true">·</i> <span id="writer-character-count">0 / 80,000 characters</span></span><div><button type="button" class="sv-author-secondary" data-action="cancel-chapter-editor">Cancel</button><button type="submit" class="sv-author-primary">'+(editing?"Save changes":"Save chapter draft")+' <span aria-hidden="true">↗</span></button></div></div>'+
+   '<div class="sv-author-chapter-footer"><span><strong id="writer-word-count">0</strong> words <i aria-hidden="true">·</i> <span id="writer-reading-time">1 min read</span> <i aria-hidden="true">·</i> <span id="writer-character-count">0 / 80,000 characters</span></span><div><button type="button" class="sv-author-secondary" data-action="cancel-chapter-editor">Cancel</button><button type="submit" class="sv-author-primary">'+(editing?"Save changes":"Save chapter draft")+' <span aria-hidden="true">↗</span></button></div></div>'+
   '</form>';
  const form=$("#chapter-form");
  const titleInput=$('input[name="title"]',form);
@@ -2995,8 +3009,10 @@ function chapterForm(chapter){
   const text=contentInput.value.trim();
   $("#writer-word-count",form).textContent=String(text?text.split(/\s+/).length:0);
   $("#writer-character-count",form).textContent=contentInput.value.length.toLocaleString()+" / 80,000 characters";
+  $("#writer-reading-time",form).textContent=Math.max(1,Math.ceil((text?text.split(/\s+/).length:0)/220))+" min read";
  };
  contentInput.addEventListener("input",updateCounts);
+ form.addEventListener("keydown",(event)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){event.preventDefault();form.requestSubmit();}});
  updateCounts();
  (editing?contentInput:titleInput).focus({preventScroll:true});
 }
@@ -3148,7 +3164,7 @@ if(name==="new-chapter")return chapterForm(null);
 if(name==="edit-chapter"){const d=await api("/chapters/"+id);return chapterForm({id,...d.chapter});}
 if(name==="publish-chapter"){await api("/chapters/"+id+"/publish",{method:"POST",body:"{}"});toast("Chapter published.");return selectStory(state.selectedStory.id);}
 }catch(e){toast(e.message,true);}}
-app.addEventListener("click",async(event)=>{const writerFilter=event.target.closest("[data-writer-filter]");if(writerFilter){state.writerFilter=writerFilter.dataset.writerFilter;document.querySelectorAll("[data-writer-filter]").forEach((button)=>button.setAttribute("aria-pressed",String(button===writerFilter)));const list=$("#writer-list");if(list)list.innerHTML=renderAuthorStoryList();return;}const libraryTab=event.target.closest("[data-library-tab]");if(libraryTab){state.libraryTab=libraryTab.dataset.libraryTab;state.libraryQuery="";renderLibrary();return;}const clearLibrarySearch=event.target.closest("[data-action=\"clear-library-search\"]");if(clearLibrarySearch){state.libraryQuery="";renderLibrary();return;}const themeButton=event.target.closest("[data-reader-theme-choice]");if(themeButton){updateReaderPreferences({theme:themeButton.dataset.readerThemeChoice});return;}const b=event.target.closest("[data-view]");if(b){if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();return;}const g=event.target.closest("[data-genre]");if(g){state.genre=g.dataset.genre;discover();return;}const a=event.target.closest("[data-action]");if(a){if(a.dataset.action==="clear-discovery-search"){state.query="";$("#search").value="";discover();return;}if(state.view==="reader"&&a.dataset.action!=="read-chapter")await saveReadingPosition();act(a);}});
+app.addEventListener("click",async(event)=>{const writerFilter=event.target.closest("[data-writer-filter]");if(writerFilter){state.writerFilter=writerFilter.dataset.writerFilter;document.querySelectorAll("[data-writer-filter]").forEach((button)=>button.setAttribute("aria-pressed",String(button===writerFilter)));const list=$("#writer-list");if(list)list.innerHTML=renderAuthorStoryList();return;}const libraryTab=event.target.closest("[data-library-tab]");if(libraryTab){state.libraryTab=libraryTab.dataset.libraryTab;state.libraryQuery="";renderLibrary();return;}const clearLibrarySearch=event.target.closest("[data-action=\"clear-library-search\"]");if(clearLibrarySearch){state.libraryQuery="";renderLibrary();return;}const themeButton=event.target.closest("[data-reader-theme-choice]");if(themeButton){updateReaderPreferences({theme:themeButton.dataset.readerThemeChoice});return;}const focusToggle=event.target.closest("[data-action=\"reader-focus\"]");if(focusToggle){const reader=$(".sv-reader");if(reader){const enabled=reader.classList.toggle("is-focus-mode");focusToggle.setAttribute("aria-pressed",String(enabled));focusToggle.innerHTML=enabled?'Exit focus mode <span aria-hidden="true">↗</span>':'Focus mode <span aria-hidden="true">↗</span>';}return;}const b=event.target.closest("[data-view]");if(b){if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();return;}const g=event.target.closest("[data-genre]");if(g){state.genre=g.dataset.genre;discover();return;}const a=event.target.closest("[data-action]");if(a){if(a.dataset.action==="clear-discovery-search"){state.query="";$("#search").value="";discover();return;}if(state.view==="reader"&&a.dataset.action!=="read-chapter")await saveReadingPosition();act(a);}});
 document.addEventListener("click",(event)=>{
  const tab=event.target.closest("[data-auth-page]");
  if(tab&&document.body.classList.contains("standalone-auth")){event.preventDefault();auth(tab.dataset.authPage);return;}

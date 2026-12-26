@@ -218,4 +218,13 @@ assert.ok(html.includes('sv-notification-toolbar') && html.includes('sv-notifica
 assert.ok(html.includes('@media(max-width:720px)') && html.includes('sv-profile-workspace'), "profile and social surfaces must provide responsive mobile layouts");
 assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-notification-arrow'), "social and notification motion must respect reduced-motion preferences");
 
+
+
+// Phase 10: focused reading and practical writing tools.
+assert.ok(html.includes('id="sv-reader-reading-meta"') && html.includes('chapterWords.toLocaleString()') && html.includes('chapterReadingMinutes'), "Reader must show chapter word count and estimated reading time");
+assert.ok(html.includes('data-action="reader-focus"') && html.includes('aria-pressed="false"') && html.includes('is-focus-mode'), "Reader must provide an accessible focus mode that can be toggled");
+assert.ok(html.includes('sv-reader-focus-toggle') && html.includes('.sv-reader.is-focus-mode .sv-reader-comments'), "Focus mode must visually reduce distractions while preserving the reading page");
+assert.ok(html.includes('id="writer-reading-time"') && html.includes('Math.ceil((text?text.split(/\\s+/).length:0)/220)'), "Chapter editor must estimate reading time from live word count");
+assert.ok(html.includes('form.addEventListener("keydown",(event)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s")') && html.includes('form.requestSubmit()'), "Chapter editor must support the standard save keyboard shortcut");
+
 console.log("StoryVerse integration and inline client checks passed.");
