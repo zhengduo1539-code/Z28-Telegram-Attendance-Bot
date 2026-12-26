@@ -129,3 +129,10 @@ The API server's central error middleware now writes structured error logs conta
 The interface now uses a midnight navy canvas, layered slate-blue surfaces, warm-white editorial typography, and restrained antique-gold accents. The homepage hero combines the existing layered open-book artwork with a subtle bookshelf-inspired background treatment. Navigation, genre controls, story cards, reading shelves, account settings, story detail panels, and author analytics share the same visual language.
 
 Authentication retains the book-inspired split layout, but its illustration and accents now use the same navy-and-gold identity with a warm paper form surface for readability. Reader paper themes remain independent. This phase changes presentation and navigation labels only: existing API routes, form handlers, session behavior, StoryVerse collections, and Z28 Attendance Bot functionality remain untouched. Mobile breakpoints, reduced-motion handling, and visible keyboard focus remain explicit requirements.
+
+
+## Phase 5 — public guest landing and member dashboard separation
+
+The Discover entry now checks the authenticated session before rendering or requesting member dashboard content. Signed-out visitors receive a public StoryVerse introduction with direct Create account and Sign in actions, platform value propositions, and the shared book artwork. The Story Collection, genre filters, search, story cards, reading progress, and recommendations are not rendered or requested for guests.
+
+The shell also hides member-only navigation menus, global story search, and mobile Library/Write tabs while signed out. After successful sign-in, the existing Discovery dashboard renders; after sign-out, the public landing returns. Existing authentication/session APIs, member dashboard features, Reader themes, StoryVerse collections, and Z28 Attendance Bot behavior are unchanged.

@@ -532,3 +532,23 @@ body.storyverse-app-shell .hidden{display:none!important}
 @media(prefers-reduced-motion:reduce){
  body.storyverse-app-shell *,body.storyverse-app-shell *::before,body.storyverse-app-shell *::after,.auth-modal-layout *,.auth-modal-layout *::before,.auth-modal-layout *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Phase 5 — keep the signed-out landing separate from the member dashboard. */
+body.storyverse-guest #main-nav .sv-nav-group,
+body.storyverse-guest .top-tools .search { display:none!important; }
+body.storyverse-guest #sv-mobile-tabbar [data-view="library"],
+body.storyverse-guest #sv-mobile-tabbar [data-view="write"],
+body.storyverse-guest #sv-mobile-tabbar [data-view="notifications"],
+body.storyverse-guest #sv-mobile-tabbar [data-view="profile"] { display:none!important; }
+body.storyverse-guest .sv-guest-hero { margin-bottom:0; }
+body.storyverse-guest .sv-guest-trust { margin:30px 0 0; }
+body.storyverse-guest .sv-guest-feature-grid { margin:54px 0 38px; }
+body.storyverse-guest .sv-guest-bottom-cta { margin-top:12px; }
+body.storyverse-guest .sv-guest-bottom-cta .sv-bottom-actions { flex-wrap:wrap; }
+body.storyverse-guest .sv-guest-bottom-cta .sv-bottom-button { cursor:pointer; }
+@media(max-width:720px){
+ body.storyverse-guest .sv-guest-trust { margin-top:22px; }
+ body.storyverse-guest .sv-guest-feature-grid { margin:34px 0 24px; }
+ body.storyverse-guest .sv-guest-bottom-cta { margin-top:8px; }
+}

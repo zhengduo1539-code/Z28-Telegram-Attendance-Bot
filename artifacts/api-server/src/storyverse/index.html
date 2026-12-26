@@ -202,7 +202,7 @@ window.addEventListener("scroll",()=>{if(!readingPositionPayload())return;if(rea
 window.addEventListener("pagehide",()=>{if(readingPositionTimer){window.clearTimeout(readingPositionTimer);readingPositionTimer=0;}const payload=readingPositionPayload();if(payload&&navigator.sendBeacon){const body=new Blob([JSON.stringify(payload)],{type:"application/json"});navigator.sendBeacon(API+"/me/reading-progress",body);}},{passive:true});
 window.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")void saveReadingPosition();},{passive:true});
 
-function setNav(){document.body.classList.toggle("storyverse-dark-home",state.view==="discover"&&!document.body.classList.contains("standalone-auth"));document.body.classList.toggle("storyverse-app-shell",!document.body.classList.contains("standalone-auth"));document.querySelectorAll(".nav-link,.sv-dropdown-item[data-view],.sv-mobile-tab[data-view]").forEach((b)=>{const active=b.dataset.view===state.view;b.classList.toggle("active",active);if(b.classList.contains("sv-mobile-tab")){if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}});$("#auth-open").classList.toggle("hidden",Boolean(state.user));$("#create-account-open").classList.toggle("hidden",Boolean(state.user));$("#profile").classList.toggle("hidden",!state.user);$("#notifications-nav").classList.toggle("hidden",!state.user);$("#profile-nav").classList.toggle("hidden",!state.user);$("#sv-mobile-notifications").classList.toggle("hidden",!state.user);$("#sv-mobile-profile").classList.toggle("hidden",!state.user);$("#sv-mobile-sign-in").classList.toggle("hidden",Boolean(state.user));if(state.user)$("#profile").textContent=(state.user.displayName||state.user.username||"R").slice(0,1).toUpperCase();$("#admin-nav").classList.toggle("hidden",!state.user||state.user.role!=="admin");const unread=state.unreadNotifications>99?"99+":String(state.unreadNotifications);const badge=$("#notification-count");badge.textContent=unread;badge.classList.toggle("hidden",!state.unreadNotifications);const mobileBadge=$("#sv-mobile-unread-count");mobileBadge.textContent=unread;mobileBadge.classList.toggle("hidden",!state.unreadNotifications);}
+function setNav(){document.body.classList.toggle("storyverse-dark-home",state.view==="discover"&&!document.body.classList.contains("standalone-auth"));document.body.classList.toggle("storyverse-app-shell",!document.body.classList.contains("standalone-auth"));document.body.classList.toggle("storyverse-guest",!state.user&&!document.body.classList.contains("standalone-auth"));document.querySelectorAll(".nav-link,.sv-dropdown-item[data-view],.sv-mobile-tab[data-view]").forEach((b)=>{const active=b.dataset.view===state.view;b.classList.toggle("active",active);if(b.classList.contains("sv-mobile-tab")){if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}});$("#auth-open").classList.toggle("hidden",Boolean(state.user));$("#create-account-open").classList.toggle("hidden",Boolean(state.user));$("#profile").classList.toggle("hidden",!state.user);$("#notifications-nav").classList.toggle("hidden",!state.user);$("#profile-nav").classList.toggle("hidden",!state.user);$("#sv-mobile-notifications").classList.toggle("hidden",!state.user);$("#sv-mobile-profile").classList.toggle("hidden",!state.user);$("#sv-mobile-sign-in").classList.toggle("hidden",Boolean(state.user));$("#sv-mobile-tabbar [data-view=\"library\"]").classList.toggle("hidden",!state.user);$("#sv-mobile-tabbar [data-view=\"write\"]").classList.toggle("hidden",!state.user);if(state.user)$("#profile").textContent=(state.user.displayName||state.user.username||"R").slice(0,1).toUpperCase();$("#admin-nav").classList.toggle("hidden",!state.user||state.user.role!=="admin");const unread=state.unreadNotifications>99?"99+":String(state.unreadNotifications);const badge=$("#notification-count");badge.textContent=unread;badge.classList.toggle("hidden",!state.unreadNotifications);const mobileBadge=$("#sv-mobile-unread-count");mobileBadge.textContent=unread;mobileBadge.classList.toggle("hidden",!state.unreadNotifications);}
 let notificationCountInitialized=false;
 async function refreshNotificationBadge({announce=false}={}){if(!state.user){state.unreadNotifications=0;notificationCountInitialized=false;setNav();return;}try{const nextCount=Number((await api("/me/notifications/count")).unreadCount||0);const previousCount=state.unreadNotifications;const hadBaseline=notificationCountInitialized;state.unreadNotifications=nextCount;notificationCountInitialized=true;if(announce&&hadBaseline&&nextCount>previousCount&&document.visibilityState==="visible"&&state.view!=="notifications"){const difference=nextCount-previousCount;toast(difference===1?"You have a new StoryVerse notification.":"You have "+difference+" new StoryVerse notifications.");}}catch{}setNav();}
 async function loadUser(){try{state.user=(await api("/auth/me")).user||null;}catch{state.user=null;}await refreshNotificationBadge();setNav();}
@@ -213,6 +213,51 @@ const empty=(title,message,action)=>'<div class="empty"><b>✦</b><h3>'+title+'<
 const heading=(title,sub)=>'<div class="page-heading"><div><p class="eyebrow">STORYVERSE</p><h1>'+title+'</h1><p>'+sub+'</p></div></div>';
 async function discover(){
 state.view="discover";setNav();
+// BEGIN GUEST LANDING — public introduction only; no member dashboard data is requested.
+if(!state.user){
+ state.query="";
+ state.genre="All";
+ $("#search").value="";
+ app.innerHTML=`
+ <section class="hero sv-home-hero sv-guest-hero" aria-labelledby="sv-guest-title">
+  <div class="sv-home-copy">
+   <p class="eyebrow sv-home-kicker"><span class="sv-kicker-dot"></span> A WORLD MADE OF STORIES</p>
+   <h1 id="sv-guest-title">Stories worth<br><em>staying for.</em></h1>
+   <p class="sv-home-description">Discover a place for the stories you love and the worlds only you can create. Join a community made for readers and writers.</p>
+   <div class="sv-home-actions">
+    <button class="btn sv-hero-button sv-hero-button-primary" type="button" data-mode="register"><span>Create account</span><i class="sv-action-arrow" aria-hidden="true">↗</i></button>
+    <button class="btn sv-hero-button sv-hero-button-secondary" type="button" data-mode="login"><span>Sign in</span><i class="sv-action-arrow" aria-hidden="true">↗</i></button>
+   </div>
+   <div class="sv-home-footnote"><span><i class="sv-footnote-dot"></i> Made for readers and writers</span><span>Your next chapter starts here.</span></div>
+  </div>
+  <div class="sv-home-art" aria-hidden="true">
+   <div class="sv-book-aura"></div>
+   <div class="sv-book-orbit sv-book-orbit-one"></div><div class="sv-book-orbit sv-book-orbit-two"></div>
+   <div class="sv-book-scene"><div class="sv-book-stage"><div class="sv-open-book">
+    <div class="sv-book-cover-layer"></div>
+    <div class="sv-book-page sv-book-page-left"><span class="sv-page-lines"></span><span class="sv-page-ornament"></span></div>
+    <div class="sv-book-page sv-book-page-right"><span class="sv-page-lines"></span><span class="sv-page-ornament"></span></div>
+    <div class="sv-book-spine"></div><div class="sv-book-page-edge sv-book-edge-left"></div><div class="sv-book-page-edge sv-book-edge-right"></div><div class="sv-book-ribbon"></div>
+   </div></div><div class="sv-book-shadow"></div></div>
+   <div class="sv-book-caption"><span class="sv-caption-dot"></span><span>OPEN A WORLD OF YOUR OWN</span><i>01 / 03</i></div>
+   <div class="sv-floating-note sv-floating-note-top"><span class="sv-note-mark">S</span><span><b>Stories with depth</b><small>Worlds worth discovering</small></span></div>
+   <div class="sv-floating-note sv-floating-note-bottom"><span class="sv-reading-mark">Aa</span><span><b>Your next chapter</b><small>Always one page away</small></span></div>
+  </div>
+ </section>
+ <div class="sv-trust-strip sv-guest-trust"><span class="sv-trust-label">A HOME FOR EVERY KIND OF STORY</span><div><span>Read</span><i></i><span>Imagine</span><i></i><span>Create</span><i></i><span>Belong</span></div></div>
+ <section class="sv-feature-grid sv-guest-feature-grid" aria-label="What you can do on StoryVerse">
+  <article class="sv-feature-card"><span class="sv-feature-number">01 / READ</span><div class="sv-feature-symbol">Aa</div><h3>Find stories that stay with you.</h3><p>Make room for fresh voices, thoughtful perspectives and worlds worth returning to.</p></article>
+  <article class="sv-feature-card"><span class="sv-feature-number">02 / CREATE</span><div class="sv-feature-symbol">01</div><h3>Give your ideas a home.</h3><p>Build your story one chapter at a time and share your original work with readers.</p></article>
+  <article class="sv-feature-card"><span class="sv-feature-number">03 / CONNECT</span><div class="sv-feature-symbol">S</div><h3>Be part of the story.</h3><p>Follow the writers you love, keep your reading life together and meet a community of storytellers.</p></article>
+ </section>
+ <section class="sv-bottom-cta sv-guest-bottom-cta">
+  <div><p class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p><h2>Every world begins<br>with a first page.</h2><p>Create your free account and make StoryVerse your own.</p></div>
+  <div class="sv-bottom-actions"><button class="btn sv-bottom-button" type="button" data-mode="register"><span>Create account</span><i class="sv-action-arrow" aria-hidden="true">↗</i></button><button class="btn sv-bottom-button sv-bottom-button-secondary" type="button" data-mode="login"><span>Sign in</span><i class="sv-action-arrow" aria-hidden="true">↗</i></button></div>
+ </section>`;
+ return;
+}
+// END GUEST LANDING
+
 app.innerHTML=`
 <section class="hero sv-home-hero">
   <div class="sv-home-copy">

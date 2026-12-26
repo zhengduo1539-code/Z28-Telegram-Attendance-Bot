@@ -316,6 +316,20 @@ assert.ok(html.includes('data-action="rename-reading-list"') && html.includes('d
 assert.ok(html.includes('editingListId:null') && html.includes('cancel-rename-list'), "rename UI must support cancel and reset its edit state");
 
 
+
+// Phase 22: separate public guest landing from authenticated Discovery dashboard.
+const discoverFunction = htmlSource.slice(htmlSource.indexOf("async function discover(){"), htmlSource.indexOf("\nasync function openStory"));
+assert.ok(discoverFunction.includes("// BEGIN GUEST LANDING") && discoverFunction.includes("// END GUEST LANDING"), "Discover must have an explicit guest landing branch");
+const guestLanding = discoverFunction.slice(discoverFunction.indexOf("// BEGIN GUEST LANDING"), discoverFunction.indexOf("// END GUEST LANDING"));
+for (const dashboardOnly of ["THE STORY COLLECTION", "Find your next favorite.", 'id="genres"', 'id="story-grid"', 'api("/genres")', 'api("/stories?']) {
+  assert.ok(!guestLanding.includes(dashboardOnly), "guest landing must not render or request dashboard content: " + dashboardOnly);
+}
+assert.ok(guestLanding.includes('data-mode="register"') && guestLanding.includes('data-mode="login"'), "guest landing must provide direct create-account and sign-in actions");
+assert.ok(discoverFunction.indexOf("// END GUEST LANDING") < discoverFunction.indexOf('api("/genres")'), "guest return must happen before Discovery API calls");
+assert.ok(htmlSource.includes('classList.toggle("storyverse-guest",!state.user'), "the shell must expose a signed-out state for navigation visibility");
+assert.ok(htmlSource.includes('#sv-mobile-tabbar [data-view=\\"library\\"]') && htmlSource.includes('#sv-mobile-tabbar [data-view=\\"write\\"]'), "guest mobile navigation must hide member-only Library and Writer tabs");
+assert.ok(redesignStyles.includes("body.storyverse-guest #main-nav .sv-nav-group") && redesignStyles.includes("body.storyverse-guest .top-tools .search"), "guest navigation must not expose member dashboard menus or search");
+
 // Phase 21: mobile-first primary navigation and safe-area handling.
 assert.ok(html.includes('viewport-fit=cover'), "mobile viewport must expose device safe areas without disabling zoom");
 assert.ok(html.includes('id="sv-mobile-tabbar"') && html.includes('aria-label="Primary mobile navigation"'), "the mobile primary navigation must be present and named accessibly");
