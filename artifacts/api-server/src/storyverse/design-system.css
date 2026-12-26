@@ -130,3 +130,20 @@ body.storyverse-app-shell .sv-comment-meta time{color:#686868;font-size:8px;whit
 body.storyverse-app-shell .sv-comments-empty{margin:0;padding:18px 0;color:#777;font-size:10px;line-height:1.7}
 body.storyverse-app-shell .sv-comment-sort:focus-visible{outline:2px solid var(--sv-color-focus);outline-offset:3px}
 @media(max-width:480px){body.storyverse-app-shell .sv-reader-comments-heading{grid-template-columns:1fr}body.storyverse-app-shell .sv-comment-sort-label,body.storyverse-app-shell .sv-comment-sort{grid-column:1;grid-row:auto}}
+
+
+/* Phase 13 — restrained threaded discussion layout. */
+body.storyverse-app-shell .sv-comment-thread{padding-bottom:16px}
+body.storyverse-app-shell .sv-comment-thread-actions{display:flex;align-items:center;gap:12px;margin-top:8px}
+body.storyverse-app-shell .sv-comment-reply-toggle,body.storyverse-app-shell .sv-comment-reply-cancel{padding:4px 0;border:0;background:transparent;color:#aaa;font:500 9px var(--sv-font-ui);cursor:pointer}
+body.storyverse-app-shell .sv-comment-reply-toggle:hover,body.storyverse-app-shell .sv-comment-reply-cancel:hover{color:#fff}
+body.storyverse-app-shell .sv-comment-reply-count{color:#777;font:400 9px var(--sv-font-ui)}
+body.storyverse-app-shell .sv-comment-replies{display:grid;gap:12px;margin:14px 0 0 14px;padding:2px 0 2px 16px;border-left:1px solid #303030}
+body.storyverse-app-shell .sv-comment-reply{padding:0 0 2px}
+body.storyverse-app-shell .sv-comment-reply p{margin:6px 0 0;color:#aaa;font-size:10px;line-height:1.7;overflow-wrap:anywhere}
+body.storyverse-app-shell .sv-comment-reply-form{display:grid;gap:9px;margin:12px 0 0;padding:12px;border:1px solid #292929;border-radius:8px;background:#0b0b0b}
+body.storyverse-app-shell .sv-comment-reply-form textarea{min-height:72px}
+body.storyverse-app-shell .sv-comment-reply-actions{display:flex;align-items:center;gap:14px}
+body.storyverse-app-shell .sv-comment-reply-actions .btn{min-height:32px;padding:7px 12px;font-size:9px}
+body.storyverse-app-shell .sv-comment-reply-toggle:focus-visible,body.storyverse-app-shell .sv-comment-reply-cancel:focus-visible{outline:2px solid var(--sv-color-focus);outline-offset:3px}
+@media(max-width:480px){body.storyverse-app-shell .sv-comment-replies{margin-left:7px;padding-left:10px}}
