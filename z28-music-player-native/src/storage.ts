@@ -60,7 +60,9 @@ export async function loadLibrary(): Promise<LibraryData> {
         : null,
     repeatMode:
       parsed.repeatMode === "all" || parsed.repeatMode === "one" ? parsed.repeatMode : "off",
-    shuffle: parsed.shuffle === true
+    shuffle: parsed.shuffle === true,
+    queue: Array.isArray(parsed.queue) ? parsed.queue.filter((id): id is string => typeof id === "string") : [],
+    volume: Number.isFinite(Number(parsed.volume)) ? Math.max(0, Math.min(1, Number(parsed.volume))) : 0.85
   };
 }
 
