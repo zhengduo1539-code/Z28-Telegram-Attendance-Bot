@@ -147,3 +147,23 @@ body.storyverse-app-shell .sv-comment-reply-actions{display:flex;align-items:cen
 body.storyverse-app-shell .sv-comment-reply-actions .btn{min-height:32px;padding:7px 12px;font-size:9px}
 body.storyverse-app-shell .sv-comment-reply-toggle:focus-visible,body.storyverse-app-shell .sv-comment-reply-cancel:focus-visible{outline:2px solid var(--sv-color-focus);outline-offset:3px}
 @media(max-width:480px){body.storyverse-app-shell .sv-comment-replies{margin-left:7px;padding-left:10px}}
+
+body.storyverse-app-shell .sv-editor-checklist,body.storyverse-app-shell .sv-chapter-revisions,body.storyverse-app-shell .sv-chapter-preview{padding:15px;border:1px solid #292929;border-radius:8px;background:#0b0b0b}
+body.storyverse-app-shell .sv-editor-checklist h5,body.storyverse-app-shell .sv-editor-revisions-head h5{margin:2px 0 0;color:#eee;font:500 17px var(--sv-font-display)}
+body.storyverse-app-shell .sv-editor-checklist ul,body.storyverse-app-shell .sv-chapter-revisions ol{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+body.storyverse-app-shell .sv-editor-checklist li{display:flex;gap:9px;color:#858585;font-size:9px}
+body.storyverse-app-shell .sv-editor-checklist li span{width:14px;color:#666}
+body.storyverse-app-shell .sv-editor-checklist li.is-complete{color:#d0d0d0}
+body.storyverse-app-shell .sv-editor-checklist li.is-complete span{color:#a9c7b4}
+body.storyverse-app-shell .sv-editor-tools,.sv-editor-revisions-head,.sv-chapter-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+body.storyverse-app-shell .sv-editor-hint{color:#777;font-size:9px}
+body.storyverse-app-shell .sv-chapter-revisions li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #242424}
+body.storyverse-app-shell .sv-chapter-revisions li span{display:grid;gap:4px;min-width:0}
+body.storyverse-app-shell .sv-chapter-revisions li strong{color:#ccc;font-size:10px}
+body.storyverse-app-shell .sv-chapter-revisions li small{color:#777;font-size:8px}
+body.storyverse-app-shell .sv-chapter-preview-head>span{color:#9b9b9b;font-size:8px;letter-spacing:1px}
+body.storyverse-app-shell .sv-chapter-preview-page{max-width:680px;margin:24px auto;padding:24px 16px}
+body.storyverse-app-shell .sv-chapter-preview-page h3{margin:8px 0 28px;color:#eee;font:500 32px/1.2 var(--sv-font-display)}
+body.storyverse-app-shell .sv-chapter-preview-body{color:#c9c9c9;font:400 16px/1.95 var(--sv-font-reading)}
+body.storyverse-app-shell .sv-chapter-preview-body p{margin:0 0 1.4em}
+@media(max-width:600px){body.storyverse-app-shell .sv-chapter-preview-page{padding:18px 4px}body.storyverse-app-shell .sv-chapter-preview-page h3{font-size:26px}}

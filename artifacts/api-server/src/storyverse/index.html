@@ -3094,7 +3094,48 @@ function chapterForm(chapter){
 }
 async function adminView(){state.view="admin";setNav();app.innerHTML=heading("Community control","Keep StoryVerse safe, welcoming and original.")+'<div class="columns"><section><div class="section-title"><h2>Open reports</h2><span class="muted" id="report-count">Loading…</span></div><div id="report-list"></div></section><aside><div class="side-card"><p class="eyebrow">PLATFORM OVERVIEW</p><div id="admin-stats" class="loading-note">Loading metrics…</div></div></aside></div>';try{const [stats,queue]=await Promise.all([api("/admin/overview"),api("/admin/reports")]);$("#admin-stats").innerHTML='<div class="meta-row"><span>Members</span><strong>'+Number(stats.userCount)+'</strong></div><div class="meta-row"><span>Stories</span><strong>'+Number(stats.storyCount)+'</strong></div><div class="meta-row"><span>Drafts</span><strong>'+Number(stats.drafts)+'</strong></div><div class="meta-row"><span>Open reports</span><strong>'+Number(stats.openReports)+'</strong></div>';$("#report-count").textContent=(queue.reports||[]).length+" waiting";$("#report-list").innerHTML=(queue.reports||[]).length?queue.reports.map((r)=>'<article class="side-card"><p class="eyebrow">'+esc(r.targetType.toUpperCase())+' REPORT</p><h3>'+esc(r.reason)+'</h3><p>'+esc(r.details||"No additional details.")+'</p><p class="muted">Submitted '+date(r.createdAt)+' · Item '+esc(r.targetId)+'</p><div class="actions"><button class="btn btn-outline" data-action="resolve-report" data-id="'+esc(r.id)+'">Resolve</button><button class="btn btn-quiet" data-action="dismiss-report" data-id="'+esc(r.id)+'">Dismiss</button>'+(r.targetType==="story"?'<button class="btn btn-quiet" data-action="remove-story" data-id="'+esc(r.targetId)+'">Remove story</button>':"")+'</div></article>').join(""):empty("No open reports","Your moderation queue is clear.");}catch(e){$("#report-list").innerHTML=empty("Admin access unavailable",esc(e.message));}}
 function newStoryForm(){$("#writer-panel").innerHTML='<h2>Start a new story</h2><p class="muted">Give your idea a title and a home in StoryVerse.</p><form id="new-story-form" class="form-stack"><label class="field">Story title<input name="title" required minlength="3" maxlength="120" placeholder="A title readers will remember"></label><label class="field">Description<textarea name="summary" required minlength="20" maxlength="1200" placeholder="What is this story about?"></textarea></label><div class="form-grid"><label class="field">Genre<select name="genre">'+state.genres.filter((g)=>g!=="All").map((g)=>'<option>'+esc(g)+'</option>').join("")+'</select></label><label class="field">Cover URL (optional)<input name="coverUrl" placeholder="https://…"></label></div><label class="field">Tags<input name="tags" placeholder="slow burn, found family"></label><button class="btn btn-primary">Create draft</button><p class="field-error" id="writer-error"></p></form>';}
-function chapterForm(chapter){$("#chapter-host").innerHTML='<form id="chapter-form" class="form-stack"><h3>'+(chapter?"Edit chapter":"New chapter")+'</h3><input type="hidden" name="chapterId" value="'+esc(chapter?chapter.id:"")+'"><label class="field">Chapter title<input name="title" required maxlength="120" value="'+esc(chapter?chapter.title:"")+'" placeholder="Chapter title"></label><label class="field">Chapter text<textarea name="content" required minlength="50" maxlength="80000" placeholder="Let the story unfold…">'+esc(chapter?chapter.content:"")+'</textarea></label><div class="editor-actions"><span class="muted" id="words">0 words</span><button class="btn btn-primary">Save chapter draft</button></div></form>';const t=$('textarea[name="content"]',$("#chapter-form"));const update=()=>$("#words").textContent=(t.value.trim()?t.value.trim().split(/\s+/).length:0)+" words";t.addEventListener("input",update);update();}
+function chapterForm(chapter){
+ const editing=Boolean(chapter);
+ $("#chapter-host").innerHTML=
+  '<form id="chapter-form" class="sv-author-chapter-form">'+
+   '<header><div><p class="sv-author-overline">'+(editing?"EDIT CHAPTER":"NEW CHAPTER")+'</p><h4>'+(editing?"Refine this chapter.":"Write the next part of your story.")+'</h4></div><button type="button" class="sv-author-text-action" data-action="cancel-chapter-editor">Close</button></header>'+
+   '<input type="hidden" name="chapterId" value="'+esc(editing?chapter.id:"")+'">'+
+   '<label class="sv-author-field">Chapter title<input name="title" required minlength="2" maxlength="120" value="'+esc(editing?chapter.title:"")+'" placeholder="Chapter title"></label>'+
+   '<label class="sv-author-field">Chapter text<textarea name="content" required minlength="50" maxlength="80000" rows="15" placeholder="Let the story unfold…">'+esc(editing?chapter.content:"")+'</textarea><small>At least 50 characters · Up to 80,000 characters</small></label>'+
+   '<section class="sv-editor-checklist" aria-labelledby="sv-editor-checklist-title"><div><p class="sv-author-overline">BEFORE YOU PUBLISH</p><h5 id="sv-editor-checklist-title">Chapter checklist</h5></div><ul id="sv-chapter-checklist" aria-live="polite"></ul></section>'+
+   '<div class="sv-author-save-status" id="chapter-save-status" role="status" aria-live="polite">'+(editing?"Saved · Auto-save is on":"Not saved yet")+'</div>'+
+   '<div class="sv-editor-tools">'+(editing?'<button type="button" class="sv-author-secondary" data-action="chapter-revisions" data-id="'+esc(chapter.id)+'">Revision history</button>':'<span class="sv-editor-hint">Save this draft to enable preview and revision history.</span>')+
+   '<button type="button" class="sv-author-secondary" data-action="preview-chapter"'+(editing?' data-id="'+esc(chapter.id)+'"':'')+'>Preview chapter</button></div>'+
+   '<div id="sv-chapter-revisions" class="sv-chapter-revisions" hidden></div><div id="sv-chapter-preview" class="sv-chapter-preview" hidden></div>'+
+   '<div class="sv-author-chapter-footer"><span><strong id="writer-word-count">0</strong> words <i aria-hidden="true">·</i> <span id="writer-reading-time">1 min read</span> <i aria-hidden="true">·</i> <span id="writer-character-count">0 / 80,000 characters</span></span><div><button type="button" class="sv-author-secondary" data-action="cancel-chapter-editor">Cancel</button><button type="submit" class="sv-author-primary">'+(editing?"Save changes":"Save chapter draft")+' <span aria-hidden="true">↗</span></button></div></div>'+
+  '</form>';
+ const form=$("#chapter-form"),titleInput=$('input[name="title"]',form),contentInput=$('textarea[name="content"]',form);
+ const updateCounts=()=>{
+  const text=contentInput.value.trim(),words=text?text.split(/\s+/).length:0;
+  $("#writer-word-count",form).textContent=String(words);
+  $("#writer-character-count",form).textContent=contentInput.value.length.toLocaleString()+" / 80,000 characters";
+  $("#writer-reading-time",form).textContent=Math.max(1,Math.ceil(words/220))+" min read";
+  const checks=[["Chapter title",titleInput.value.trim().length>=2],["Chapter text",contentInput.value.trim().length>=50],["Readable length",words>0]];
+  $("#sv-chapter-checklist",form).innerHTML=checks.map(([label,ok])=>'<li class="'+(ok?"is-complete":"")+'"><span aria-hidden="true">'+(ok?"✓":"—")+'</span>'+label+'</li>').join("");
+ };
+ let saveTimer=null,saveInFlight=false,saveAgain=false;
+ const setSaveStatus=(message)=>{const node=$("#chapter-save-status",form);if(node)node.textContent=message;};
+ const saveDraft=async()=>{
+  if(!editing)return;
+  if(saveInFlight){saveAgain=true;return;}
+  if(titleInput.value.trim().length<2||contentInput.value.trim().length<50){setSaveStatus("Add a title and at least 50 characters to save.");return;}
+  saveInFlight=true;setSaveStatus("Saving…");
+  try{await api("/chapters/"+chapter.id,{method:"PATCH",body:JSON.stringify({title:titleInput.value,content:contentInput.value})});setSaveStatus("Saved just now");}
+  catch(error){setSaveStatus("Save failed · "+error.message);}
+  finally{saveInFlight=false;if(saveAgain){saveAgain=false;saveDraft();}}
+ };
+ const queueAutoSave=()=>{if(!editing)return;setSaveStatus("Unsaved changes");if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(saveDraft,900);};
+ titleInput.addEventListener("input",()=>{updateCounts();queueAutoSave();});
+ contentInput.addEventListener("input",()=>{updateCounts();queueAutoSave();});
+ form.addEventListener("keydown",(event)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){event.preventDefault();if(editing){if(saveTimer)clearTimeout(saveTimer);saveDraft();}else form.requestSubmit();}});
+ updateCounts();
+ (editing?contentInput:titleInput).focus({preventScroll:true});
+}
 let authSwitchTimer=0,authSwitchGeneration=0;
 function authPath(mode){return mode==="register"?"/storyverse/create-account":"/storyverse/sign-in";}
 function showAuthSurface(){document.body.classList.add("standalone-auth");$("#backdrop").classList.add("standalone-auth");$("#backdrop").classList.remove("hidden");}
@@ -3239,6 +3280,29 @@ if(name==="save-meta"){const p=Object.fromEntries(new FormData($("#story-form"))
 if(name==="publish-story"){await api("/stories/"+state.selectedStory.id+"/publish",{method:"POST",body:"{}"});toast("Your story is now published.");state.selectedStory=null;return write();}
 if(name==="unpublish-story"){const ok=await confirmAction("Move story to drafts?","Readers will no longer be able to discover or open this story. Your story and chapters will remain saved in Author Studio.","Move to drafts");if(!ok)return;await api("/stories/"+state.selectedStory.id+"/unpublish",{method:"POST",body:"{}"});toast("Story moved to drafts.");state.selectedStory=null;return write();}
 if(name==="new-chapter")return chapterForm(null);
+if(name==="preview-chapter"){
+ const form=$("#chapter-form"),title=String($('input[name="title"]',form)?.value||"").trim(),body=String($('textarea[name="content"]',form)?.value||"").trim();
+ if(!form)return;
+ const host=$("#sv-chapter-preview");if(!host)return;
+ if(title.length<2||body.length<50){toast("Add a chapter title and at least 50 characters before previewing.",true);return;}
+ host.hidden=false;host.innerHTML='<div class="sv-chapter-preview-head"><span>PRIVATE PREVIEW · ONLY YOU CAN SEE THIS</span><button type="button" class="sv-author-text-action" data-action="close-chapter-preview">Close preview</button></div><article class="sv-chapter-preview-page"><p class="sv-author-overline">'+esc(state.selectedStory?.title||"STORYVERSE")+'</p><h3>'+esc(title)+'</h3><div class="sv-chapter-preview-body">'+body.split(/\n{2,}/).map((part)=>'<p>'+esc(part).replace(/\n/g,"<br>")+'</p>').join("")+'</div></article>';
+ return;
+}
+if(name==="close-chapter-preview"){const node=$("#sv-chapter-preview");if(node){node.hidden=true;node.innerHTML="";}return;}
+if(name==="chapter-revisions"){
+ const host=$("#sv-chapter-revisions");if(!host)return;host.hidden=false;host.innerHTML='<p class="sv-editor-hint">Loading revision history…</p>';
+ const data=await api("/chapters/"+id+"/revisions");
+ host.innerHTML='<div class="sv-editor-revisions-head"><div><p class="sv-author-overline">VERSION HISTORY</p><h5>Saved revisions</h5></div><button type="button" class="sv-author-text-action" data-action="close-chapter-revisions">Close</button></div>'+
+ ((data.revisions||[]).length?'<ol>'+data.revisions.map((revision)=>'<li><span><strong>'+esc(date(revision.createdAt))+'</strong><small>'+esc(revision.title)+' · '+Number(revision.wordCount||0).toLocaleString()+' words</small></span><button type="button" class="sv-author-secondary" data-action="restore-chapter-revision" data-id="'+esc(id)+'" data-revision-id="'+esc(revision.id)+'">Restore</button></li>').join("")+'</ol>':'<p class="sv-editor-hint">No earlier revisions yet. Changes will appear here after the next edit.</p>');
+ return;
+}
+if(name==="close-chapter-revisions"){const node=$("#sv-chapter-revisions");if(node){node.hidden=true;node.innerHTML="";}return;}
+if(name==="restore-chapter-revision"){
+ if(!await confirmAction("Restore this revision?","Your current chapter will first be saved as a new revision, so you can reverse this restore later.","Restore revision"))return;
+ const result=await api("/chapters/"+id+"/revisions/"+button.dataset.revisionId+"/restore",{method:"POST",body:"{}"});
+ const form=$("#chapter-form");if(form){$('input[name="title"]',form).value=result.title;$('textarea[name="content"]',form).value=result.content;$("#writer-word-count",form).textContent=String(result.wordCount||0);$("#chapter-save-status",form).textContent="Restored revision · Saved";$('input[name="title"]',form).dispatchEvent(new Event("input",{bubbles:true}));}
+ toast("Revision restored. Your previous version is kept in history.");const panel=$("#sv-chapter-revisions");if(panel)panel.hidden=true;return;
+}
 if(name==="edit-chapter"){const d=await api("/chapters/"+id);return chapterForm({id,...d.chapter});}
 if(name==="publish-chapter"){await api("/chapters/"+id+"/publish",{method:"POST",body:"{}"});toast("Chapter published.");return selectStory(state.selectedStory.id);}
 if(name==="unpublish-chapter"){const ok=await confirmAction("Move chapter to drafts?","Readers will no longer be able to open this chapter. Its text remains saved. If it is the last published chapter, the story will also return to drafts.","Move to drafts");if(!ok)return;const result=await api("/chapters/"+id+"/unpublish",{method:"POST",body:"{}"});toast(result.storyStatus==="draft"?"Chapter and story moved to drafts.":"Chapter moved to drafts.");return selectStory(state.selectedStory.id);}
