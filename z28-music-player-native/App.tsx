@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
-  FlatList,
   Keyboard,
   Modal,
   Platform,
@@ -19,7 +18,6 @@ import {
   useAudioPlayer,
   useAudioPlayerStatus
 } from "expo-audio";
-import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import { deleteStoredAudio, formatBytes, importAudioFiles, loadLibrary, saveLibrary } from "./src/storage";
 import { EMPTY_LIBRARY, type LibraryData, type Playlist, type RepeatMode, type Track } from "./src/types";
 
@@ -414,22 +412,11 @@ export default function App() {
 
   const tabs: Tab[] = ["Songs", "Albums", "Playlists", "Favorites", "Settings"];
 
-  const renderTrack = ({ item }: { item: Track }) => (
-    <TrackRow
-      track={item}
-      active={item.id === data.currentTrackId}
-      playing={status.playing}
-      onPress={() => playTrack(item)}
-      onMore={() => showTrackActions(item)}
-    />
-  );
-
   const currentPlaylist = data.playlists.find((playlist) => playlist.id === selectedPlaylistId);
   const progress = status.duration > 0 ? Math.min(1, status.currentTime / status.duration) : 0;
 
   return (
     <View style={styles.root}>
-      <ExpoStatusBar style="light" />
       <StatusBar barStyle="light-content" backgroundColor={C.bg} />
       <View style={styles.header}>
         <View style={styles.brandRow}>
@@ -534,14 +521,20 @@ export default function App() {
             {data.playlists.length === 0 && <EmptyState title="Create your first playlist" detail="Organize your favorite tracks into collections." />}
           </View>
         ) : tab !== "Settings" ? (
-          <FlatList
-            data={filteredTracks}
-            renderItem={renderTrack}
-            keyExtractor={(item) => item.id}
-            scrollEnabled={false}
-            ListEmptyComponent={<EmptyState title={ready ? "Your library is empty" : "Loading your library…"} detail="Choose Import Music and select audio files from your phone's Files app." />}
-            contentContainerStyle={styles.trackList}
-          />
+          <View style={styles.trackList}>
+            {filteredTracks.length > 0
+              ? filteredTracks.map((track) => (
+                  <TrackRow
+                    key={track.id}
+                    track={track}
+                    active={track.id === data.currentTrackId}
+                    playing={status.playing}
+                    onPress={() => playTrack(track)}
+                    onMore={() => showTrackActions(track)}
+                  />
+                ))
+              : <EmptyState title={ready ? "Your library is empty" : "Loading your library…"} detail="Choose Import Music and select audio files from your phone's Files app." />}
+          </View>
         ) : (
           <View style={styles.settingsStack}>
             <View style={styles.storageCard}>
