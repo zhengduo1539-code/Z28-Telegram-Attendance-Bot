@@ -108,3 +108,10 @@ The shared application shell now exposes a fixed, thumb-reachable mobile primary
 The large application stylesheet is stored in `artifacts/api-server/src/storyverse/app.css` rather than embedded in the HTML document. The semantic token and component foundation remains in `design-system.css`. The server injects the token stylesheet first and the application stylesheet second, preserving the existing cascade and rendering while separating document structure from presentation.
 
 The build text loader and regression checks cover both stylesheet assets. This is an architecture-only change: it does not alter routes, API behavior, authentication, database collections, user content, or the Z28 Attendance Bot. It creates a clean boundary for the next visual redesign slices so they can be changed and tested without editing the HTML document's embedded CSS.
+
+
+## Phase 2 — unified editorial interface
+
+A final, dedicated `redesign.css` layer now owns the shared visual treatment for the authenticated application shell and its core reading/discovery surfaces. It consolidates the interface around a near-black editorial canvas, restrained charcoal surfaces, quiet borders, warm-white typography, monochrome actions, and literary display type. The homepage book artwork is retained but restyled as a restrained grayscale object rather than a purple promotional illustration. Reader paper remains independent from the application shell so reading themes stay comfortable.
+
+The redesign layer is injected after the semantic foundation and application styles. It changes presentation only: all existing navigation, forms, reader actions, author tools, and API/data flows remain wired to their existing implementation. Mobile layouts, 48px touch navigation, visible keyboard focus, and reduced-motion behavior remain explicit regression requirements.
