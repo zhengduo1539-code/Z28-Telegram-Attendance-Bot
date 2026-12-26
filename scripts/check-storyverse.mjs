@@ -254,6 +254,12 @@ assert.ok(html.includes("let notificationCountInitialized=false;") && html.inclu
 assert.ok(html.includes("nextCount>previousCount") && html.includes('document.visibilityState==="visible"') && html.includes('state.view!=="notifications"'), "New activity alerts must only announce increases while the page is visible and the inbox is not open");
 assert.ok(html.includes('refreshNotificationBadge({announce:true})') && html.includes("60000"), "Signed-in users must receive periodic in-app activity checks");
 
+// Phase 17: discovery freshness and resilient reader progress persistence.
+assert.ok(server.includes('sortMode === "updated" ? { updatedAt: -1, publishedAt: -1 }'), "public discovery must support recently updated stories using persisted update timestamps");
+assert.ok(html.includes('<option value="updated">Recently updated</option>') && html.includes('state.sort==="updated"?"Recently updated"'), "discovery must expose and accurately label the recently updated sort");
+assert.ok(html.includes('window.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")void saveReadingPosition();}'), "reader progress must flush when the document is backgrounded, in addition to debounced scroll and pagehide saves");
+assert.ok(html.includes('window.addEventListener("pagehide"') && html.includes('navigator.sendBeacon(API+"/me/reading-progress",body)'), "reader progress must retain the page-exit beacon fallback");
+
 console.log("StoryVerse integration and inline client checks passed.");
 
 
