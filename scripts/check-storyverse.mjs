@@ -260,6 +260,14 @@ assert.ok(html.includes('<option value="updated">Recently updated</option>') && 
 assert.ok(html.includes('window.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")void saveReadingPosition();}'), "reader progress must flush when the document is backgrounded, in addition to debounced scroll and pagehide saves");
 assert.ok(html.includes('window.addEventListener("pagehide"') && html.includes('navigator.sendBeacon(API+"/me/reading-progress",body)'), "reader progress must retain the page-exit beacon fallback");
 
+// Phase 18: accessible reader keyboard navigation.
+assert.ok(html.includes('function setReaderFocusMode(force)') && html.includes('setReaderFocusMode();return;'), "focus mode click and keyboard controls must share one accessible state updater");
+assert.ok(html.includes('function handleReaderKeyboardShortcut(event)') && html.includes('document.addEventListener("keydown",handleReaderKeyboardShortcut)'), "reader keyboard shortcuts must be registered through a dedicated handler");
+assert.ok(html.includes('event.key!=="ArrowLeft"&&event.key!=="ArrowRight"') && html.includes('void readChapter(destination.id,0)'), "left and right arrow keys must navigate only to adjacent published chapters");
+assert.ok(html.includes('event.key.toLowerCase()==="f"') && html.includes('setReaderFocusMode(false)'), "F must toggle focus mode and Escape must exit it");
+assert.ok(html.includes('target.closest("input,textarea,select,button,a,[role=button]")') && html.includes('target.isContentEditable'), "keyboard shortcuts must not hijack typing or interactive controls");
+assert.ok(html.includes('sv-reader-shortcut-hint') && css.includes('sv-reader-shortcut-hint'), "reader must provide responsive visible shortcut guidance");
+
 console.log("StoryVerse integration and inline client checks passed.");
 
 
