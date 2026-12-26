@@ -101,3 +101,10 @@ Readers can rename an existing private reading list inline from My Library. Name
 ## Phase 21 — mobile-first foundation
 
 The shared application shell now exposes a fixed, thumb-reachable mobile primary navigation for Discover, Library, Author Studio, Notifications, and Profile. Signed-out readers see a direct Sign in destination instead of account-only tabs; authenticated readers see Notifications and Profile, with the unread count mirrored into the mobile badge. Mobile destination selection reuses the existing delegated view router, closes the overflow menu, and saves reading progress before leaving the Reader. The mobile layout opts into safe-area insets without restricting browser zoom, adds 48px navigation touch targets, visible focus treatment, reduced-motion support, and keeps standalone authentication pages isolated from the app navigation. No API, database, authentication, or Z28 Attendance Bot behavior changes are introduced.
+
+
+## Phase 1 — stylesheet isolation and system stabilization
+
+The large application stylesheet is stored in `artifacts/api-server/src/storyverse/app.css` rather than embedded in the HTML document. The semantic token and component foundation remains in `design-system.css`. The server injects the token stylesheet first and the application stylesheet second, preserving the existing cascade and rendering while separating document structure from presentation.
+
+The build text loader and regression checks cover both stylesheet assets. This is an architecture-only change: it does not alter routes, API behavior, authentication, database collections, user content, or the Z28 Attendance Bot. It creates a clean boundary for the next visual redesign slices so they can be changed and tested without editing the HTML document's embedded CSS.
