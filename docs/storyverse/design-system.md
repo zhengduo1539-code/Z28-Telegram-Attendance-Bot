@@ -136,3 +136,10 @@ Authentication retains the book-inspired split layout, but its illustration and 
 The Discover entry now checks the authenticated session before rendering or requesting member dashboard content. Signed-out visitors receive a public StoryVerse introduction with direct Create account and Sign in actions, platform value propositions, and the shared book artwork. The Story Collection, genre filters, search, story cards, reading progress, and recommendations are not rendered or requested for guests.
 
 The shell also hides member-only navigation menus, global story search, and mobile Library/Write tabs while signed out. After successful sign-in, the existing Discovery dashboard renders; after sign-out, the public landing returns. Existing authentication/session APIs, member dashboard features, Reader themes, StoryVerse collections, and Z28 Attendance Bot behavior are unchanged.
+
+
+## Phase 6 — cinematic public landing refinement
+
+The signed-out StoryVerse landing is now a dedicated cinematic library experience rather than a reduced version of the member dashboard. A midnight-navy architectural bookshelf treatment, warm antique-gold lighting, an enlarged open-book centerpiece, editorial serif headline, and clear Sign in/Create account actions form the primary composition. The lower trust strip, three value-proposition panels, and final account call-to-action continue the same premium visual language.
+
+Guest navigation is intentionally limited to the StoryVerse brand and account actions; member navigation and the mobile dashboard bar remain hidden. The layout includes tablet/mobile compositions, keyboard focus styling, and reduced-motion behavior. This remains presentation-only: authenticated Discovery, account/session APIs, StoryVerse data, and Z28 Attendance Bot behavior are unchanged.
