@@ -14,7 +14,7 @@ const [server, app, html, build, designSystem] = await Promise.all([
 for (const collection of ["storyverse_users","storyverse_stories","storyverse_chapters","storyverse_library","storyverse_likes","storyverse_follows","storyverse_comments","storyverse_reports","storyverse_notifications","storyverse_reading_progress","storyverse_bookmarks","storyverse_reading_lists","storyverse_password_resets"]) {
   assert.ok(server.includes(collection), "missing isolated collection " + collection);
 }
-for (const route of ["/auth/register","/auth/login","/auth/forgot-password","/auth/reset-password","/auth/change-password","/auth/logout-all","/auth/claim-owner","/stories","/me/stories","/stories/:storyId/chapters","/chapters/:chapterId/comments","/admin/reports","/me/profile","/me/notifications","/me/notifications/count","/recommendations","/me/reading-progress","/me/bookmarks","/me/reading-lists","/me/analytics"]) {
+for (const route of ["/auth/register","/auth/login","/auth/forgot-password","/auth/reset-password","/auth/change-password","/auth/logout-all","/auth/claim-owner","/stories","/me/stories","/stories/:storyId/chapters","/chapters/:chapterId/comments","/admin/reports","/me/profile","/me/notifications","/me/notifications/count","/recommendations","/me/reading-progress","/me/bookmarks","/me/reading-lists","/me/analytics","/me/engagement"]) {
   assert.ok(server.includes(route), "missing StoryVerse API route " + route);
 }
 assert.ok(app.includes('app.use("/storyverse", storyVerseUiRouter)'));
@@ -61,6 +61,12 @@ assert.ok(html.includes('if(state.view==="reader")await saveReadingPosition();')
 assert.ok(html.includes("Bookmark chapter") && html.includes("Bookmarked chapters"), "reader UI must support chapter bookmarks");
 assert.ok(html.includes("Reading lists") && html.includes("reading-list-form"), "library UI must support personal reading lists");
 assert.ok(html.includes("Story performance") && html.includes("/me/analytics"), "Author Studio must display lifetime story performance analytics");
+assert.ok(server.includes('get("/me/engagement"') && server.includes('stories.find({ authorId })'), "creator engagement must be authenticated and limited to the current author's stories");
+assert.ok(server.includes('parentCommentId: { $exists: true, $ne: null }') && server.includes('activeThreads'), "creator engagement must separately count replies and active parent threads");
+assert.ok(server.includes('comments.find({ storyId: { $in: storyIds } }).sort({ createdAt: -1 }).limit(20)'), "creator engagement must return a bounded newest-first discussion feed");
+assert.ok(html.includes("Creator engagement") && html.includes("Recent discussions") && html.includes("open-engagement-chapter"), "Author Studio must expose recent creator discussion activity");
+assert.ok(html.includes("writerEngagement:null") && html.includes('api("/me/engagement")'), "Author Studio must load the creator engagement snapshot");
+
 assert.ok(server.includes('sv_password_reset_token_unique') && server.includes('sv_password_reset_expiry'), "password reset tokens must be hashed, unique and expire automatically");
 assert.ok(server.includes('randomBytes(32).toString("base64url")') && server.includes("tokenHash(token)"), "password reset tokens must be random and stored as hashes");
 assert.ok(server.includes("sessionVersion") && server.includes('post("/auth/logout-all"'), "password changes and global sign-out must invalidate old sessions");

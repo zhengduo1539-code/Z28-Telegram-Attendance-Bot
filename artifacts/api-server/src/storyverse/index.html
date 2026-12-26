@@ -2056,6 +2056,42 @@ body.storyverse-app-shell .sv-author-studio button:focus-visible{outline:2px sol
 @media(prefers-reduced-motion:reduce){body.storyverse-app-shell .sv-author-primary,body.storyverse-app-shell .sv-author-loading span{transition:none!important;animation:none!important}}
 
 
+/* Step 14 — creator engagement dashboard. */
+body.storyverse-app-shell .sv-creator-engagement{margin:20px 0;padding:22px;border:1px solid #292929;border-radius:12px;background:linear-gradient(145deg,#0d0d0d,#080808);color:var(--sv-color-text)}
+body.storyverse-app-shell .sv-creator-engagement-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+body.storyverse-app-shell .sv-creator-engagement-heading .sv-author-overline{margin:0 0 6px}
+body.storyverse-app-shell .sv-creator-engagement-heading h2{margin:0;color:#f1f1f1;font:500 25px var(--sv-font-display)}
+body.storyverse-app-shell .sv-creator-engagement-heading p:last-child{margin:6px 0 0;color:#858585;font-size:9px;line-height:1.6}
+body.storyverse-app-shell .sv-creator-engagement-heading>span,.sv-creator-subheading>span{color:#777;font-size:7px;font-weight:700;letter-spacing:1.2px}
+body.storyverse-app-shell .sv-creator-engagement-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #242424;border-radius:9px;background:#090909}
+body.storyverse-app-shell .sv-creator-engagement-metrics>div{display:grid;gap:7px;padding:15px 18px;border-right:1px solid #242424}
+body.storyverse-app-shell .sv-creator-engagement-metrics>div:last-child{border-right:0}
+body.storyverse-app-shell .sv-creator-engagement-metrics span,.sv-creator-story-list article>span small{color:#777;font-size:7px;font-weight:700;letter-spacing:1px}
+body.storyverse-app-shell .sv-creator-engagement-metrics strong{color:#f1f1f1;font:500 25px var(--sv-font-display);font-variant-numeric:tabular-nums}
+body.storyverse-app-shell .sv-creator-engagement-columns{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:24px;margin-top:22px}
+body.storyverse-app-shell .sv-creator-subheading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+body.storyverse-app-shell .sv-creator-subheading h3{margin:0;color:#e7e7e7;font:500 17px var(--sv-font-display)}
+body.storyverse-app-shell .sv-creator-story-list{display:grid}
+body.storyverse-app-shell .sv-creator-story-list article{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px;gap:10px;align-items:center;padding:11px 0;border-top:1px solid #242424}
+body.storyverse-app-shell .sv-creator-story-list article>div,.sv-creator-story-list article>span{display:grid;gap:4px}
+body.storyverse-app-shell .sv-creator-story-list article>div strong{overflow:hidden;color:#ddd;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+body.storyverse-app-shell .sv-creator-story-list article>div small{color:#777;font-size:7px}
+body.storyverse-app-shell .sv-creator-story-list article>span strong{color:#eee;font:500 16px var(--sv-font-display);font-variant-numeric:tabular-nums}
+body.storyverse-app-shell .sv-creator-story-list article>span small{font-size:6px;letter-spacing:.5px}
+body.storyverse-app-shell .sv-creator-recent-list{display:grid}
+body.storyverse-app-shell .sv-creator-recent{display:grid;gap:6px;width:100%;padding:11px 0;border:0;border-top:1px solid #242424;background:transparent;color:inherit;text-align:left;cursor:pointer}
+body.storyverse-app-shell .sv-creator-recent-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body.storyverse-app-shell .sv-creator-recent-meta strong{color:#ddd;font-size:9px;font-weight:600}
+body.storyverse-app-shell .sv-creator-recent-meta small,.sv-creator-recent-story{color:#777;font-size:7px}
+body.storyverse-app-shell .sv-creator-recent-body{display:-webkit-box;overflow:hidden;color:#aaa;font-size:8px;line-height:1.6;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.storyverse-app-shell .sv-creator-recent-open{color:#bbb;font-size:7px}
+body.storyverse-app-shell .sv-creator-recent:hover .sv-creator-recent-open{color:#fff}
+body.storyverse-app-shell .sv-creator-recent:focus-visible{outline:2px solid var(--sv-color-focus);outline-offset:3px}
+body.storyverse-app-shell .sv-creator-empty{padding:16px;border:1px dashed #333;border-radius:8px;color:#777;font-size:8px;line-height:1.7}
+@media(max-width:760px){body.storyverse-app-shell .sv-creator-engagement{padding:16px}body.storyverse-app-shell .sv-creator-engagement-columns{grid-template-columns:1fr;gap:20px}}
+@media(max-width:480px){body.storyverse-app-shell .sv-creator-engagement-heading{align-items:flex-start;flex-direction:column}body.storyverse-app-shell .sv-creator-engagement-metrics>div{padding:12px 10px}body.storyverse-app-shell .sv-creator-engagement-metrics strong{font-size:21px}body.storyverse-app-shell .sv-creator-story-list article{grid-template-columns:minmax(0,1fr) 45px 45px;gap:6px}}
+@media(prefers-reduced-motion:reduce){body.storyverse-app-shell .sv-creator-recent{transition:none!important}}
+
 /* Step 08 — profile, social discovery, and activity surfaces. */
 body.storyverse-app-shell .sv-profile-page,
 body.storyverse-app-shell .sv-social-list-page,
@@ -2319,7 +2355,7 @@ body.storyverse-app-shell .sv-recommendation-note{padding:7px 9px;border:1px sol
 (() => {
 "use strict";
 const API="/api/storyverse",app=document.getElementById("app"),$=(q,r=document)=>r.querySelector(q);
-const state={user:null,view:"discover",notificationsFilter:"all",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,writerAnalytics:null,writerFilter:"all",writerQuery:"",unreadNotifications:0,readingProgress:[],readingLists:[],librarySavedStories:[],libraryBookmarks:[],libraryTab:"overview",libraryQuery:"",authSessionChecking:true,authBusy:false};
+const state={user:null,view:"discover",notificationsFilter:"all",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,writerAnalytics:null,writerEngagement:null,writerFilter:"all",writerQuery:"",unreadNotifications:0,readingProgress:[],readingLists:[],librarySavedStories:[],libraryBookmarks:[],libraryTab:"overview",libraryQuery:"",authSessionChecking:true,authBusy:false};
 const READER_PREFERENCES_KEY="storyverse.reader.preferences.v1";
 const READER_DEFAULTS=Object.freeze({theme:"light",fontSize:18,lineHeight:1.9});
 const READER_THEMES=new Set(["light","sepia","dark"]);
@@ -2892,6 +2928,19 @@ function renderAuthorStoryList(){
   '</button>';
  }).join("")+'</div>';
 }
+function renderCreatorEngagement(){
+ const data=state.writerEngagement||{totalComments:0,totalReplies:0,activeThreads:0,stories:[],recent:[]};
+ const stories=(data.stories||[]).filter((story)=>story.comments||story.replies||story.activeThreads);
+ const recent=data.recent||[];
+ return '<section class="sv-creator-engagement" aria-labelledby="sv-creator-engagement-title">'+
+  '<header class="sv-creator-engagement-heading"><div><p class="sv-author-overline">COMMUNITY RESPONSE</p><h2 id="sv-creator-engagement-title">Creator engagement</h2><p>Conversations across your published chapters, updated when you open Author Studio.</p></div><span>LIVE SNAPSHOT</span></header>'+
+  '<div class="sv-creator-engagement-metrics"><div><span>COMMENTS</span><strong>'+Number(data.totalComments||0).toLocaleString()+'</strong></div><div><span>REPLIES</span><strong>'+Number(data.totalReplies||0).toLocaleString()+'</strong></div><div><span>ACTIVE THREADS</span><strong>'+Number(data.activeThreads||0).toLocaleString()+'</strong></div></div>'+
+  '<div class="sv-creator-engagement-columns"><section><div class="sv-creator-subheading"><h3>Story discussions</h3><span>BY STORY</span></div>'+
+   (stories.length?'<div class="sv-creator-story-list">'+stories.map((story)=>'<article><div><strong>'+esc(story.title)+'</strong><small>'+esc(story.status)+' · '+Number(story.activeThreads||0)+' active threads</small></div><span><strong>'+Number(story.comments||0)+'</strong><small>Comments</small></span><span><strong>'+Number(story.replies||0)+'</strong><small>Replies</small></span></article>').join('')+'</div>':'<p class="sv-creator-empty">Story conversations will appear here when readers comment on your published chapters.</p>')+
+  '</section><section><div class="sv-creator-subheading"><h3>Recent discussions</h3><span>NEWEST FIRST</span></div>'+
+   (recent.length?'<div class="sv-creator-recent-list">'+recent.map((item)=>'<button type="button" class="sv-creator-recent" data-action="open-engagement-chapter" data-id="'+esc(item.chapterId)+'" aria-label="Open '+esc(item.storyTitle)+' / '+esc(item.chapterTitle)+' discussion"><span class="sv-creator-recent-meta"><strong>'+esc(item.displayName)+'</strong><small>'+esc(item.isReply?'Replied to a comment':'Commented')+' · '+esc(date(item.createdAt))+'</small></span><span class="sv-creator-recent-story">'+esc(item.storyTitle)+' / '+esc(item.chapterTitle)+'</span><span class="sv-creator-recent-body">'+esc(item.body)+'</span><span class="sv-creator-recent-open">Open discussion ↗</span></button>').join('')+'</div>':'<p class="sv-creator-empty">No reader discussions yet. New comments and replies will appear here.</p>')+
+  '</section></div></section>';
+}
 function renderAuthorStudio(){
  const stories=state.writerStories||[];
  const analytics=state.writerAnalytics||{};
@@ -2907,6 +2956,7 @@ function renderAuthorStudio(){
     '<div><span>FOLLOWERS</span><strong>'+Number(analytics.followerCount||0).toLocaleString()+'</strong><small>Following your work</small></div>'+
     '<div><span>COMMENTS</span><strong>'+Number(analytics.totalComments||0).toLocaleString()+'</strong><small>Reader conversations</small></div>'+
    '</section>'+
+   renderCreatorEngagement()+
    '<section class="sv-author-workspace" aria-label="Story management">'+
     '<aside class="sv-author-sidebar"><div class="sv-author-sidebar-heading"><div><p class="sv-author-overline">YOUR CATALOG</p><h2>My stories <span>'+stories.length+'</span></h2></div><button type="button" class="sv-author-add" data-action="new-story" aria-label="Create a story">+</button></div>'+
      '<label class="sv-author-search"><span aria-hidden="true">⌕</span><input id="writer-story-search" type="search" value="'+esc(state.writerQuery||"")+'" placeholder="Search your stories" aria-label="Search your stories"></label>'+
@@ -2936,9 +2986,10 @@ async function write(){
  }
  app.innerHTML='<div class="sv-author-loading"><span></span><p>Preparing your creative workspace…</p></div>';
  try{
-  const [storyResult,analyticsResult]=await Promise.all([api("/me/stories"),api("/me/analytics")]);
+  const [storyResult,analyticsResult,engagementResult]=await Promise.all([api("/me/stories"),api("/me/analytics"),api("/me/engagement")]);
   state.writerStories=storyResult.stories||[];
   state.writerAnalytics=analyticsResult;
+  state.writerEngagement=engagementResult;
   if(!["all","draft","published"].includes(state.writerFilter))state.writerFilter="all";
   renderAuthorStudio();
   if(state.selectedStory){
@@ -3159,6 +3210,7 @@ if(name==="auth")return auth("login");
 if(name==="report-story"){if(!state.user)return auth("login");const reason=window.prompt("Why should this story be reviewed?");if(reason&&reason.trim()){await api("/reports",{method:"POST",body:JSON.stringify({targetType:"story",targetId:state.story.id,reason:reason.trim(),details:""})});toast("Your report has been sent to the moderation team.");}return;}
 if(name==="resolve-report"||name==="dismiss-report"){await api("/admin/reports/"+id,{method:"PATCH",body:JSON.stringify({status:name==="dismiss-report"?"dismissed":"resolved"})});toast("Report queue updated.");return adminView();}
 if(name==="remove-story"){if(window.confirm("Remove this reported story and its chapters?")){await api("/admin/stories/"+id,{method:"DELETE"});toast("Story removed.");return adminView();}return;}
+if(name==="open-engagement-chapter"){if(!id)return toast("This discussion is no longer available.",true);return readChapter(id);}
 if(name==="reload-author-studio")return write();
 if(name==="clear-writer-search"){state.writerQuery="";state.writerFilter="all";return write();}
 if(name==="cancel-new-story"){return write();}
