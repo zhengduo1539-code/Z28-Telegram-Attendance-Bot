@@ -227,4 +227,12 @@ assert.ok(html.includes('sv-reader-focus-toggle') && html.includes('.sv-reader.i
 assert.ok(html.includes('id="writer-reading-time"') && html.includes('Math.ceil((text?text.split(/\\s+/).length:0)/220)'), "Chapter editor must estimate reading time from live word count");
 assert.ok(html.includes('form.addEventListener("keydown",(event)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s")') && html.includes('form.requestSubmit()'), "Chapter editor must support the standard save keyboard shortcut");
 
+
+
+// Phase 11: live community activity awareness.
+assert.ok(html.includes('id="notification-count" role="status" aria-live="polite" aria-atomic="true"'), "Unread notification badge must announce count changes accessibly");
+assert.ok(html.includes("let notificationCountInitialized=false;") && html.includes("async function refreshNotificationBadge({announce=false}={})"), "Notification polling must establish a baseline before announcing changes");
+assert.ok(html.includes("nextCount>previousCount") && html.includes('document.visibilityState==="visible"') && html.includes('state.view!=="notifications"'), "New activity alerts must only announce increases while the page is visible and the inbox is not open");
+assert.ok(html.includes('refreshNotificationBadge({announce:true})') && html.includes("60000"), "Signed-in users must receive periodic in-app activity checks");
+
 console.log("StoryVerse integration and inline client checks passed.");
