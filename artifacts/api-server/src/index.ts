@@ -2,8 +2,50 @@ import app from "./app";
 import { MongoClient } from "mongodb";
 import { logger } from "./lib/logger";
 import { startTelegramBot } from "./bot";
-import { closeStoryVerseDatabase } from "./storyverse";
 
+
+const purgeStoryVerseDataOnce = async (): Promise<void> => {
+  if (process.env["STORYVERSE_PURGE_ONCE"] !== "true") return;
+
+  const uri = process.env["MONGODB_URI"]?.trim();
+  if (!uri) throw new Error("StoryVerse cleanup requested, but MONGODB_URI is unavailable.");
+
+  const client = new MongoClient(uri, {
+    appName: "storyverse-data-cleanup",
+    serverSelectionTimeoutMS: 10000,
+    connectTimeoutMS: 10000,
+  });
+
+  try {
+    await client.connect();
+    const db = client.db();
+    const existing = (await db.listCollections({}, { nameOnly: true }).toArray()).map((item) => item.name);
+    const targets = existing.filter((name) => /^storyverse_[a-z0-9_]+$/.test(name));
+    const dropped: string[] = [];
+
+    for (const collection of targets) {
+      await db.dropCollection(collection);
+      dropped.push(collection);
+    }
+
+    const remaining = (await db.listCollections({}, { nameOnly: true }).toArray())
+      .map((item) => item.name)
+      .filter((name) => /^storyverse_[a-z0-9_]+$/.test(name));
+
+    if (remaining.length > 0) {
+      throw new Error("StoryVerse cleanup verification failed; StoryVerse collections remain: " + remaining.join(", "));
+    }
+
+    logger.info(
+      { database: db.databaseName, droppedCollections: dropped, remainingCollections: remaining },
+      "StoryVerse-only data cleanup completed and verified",
+    );
+  } finally {
+    await client.close().catch((error: unknown) => {
+      logger.warn({ err: error }, "StoryVerse cleanup MongoDB connection did not close cleanly");
+    });
+  }
+};
 
 const purgeSupportCustomerDataOnce = async (): Promise<void> => {
   if (process.env["CM_SUPPORT_PURGE_CUSTOMER_DATA_ONCE"] !== "true") return;
@@ -111,6 +153,7 @@ const purgeSupportCustomerDataOnce = async (): Promise<void> => {
   }
 };
 
+await purgeStoryVerseDataOnce();
 await purgeSupportCustomerDataOnce();
 
 const rawPort = process.env["PORT"];
@@ -157,7 +200,6 @@ const shutdown = (signal: NodeJS.Signals) => {
   const stopRuntime = async () => {
     try {
       await telegramRuntime?.stop();
-      await closeStoryVerseDatabase();
     } catch (error: unknown) {
       logger.error({ err: error }, "Failed to stop Telegram runtime cleanly");
     }
