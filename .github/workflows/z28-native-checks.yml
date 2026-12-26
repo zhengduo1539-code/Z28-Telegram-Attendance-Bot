@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: z28-native-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     name: Dependency and TypeScript validation
