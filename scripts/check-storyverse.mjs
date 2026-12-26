@@ -293,3 +293,12 @@ assert.ok(recommendationRoute.includes('authorId: { $in: followedAuthorIds }') &
 assert.ok(recommendationRoute.includes('const basis = followedAuthorIds.length ? "followed_authors"') && recommendationRoute.includes('"community_popularity"'), "recommendation basis must distinguish reader signals from community fallback");
 assert.ok(recommendationRoute.includes('slice(0, 12).map(dto)'), "reader recommendations must remain bounded to twelve published stories");
 assert.ok(html.includes('rec.basis!=="community_popularity"') && html.includes('rec.basis==="followed_authors"'), "reader home must accurately explain followed-author and reading-interest recommendations");
+
+
+// Phase 20: owner-scoped reading-list rename with normalized duplicate protection.
+const renameRoute = server.slice(server.indexOf('storyVerseApiRouter.patch("/me/reading-lists/:listId"'), server.indexOf('storyVerseApiRouter.post("/me/reading-lists/:listId/stories"'));
+assert.ok(renameRoute.includes('requireUser(req, res)') && renameRoute.includes('userId, nameLower: name.toLowerCase()'), "reading-list rename must be authenticated and scoped to the current owner");
+assert.ok(renameRoute.includes('_id: { $ne: list["_id"] }') && renameRoute.includes('res.status(409)'), "reading-list rename must reject duplicate names without matching itself");
+assert.ok(renameRoute.includes('clean(req.body?.name, 40)') && renameRoute.includes('name.length < 2'), "reading-list rename must enforce the same bounded name validation as creation");
+assert.ok(html.includes('data-action="rename-reading-list"') && html.includes('data-list-rename=') && html.includes('method:"PATCH"'), "library UI must expose an inline, accessible rename workflow");
+assert.ok(html.includes('editingListId:null') && html.includes('cancel-rename-list'), "rename UI must support cancel and reset its edit state");

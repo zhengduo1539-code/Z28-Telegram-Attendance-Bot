@@ -1875,6 +1875,11 @@ body.storyverse-app-shell .sv-library-remove{margin-top:7px;padding:5px 0;border
 body.storyverse-app-shell .sv-library-remove:hover{color:#e1b4b4}
 body.storyverse-app-shell .sv-library-list-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 body.storyverse-app-shell .sv-library-list-card{min-width:0;padding:15px;border:1px solid #292929;border-radius:10px;background:#0c0c0c}
+body.storyverse-app-shell .sv-library-list-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+body.storyverse-app-shell .sv-library-rename-form{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:3px 0}
+body.storyverse-app-shell .sv-library-rename-form input{width:min(220px,100%);min-width:0;height:32px;padding:0 9px;border:1px solid #454545;border-radius:6px;background:#111;color:#eee;font:9px var(--sv-font-ui)}
+body.storyverse-app-shell .sv-library-rename-form button{padding:6px 2px;border:0;background:transparent;color:#bdbdbd;font:600 8px var(--sv-font-ui);cursor:pointer}
+body.storyverse-app-shell .sv-library-rename-form button[type=submit]{color:#fff}
 body.storyverse-app-shell .sv-library-list-header{display:flex;justify-content:space-between;gap:10px;padding:0 0 11px;border-bottom:1px solid #242424}
 body.storyverse-app-shell .sv-library-list-header .sv-library-overline{font-size:6px}
 body.storyverse-app-shell .sv-library-list-header h3{margin:0;color:#e9e9e9;font:500 19px/1.1 var(--sv-font-display)}
@@ -2355,7 +2360,7 @@ body.storyverse-app-shell .sv-recommendation-note{padding:7px 9px;border:1px sol
 (() => {
 "use strict";
 const API="/api/storyverse",app=document.getElementById("app"),$=(q,r=document)=>r.querySelector(q);
-const state={user:null,view:"discover",notificationsFilter:"all",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,writerAnalytics:null,writerEngagement:null,writerFilter:"all",writerQuery:"",unreadNotifications:0,readingProgress:[],readingLists:[],librarySavedStories:[],libraryBookmarks:[],libraryTab:"overview",libraryQuery:"",authSessionChecking:true,authBusy:false};
+const state={user:null,view:"discover",notificationsFilter:"all",stories:[],genres:["All"],genre:"All",query:"",sort:"latest",story:null,chapters:[],chapter:null,writerStories:[],selectedStory:null,writerAnalytics:null,writerEngagement:null,writerFilter:"all",writerQuery:"",unreadNotifications:0,readingProgress:[],readingLists:[],librarySavedStories:[],libraryBookmarks:[],libraryTab:"overview",libraryQuery:"",editingListId:null,authSessionChecking:true,authBusy:false};
 const READER_PREFERENCES_KEY="storyverse.reader.preferences.v1";
 const READER_DEFAULTS=Object.freeze({theme:"light",fontSize:18,lineHeight:1.9});
 const READER_THEMES=new Set(["light","sepia","dark"]);
@@ -2871,7 +2876,11 @@ function libraryBookmarkCard(item){
 function libraryListCard(list,index,compact=false){
  const stories=Array.isArray(list.stories)?list.stories:[];
  const visible=compact?stories.slice(0,3):stories;
- return '<article class="sv-library-list-card"><header class="sv-library-list-header"><div><p class="sv-library-overline">PERSONAL COLLECTION '+String(index+1).padStart(2,"0")+'</p><h3>'+esc(list.name)+'</h3><p>'+Number(list.storyCount||stories.length)+' '+(Number(list.storyCount||stories.length)===1?"story":"stories")+'</p></div><button class="sv-library-text-action" type="button" data-action="delete-reading-list" data-id="'+esc(list.id)+'">Delete list</button></header>'+(stories.length?'<div class="sv-library-list-items">'+visible.map((story)=>'<div class="sv-library-list-item"><button type="button" data-action="open-story" data-id="'+esc(story.id)+'">'+esc(story.title)+'</button><button class="sv-library-icon-action" type="button" data-action="remove-list-story" data-id="'+esc(story.id)+'" data-list-id="'+esc(list.id)+'" aria-label="Remove '+esc(story.title)+' from '+esc(list.name)+'">×</button></div>').join("")+'</div>'+(compact&&stories.length>visible.length?'<p class="sv-library-more-note">And '+(stories.length-visible.length)+' more stories in this collection.</p>':''):'<p class="sv-library-empty-list">This collection is empty. Add stories from any Story Detail page.</p>')+'</article>';
+ const editing=state.editingListId===list.id;
+ const heading=editing
+  ? '<form class="sv-library-rename-form" data-list-rename="'+esc(list.id)+'"><label class="sv-sr-only" for="rename-list-'+esc(list.id)+'">New list name</label><input id="rename-list-'+esc(list.id)+'" name="name" value="'+esc(list.name)+'" minlength="2" maxlength="40" required aria-label="New reading list name"><button type="submit" class="sv-library-text-action">Save</button><button type="button" class="sv-library-text-action" data-action="cancel-rename-list">Cancel</button></form>'
+  : '<h3>'+esc(list.name)+'</h3>';
+ return '<article class="sv-library-list-card"><header class="sv-library-list-header"><div><p class="sv-library-overline">PERSONAL COLLECTION '+String(index+1).padStart(2,"0")+'</p>'+heading+'<p>'+Number(list.storyCount||stories.length)+' '+(Number(list.storyCount||stories.length)===1?"story":"stories")+'</p></div><div class="sv-library-list-actions">'+(editing?'':'<button class="sv-library-text-action" type="button" data-action="rename-reading-list" data-id="'+esc(list.id)+'">Rename</button>')+'<button class="sv-library-text-action" type="button" data-action="delete-reading-list" data-id="'+esc(list.id)+'">Delete list</button></div></header>'+(stories.length?'<div class="sv-library-list-items">'+visible.map((story)=>'<div class="sv-library-list-item"><button type="button" data-action="open-story" data-id="'+esc(story.id)+'">'+esc(story.title)+'</button><button class="sv-library-icon-action" type="button" data-action="remove-list-story" data-id="'+esc(story.id)+'" data-list-id="'+esc(list.id)+'" aria-label="Remove '+esc(story.title)+' from '+esc(list.name)+'">×</button></div>').join("")+'</div>'+(compact&&stories.length>visible.length?'<p class="sv-library-more-note">And '+(stories.length-visible.length)+' more stories in this collection.</p>':''):'<p class="sv-library-empty-list">This collection is empty. Add stories from any Story Detail page.</p>')+'</article>';
 }
 function librarySectionHeading(kicker,title,description,action=""){
  return '<div class="sv-library-section-heading"><div><p class="sv-library-overline">'+kicker+'</p><h2>'+title+'</h2><p>'+description+'</p></div>'+action+'</div>';
@@ -3290,6 +3299,8 @@ if(name==="bookmark-chapter"){await api("/chapters/"+id+"/bookmark",{method:"POS
 if(name==="remove-bookmark"){await api("/chapters/"+id+"/bookmark",{method:"DELETE"});toast("Bookmark removed.");if(state.view==="library")return library();return readChapter(id);}
 if(name==="open-bookmark"){await openStory(button.dataset.storyId);return readChapter(id);}
 if(name==="add-to-reading-list"){const listId=$("#story-reading-list")?.value;if(!listId){toast("Create or select a reading list first.",true);return;}await api("/me/reading-lists/"+listId+"/stories",{method:"POST",body:JSON.stringify({storyId:state.story.id})});toast("Story added to your reading list.");return openStory(state.story.id);}
+if(name==="rename-reading-list"){state.editingListId=id;return library();}
+if(name==="cancel-rename-list"){state.editingListId=null;return library();}
 if(name==="remove-list-story"){await api("/me/reading-lists/"+button.dataset.listId+"/stories/"+id,{method:"DELETE"});toast("Story removed from the list.");return library();}
 if(name==="delete-reading-list"){if(window.confirm("Delete this reading list? Saved stories in your library will not be removed.")){await api("/me/reading-lists/"+id,{method:"DELETE"});toast("Reading list deleted.");return library();}return;}
 if(name==="back-story")return openStory(state.story.id);
@@ -3417,7 +3428,7 @@ if(form.id==="auth-form"){
  finally{setAuthBusy(false);submit.disabled=false;submit.textContent=mode==="register"?"Create account":"Sign in";}
 }
 });
-document.addEventListener("submit",async(event)=>{const form=event.target;if(!form||form.id!=="reading-list-form")return;event.preventDefault();const values=Object.fromEntries(new FormData(form).entries());try{await api("/me/reading-lists",{method:"POST",body:JSON.stringify(values)});toast("Reading list created.");await library();}catch(error){toast(error.message,true);}});
+document.addEventListener("submit",async(event)=>{const renameForm=event.target.closest("[data-list-rename]");if(renameForm){event.preventDefault();const listId=renameForm.dataset.listRename;const values=Object.fromEntries(new FormData(renameForm).entries());const submit=renameForm.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="Saving…";}try{await api("/me/reading-lists/"+listId,{method:"PATCH",body:JSON.stringify(values)});state.editingListId=null;toast("Reading list renamed.");await library();}catch(error){if(submit){submit.disabled=false;submit.textContent="Save";}toast(error.message,true);}return;}const form=event.target;if(!form||form.id!=="reading-list-form")return;event.preventDefault();const values=Object.fromEntries(new FormData(form).entries());try{await api("/me/reading-lists",{method:"POST",body:JSON.stringify(values)});toast("Reading list created.");await library();}catch(error){toast(error.message,true);}});
 $("#auth-open").addEventListener("click",()=>auth("login"));$("#create-account-open").addEventListener("click",()=>auth("register"));$("#close-modal").addEventListener("click",()=>void leaveAuthPage({push:true}));$("#backdrop").addEventListener("click",(e)=>{if(e.target.id==="backdrop"&&!document.body.classList.contains("standalone-auth"))$("#backdrop").classList.add("hidden");});$("#mobile-menu").addEventListener("click",()=>{const nav=$("#main-nav"),open=nav.classList.toggle("open");$("#mobile-menu").setAttribute("aria-expanded",String(open));});
 document.addEventListener("click",(event)=>{if(event.target.closest("#main-nav a")){$("#main-nav").classList.remove("open");$("#mobile-menu").setAttribute("aria-expanded","false");}});
 document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){$("#main-nav").classList.remove("open");$("#mobile-menu").setAttribute("aria-expanded","false");}});

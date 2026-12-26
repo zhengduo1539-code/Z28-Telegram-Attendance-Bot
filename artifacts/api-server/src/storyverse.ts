@@ -539,6 +539,21 @@ storyVerseApiRouter.post("/me/reading-lists", async (req, res): Promise<Response
     throw error;
   }
 });
+storyVerseApiRouter.patch("/me/reading-lists/:listId", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const listId = String(req.params.listId || "");
+  const name = clean(req.body?.name, 40);
+  if (!validId(listId)) return res.status(404).json({ error: "Reading list not found." });
+  if (name.length < 2) return res.status(400).json({ error: "List name must contain at least 2 characters." });
+  const { readingLists } = await dbStore();
+  const userId = String(user["_id"]);
+  const list = await readingLists.findOne({ _id: new ObjectId(listId), userId });
+  if (!list) return res.status(404).json({ error: "Reading list not found." });
+  const duplicate = await readingLists.findOne({ userId, nameLower: name.toLowerCase(), _id: { $ne: list["_id"] } });
+  if (duplicate) return res.status(409).json({ error: "A reading list with that name already exists." });
+  await readingLists.updateOne({ _id: list["_id"], userId }, { $set: { name, nameLower: name.toLowerCase(), updatedAt: new Date() } });
+  res.json({ list: { id: listId, name, storyCount: Array.isArray(list["storyIds"]) ? list["storyIds"].length : 0 } });
+});
 storyVerseApiRouter.post("/me/reading-lists/:listId/stories", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const listId = String(req.params.listId || "");
