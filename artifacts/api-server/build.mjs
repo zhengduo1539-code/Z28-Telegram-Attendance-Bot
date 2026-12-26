@@ -11,7 +11,7 @@ globalThis.require = createRequire(import.meta.url);
 const miniAppTextPlugin = {
   name: "mini-app-text",
   setup(build) {
-    const filter = /(?:mini-app\/(admin|user|support)\/(index\.html|style\.css|app\.js)|storyverse\/(?:index\.html|design-system\.css|app\.css|redesign\.css))$/;
+    const filter = /(?:mini-app\/(admin|user|support)\/(index\.html|style\.css|app\.js))$/;
     build.onResolve({ filter }, (args) => ({
       path: path.resolve(args.resolveDir, args.path),
       namespace: "mini-app-text",

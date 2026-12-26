@@ -9,7 +9,6 @@ import { logger } from "./lib/logger";
 import { getAdminApiContext } from "./bot/admin-runtime";
 import { adminWebsitePageHandler, adminWebsiteRouter } from "./bot/admin-website";
 import { supportChatRouter } from "./bot/support-chat";
-import { storyVerseApiRouter, storyVerseUiRouter } from "./storyverse";
 
 const app: Express = express();
 app.set("trust proxy", 1);
@@ -48,8 +47,6 @@ app.use("/api/admin/website-login", adminWebsiteRouter);
 app.get("/user", userPageHandler);
 app.get("/user-app", userPageHandler);
 app.use("/api/admin", adminApiRouter);
-app.use("/storyverse", storyVerseUiRouter);
-app.use("/api/storyverse", storyVerseApiRouter);
 app.use("/api/support", supportChatRouter);
 app.use("/api/group-admin", groupAdminApiRouter);
 app.use("/api/user", userApiRouter);
