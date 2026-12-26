@@ -742,6 +742,38 @@ storyVerseApiRouter.get("/me/analytics", async (req, res): Promise<Response | vo
     period: "lifetime",
   });
 });
+storyVerseApiRouter.get("/me/engagement", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const { stories, chapters, comments } = await dbStore();
+  const authorId = String(user["_id"]);
+  const ownedStories = await stories.find({ authorId }).sort({ updatedAt: -1 }).limit(100).toArray();
+  const storyIds = ownedStories.map((story) => String(story["_id"]));
+  if (!storyIds.length) { res.setHeader("Cache-Control", "no-store"); return res.json({ totalComments: 0, totalReplies: 0, activeThreads: 0, stories: [], recent: [] }); }
+  const [rootGroups, replyGroups, activeGroups, recentRows] = await Promise.all([
+    comments.aggregate([{ $match: { storyId: { $in: storyIds }, parentCommentId: { $exists: false } } }, { $group: { _id: "$storyId", count: { $sum: 1 } } }]).toArray(),
+    comments.aggregate([{ $match: { storyId: { $in: storyIds }, parentCommentId: { $exists: true, $ne: null } } }, { $group: { _id: "$storyId", count: { $sum: 1 } } }]).toArray(),
+    comments.aggregate([{ $match: { storyId: { $in: storyIds }, parentCommentId: { $exists: true, $ne: null } } }, { $group: { _id: { storyId: "$storyId", parentCommentId: "$parentCommentId" } } }, { $group: { _id: "$_id.storyId", count: { $sum: 1 } } }]).toArray(),
+    comments.find({ storyId: { $in: storyIds } }).sort({ createdAt: -1 }).limit(20).toArray(),
+  ]);
+  const countMap = (groups: Document[]) => new Map(groups.map((row) => [String(row["_id"]), Number(row["count"] || 0)]));
+  const rootCounts = countMap(rootGroups), replyCounts = countMap(replyGroups), threadCounts = countMap(activeGroups);
+  const storyById = new Map(ownedStories.map((story) => [String(story["_id"]), String(story["title"] || "Untitled story")]));
+  const chapterIds = [...new Set(recentRows.map((row) => String(row["chapterId"] || "")).filter(validId))];
+  const chapterRows = chapterIds.length ? await chapters.find({ _id: { $in: chapterIds.map((id) => new ObjectId(id)) } }).project({ title: 1 }).toArray() : [];
+  const chapterTitles = new Map(chapterRows.map((chapter) => [String(chapter["_id"]), String(chapter["title"] || "Chapter")]));
+  const storyMetrics = ownedStories.map((story) => {
+    const id = String(story["_id"]);
+    return { id, title: String(story["title"] || "Untitled story"), status: String(story["status"] || "draft"), comments: rootCounts.get(id) || 0, replies: replyCounts.get(id) || 0, activeThreads: threadCounts.get(id) || 0 };
+  });
+  const recent = recentRows.map((row) => ({
+    id: String(row["_id"]), storyId: String(row["storyId"] || ""), storyTitle: storyById.get(String(row["storyId"] || "")) || "Story",
+    chapterId: String(row["chapterId"] || ""), chapterTitle: chapterTitles.get(String(row["chapterId"] || "")) || "Chapter",
+    displayName: String(row["displayName"] || "Reader"), body: String(row["body"] || ""), isReply: Boolean(row["parentCommentId"]),
+    createdAt: row["createdAt"] instanceof Date ? row["createdAt"].toISOString() : new Date(row["createdAt"] || Date.now()).toISOString(),
+  }));
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ totalComments: storyMetrics.reduce((sum, row) => sum + row.comments, 0), totalReplies: storyMetrics.reduce((sum, row) => sum + row.replies, 0), activeThreads: storyMetrics.reduce((sum, row) => sum + row.activeThreads, 0), stories: storyMetrics, recent });
+});
 storyVerseApiRouter.patch("/stories/:storyId", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });

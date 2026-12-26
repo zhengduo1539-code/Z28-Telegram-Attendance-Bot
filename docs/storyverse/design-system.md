@@ -58,3 +58,8 @@ My Library is the signed-in reader's private reading workspace. It combines five
 ## Author Studio
 
 Author Studio gives each signed-in writer one workspace for catalog management, story metadata, chapter drafting/publishing, and lifetime performance. The catalog filters All, Draft, and Published stories and searches the already-loaded list locally. Story creation, story metadata updates, chapter create/edit/publish, story publish, and analytics continue to use the existing StoryVerse endpoints and validation rules. Analytics are lifetime totals, not daily time series. No database schema or new API is introduced.
+
+
+## Creator Engagement Dashboard
+
+Author Studio includes a creator-only engagement snapshot sourced from the existing StoryVerse comments, chapters, and stories collections. The authenticated `/me/engagement` endpoint scopes every query to stories owned by the current account and returns per-story root-comment, reply, and active-thread counts plus the 20 most recent discussion entries. Recent entries omit account IDs and open directly in the relevant published chapter reader. No new collection, schema migration, or public analytics endpoint is introduced.
