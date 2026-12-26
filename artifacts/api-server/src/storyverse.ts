@@ -49,6 +49,7 @@ const ensureIndexes = async (db: Db): Promise<void> => {
     db.collection("storyverse_password_resets").createIndex({ tokenHash: 1 }, { unique: true, name: "sv_password_reset_token_unique" }),
     db.collection("storyverse_password_resets").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, name: "sv_password_reset_expiry" }),
     db.collection("storyverse_password_resets").createIndex({ userId: 1, createdAt: -1 }, { name: "sv_password_reset_user_recent" }),
+    db.collection("storyverse_chapter_revisions").createIndex({ chapterId: 1, createdAt: -1 }, { name: "sv_chapter_revisions_recent" }),
   ]).then(() => undefined).catch((error: unknown) => { indexesPromise = undefined; throw error; });
   await indexesPromise;
 };
@@ -62,6 +63,7 @@ const dbStore = async () => {
     notifications: db.collection("storyverse_notifications"), readingProgress: db.collection("storyverse_reading_progress"),
     bookmarks: db.collection("storyverse_bookmarks"), readingLists: db.collection("storyverse_reading_lists"),
     passwordResets: db.collection("storyverse_password_resets"),
+    chapterRevisions: db.collection("storyverse_chapter_revisions"),
   };
 };
 const createNotifications = async (
@@ -802,13 +804,44 @@ storyVerseApiRouter.post("/stories/:storyId/chapters", async (req, res): Promise
 storyVerseApiRouter.patch("/chapters/:chapterId", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
-  const { chapters } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
+  const { chapters, chapterRevisions } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
   if (!chapter) return res.status(404).json({ error: "Chapter not found." });
   const update: Document = { updatedAt: new Date() };
   if (req.body?.title !== undefined) { const value = clean(req.body.title, 120); if (value.length < 2) return res.status(400).json({ error: "Chapter title is too short." }); update["title"] = value; }
   if (req.body?.content !== undefined) { const value = typeof req.body.content === "string" ? req.body.content.trim().slice(0, 80000) : ""; if (value.length < 50) return res.status(400).json({ error: "Chapter text must contain at least 50 characters." }); update["content"] = value; update["wordCount"] = value.split(/\s+/).filter(Boolean).length; }
-  await chapters.updateOne({ _id: chapter["_id"] }, { $set: update }); res.json({ saved: true });
+  const changed = String(update["title"] ?? chapter["title"] ?? "") !== String(chapter["title"] || "") || String(update["content"] ?? chapter["content"] ?? "") !== String(chapter["content"] || "");
+  if (changed) {
+    await chapterRevisions.insertOne({ chapterId: id, storyId: String(chapter["storyId"]), authorId: String(user["_id"]), title: String(chapter["title"] || ""), content: String(chapter["content"] || ""), wordCount: Number(chapter["wordCount"] || 0), createdAt: new Date() });
+    const older = await chapterRevisions.find({ chapterId: id, authorId: String(user["_id"]) }).sort({ createdAt: -1 }).skip(20).project({ _id: 1 }).toArray();
+    if (older.length) await chapterRevisions.deleteMany({ _id: { $in: older.map((row) => row["_id"]) }, authorId: String(user["_id"]) });
+  }
+  await chapters.updateOne({ _id: chapter["_id"], authorId: String(user["_id"]) }, { $set: update });
+  res.setHeader("Cache-Control", "no-store"); res.json({ saved: true, revisionCreated: changed });
 });
+storyVerseApiRouter.get("/chapters/:chapterId/revisions", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
+  const { chapters, chapterRevisions } = await dbStore();
+  const chapter = await chapters.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
+  if (!chapter) return res.status(404).json({ error: "Chapter not found." });
+  const rows = await chapterRevisions.find({ chapterId: id, authorId: String(user["_id"]) }).sort({ createdAt: -1 }).limit(20).toArray();
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ revisions: rows.map((row) => ({ id: String(row["_id"]), title: String(row["title"] || ""), wordCount: Number(row["wordCount"] || 0), createdAt: new Date(row["createdAt"] || Date.now()).toISOString() })) });
+});
+storyVerseApiRouter.post("/chapters/:chapterId/revisions/:revisionId/restore", async (req, res): Promise<Response | void> => {
+  const user = await requireUser(req, res); if (!user) return;
+  const id = String(req.params.chapterId || ""), revisionId = String(req.params.revisionId || "");
+  if (!validId(id) || !validId(revisionId)) return res.status(404).json({ error: "Revision not found." });
+  const { chapters, chapterRevisions } = await dbStore();
+  const chapter = await chapters.findOne({ _id: new ObjectId(id), authorId: String(user["_id"]) });
+  if (!chapter) return res.status(404).json({ error: "Chapter not found." });
+  const revision = await chapterRevisions.findOne({ _id: new ObjectId(revisionId), chapterId: id, authorId: String(user["_id"]) });
+  if (!revision) return res.status(404).json({ error: "Revision not found." });
+  await chapterRevisions.insertOne({ chapterId: id, storyId: String(chapter["storyId"]), authorId: String(user["_id"]), title: String(chapter["title"] || ""), content: String(chapter["content"] || ""), wordCount: Number(chapter["wordCount"] || 0), createdAt: new Date() });
+  await chapters.updateOne({ _id: chapter["_id"], authorId: String(user["_id"]) }, { $set: { title: String(revision["title"] || ""), content: String(revision["content"] || ""), wordCount: Number(revision["wordCount"] || 0), updatedAt: new Date() } });
+  res.setHeader("Cache-Control", "no-store"); res.json({ restored: true, title: String(revision["title"] || ""), content: String(revision["content"] || ""), wordCount: Number(revision["wordCount"] || 0) });
+});
+
 storyVerseApiRouter.post("/chapters/:chapterId/unpublish", async (req, res): Promise<Response | void> => {
  const user=await requireUser(req,res);if(!user)return;
  const id=String(req.params.chapterId||"");if(!validId(id))return res.status(404).json({error:"Chapter not found."});

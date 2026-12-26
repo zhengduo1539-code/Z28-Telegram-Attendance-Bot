@@ -68,3 +68,11 @@ Author Studio includes a creator-only engagement snapshot sourced from the exist
 ## Publishing lifecycle controls
 
 Author Studio supports moving a published story or chapter back to drafts without deleting its content. Both lifecycle endpoints require the authenticated author to own the target. Unpublishing a chapter recalculates the story's published chapter count and automatically returns the story to draft when no published chapters remain. Author Studio asks for confirmation before either action. Existing publish endpoints and reader visibility rules remain unchanged; no scheduler or new collection is introduced.
+
+
+## Editorial workspace auto-save and revisions
+
+Editing an existing chapter automatically saves title and body changes after a short idle debounce, with an accessible Saved/Saving/Unsaved/Error status. Ctrl/Cmd+S saves immediately. Before each changed edit, the server stores the previous snapshot in the isolated `storyverse_chapter_revisions` collection. Revision snapshots are author-scoped and bounded to the latest 20 per chapter. A restore operation snapshots the current chapter first, making restoration reversible. New chapter creation remains an explicit draft-save action.
+
+
+The active chapter editor includes a private in-studio preview that renders the current unsaved draft without publishing it, a live pre-publish checklist for title and content readiness, and an author-only revision history panel. Restoring a revision requires confirmation and preserves the version being replaced as a new snapshot. The preview is local to the authenticated author workspace and does not create a public reader route.
