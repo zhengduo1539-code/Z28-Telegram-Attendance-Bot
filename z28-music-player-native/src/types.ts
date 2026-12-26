@@ -8,6 +8,11 @@ export type Track = {
   fileName: string;
   uri: string;
   coverUri?: string;
+  genre?: string;
+  year?: string;
+  trackNo?: string;
+  duration?: number;
+  fingerprint?: string;
   size: number;
   checksum: string;
   addedAt: number;
@@ -28,6 +33,8 @@ export type LibraryData = {
   currentTrackId: string | null;
   repeatMode: RepeatMode;
   shuffle: boolean;
+  queue?: string[];
+  volume?: number;
 };
 
 export const EMPTY_LIBRARY: LibraryData = {
@@ -36,5 +43,7 @@ export const EMPTY_LIBRARY: LibraryData = {
   playlists: [],
   currentTrackId: null,
   repeatMode: "off",
-  shuffle: false
+  shuffle: false,
+  queue: [],
+  volume: 0.85
 };
