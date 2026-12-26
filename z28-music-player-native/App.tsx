@@ -426,7 +426,7 @@ export default function App() {
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="light-content" backgroundColor={C.bg} />
+      <StatusBar barStyle="light-content" />
       <View style={styles.header}>
         <View style={styles.brandRow}>
           <View style={styles.brandMark}><Text style={styles.brandMarkText}>Z</Text></View>
