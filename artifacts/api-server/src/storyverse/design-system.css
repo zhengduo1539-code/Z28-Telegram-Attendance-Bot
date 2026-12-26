@@ -117,3 +117,16 @@
     outline: 2px solid Highlight;
   }
 }
+
+
+/* Phase 12 — readable, sortable community discussion metadata. */
+body.storyverse-app-shell .sv-reader-comments-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 14px}
+body.storyverse-app-shell .sv-reader-comments-heading>.sv-reader-overline,body.storyverse-app-shell .sv-reader-comments-heading>h2,body.storyverse-app-shell .sv-reader-comments-heading>p{grid-column:1/-1}
+body.storyverse-app-shell .sv-comment-count{display:inline-grid;min-width:22px;height:22px;place-items:center;margin-left:7px;padding:0 6px;border:1px solid #383838;border-radius:999px;color:#aaa;font:500 9px var(--sv-font-ui);vertical-align:middle}
+body.storyverse-app-shell .sv-comment-sort-label{grid-column:1;grid-row:4;color:#888;font-size:8px}
+body.storyverse-app-shell .sv-comment-sort{grid-column:2;grid-row:4;min-height:32px;padding:6px 28px 6px 10px;border:1px solid #353535;border-radius:7px;background:#111;color:#ddd;font:500 9px var(--sv-font-ui)}
+body.storyverse-app-shell .sv-comment-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.storyverse-app-shell .sv-comment-meta time{color:#686868;font-size:8px;white-space:nowrap}
+body.storyverse-app-shell .sv-comments-empty{margin:0;padding:18px 0;color:#777;font-size:10px;line-height:1.7}
+body.storyverse-app-shell .sv-comment-sort:focus-visible{outline:2px solid var(--sv-color-focus);outline-offset:3px}
+@media(max-width:480px){body.storyverse-app-shell .sv-reader-comments-heading{grid-template-columns:1fr}body.storyverse-app-shell .sv-comment-sort-label,body.storyverse-app-shell .sv-comment-sort{grid-column:1;grid-row:auto}}
