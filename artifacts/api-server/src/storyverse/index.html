@@ -3061,6 +3061,7 @@ function chapterForm(chapter){
    '<input type="hidden" name="chapterId" value="'+esc(editing?chapter.id:"")+'">'+
    '<label class="sv-author-field">Chapter title<input name="title" required minlength="2" maxlength="120" value="'+esc(editing?chapter.title:"")+'" placeholder="Chapter title"></label>'+
    '<label class="sv-author-field">Chapter text<textarea name="content" required minlength="50" maxlength="80000" rows="15" placeholder="Let the story unfold…">'+esc(editing?chapter.content:"")+'</textarea><small>At least 50 characters · Up to 80,000 characters</small></label>'+
+   '<div class="sv-author-save-status" id="chapter-save-status" role="status" aria-live="polite">'+(editing?"Saved · Auto-save is on":"Not saved yet")+'</div>'+
    '<div class="sv-author-chapter-footer"><span><strong id="writer-word-count">0</strong> words <i aria-hidden="true">·</i> <span id="writer-reading-time">1 min read</span> <i aria-hidden="true">·</i> <span id="writer-character-count">0 / 80,000 characters</span></span><div><button type="button" class="sv-author-secondary" data-action="cancel-chapter-editor">Cancel</button><button type="submit" class="sv-author-primary">'+(editing?"Save changes":"Save chapter draft")+' <span aria-hidden="true">↗</span></button></div></div>'+
   '</form>';
  const form=$("#chapter-form");
@@ -3072,8 +3073,22 @@ function chapterForm(chapter){
   $("#writer-character-count",form).textContent=contentInput.value.length.toLocaleString()+" / 80,000 characters";
   $("#writer-reading-time",form).textContent=Math.max(1,Math.ceil((text?text.split(/\s+/).length:0)/220))+" min read";
  };
- contentInput.addEventListener("input",updateCounts);
- form.addEventListener("keydown",(event)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){event.preventDefault();form.requestSubmit();}});
+ let saveTimer=null,saveInFlight=false,saveAgain=false;
+ const saveStatus=$("#chapter-save-status",form);
+ const setSaveStatus=(message)=>{if(saveStatus)saveStatus.textContent=message;};
+ const saveDraft=async()=>{
+  if(!editing)return;
+  if(saveInFlight){saveAgain=true;return;}
+  if(titleInput.value.trim().length<2||contentInput.value.trim().length<50){setSaveStatus("Add a title and at least 50 characters to save.");return;}
+  saveInFlight=true;setSaveStatus("Saving…");
+  try{await api("/chapters/"+chapter.id,{method:"PATCH",body:JSON.stringify({title:titleInput.value,content:contentInput.value})});setSaveStatus("Saved just now");}
+  catch(error){setSaveStatus("Save failed · "+error.message);}
+  finally{saveInFlight=false;if(saveAgain){saveAgain=false;saveDraft();}}
+ };
+ const queueAutoSave=()=>{if(!editing)return;setSaveStatus("Unsaved changes");if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(saveDraft,900);};
+ titleInput.addEventListener("input",queueAutoSave);
+ contentInput.addEventListener("input",()=>{updateCounts();queueAutoSave();});
+ form.addEventListener("keydown",(event)=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){event.preventDefault();if(saveTimer)clearTimeout(saveTimer);if(editing)saveDraft();else form.requestSubmit();}});
  updateCounts();
  (editing?contentInput:titleInput).focus({preventScroll:true});
 }
@@ -3271,7 +3286,7 @@ app.addEventListener("input",(event)=>{
 app.addEventListener("change",(event)=>{if(event.target.id==="reader-line-height"){updateReaderPreferences({lineHeight:event.target.value});}if(event.target.id==="reader-comment-sort"){state.commentsSort=event.target.value;api("/chapters/"+state.chapter.id+"/comments?sort="+encodeURIComponent(state.commentsSort)).then((data)=>{const list=$("#comments");if(list)list.innerHTML=renderReaderComments(data.comments);const count=$(".sv-comment-count");if(count)count.textContent=String((data.comments||[]).length);}).catch((error)=>toast(error.message,true));}if(event.target.id==="sort"){state.sort=event.target.value;discover();}});
 document.addEventListener("submit",async(event)=>{const form=event.target;if(form.id==="owner-claim-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());$("#owner-claim-error").textContent="Verifying owner access…";try{const d=await api("/auth/claim-owner",{method:"POST",body:JSON.stringify(p)});state.user=d.user;await refreshNotificationBadge();toast("StoryVerse owner access activated.");return profileView();}catch(e){$("#owner-claim-error").textContent=e.message;}}if(form.id==="profile-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());try{const d=await api("/me/profile",{method:"PATCH",body:JSON.stringify(p)});state.user=d.user;toast("Your profile has been updated.");return profileView();}catch(e){$("#profile-error").textContent=e.message;}}if(form.id==="password-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());if(p.newPassword!==p.confirmPassword){$("#password-error").textContent="The new passwords do not match.";return;}delete p.confirmPassword;$("#password-error").textContent="";try{await api("/auth/change-password",{method:"POST",body:JSON.stringify(p)});form.reset();toast("Password updated. Other active sign-ins were invalidated.");return profileView();}catch(e){$("#password-error").textContent=e.message;return;}}
 if(form.id==="new-story-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());p.tags=String(p.tags||"").split(",").map((x)=>x.trim()).filter(Boolean);try{const d=await api("/stories",{method:"POST",body:JSON.stringify(p)});toast("Draft created. Add your first chapter.");state.selectedStory=null;await write();await selectStory(d.story.id);}catch(e){$("#writer-error").textContent=e.message;}}
-if(form.id==="chapter-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());const id=p.chapterId;delete p.chapterId;try{if(id)await api("/chapters/"+id,{method:"PATCH",body:JSON.stringify(p)});else await api("/stories/"+state.selectedStory.id+"/chapters",{method:"POST",body:JSON.stringify(p)});toast("Chapter draft saved.");await selectStory(state.selectedStory.id);}catch(e){toast(e.message,true);}}
+if(form.id==="chapter-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());const id=p.chapterId;delete p.chapterId;try{if(id){if(saveTimer)clearTimeout(saveTimer);await api("/chapters/"+id,{method:"PATCH",body:JSON.stringify(p)});}else await api("/stories/"+state.selectedStory.id+"/chapters",{method:"POST",body:JSON.stringify(p)});toast("Chapter draft saved.");await selectStory(state.selectedStory.id);}catch(e){toast(e.message,true);}}
 if(form.dataset.commentReplyForm){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());try{await api("/chapters/"+state.chapter.id+"/comments",{method:"POST",body:JSON.stringify({...p,parentCommentId:form.dataset.commentReplyForm})});const data=await api("/chapters/"+state.chapter.id+"/comments?sort="+encodeURIComponent(state.commentsSort||"newest"));const list=$("#comments");if(list)list.innerHTML=renderReaderComments(data.comments);const count=$(".sv-comment-count");if(count)count.textContent=String((data.comments||[]).length);toast("Reply posted.");}catch(e){toast(e.message,true);}}
 if(form.id==="comment-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());try{await api("/chapters/"+state.chapter.id+"/comments",{method:"POST",body:JSON.stringify(p)});toast("Comment posted.");readChapter(state.chapter.id);}catch(e){toast(e.message,true);}}
 if(form.id==="auth-form"){

@@ -255,3 +255,9 @@ assert.ok(html.includes("nextCount>previousCount") && html.includes('document.vi
 assert.ok(html.includes('refreshNotificationBadge({announce:true})') && html.includes("60000"), "Signed-in users must receive periodic in-app activity checks");
 
 console.log("StoryVerse integration and inline client checks passed.");
+
+
+// Phase 16: chapter auto-save and author-scoped revision persistence.
+assert.ok(server.includes('storyverse_chapter_revisions') && server.includes('get("/chapters/:chapterId/revisions"') && server.includes('post("/chapters/:chapterId/revisions/:revisionId/restore"'), "chapter revision endpoints must be author-scoped");
+assert.ok(server.includes("skip(20)") && server.includes("revisionCreated: changed"), "revision retention must be bounded and only snapshot changed content");
+assert.ok(html.includes("chapter-save-status") && html.includes("setTimeout(saveDraft,900)") && html.includes("Unsaved changes") && html.includes("Saving…"), "existing chapter edits must auto-save with accessible state feedback");
