@@ -283,3 +283,13 @@ assert.ok(activeEditor.includes("setTimeout(saveDraft,900)") && activeEditor.inc
 assert.ok(activeEditor.includes("preview-chapter") && activeEditor.includes("sv-chapter-preview") && html.includes("PRIVATE PREVIEW") && html.includes("body.split(/\\n{2,}/)"), "chapter preview must remain private and render current draft content");
 assert.ok(activeEditor.includes("chapter-revisions") && activeEditor.includes("BEFORE YOU PUBLISH") && activeEditor.includes("sv-chapter-checklist"), "active chapter editor must expose revision history and publishing checklist");
 assert.ok(html.includes('if(name==="restore-chapter-revision")') && html.includes('"/revisions/"+button.dataset.revisionId+"/restore"'), "revision restore action must be wired to the authenticated API");
+
+
+// Phase 19: personalized reader-home recommendations.
+const recommendationRoute = server.slice(server.indexOf('storyVerseApiRouter.get("/recommendations"'), server.indexOf('storyVerseApiRouter.get("/stories/:storyId"', server.indexOf('storyVerseApiRouter.get("/recommendations"')));
+assert.ok(recommendationRoute.includes('readingProgress.find({ userId })') && recommendationRoute.includes('follows.find({ followerId: userId })'), "reader recommendations must use only the signed-in reader's history and followed authors");
+assert.ok(recommendationRoute.includes('progressIds.includes(storyId) ? 3') && recommendationRoute.includes('savedIds.includes(storyId) ? 2 : 1'), "recent reading progress must carry more genre signal than saved stories and likes");
+assert.ok(recommendationRoute.includes('authorId: { $in: followedAuthorIds }') && recommendationRoute.includes('sort({ updatedAt: -1, publishedAt: -1 })'), "recommendations must prioritize fresh published stories from followed authors");
+assert.ok(recommendationRoute.includes('const basis = followedAuthorIds.length ? "followed_authors"') && recommendationRoute.includes('"community_popularity"'), "recommendation basis must distinguish reader signals from community fallback");
+assert.ok(recommendationRoute.includes('slice(0, 12).map(dto)'), "reader recommendations must remain bounded to twelve published stories");
+assert.ok(html.includes('rec.basis!=="community_popularity"') && html.includes('rec.basis==="followed_authors"'), "reader home must accurately explain followed-author and reading-interest recommendations");
