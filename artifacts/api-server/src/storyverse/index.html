@@ -153,10 +153,48 @@ function updateReaderPreferences(patch){
 }
 const esc=(v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=(message,error=false)=>{const node=document.createElement("div");node.className="toast"+(error?" error":"");node.textContent=message;$("#toasts").append(node);setTimeout(()=>node.remove(),3300);};
+let lastUnhandledClientErrorAt=0;
+function reportUnhandledClientError(){
+ const now=Date.now();
+ if(now-lastUnhandledClientErrorAt<5000)return;
+ lastUnhandledClientErrorAt=now;
+ toast("Something went wrong. Please try again.",true);
+}
+window.addEventListener("error",(event)=>{
+ if(!(event instanceof ErrorEvent)||!event.message)return;
+ console.error("[StoryVerse] Unhandled client error",event.error||event.message);
+ reportUnhandledClientError();
+});
+window.addEventListener("unhandledrejection",(event)=>{
+ console.error("[StoryVerse] Unhandled promise rejection",event.reason);
+ reportUnhandledClientError();
+});
 function confirmAction(title,message,confirmLabel){return new Promise((resolve)=>{const overlay=$("#confirm-backdrop");let done=false;const finish=(value)=>{if(done)return;done=true;overlay.classList.add("hidden");$("#confirm-cancel").removeEventListener("click",cancel);$("#confirm-accept").removeEventListener("click",accept);document.removeEventListener("keydown",keyHandler);resolve(value);};const cancel=()=>finish(false),accept=()=>finish(true),keyHandler=(event)=>{if(event.key==="Escape")finish(false);};$("#confirm-title").textContent=title;$("#confirm-message").textContent=message;$("#confirm-accept").textContent=confirmLabel||"Confirm";$("#confirm-cancel").addEventListener("click",cancel);$("#confirm-accept").addEventListener("click",accept);document.addEventListener("keydown",keyHandler);overlay.classList.remove("hidden");$("#confirm-cancel").focus();});}
 function updatePasswordStrength(){const input=$("#auth-password"),bar=$("#password-strength-bar"),label=$("#password-strength-label");if(!input||!bar||!label)return;const value=input.value;const score=[value.length>=12,/[a-z]/.test(value),/[A-Z]/.test(value),/[0-9]/.test(value),/[^A-Za-z0-9]/.test(value)].filter(Boolean).length;const labels=["Add a longer, unique passphrase.","Weak password","Fair password","Good password","Strong password","Very strong password"];bar.style.width=(score*20)+"%";bar.style.background=score>=4?"#3d9365":score===3?"#c49343":"#c66a56";label.textContent=labels[score];}
 const date=(v)=>{const d=new Date(v||Date.now());return Number.isNaN(d.getTime())?"Recently":d.toLocaleDateString(undefined,{month:"short",day:"numeric"});};
-async function api(path,options={}){const response=await fetch(API+path,{credentials:"same-origin",...options,headers:{...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The request could not be completed.");return data;}
+async function api(path,options={}){
+ const controller=new AbortController();
+ const externalSignal=options.signal;
+ let timedOut=false;
+ const timeoutId=window.setTimeout(()=>{timedOut=true;controller.abort();},15000);
+ const relayAbort=()=>controller.abort();
+ if(externalSignal){if(externalSignal.aborted)controller.abort();else externalSignal.addEventListener("abort",relayAbort,{once:true});}
+ const {signal:_signal,...requestOptions}=options;
+ try{
+  const response=await fetch(API+path,{credentials:"same-origin",...requestOptions,signal:controller.signal,headers:{"Accept":"application/json",...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})}});
+  const contentType=response.headers.get("content-type")||"";
+  const data=contentType.includes("application/json")?await response.json().catch(()=>({})):{};
+  if(!response.ok)throw new Error(data.error||"The request could not be completed.");
+  return data;
+ }catch(error){
+  if(error&&error.name==="AbortError")throw new Error(timedOut?"The request timed out. Please try again.":"The request was cancelled.");
+  if(error instanceof TypeError)throw new Error("Unable to connect to StoryVerse. Check your connection and try again.");
+  throw error;
+ }finally{
+  window.clearTimeout(timeoutId);
+  if(externalSignal)externalSignal.removeEventListener("abort",relayAbort);
+ }
+}
 let readingPositionTimer=0;
 function readingPositionPayload(){const content=$(".reader-text");if(!state.user||!state.story||!state.chapter||state.story.status!=="published"||!content)return null;const contentTop=content.getBoundingClientRect().top+window.scrollY;const maxScroll=Math.max(0,content.scrollHeight-window.innerHeight);const scrollPercent=maxScroll>0?Math.round(Math.max(0,Math.min(100,(window.scrollY-contentTop)/maxScroll*100))):0;return {storyId:state.story.id,chapterId:state.chapter.id,scrollPercent};}
 async function saveReadingPosition(){if(readingPositionTimer){window.clearTimeout(readingPositionTimer);readingPositionTimer=0;}const payload=readingPositionPayload();if(!payload)return;try{await api("/me/reading-progress",{method:"POST",body:JSON.stringify(payload)});}catch(error){/* Reading remains available if a progress save temporarily fails. */}}

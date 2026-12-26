@@ -60,6 +60,7 @@ app.use(async (error: unknown, req: express.Request, res: express.Response, next
   const isAdminApi = req.path.startsWith("/api/admin");
   const statusCode = 500;
   const message = error instanceof Error ? error.message.slice(0, 2000) : "Unknown server error";
+  logger.error({ err: error, method: req.method, path: req.path, statusCode }, "Unhandled API request error");
 
   if (isAdminApi && context) {
     const entry = {
