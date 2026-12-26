@@ -45,8 +45,8 @@ function readBigEndian32(bytes: Uint8Array, offset: number): number {
 function extractPicture(
   bytes: Uint8Array,
   frameId: string,
-  destination: File
-): boolean {
+  trackId: string
+): string | undefined {
   try {
     const encoding = bytes[0] ?? 0;
     let offset = 1;
@@ -58,7 +58,7 @@ function extractPicture(
       offset = 4;
     } else {
       const mimeEnd = bytes.indexOf(0, offset);
-      if (mimeEnd < 0) return false;
+      if (mimeEnd < 0) return undefined;
       const declaredMime = String.fromCharCode(...bytes.subarray(offset, mimeEnd)).toLowerCase();
       if (declaredMime === "image/png" || declaredMime === "image/jpeg" || declaredMime === "image/jpg") {
         mime = declaredMime === "image/jpg" ? "image/jpeg" : declaredMime;
@@ -76,12 +76,14 @@ function extractPicture(
     }
 
     const imageBytes = bytes.subarray(offset);
-    if (imageBytes.length < 128 || imageBytes.length > 5 * 1024 * 1024) return false;
+    if (imageBytes.length < 128 || imageBytes.length > 5 * 1024 * 1024) return undefined;
+    const extension = mime === "image/png" ? ".png" : ".jpg";
+    const destination = new File(artworkDirectory, trackId + extension);
     destination.create({ intermediates: true, overwrite: true });
     destination.write(imageBytes);
-    return true;
+    return destination.uri;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -140,9 +142,8 @@ export async function readMp3Tags(uri: string, trackId: string): Promise<AudioTa
       if (albumKey) tags.album = decodeTagText(frame);
 
       if ((frameId === "APIC" || frameId === "PIC") && !coverFile) {
-        const extension = frame[0] === 3 && frameId === "APIC" ? ".png" : ".jpg";
-        const candidate = new File(artworkDirectory, trackId + extension);
-        if (extractPicture(frame, frameId, candidate)) coverFile = candidate;
+        const coverUri = extractPicture(frame, frameId, trackId);
+        if (coverUri) coverFile = new File(coverUri);
       }
 
       offset += headerSize + frameSize;
