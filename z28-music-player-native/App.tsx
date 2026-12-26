@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Alert,
   type AlertButton,
+  Image,
   Keyboard,
   Modal,
   Platform,
@@ -98,7 +99,11 @@ function TrackRow({
     <View style={[styles.trackRow, active && styles.trackRowActive]}>
       <Pressable onPress={onPress} style={styles.trackMain}>
         <View style={[styles.trackArt, active && styles.trackArtActive]}>
-          <Text style={styles.trackArtGlyph}>{active && playing ? "Ⅱ" : "♫"}</Text>
+          {track.coverUri ? (
+            <Image source={{ uri: track.coverUri }} style={styles.trackCover} />
+          ) : (
+            <Text style={styles.trackArtGlyph}>{active && playing ? "Ⅱ" : "♫"}</Text>
+          )}
         </View>
         <View style={styles.trackText}>
           <Text numberOfLines={1} style={[styles.trackTitle, active && styles.activeText]}>{track.title}</Text>
@@ -329,7 +334,7 @@ export default function App() {
               playlists,
               currentTrackId: data.currentTrackId === track.id ? null : data.currentTrackId
             });
-            void deleteStoredAudio(track.uri).catch(() => {
+            void deleteStoredAudio(track.uri, track.coverUri).catch(() => {
               setMessage("The song was removed from the library, but its stored file could not be deleted.");
             });
           }
@@ -573,7 +578,11 @@ export default function App() {
 
       {currentTrack && (
         <Pressable style={styles.miniPlayer} onPress={() => setShowNowPlaying(true)}>
-          <View style={styles.miniArt}><Text style={styles.miniArtGlyph}>♫</Text></View>
+          <View style={styles.miniArt}>
+            {currentTrack.coverUri ? (
+              <Image source={{ uri: currentTrack.coverUri }} style={styles.miniCover} />
+            ) : <Text style={styles.miniArtGlyph}>♫</Text>}
+          </View>
           <View style={styles.miniInfo}>
             <Text numberOfLines={1} style={styles.miniTitle}>{currentTrack.title}</Text>
             <Text numberOfLines={1} style={styles.miniArtist}>{currentTrack.artist}</Text>
@@ -630,7 +639,13 @@ export default function App() {
             <Text style={styles.nowPlayingEyebrow}>NOW PLAYING</Text>
             <Text style={styles.nowPlayingClose}> </Text>
           </View>
-          <View style={styles.nowPlayingArt}><Text style={styles.nowPlayingArtText}>Z28</Text><Text style={styles.nowPlayingArtSub}>MUSIC PLAYER</Text></View>
+          <View style={styles.nowPlayingArt}>
+            {currentTrack?.coverUri ? (
+              <Image source={{ uri: currentTrack.coverUri }} style={styles.nowPlayingCover} />
+            ) : (
+              <><Text style={styles.nowPlayingArtText}>Z28</Text><Text style={styles.nowPlayingArtSub}>MUSIC PLAYER</Text></>
+            )}
+          </View>
           <Text style={styles.nowPlayingTitle}>{currentTrack?.title ?? "No track selected"}</Text>
           <Text style={styles.nowPlayingArtist}>{currentTrack?.artist ?? "Choose a song from your library"}</Text>
           <View
@@ -730,6 +745,7 @@ const styles = StyleSheet.create({
   trackMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 9 },
   trackArt: { width: 42, height: 42, borderRadius: 11, backgroundColor: "#1A2940", alignItems: "center", justifyContent: "center" },
   trackArtActive: { backgroundColor: "#16445A" },
+  trackCover: { width: "100%", height: "100%", borderRadius: 11 },
   trackArtGlyph: { color: C.cyan, fontSize: 19, fontWeight: "800" },
   trackText: { flex: 1, gap: 4 },
   trackTitle: { color: C.text, fontSize: 12, fontWeight: "700" },
@@ -768,6 +784,7 @@ const styles = StyleSheet.create({
   miniPlayer: { position: "absolute", left: 12, right: 12, bottom: 84, height: 65, borderRadius: 15, borderWidth: 1, borderColor: "#315C74", backgroundColor: "#132539", flexDirection: "row", alignItems: "center", paddingHorizontal: 10, gap: 9, overflow: "hidden" },
   miniArt: { width: 42, height: 42, borderRadius: 11, backgroundColor: "#1D4059", alignItems: "center", justifyContent: "center" },
   miniArtGlyph: { color: C.cyan, fontSize: 22 },
+  miniCover: { width: "100%", height: "100%", borderRadius: 11 },
   miniInfo: { flex: 1, gap: 4 },
   miniTitle: { color: C.text, fontSize: 10, fontWeight: "800" },
   miniArtist: { color: C.muted, fontSize: 9 },
@@ -793,6 +810,7 @@ const styles = StyleSheet.create({
   nowPlayingEyebrow: { color: C.muted, fontSize: 9, fontWeight: "900", letterSpacing: 2.4 },
   nowPlayingArt: { width: 270, height: 270, maxWidth: "100%", borderRadius: 36, backgroundColor: "#11263A", borderWidth: 1, borderColor: "#28546C", marginTop: 45, marginBottom: 36, alignItems: "center", justifyContent: "center" },
   nowPlayingArtText: { color: C.cyan, fontSize: 62, fontWeight: "900", fontStyle: "italic", letterSpacing: -4 },
+  nowPlayingCover: { width: "100%", height: "100%", borderRadius: 35 },
   nowPlayingArtSub: { color: "#9CB5CA", fontSize: 9, fontWeight: "800", letterSpacing: 4, marginTop: 2 },
   nowPlayingTitle: { color: C.text, fontSize: 19, fontWeight: "900", textAlign: "center" },
   nowPlayingArtist: { color: C.muted, fontSize: 12, marginTop: 7 },
