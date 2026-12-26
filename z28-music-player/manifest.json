@@ -1,1 +1,16 @@
-{"name":"Z28 Music Player","short_name":"Z28 Music","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#05060b","theme_color":"#05060b","icons":[{"src":"assets/z28-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "Z28 Music Player",
+  "short_name": "Z28 Music",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05060b",
+  "theme_color": "#05060b",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    {"src":"assets/z28-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/z28-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},
+    {"src":"assets/z28-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
