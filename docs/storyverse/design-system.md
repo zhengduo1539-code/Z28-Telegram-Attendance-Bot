@@ -81,3 +81,8 @@ The active chapter editor includes a private in-studio preview that renders the 
 ## Phase 17 — discovery freshness and resilient reading progress
 
 The public story collection supports three server-backed sort modes: latest publication, recently updated (persisted `updatedAt` with publication-time tie-break), and community popularity (likes and views). Search and genre filters continue to compose with each sort mode. The reader continues to debounce scroll-position saves and flushes pending progress when the document becomes hidden, while retaining the page-exit beacon fallback. No new collections or schema migrations are required.
+
+
+## Phase 18 — reader keyboard navigation
+
+The reader now supports keyboard navigation between adjacent published chapters with the left/right arrow keys, toggles focus mode with `F`, and exits focus mode with `Escape`. Shortcuts are ignored while the user is typing or interacting with controls, and navigation remains within the current story's published chapter list. A concise shortcut hint is displayed on larger screens and omitted on narrow screens to preserve the reading layout. No API, database, or Z28 Attendance Bot changes are required.

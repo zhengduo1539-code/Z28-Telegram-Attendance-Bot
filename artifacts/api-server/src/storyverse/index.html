@@ -2721,6 +2721,36 @@ function renderReaderComments(comments){
   return '<article class="comment sv-comment-thread"><div class="sv-comment-meta"><strong>'+esc(comment.displayName)+'</strong><time datetime="'+esc(comment.createdAt)+'">'+esc(date(comment.createdAt))+'</time></div><p>'+esc(comment.body)+'</p><div class="sv-comment-thread-actions">'+(replies.length?'<span class="sv-comment-reply-count">'+replies.length+' '+(replies.length===1?'reply':'replies')+'</span>':"")+replyAction+'</div>'+replyForm+(replies.length?'<div class="sv-comment-replies" aria-label="Replies">'+replyRows+'</div>':"")+'</article>';
  }).join("");
 }
+function setReaderFocusMode(force){
+ const reader=$(".sv-reader");
+ if(!reader)return false;
+ const enabled=typeof force==="boolean"?force:!reader.classList.contains("is-focus-mode");
+ reader.classList.toggle("is-focus-mode",enabled);
+ const button=$("[data-action=\"reader-focus\"]",reader);
+ if(button){
+  button.setAttribute("aria-pressed",String(enabled));
+  button.innerHTML=enabled?'Exit focus mode <span aria-hidden="true">↗</span>':'Focus mode <span aria-hidden="true">↗</span>';
+ }
+ return enabled;
+}
+function handleReaderKeyboardShortcut(event){
+ if(state.view!=="reader"||event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.repeat)return;
+ const target=event.target;
+ if(target instanceof HTMLElement&&(target.isContentEditable||target.closest("input,textarea,select,button,a,[role=button]")))return;
+ if(event.key==="Escape"){
+  if($(".sv-reader")?.classList.contains("is-focus-mode")){event.preventDefault();setReaderFocusMode(false);}
+  return;
+ }
+ if(event.key.toLowerCase()==="f"){event.preventDefault();setReaderFocusMode();return;}
+ if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
+ const chapters=(state.chapters||[]).filter((chapter)=>chapter.status==="published");
+ const index=chapters.findIndex((chapter)=>chapter.id===state.chapter?.id);
+ const destination=event.key==="ArrowLeft"?chapters[index-1]:chapters[index+1];
+ if(index<0||!destination)return;
+ event.preventDefault();
+ void readChapter(destination.id,0);
+}
+document.addEventListener("keydown",handleReaderKeyboardShortcut);
 async function readChapter(id,resumePercent=0){
  try{
   await saveReadingPosition();
@@ -2792,7 +2822,7 @@ async function readChapter(id,resumePercent=0){
      '<p class="sv-reader-settings-note">Your reading preferences are saved on this device. Your chapter progress is saved separately to your account.</p>'+
     '</section>'+
     '<article class="reader-paper sv-reader-paper" aria-labelledby="sv-reader-chapter-title">'+
-     '<header class="sv-reader-paper-heading"><div class="sv-reader-reading-tools"><span class="sv-reader-reading-meta" id="sv-reader-reading-meta">'+chapterWords.toLocaleString()+' words · '+chapterReadingMinutes+' min read</span><button class="sv-reader-focus-toggle" type="button" data-action="reader-focus" aria-pressed="false">Focus mode <span aria-hidden="true">↗</span></button></div><p class="eyebrow">'+esc(String(state.story.title).toUpperCase())+'</p><h1 id="sv-reader-chapter-title">'+esc(state.chapter.title)+'</h1><div class="sv-reader-paper-rule"></div></header>'+
+     '<header class="sv-reader-paper-heading"><div class="sv-reader-reading-tools"><span class="sv-reader-reading-meta" id="sv-reader-reading-meta">'+chapterWords.toLocaleString()+' words · '+chapterReadingMinutes+' min read</span><button class="sv-reader-focus-toggle" type="button" data-action="reader-focus" aria-pressed="false">Focus mode <span aria-hidden="true">↗</span></button><span class="sv-reader-shortcut-hint">← / → Chapters · F Focus · Esc Exit</span></div><p class="eyebrow">'+esc(String(state.story.title).toUpperCase())+'</p><h1 id="sv-reader-chapter-title">'+esc(state.chapter.title)+'</h1><div class="sv-reader-paper-rule"></div></header>'+
      '<div class="reader-text sv-reader-text">'+esc(state.chapter.content)+'</div>'+
      '<footer class="sv-reader-paper-footer"><span>STORYVERSE</span><span>END OF CURRENT VIEW</span></footer>'+
     '</article>'+
@@ -3308,7 +3338,7 @@ if(name==="edit-chapter"){const d=await api("/chapters/"+id);return chapterForm(
 if(name==="publish-chapter"){await api("/chapters/"+id+"/publish",{method:"POST",body:"{}"});toast("Chapter published.");return selectStory(state.selectedStory.id);}
 if(name==="unpublish-chapter"){const ok=await confirmAction("Move chapter to drafts?","Readers will no longer be able to open this chapter. Its text remains saved. If it is the last published chapter, the story will also return to drafts.","Move to drafts");if(!ok)return;const result=await api("/chapters/"+id+"/unpublish",{method:"POST",body:"{}"});toast(result.storyStatus==="draft"?"Chapter and story moved to drafts.":"Chapter moved to drafts.");return selectStory(state.selectedStory.id);}
 }catch(e){toast(e.message,true);}}
-app.addEventListener("click",async(event)=>{const writerFilter=event.target.closest("[data-writer-filter]");if(writerFilter){state.writerFilter=writerFilter.dataset.writerFilter;document.querySelectorAll("[data-writer-filter]").forEach((button)=>button.setAttribute("aria-pressed",String(button===writerFilter)));const list=$("#writer-list");if(list)list.innerHTML=renderAuthorStoryList();return;}const libraryTab=event.target.closest("[data-library-tab]");if(libraryTab){state.libraryTab=libraryTab.dataset.libraryTab;state.libraryQuery="";renderLibrary();return;}const clearLibrarySearch=event.target.closest("[data-action=\"clear-library-search\"]");if(clearLibrarySearch){state.libraryQuery="";renderLibrary();return;}const themeButton=event.target.closest("[data-reader-theme-choice]");if(themeButton){updateReaderPreferences({theme:themeButton.dataset.readerThemeChoice});return;}const focusToggle=event.target.closest("[data-action=\"reader-focus\"]");if(focusToggle){const reader=$(".sv-reader");if(reader){const enabled=reader.classList.toggle("is-focus-mode");focusToggle.setAttribute("aria-pressed",String(enabled));focusToggle.innerHTML=enabled?'Exit focus mode <span aria-hidden="true">↗</span>':'Focus mode <span aria-hidden="true">↗</span>';}return;}const replyToggle=event.target.closest("[data-action=\"toggle-comment-reply\"]");if(replyToggle){const form=document.getElementById("comment-reply-form-"+replyToggle.dataset.id);if(form){form.classList.toggle("hidden");if(!form.classList.contains("hidden"))form.querySelector("textarea")?.focus();}return;}const b=event.target.closest("[data-view]");if(b){if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();return;}const g=event.target.closest("[data-genre]");if(g){state.genre=g.dataset.genre;discover();return;}const a=event.target.closest("[data-action]");if(a){if(a.dataset.action==="clear-discovery-search"){state.query="";$("#search").value="";discover();return;}if(state.view==="reader"&&a.dataset.action!=="read-chapter")await saveReadingPosition();act(a);}});
+app.addEventListener("click",async(event)=>{const writerFilter=event.target.closest("[data-writer-filter]");if(writerFilter){state.writerFilter=writerFilter.dataset.writerFilter;document.querySelectorAll("[data-writer-filter]").forEach((button)=>button.setAttribute("aria-pressed",String(button===writerFilter)));const list=$("#writer-list");if(list)list.innerHTML=renderAuthorStoryList();return;}const libraryTab=event.target.closest("[data-library-tab]");if(libraryTab){state.libraryTab=libraryTab.dataset.libraryTab;state.libraryQuery="";renderLibrary();return;}const clearLibrarySearch=event.target.closest("[data-action=\"clear-library-search\"]");if(clearLibrarySearch){state.libraryQuery="";renderLibrary();return;}const themeButton=event.target.closest("[data-reader-theme-choice]");if(themeButton){updateReaderPreferences({theme:themeButton.dataset.readerThemeChoice});return;}const focusToggle=event.target.closest("[data-action=\"reader-focus\"]");if(focusToggle){setReaderFocusMode();return;}const replyToggle=event.target.closest("[data-action=\"toggle-comment-reply\"]");if(replyToggle){const form=document.getElementById("comment-reply-form-"+replyToggle.dataset.id);if(form){form.classList.toggle("hidden");if(!form.classList.contains("hidden"))form.querySelector("textarea")?.focus();}return;}const b=event.target.closest("[data-view]");if(b){if(state.view==="reader")await saveReadingPosition();const v=b.dataset.view;if(v==="discover")discover();if(v==="library")library();if(v==="notifications")notificationsView();if(v==="write")write();if(v==="profile")profileView();if(v==="admin")adminView();return;}const g=event.target.closest("[data-genre]");if(g){state.genre=g.dataset.genre;discover();return;}const a=event.target.closest("[data-action]");if(a){if(a.dataset.action==="clear-discovery-search"){state.query="";$("#search").value="";discover();return;}if(state.view==="reader"&&a.dataset.action!=="read-chapter")await saveReadingPosition();act(a);}});
 document.addEventListener("click",(event)=>{
  const tab=event.target.closest("[data-auth-page]");
  if(tab&&document.body.classList.contains("standalone-auth")){event.preventDefault();auth(tab.dataset.authPage);return;}
