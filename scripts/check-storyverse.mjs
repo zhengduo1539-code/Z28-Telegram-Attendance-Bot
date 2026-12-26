@@ -25,7 +25,7 @@ assert.ok(app.includes('app.use("/storyverse", storyVerseUiRouter)'));
 assert.ok(server.includes('get(["/", "", "/sign-in", "/create-account"]'), "sign-in and create-account need dedicated StoryVerse page routes");
 assert.ok(server.includes("url.pathname = url.pathname.replace(") && server.includes(' + "/sign-in";'), "password reset emails must target the dedicated sign-in page");
 assert.ok(app.includes('app.use("/api/storyverse", storyVerseApiRouter)'));
-assert.ok(build.includes("storyverse\\/(?:index\\.html|design-system\\.css)"), "StoryVerse HTML and design-system text loaders are not enabled");
+assert.ok(build.includes("storyverse\\/(?:index\\.html|design-system\\.css|app\\.css)"), "StoryVerse HTML and stylesheet text loaders are not enabled");
 assert.ok(build.includes("design-system\\.css") && build.includes("app\\.css"), "StoryVerse CSS text loaders are not enabled");
 assert.ok(server.includes('import designSystem from "./storyverse/design-system.css"') && server.includes('import appStyles from "./storyverse/app.css"'), "StoryVerse stylesheets must be imported separately");
 assert.ok(server.includes('page.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->"') && server.includes("data-storyverse-app-styles"), "StoryVerse stylesheets must be injected into the page head in their original cascade order");
