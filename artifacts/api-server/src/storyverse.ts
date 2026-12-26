@@ -3,8 +3,9 @@ import { MongoClient, ObjectId, type Collection, type Db, type Document } from "
 import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import page from "./storyverse/index.html";
 import designSystem from "./storyverse/design-system.css";
+import appStyles from "./storyverse/app.css";
 
-const htmlPage = page.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->", "<style data-storyverse-design-system>\n" + designSystem + "\n</style>");
+const htmlPage = page.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->", "<style data-storyverse-design-system>\n" + designSystem + "\n</style>\n<style data-storyverse-app-styles>\n" + appStyles + "\n</style>");
 
 const GENRES = ["Romance","Fantasy","Science Fiction","Mystery","Thriller","Young Adult","Adventure","Historical Fiction","Horror","Drama","Poetry","Fanfiction","Non-fiction"];
 const COOKIE = "storyverse_session";
