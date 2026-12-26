@@ -194,7 +194,7 @@ assert.ok(html.includes('@media(max-width:720px)') && html.includes('sv-library-
 assert.ok(html.includes('prefers-reduced-motion:reduce') && html.includes('sv-library-loading'), "Library loading animation must respect reduced-motion preferences");
 
 
-assert.ok(html.includes('writerAnalytics:null,writerFilter:"all",writerQuery:""'), "Author Studio must track analytics, story filters, and search state");
+assert.ok(html.includes('writerAnalytics:null,writerEngagement:null,writerFilter:"all",writerQuery:""'), "Author Studio must track analytics, story filters, and search state");
 assert.ok(html.includes('function renderAuthorStoryList()') && html.includes('function renderAuthorStudio()') && html.includes('async function write()'), "Author Studio must render a dedicated workspace and catalog");
 assert.ok(html.includes('api("/me/stories")') && html.includes('api("/me/analytics")'), "Author Studio must continue to load stories and lifetime analytics from existing APIs");
 assert.ok(html.includes('data-writer-filter="all"') && html.includes('data-writer-filter="draft"') && html.includes('data-writer-filter="published"') && html.includes('id="writer-story-search"'), "Author Studio must provide status filters and a story search");
