@@ -33,6 +33,9 @@ assert.ok(build.includes("design-system\\.css") && build.includes("app\\.css"), 
 assert.ok(server.includes('import designSystem from "./storyverse/design-system.css"') && server.includes('import appStyles from "./storyverse/app.css"') && server.includes('import redesignStyles from "./storyverse/redesign.css"'), "StoryVerse stylesheets must be imported separately");
 assert.ok(server.includes('page.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->"') && server.includes("data-storyverse-app-styles") && server.includes("data-storyverse-redesign"), "StoryVerse stylesheets must be injected into the page head in their intended cascade order");
 assert.ok(html.includes("<!-- STORYVERSE_DESIGN_SYSTEM -->"), "StoryVerse design-system injection point is missing");
+assert.ok(html.includes("new AbortController()") && html.includes("15000") && html.includes("The request timed out"), "StoryVerse API requests need a bounded timeout and actionable network errors");
+assert.ok(html.includes('addEventListener("error"') && html.includes('addEventListener("unhandledrejection"'), "unhandled browser errors must be surfaced through the StoryVerse error boundary");
+assert.ok(app.includes("Unhandled API request error") && app.includes("logger.error({ err: error"), "unhandled API errors must be logged without recording request bodies");
 for (const token of [
   "--sv-color-canvas: #050505", "--sv-color-surface: #0d0d0d", "--sv-color-text: #f5f5f5",
   "--sv-color-border: #262626", "--sv-font-ui: \"DM Sans\", sans-serif",

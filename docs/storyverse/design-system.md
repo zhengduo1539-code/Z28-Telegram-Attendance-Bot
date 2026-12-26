@@ -115,3 +115,10 @@ The build text loader and regression checks cover both stylesheet assets. This i
 A final, dedicated `redesign.css` layer now owns the shared visual treatment for the authenticated application shell and its core reading/discovery surfaces. It consolidates the interface around a near-black editorial canvas, restrained charcoal surfaces, quiet borders, warm-white typography, monochrome actions, and literary display type. The homepage book artwork is retained but restyled as a restrained grayscale object rather than a purple promotional illustration. Reader paper remains independent from the application shell so reading themes stay comfortable.
 
 The redesign layer is injected after the semantic foundation and application styles. It changes presentation only: all existing navigation, forms, reader actions, author tools, and API/data flows remain wired to their existing implementation. Mobile layouts, 48px touch navigation, visible keyboard focus, and reduced-motion behavior remain explicit regression requirements.
+
+
+## Phase 3 — runtime error visibility and resilient requests
+
+The shared StoryVerse API client now applies a 15-second request timeout, relays caller cancellation, requests JSON explicitly, tolerates non-JSON error responses, and translates network/timeout failures into actionable messages. A rate-limited client error boundary surfaces uncaught JavaScript errors and unhandled promise rejections without flooding readers with repeated toasts.
+
+The API server's central error middleware now writes structured error logs containing the exception, HTTP method, path, and status code. Request bodies, credentials, and user-submitted content are deliberately excluded. This improves diagnosis of failures that previously returned generic 500 responses without a StoryVerse-specific server log. Existing route-level validation and generic client-facing 500 responses remain unchanged.
