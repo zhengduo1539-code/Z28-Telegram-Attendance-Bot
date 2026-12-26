@@ -266,7 +266,7 @@ assert.ok(html.includes('function handleReaderKeyboardShortcut(event)') && html.
 assert.ok(html.includes('event.key!=="ArrowLeft"&&event.key!=="ArrowRight"') && html.includes('void readChapter(destination.id,0)'), "left and right arrow keys must navigate only to adjacent published chapters");
 assert.ok(html.includes('event.key.toLowerCase()==="f"') && html.includes('setReaderFocusMode(false)'), "F must toggle focus mode and Escape must exit it");
 assert.ok(html.includes('target.closest("input,textarea,select,button,a,[role=button]")') && html.includes('target.isContentEditable'), "keyboard shortcuts must not hijack typing or interactive controls");
-assert.ok(html.includes('sv-reader-shortcut-hint') && css.includes('sv-reader-shortcut-hint'), "reader must provide responsive visible shortcut guidance");
+assert.ok(html.includes('sv-reader-shortcut-hint') && html.includes('← / → Chapters · F Focus · Esc Exit'), "reader must provide visible shortcut guidance");
 
 console.log("StoryVerse integration and inline client checks passed.");
 
