@@ -809,6 +809,25 @@ storyVerseApiRouter.patch("/chapters/:chapterId", async (req, res): Promise<Resp
   if (req.body?.content !== undefined) { const value = typeof req.body.content === "string" ? req.body.content.trim().slice(0, 80000) : ""; if (value.length < 50) return res.status(400).json({ error: "Chapter text must contain at least 50 characters." }); update["content"] = value; update["wordCount"] = value.split(/\s+/).filter(Boolean).length; }
   await chapters.updateOne({ _id: chapter["_id"] }, { $set: update }); res.json({ saved: true });
 });
+storyVerseApiRouter.post("/chapters/:chapterId/unpublish", async (req, res): Promise<Response | void> => {
+ const user=await requireUser(req,res);if(!user)return;
+ const id=String(req.params.chapterId||"");if(!validId(id))return res.status(404).json({error:"Chapter not found."});
+ const {chapters,stories}=await dbStore();const chapter=await chapters.findOne({_id:new ObjectId(id),authorId:String(user["_id"])});
+ if(!chapter)return res.status(404).json({error:"Chapter not found."});
+ if(chapter["status"]!=="published")return res.json({unpublished:false,status:String(chapter["status"]||"draft")});
+ const storyId=String(chapter["storyId"]||"");
+ const story=validId(storyId)?await stories.findOne({_id:new ObjectId(storyId),authorId:String(user["_id"])}):null;
+ if(!story)return res.status(404).json({error:"Parent story not found."});
+ const now=new Date();
+ await chapters.updateOne({_id:chapter["_id"],authorId:String(user["_id"])},{$set:{status:"draft",updatedAt:now}});
+ const publishedCount=await chapters.countDocuments({storyId,status:"published"});
+ const storyUpdate:Document={chapterCount:publishedCount,updatedAt:now};
+ if(!publishedCount&&story["status"]==="published")storyUpdate["status"]="draft";
+ await stories.updateOne({_id:story["_id"],authorId:String(user["_id"])},{$set:storyUpdate});
+ res.setHeader("Cache-Control","no-store");
+ res.json({unpublished:true,chapterStatus:"draft",publishedChapters:publishedCount,storyStatus:publishedCount?String(story["status"]||"draft"):"draft"});
+});
+
 storyVerseApiRouter.post("/chapters/:chapterId/publish", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
@@ -832,6 +851,16 @@ storyVerseApiRouter.post("/chapters/:chapterId/publish", async (req, res): Promi
   }
   res.json({ published: true });
 });
+storyVerseApiRouter.post("/stories/:storyId/unpublish", async (req, res): Promise<Response | void> => {
+ const user=await requireUser(req,res);if(!user)return;
+ const id=String(req.params.storyId||"");if(!validId(id))return res.status(404).json({error:"Story not found."});
+ const {stories}=await dbStore();const story=await stories.findOne({_id:new ObjectId(id),authorId:String(user["_id"])});
+ if(!story)return res.status(404).json({error:"Story not found."});
+ if(story["status"]!=="published")return res.json({unpublished:false,status:String(story["status"]||"draft")});
+ await stories.updateOne({_id:story["_id"],authorId:String(user["_id"])},{$set:{status:"draft",updatedAt:new Date()}});
+ res.setHeader("Cache-Control","no-store");res.json({unpublished:true,status:"draft"});
+});
+
 storyVerseApiRouter.post("/stories/:storyId/publish", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   const id = String(req.params.storyId || ""); if (!validId(id)) return res.status(404).json({ error: "Story not found." });
