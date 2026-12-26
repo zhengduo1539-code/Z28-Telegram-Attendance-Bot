@@ -132,6 +132,7 @@ export default function App() {
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
   const [showNowPlaying, setShowNowPlaying] = useState(false);
+  const [showQueueModal, setShowQueueModal] = useState(false);
   const finishedTrackRef = useRef<string | null>(null);
 
   const currentTrack = useMemo(
@@ -214,7 +215,11 @@ export default function App() {
     }, { showNextTrack: true, showPreviousTrack: true });
     player.play();
     finishedTrackRef.current = null;
-    const next = { ...data, currentTrackId: track.id };
+    const next = {
+      ...data,
+      currentTrackId: track.id,
+      queue: (data.queue || []).filter((id) => id !== track.id)
+    };
     commit(next);
   }, [commit, data, player, status.playing]);
 
@@ -226,6 +231,23 @@ export default function App() {
 
   const goNext = useCallback(() => {
     if (data.tracks.length === 0) return;
+    const queuedId = (data.queue || []).find((id) => data.tracks.some((track) => track.id === id));
+    if (queuedId) {
+      const queuedTrack = data.tracks.find((track) => track.id === queuedId);
+      if (queuedTrack) {
+        const nextQueue = (data.queue || []).filter((id) => id !== queuedId);
+        player.replace({ uri: queuedTrack.uri });
+        player.setActiveForLockScreen(true, {
+          title: queuedTrack.title,
+          artist: queuedTrack.artist,
+          albumTitle: queuedTrack.album
+        }, { showNextTrack: true, showPreviousTrack: true });
+        player.play();
+        finishedTrackRef.current = null;
+        commit({ ...data, currentTrackId: queuedTrack.id, queue: nextQueue });
+        return;
+      }
+    }
     const index = data.tracks.findIndex((track) => track.id === data.currentTrackId);
     let nextIndex = index + 1;
     if (data.shuffle && data.tracks.length > 1) {
@@ -245,7 +267,7 @@ export default function App() {
     }
     const next = data.tracks[nextIndex];
     if (next) playTrack(next);
-  }, [data, playTrack, stopCurrent]);
+  }, [commit, data, player, playTrack, stopCurrent]);
 
   const goPrevious = useCallback(() => {
     if (!currentTrack) return;
@@ -377,6 +399,21 @@ export default function App() {
     }
   }, [busy, commit, data, player]);
 
+  const queueTrack = useCallback((track: Track, playNext: boolean) => {
+    if (track.id === data.currentTrackId) {
+      setMessage("This song is already playing.");
+      return;
+    }
+    const existingQueue = (data.queue || []).filter((id) => id !== track.id);
+    const queue = playNext ? [track.id, ...existingQueue] : [...existingQueue, track.id];
+    commit({ ...data, queue });
+    setMessage(playNext ? "Added to the front of the queue." : "Added to the queue.");
+  }, [commit, data]);
+
+  const removeQueuedTrack = useCallback((trackId: string) => {
+    commit({ ...data, queue: (data.queue || []).filter((id) => id !== trackId) });
+  }, [commit, data]);
+
   const toggleFavorite = useCallback((track: Track) => {
     const tracks = data.tracks.map((item) =>
       item.id === track.id ? { ...item, favorite: !item.favorite } : item
@@ -434,6 +471,8 @@ export default function App() {
       }
     }));
     const actions: AlertButton[] = [
+      { text: "Play Next", onPress: () => queueTrack(track, true) },
+      { text: "Add to Queue", onPress: () => queueTrack(track, false) },
       { text: track.favorite ? "Remove from Favorites" : "Add to Favorites", onPress: () => toggleFavorite(track) }
     ];
     if (playlistActions.length > 0) {
@@ -447,7 +486,7 @@ export default function App() {
       { text: "Cancel", style: "cancel" }
     );
     Alert.alert(track.title, "Choose an action", actions);
-  }, [commit, data, removeTrack, toggleFavorite]);
+  }, [commit, data, queueTrack, removeTrack, toggleFavorite]);
 
   const createPlaylist = useCallback(() => {
     const name = playlistName.trim();
@@ -564,6 +603,8 @@ export default function App() {
               <Button small secondary label="BACK" onPress={() => setSelectedPlaylistId(null)} />
             ) : tab === "Playlists" ? (
               <Button small secondary label="＋ NEW" onPress={() => setShowPlaylistModal(true)} />
+            ) : tab === "Songs" ? (
+              <Button small secondary label={"QUEUE " + ((data.queue || []).length)} onPress={() => setShowQueueModal(true)} />
             ) : null}
           </View>
         )}
@@ -684,6 +725,54 @@ export default function App() {
           </Pressable>
         ))}
       </View>
+
+      <Modal visible={showQueueModal} transparent animationType="fade" onRequestClose={() => setShowQueueModal(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <View style={styles.queueModalHeader}>
+              <View>
+                <Text style={styles.modalTitle}>Up Next</Text>
+                <Text style={styles.modalCopy}>{(data.queue || []).length} queued song(s)</Text>
+              </View>
+              <Pressable onPress={() => setShowQueueModal(false)} hitSlop={10}>
+                <Text style={styles.queueClose}>×</Text>
+              </Pressable>
+            </View>
+            <ScrollView style={styles.queueScroll}>
+              {(data.queue || [])
+                .map((id) => data.tracks.find((track) => track.id === id))
+                .filter((track): track is Track => !!track)
+                .map((track, index) => (
+                  <View key={track.id} style={styles.queueRow}>
+                    <Text style={styles.queueIndex}>{index + 1}</Text>
+                    <Pressable
+                      style={styles.queueTrackInfo}
+                      onPress={() => {
+                        playTrack(track);
+                        setShowQueueModal(false);
+                      }}
+                    >
+                      <Text style={styles.queueTrackTitle} numberOfLines={1}>{track.title}</Text>
+                      <Text style={styles.queueTrackArtist} numberOfLines={1}>{track.artist}</Text>
+                    </Pressable>
+                    <Pressable onPress={() => removeQueuedTrack(track.id)} hitSlop={10}>
+                      <Text style={styles.queueRemove}>×</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              {(data.queue || []).length === 0 && (
+                <Text style={styles.queueEmpty}>Your queue is empty. Use a song's menu to add it.</Text>
+              )}
+            </ScrollView>
+            <View style={styles.modalActions}>
+              {(data.queue || []).length > 0 && (
+                <Button secondary label="CLEAR QUEUE" onPress={() => commit({ ...data, queue: [] })} />
+              )}
+              <Button label="DONE" onPress={() => setShowQueueModal(false)} />
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       <Modal visible={showPlaylistModal} transparent animationType="fade" onRequestClose={() => setShowPlaylistModal(false)}>
         <View style={styles.modalBackdrop}>
@@ -877,6 +966,16 @@ const styles = StyleSheet.create({
   bottomLabelActive: { color: C.cyan },
   modalBackdrop: { flex: 1, backgroundColor: "#000B", justifyContent: "center", padding: 22 },
   modalCard: { backgroundColor: C.panel2, borderRadius: 20, borderWidth: 1, borderColor: C.line, padding: 20 },
+  queueModalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  queueClose: { color: C.muted, fontSize: 26, paddingHorizontal: 6 },
+  queueScroll: { maxHeight: 360, marginTop: 13 },
+  queueRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: C.line },
+  queueIndex: { width: 18, color: C.muted, fontSize: 10, textAlign: "center" },
+  queueTrackInfo: { flex: 1, gap: 4 },
+  queueTrackTitle: { color: C.text, fontSize: 11, fontWeight: "800" },
+  queueTrackArtist: { color: C.muted, fontSize: 9 },
+  queueRemove: { color: C.red, fontSize: 22, paddingHorizontal: 5 },
+  queueEmpty: { color: C.muted, fontSize: 11, lineHeight: 17, textAlign: "center", paddingVertical: 30 },
   modalTitle: { color: C.text, fontSize: 20, fontWeight: "900" },
   modalCopy: { color: C.muted, fontSize: 11, marginTop: 6 },
   modalInput: { color: C.text, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 13, paddingVertical: 12, marginTop: 18, fontSize: 13 },
