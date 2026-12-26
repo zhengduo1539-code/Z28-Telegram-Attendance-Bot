@@ -76,3 +76,8 @@ Editing an existing chapter automatically saves title and body changes after a s
 
 
 The active chapter editor includes a private in-studio preview that renders the current unsaved draft without publishing it, a live pre-publish checklist for title and content readiness, and an author-only revision history panel. Restoring a revision requires confirmation and preserves the version being replaced as a new snapshot. The preview is local to the authenticated author workspace and does not create a public reader route.
+
+
+## Phase 17 — discovery freshness and resilient reading progress
+
+The public story collection supports three server-backed sort modes: latest publication, recently updated (persisted `updatedAt` with publication-time tie-break), and community popularity (likes and views). Search and genre filters continue to compose with each sort mode. The reader continues to debounce scroll-position saves and flushes pending progress when the document becomes hidden, while retaining the page-exit beacon fallback. No new collections or schema migrations are required.

@@ -618,7 +618,8 @@ storyVerseApiRouter.get("/stories", async (req, res): Promise<Response | void> =
   const genre = clean(req.query.genre, 60); const q = clean(req.query.q, 80);
   if (genre && genre !== "All") filter["genre"] = genre;
   if (q) { const regex = new RegExp(safeRegex(q), "i"); filter["$or"] = [{ title: regex }, { summary: regex }, { authorName: regex }, { tags: regex }]; }
-  const sort: Record<string, 1 | -1> = clean(req.query.sort, 20) === "popular" ? { likes: -1, views: -1 } : { publishedAt: -1 };
+  const sortMode = clean(req.query.sort, 20);
+  const sort: Record<string, 1 | -1> = sortMode === "popular" ? { likes: -1, views: -1, publishedAt: -1 } : sortMode === "updated" ? { updatedAt: -1, publishedAt: -1 } : { publishedAt: -1 };
   const rows = await stories.find(filter).sort(sort).limit(40).toArray(); res.setHeader("Cache-Control", "no-store"); res.json({ stories: rows.map(dto) });
 });
 storyVerseApiRouter.get("/recommendations", async (req, res): Promise<Response | void> => {
