@@ -2673,6 +2673,10 @@ async function notificationsView(){
   app.innerHTML='<section class="sv-notifications-page"><div class="sv-notifications-heading"><p class="sv-profile-overline">YOUR STORYVERSE ACTIVITY</p><h1>Notifications</h1><p>Meaningful updates from the writers and readers around your work.</p></div>'+actions+list+'</section>';
  }catch(error){toast(error.message,true);app.innerHTML=heading("Notifications","Your activity could not be loaded.")+empty("Notifications unavailable",error.message,'<button class="btn btn-outline" type="button" data-view="notifications">Try again</button>');}
 }
+function renderReaderComments(comments){
+ const rows=Array.isArray(comments)?comments:[];
+ return rows.length?rows.map((comment)=>'<article class="comment"><div class="sv-comment-meta"><strong>'+esc(comment.displayName)+'</strong><time datetime="'+esc(comment.createdAt)+'">'+esc(date(comment.createdAt))+'</time></div><p>'+esc(comment.body)+'</p></article>').join(""):'<p class="sv-comments-empty">No notes yet. Be the first to share a thoughtful response.</p>';
+}
 async function readChapter(id,resumePercent=0){
  try{
   await saveReadingPosition();
@@ -2692,7 +2696,7 @@ async function readChapter(id,resumePercent=0){
   const index=publishedChapters.findIndex((item)=>item.id===id);
   const previous=index>0?publishedChapters[index-1]:null;
   const next=index>=0&&index<publishedChapters.length-1?publishedChapters[index+1]:null;
-  const commentsResult=await api("/chapters/"+id+"/comments");
+  const commentsResult=await api("/chapters/"+id+"/comments?sort="+encodeURIComponent(state.commentsSort||"newest"));
   let bookmarked=false;
   if(state.user){
    const bookmarkResult=await api("/me/bookmarks/check/"+id).catch(()=>({saved:false}));
@@ -2752,10 +2756,8 @@ async function readChapter(id,resumePercent=0){
      (previous?'<button class="btn btn-outline sv-reader-chapter-button" type="button" data-action="read-chapter" data-id="'+esc(previous.id)+'"><span aria-hidden="true">←</span><span><small>PREVIOUS CHAPTER</small><strong>'+esc(previous.title)+'</strong></span></button>':'<span class="sv-reader-nav-spacer"></span>')+
      (next?'<button class="btn btn-primary sv-reader-chapter-button sv-reader-next" type="button" data-action="read-chapter" data-id="'+esc(next.id)+'"><span><small>NEXT CHAPTER</small><strong>'+esc(next.title)+'</strong></span><span aria-hidden="true">↗</span></button>':'<button class="btn btn-outline sv-reader-chapter-button sv-reader-next" type="button" data-action="back-story"><span><small>YOU HAVE REACHED</small><strong>Back to story details</strong></span><span aria-hidden="true">↗</span></button>')+
     '</nav>'+
-    '<section class="comment-box sv-reader-comments"><div class="sv-reader-comments-heading"><p class="sv-reader-overline">COMMUNITY</p><h2>Readers’ notes</h2><p>Share a thoughtful response to this chapter.</p></div>'+
-     '<div id="comments">'+(commentsResult.comments||[]).map((comment)=>
-      '<article class="comment"><strong>'+esc(comment.displayName)+'</strong><p>'+esc(comment.body)+'</p></article>'
-     ).join("")+'</div>'+
+    '<section class="comment-box sv-reader-comments"><div class="sv-reader-comments-heading"><p class="sv-reader-overline">COMMUNITY DISCUSSION</p><h2>Readers’ notes <span class="sv-comment-count">'+Number((commentsResult.comments||[]).length)+'</span></h2><p>Thoughtful responses from the StoryVerse community.</p><label class="sv-comment-sort-label" for="reader-comment-sort">Sort discussion</label><select id="reader-comment-sort" class="sv-comment-sort"><option value="newest"'+((state.commentsSort||"newest")==="newest"?" selected":"")+'>Most recent</option><option value="oldest"'+((state.commentsSort||"newest")==="oldest"?" selected":"")+'>Oldest first</option></select></div>'+
+     '<div id="comments" aria-live="polite">'+renderReaderComments(commentsResult.comments)+'</div>'+
      (state.user
       ? '<form id="comment-form" class="form-stack"><label class="field">Add a thoughtful comment<textarea name="body" maxlength="1000" required placeholder="Share what this chapter made you feel…"></textarea></label><button class="btn btn-primary" type="submit">Post comment</button></form>'
       : '<p class="sv-reader-signin-note">Sign in to leave a note for the author.</p>')+
@@ -3205,7 +3207,7 @@ app.addEventListener("input",(event)=>{
   if(grid)grid.outerHTML=stories.length?'<div class="sv-library-story-grid" id="sv-library-story-grid">'+stories.map(libraryStoryCard).join("")+'</div>':'<div class="sv-library-empty" id="sv-library-story-grid"><h3>No stories match your search</h3><p>Try another title, author or genre.</p><button class="sv-library-inline-link" type="button" data-action="clear-library-search">Clear search</button></div>';
  }
 });
-app.addEventListener("change",(event)=>{if(event.target.id==="reader-line-height"){updateReaderPreferences({lineHeight:event.target.value});}if(event.target.id==="sort"){state.sort=event.target.value;discover();}});
+app.addEventListener("change",(event)=>{if(event.target.id==="reader-line-height"){updateReaderPreferences({lineHeight:event.target.value});}if(event.target.id==="reader-comment-sort"){state.commentsSort=event.target.value;api("/chapters/"+state.chapter.id+"/comments?sort="+encodeURIComponent(state.commentsSort)).then((data)=>{const list=$("#comments");if(list)list.innerHTML=renderReaderComments(data.comments);const count=$(".sv-comment-count");if(count)count.textContent=String((data.comments||[]).length);}).catch((error)=>toast(error.message,true));}if(event.target.id==="sort"){state.sort=event.target.value;discover();}});
 document.addEventListener("submit",async(event)=>{const form=event.target;if(form.id==="owner-claim-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());$("#owner-claim-error").textContent="Verifying owner access…";try{const d=await api("/auth/claim-owner",{method:"POST",body:JSON.stringify(p)});state.user=d.user;await refreshNotificationBadge();toast("StoryVerse owner access activated.");return profileView();}catch(e){$("#owner-claim-error").textContent=e.message;}}if(form.id==="profile-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());try{const d=await api("/me/profile",{method:"PATCH",body:JSON.stringify(p)});state.user=d.user;toast("Your profile has been updated.");return profileView();}catch(e){$("#profile-error").textContent=e.message;}}if(form.id==="password-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());if(p.newPassword!==p.confirmPassword){$("#password-error").textContent="The new passwords do not match.";return;}delete p.confirmPassword;$("#password-error").textContent="";try{await api("/auth/change-password",{method:"POST",body:JSON.stringify(p)});form.reset();toast("Password updated. Other active sign-ins were invalidated.");return profileView();}catch(e){$("#password-error").textContent=e.message;return;}}
 if(form.id==="new-story-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());p.tags=String(p.tags||"").split(",").map((x)=>x.trim()).filter(Boolean);try{const d=await api("/stories",{method:"POST",body:JSON.stringify(p)});toast("Draft created. Add your first chapter.");state.selectedStory=null;await write();await selectStory(d.story.id);}catch(e){$("#writer-error").textContent=e.message;}}
 if(form.id==="chapter-form"){event.preventDefault();const p=Object.fromEntries(new FormData(form).entries());const id=p.chapterId;delete p.chapterId;try{if(id)await api("/chapters/"+id,{method:"PATCH",body:JSON.stringify(p)});else await api("/stories/"+state.selectedStory.id+"/chapters",{method:"POST",body:JSON.stringify(p)});toast("Chapter draft saved.");await selectStory(state.selectedStory.id);}catch(e){toast(e.message,true);}}
