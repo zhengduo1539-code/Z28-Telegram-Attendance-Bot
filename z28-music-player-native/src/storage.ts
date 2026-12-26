@@ -4,6 +4,7 @@ import { EMPTY_LIBRARY } from "./types";
 
 const musicDirectory = new Directory(Paths.document, "Z28Music");
 const libraryFile = new File(Paths.document, "z28-native-library-v1.json");
+let saveQueue: Promise<void> = Promise.resolve();
 
 export type PickedAudio = {
   uri: string;
@@ -62,14 +63,18 @@ export async function loadLibrary(): Promise<LibraryData> {
   };
 }
 
-export async function saveLibrary(data: LibraryData): Promise<void> {
-  if (!musicDirectory.exists) {
-    musicDirectory.create({ idempotent: true, intermediates: true });
-  }
-  if (!libraryFile.exists) {
-    libraryFile.create({ intermediates: true });
-  }
-  await libraryFile.write(JSON.stringify(data));
+export function saveLibrary(data: LibraryData): Promise<void> {
+  const snapshot = JSON.stringify(data);
+  saveQueue = saveQueue.catch(() => undefined).then(async () => {
+    if (!musicDirectory.exists) {
+      musicDirectory.create({ idempotent: true, intermediates: true });
+    }
+    if (!libraryFile.exists) {
+      libraryFile.create({ intermediates: true });
+    }
+    await libraryFile.write(snapshot);
+  });
+  return saveQueue;
 }
 
 export async function importAudioFiles(
