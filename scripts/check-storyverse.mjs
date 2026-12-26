@@ -344,3 +344,11 @@ assert.ok(html.includes('$("#main-nav").classList.remove("open");$("#mobile-menu
 assert.ok(designSystem.includes('env(safe-area-inset-top)') && designSystem.includes('env(safe-area-inset-bottom)'), "mobile layout must respect top and bottom device safe areas");
 assert.ok(designSystem.includes('min-height:48px') && designSystem.includes('.sv-mobile-tab:focus-visible'), "mobile navigation targets must be comfortably tappable and keyboard accessible");
 assert.ok(designSystem.includes('body.standalone-auth .sv-mobile-tabbar{display:none!important}') && designSystem.includes('prefers-reduced-motion:reduce'), "mobile app navigation must not leak onto standalone auth pages or ignore reduced motion");
+
+
+// Phase 23: cinematic guest landing visual direction.
+assert.ok(redesignStyles.includes("body.storyverse-guest .sv-guest-hero::before") && redesignStyles.includes("body.storyverse-guest .sv-guest-hero::after"), "guest hero must have layered cinematic library lighting and bookshelf detail");
+assert.ok(redesignStyles.includes("body.storyverse-guest .top-tools #create-account-open") && redesignStyles.includes("body.storyverse-guest .top-tools #auth-open"), "guest header must present clear account actions");
+assert.ok(redesignStyles.includes("body.storyverse-guest .sv-guest-hero .sv-book-cover-layer") && redesignStyles.includes("body.storyverse-guest .sv-guest-hero .sv-book-page"), "guest book artwork must use the warm gold cover and paper palette");
+assert.ok(redesignStyles.includes("@media(max-width:720px)") && redesignStyles.includes("body.storyverse-guest .sv-guest-hero .sv-book-stage"), "cinematic guest landing must keep the book visual responsive on mobile");
+assert.ok(redesignStyles.includes("body.storyverse-guest .sv-mobile-tabbar { display:none!important; }"), "the guest landing must not show member mobile dashboard navigation");
