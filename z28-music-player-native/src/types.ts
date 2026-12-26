@@ -7,6 +7,7 @@ export type Track = {
   album: string;
   fileName: string;
   uri: string;
+  coverUri?: string;
   size: number;
   checksum: string;
   addedAt: number;
