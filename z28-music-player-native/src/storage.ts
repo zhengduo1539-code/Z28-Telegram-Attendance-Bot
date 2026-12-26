@@ -86,43 +86,49 @@ export async function importAudioFiles(
   let rejected = 0;
 
   for (const asset of assets) {
-    const extension = asset.name.split(".").pop()?.toLowerCase() ?? "";
-    if (!allowedExtensions.has(extension)) {
+    let destination: File | null = null;
+    try {
+      const extension = asset.name.split(".").pop()?.toLowerCase() ?? "";
+      if (!allowedExtensions.has(extension)) {
+        rejected += 1;
+        continue;
+      }
+
+      const source = new File(asset.uri);
+      if (!source.exists || source.size <= 0) {
+        rejected += 1;
+        continue;
+      }
+
+      const checksum = await source.digest("SHA-256");
+      if (knownChecksums.has(checksum)) {
+        duplicates += 1;
+        continue;
+      }
+
+      const id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+      destination = new File(musicDirectory, id + "-" + safeFileName(asset.name));
+      await source.copy(destination);
+
+      const track: Track = {
+        id,
+        title: titleFromFileName(asset.name),
+        artist: "Unknown Artist",
+        album: "Local Music",
+        fileName: asset.name,
+        uri: destination.uri,
+        size: destination.size,
+        checksum,
+        addedAt: Date.now(),
+        favorite: false
+      };
+
+      added.push(track);
+      knownChecksums.add(checksum);
+    } catch {
+      if (destination?.exists) destination.delete();
       rejected += 1;
-      continue;
     }
-
-    const source = new File(asset.uri);
-    if (!source.exists || source.size <= 0) {
-      rejected += 1;
-      continue;
-    }
-
-    const checksum = await source.digest("SHA-256");
-    if (knownChecksums.has(checksum)) {
-      duplicates += 1;
-      continue;
-    }
-
-    const id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
-    const destination = new File(musicDirectory, id + "-" + safeFileName(asset.name));
-    await source.copy(destination);
-
-    const track: Track = {
-      id,
-      title: titleFromFileName(asset.name),
-      artist: "Unknown Artist",
-      album: "Local Music",
-      fileName: asset.name,
-      uri: destination.uri,
-      size: destination.size,
-      checksum,
-      addedAt: Date.now(),
-      favorite: false
-    };
-
-    added.push(track);
-    knownChecksums.add(checksum);
   }
 
   return {
