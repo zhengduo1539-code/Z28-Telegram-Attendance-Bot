@@ -302,3 +302,19 @@ assert.ok(renameRoute.includes('_id: { $ne: list["_id"] }') && renameRoute.inclu
 assert.ok(renameRoute.includes('clean(req.body?.name, 40)') && renameRoute.includes('name.length < 2'), "reading-list rename must enforce the same bounded name validation as creation");
 assert.ok(html.includes('data-action="rename-reading-list"') && html.includes('data-list-rename=') && html.includes('method:"PATCH"'), "library UI must expose an inline, accessible rename workflow");
 assert.ok(html.includes('editingListId:null') && html.includes('cancel-rename-list'), "rename UI must support cancel and reset its edit state");
+
+
+// Phase 21: mobile-first primary navigation and safe-area handling.
+assert.ok(html.includes('viewport-fit=cover'), "mobile viewport must expose device safe areas without disabling zoom");
+assert.ok(html.includes('id="sv-mobile-tabbar"') && html.includes('aria-label="Primary mobile navigation"'), "the mobile primary navigation must be present and named accessibly");
+for (const view of ["discover","library","write","notifications","profile"]) {
+  assert.ok(html.includes('class="sv-mobile-tab') && html.includes('data-view="'+view+'"'), "mobile navigation must include the "+view+" destination");
+}
+assert.ok(html.includes('id="sv-mobile-sign-in"') && html.includes('$("#sv-mobile-sign-in").addEventListener("click",()=>auth("login"))'), "signed-out mobile readers must have a direct sign-in entry");
+assert.ok(html.includes('$("#sv-mobile-notifications").classList.toggle("hidden",!state.user)') && html.includes('$("#sv-mobile-profile").classList.toggle("hidden",!state.user)'), "account-only mobile destinations must stay hidden while signed out");
+assert.ok(html.includes('$("#sv-mobile-unread-count")') && html.includes('mobileBadge.textContent=unread'), "mobile navigation must reflect the current unread notification count");
+assert.ok(html.includes('.sv-mobile-tab[data-view]') && html.includes('b.setAttribute("aria-current","page")'), "mobile navigation must synchronize its active destination and accessibility state");
+assert.ok(html.includes('$("#main-nav").classList.remove("open");$("#mobile-menu").setAttribute("aria-expanded","false");if(state.view==="reader")'), "selecting a mobile destination must dismiss the overflow menu and preserve reader progress");
+assert.ok(designSystem.includes('env(safe-area-inset-top)') && designSystem.includes('env(safe-area-inset-bottom)'), "mobile layout must respect top and bottom device safe areas");
+assert.ok(designSystem.includes('min-height:48px') && designSystem.includes('.sv-mobile-tab:focus-visible'), "mobile navigation targets must be comfortably tappable and keyboard accessible");
+assert.ok(designSystem.includes('body.standalone-auth .sv-mobile-tabbar{display:none!important}') && designSystem.includes('prefers-reduced-motion:reduce'), "mobile app navigation must not leak onto standalone auth pages or ignore reduced motion");

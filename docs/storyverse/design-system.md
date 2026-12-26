@@ -96,3 +96,8 @@ The Discover home combines the existing account-scoped Continue Reading shelf wi
 ## Phase 20 — reading list management
 
 Readers can rename an existing private reading list inline from My Library. Names are trimmed and bounded to 40 characters, must contain at least two characters, and are unique case-insensitively per account. The API requires an authenticated user, scopes both lookup and update to that owner, returns 404 for lists not owned by the requester, and returns 409 for duplicate names. Existing list contents and story-library saves are unchanged. The UI includes save/cancel states and retains the existing create, add, remove, and delete workflows.
+
+
+## Phase 21 — mobile-first foundation
+
+The shared application shell now exposes a fixed, thumb-reachable mobile primary navigation for Discover, Library, Author Studio, Notifications, and Profile. Signed-out readers see a direct Sign in destination instead of account-only tabs; authenticated readers see Notifications and Profile, with the unread count mirrored into the mobile badge. Mobile destination selection reuses the existing delegated view router, closes the overflow menu, and saves reading progress before leaving the Reader. The mobile layout opts into safe-area insets without restricting browser zoom, adds 48px navigation touch targets, visible focus treatment, reduced-motion support, and keeps standalone authentication pages isolated from the app navigation. No API, database, authentication, or Z28 Attendance Bot behavior changes are introduced.
