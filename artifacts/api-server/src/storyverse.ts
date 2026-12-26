@@ -872,7 +872,8 @@ storyVerseApiRouter.get("/chapters/:chapterId/comments", async (req, res): Promi
   const id = String(req.params.chapterId || ""); if (!validId(id)) return res.status(404).json({ error: "Chapter not found." });
   const { chapters, comments } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), status: "published" });
   if (!chapter) return res.status(404).json({ error: "Chapter not found." });
-  const rows = await comments.find({ chapterId: id }).sort({ createdAt: 1 }).limit(100).toArray();
+  const sort = clean(req.query.sort, 16) === "oldest" ? 1 : -1;
+  const rows = await comments.find({ chapterId: id }).sort({ createdAt: sort }).limit(100).toArray();
   res.json({ comments: rows.map((item) => ({ id: String(item["_id"]), displayName: String(item["displayName"]), body: String(item["body"]), createdAt: new Date(item["createdAt"]).toISOString() })) });
 });
 storyVerseApiRouter.post("/chapters/:chapterId/comments", async (req, res): Promise<Response | void> => {
