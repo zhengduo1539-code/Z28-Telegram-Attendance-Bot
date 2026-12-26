@@ -873,26 +873,61 @@ storyVerseApiRouter.get("/chapters/:chapterId/comments", async (req, res): Promi
   const { chapters, comments } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), status: "published" });
   if (!chapter) return res.status(404).json({ error: "Chapter not found." });
   const sort = clean(req.query.sort, 16) === "oldest" ? 1 : -1;
-  const rows = await comments.find({ chapterId: id }).sort({ createdAt: sort }).limit(100).toArray();
-  res.json({ comments: rows.map((item) => ({ id: String(item["_id"]), displayName: String(item["displayName"]), body: String(item["body"]), createdAt: new Date(item["createdAt"]).toISOString() })) });
+  const rows = await comments.find({ chapterId: id }).sort({ createdAt: sort }).limit(200).toArray();
+  const byId = new Map(rows.map((item) => [String(item["_id"]), {
+    id: String(item["_id"]), displayName: String(item["displayName"]), body: String(item["body"]),
+    createdAt: new Date(item["createdAt"]).toISOString(), replies: [] as Array<Record<string, unknown>>,
+  }]));
+  const roots: Array<Record<string, unknown>> = [];
+  for (const item of rows) {
+    const entry = byId.get(String(item["_id"]))!;
+    const parentId = String(item["parentCommentId"] || "");
+    const parent = parentId ? byId.get(parentId) : null;
+    if (parent && parentId !== String(item["_id"])) (parent["replies"] as Array<Record<string, unknown>>).push(entry);
+    else roots.push(entry);
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ comments: roots.slice(0, 100) });
 });
 storyVerseApiRouter.post("/chapters/:chapterId/comments", async (req, res): Promise<Response | void> => {
   const user = await requireUser(req, res); if (!user) return;
   if (!limited(req, res, "comment", 20, 3600000)) return;
   const id = String(req.params.chapterId || ""); const body = clean(req.body?.body, 1000);
+  const parentCommentId = clean(req.body?.parentCommentId, 64);
   if (!validId(id) || body.length < 2) return res.status(400).json({ error: "Write a comment before posting." });
+  if (parentCommentId && !validId(parentCommentId)) return res.status(400).json({ error: "Choose a valid comment to reply to." });
   const { chapters, stories, comments, notifications } = await dbStore(); const chapter = await chapters.findOne({ _id: new ObjectId(id), status: "published" });
   if (!chapter) return res.status(404).json({ error: "Chapter not found." });
   const story = await stories.findOne({ _id: new ObjectId(String(chapter["storyId"])), status: "published" });
   if (!story) return res.status(404).json({ error: "Story not found." });
+  let parent: Document | null = null;
+  if (parentCommentId) {
+    parent = await comments.findOne({ _id: new ObjectId(parentCommentId), chapterId: id, storyId: String(story["_id"]) });
+    if (!parent || parent["parentCommentId"]) return res.status(400).json({ error: "Replies can only be added to a top-level comment." });
+  }
+  const userId = String(user["_id"]);
   const displayName = String(user["displayName"] || user["username"]);
-  await comments.insertOne({ chapterId: id, storyId: String(story["_id"]), userId: String(user["_id"]), displayName, body, createdAt: new Date() });
-  await createNotifications(notifications, [String(story["authorId"])], {
-    type: "new_comment", title: "New comment on your story",
-    message: displayName + " commented on “" + String(story["title"]) + "”.",
-    actorId: String(user["_id"]), actorName: displayName, storyId: String(story["_id"]), chapterId: id,
+  const createdAt = new Date();
+  const inserted = await comments.insertOne({
+    chapterId: id, storyId: String(story["_id"]), userId, displayName, body, createdAt,
+    ...(parentCommentId ? { parentCommentId } : {}),
   });
-  res.status(201).json({ posted: true });
+  if (parent) {
+    const recipients = [...new Set([String(parent["userId"] || ""), String(story["authorId"] || "")])]
+      .filter((recipient) => recipient && recipient !== userId);
+    await createNotifications(notifications, recipients, {
+      type: "comment_reply", title: "New reply to your comment",
+      message: displayName + " replied to a comment on “" + String(story["title"]) + "”.",
+      actorId: userId, actorName: displayName, storyId: String(story["_id"]), chapterId: id,
+    });
+  } else {
+    await createNotifications(notifications, [String(story["authorId"])], {
+      type: "new_comment", title: "New comment on your story",
+      message: displayName + " commented on “" + String(story["title"]) + "”.",
+      actorId: userId, actorName: displayName, storyId: String(story["_id"]), chapterId: id,
+    });
+  }
+  res.status(201).json({ posted: true, commentId: String(inserted.insertedId) });
 });
 storyVerseApiRouter.get("/authors/discover", async (req, res): Promise<Response | void> => {
   const viewer = await userFor(req);
