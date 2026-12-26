@@ -71,6 +71,18 @@ dialog{background:rgba(9,22,40,.97);border-color:rgba(92,203,244,.35);backdrop-f
 .toast{background:rgba(13,34,56,.96);border-color:rgba(85,212,255,.42);box-shadow:0 12px 35px rgba(0,0,0,.35)}
 @media(max-width:900px){.player{box-shadow:0 16px 45px rgba(0,0,0,.32),0 0 26px rgba(38,169,231,.10)}}
 
+
+/* Fix gradient text visibility after Design C background overrides */
+.logo,.neon{
+  display:inline-block;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  -webkit-background-clip:text;
+}
+.logo{background-image:linear-gradient(100deg,#68eaff,#8aa6ff 52%,#b5f5ff)}
+.neon{background-image:linear-gradient(90deg,#5beaff,#83a9ff 55%,#c0faff)}
+
 </style></head><body>
 <div class="shell">
 <header class="top"><a class="brand" href="#"><span class="logo">Z28</span><span class="sub">MUSIC PLAYER</span></a><div class="topright"><span class="local">PRIVATE LOCAL LIBRARY</span><button class="iconbtn" id="install" title="Install app">⇩</button><button class="iconbtn" id="settings" title="Settings">⚙</button><button class="btn" id="import">＋ Import music</button></div></header>
