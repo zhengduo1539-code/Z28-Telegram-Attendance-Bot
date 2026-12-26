@@ -6,9 +6,12 @@ Cross-platform iOS and Android app source for Z28 Music Player. This project is 
 
 - Expo SDK 58 / React Native 0.88.
 - Native system document picker for audio files from iOS Files, iCloud Drive, Android Files, and supported document providers.
+- iOS Documents folder sharing is enabled so imported audio copies can be accessed from Files → On My iPhone → Z28 Music Player.
 - Multi-select import for MP3, M4A, AAC, WAV, FLAC, OGG, OPUS, AIFF/AIF and ALAC (actual decoder support depends on the OS/device codec).
 - Selected audio is copied into the app's persistent Documents directory; playback no longer depends on the original file provider or Safari website data.
-- Local JSON library index, SHA-256 duplicate detection, favorites and playlists.
+- Local JSON library index, SHA-256 duplicate detection, favorites, playlists, up-next queue, playback repeat/shuffle/volume preferences.
+- MP3 ID3v2.2/v2.3/v2.4 title, artist, album and APIC/PIC artwork extraction.
+- Restore/migrate the existing Z28 PWA full-library backup (JSON version 1), including audio, cover art, favorites, playlists and playback state.
 - Native audio playback with iOS background audio mode and Android media playback foreground service / lock-screen controls.
 - No audio upload or cloud account is configured.
 
@@ -42,4 +45,6 @@ Imported audio is copied to the app's private persistent document storage. It is
 
 ## QA status
 
-The source is scaffolded in GitHub. A real iOS/Android build, codec matrix, interruption behavior and lock-screen controls must be validated on physical devices before release.
+GitHub Actions checks Expo dependency compatibility, TypeScript, Expo Doctor, Android JavaScript bundling and iOS JavaScript bundling. Separate pipelines produce an Android debug APK and an iOS Simulator app bundle when native builds pass.
+
+A Simulator app is not an iPhone-installable IPA. A physical iPhone release requires Apple signing credentials / Apple Developer distribution. Real-device audio codec coverage, interruptions, background playback and lock-screen behavior must still be verified on devices before store release.
