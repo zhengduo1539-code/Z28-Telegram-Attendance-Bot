@@ -44,6 +44,9 @@ assert.ok(server.includes('ownerSetupVerifiedAt'), "admin routes must require ve
 assert.ok(server.includes('ownerSlot: "storyverse-owner"'), "only one verified StoryVerse owner may be assigned");
 assert.ok(server.includes('createNotifications(notifications'), "community events should create user-scoped notifications");
 assert.ok(server.includes('clean(req.query.sort, 16) === "oldest" ? 1 : -1') && server.includes('comments.find({ chapterId: id }).sort({ createdAt: sort })'), "chapter discussions must support newest and oldest ordering");
+assert.ok(server.includes('parentCommentId = clean(req.body?.parentCommentId, 64)') && server.includes('parent["parentCommentId"]'), "replies must reference an existing top-level comment and prevent nested reply chains");
+assert.ok(server.includes('parentCommentId ? { parentCommentId } : {}') && server.includes('type: "comment_reply"') && server.includes('recipients'), "threaded replies must remain in the existing comments collection and notify relevant participants");
+assert.ok(server.includes('const parent = parentId ? byId.get(parentId) : null') && server.includes('replies: [] as Array<Record<string, unknown>>'), "discussion responses must group replies under their parent comment");
 assert.ok(server.includes('post("/me/reading-progress"') && server.includes('delete("/me/reading-progress/:storyId"'), "reading progress must be account-scoped and removable");
 assert.ok(server.includes('sv_reading_progress_unique'), "reading progress needs one record per user/story");
 assert.ok(server.includes('sv_bookmark_unique'), "chapter bookmarks need one record per member/chapter");
@@ -158,6 +161,8 @@ assert.ok(html.includes('api("/me/reading-progress"') && html.includes('scrollPe
 assert.ok(html.includes('api("/me/bookmarks/check/"+id)') && html.includes('data-action="bookmark-chapter"') && html.includes('data-action="remove-bookmark"'), "reader bookmark state and bookmark actions must remain connected to the existing API");
 assert.ok(html.includes('api("/chapters/"+id+"/comments?sort="+encodeURIComponent(state.commentsSort||"newest"))') && html.includes('id="comment-form"'), "reader comments must continue to use the chapter comments API with the selected sort order");
 assert.ok(html.includes("function renderReaderComments(comments)") && html.includes('id="reader-comment-sort"') && html.includes("aria-live=\"polite\""), "community discussion must expose readable timestamps, empty states and an accessible sort control");
+assert.ok(html.includes('data-comment-reply-form=') && html.includes('data-action="toggle-comment-reply"'), "reader discussion must expose per-comment reply forms and reply controls");
+assert.ok(html.includes('parentCommentId:form.dataset.commentReplyForm'), "reply submission must send the selected parent comment ID through the existing chapter comments API");
 assert.ok(html.includes('state.commentsSort=event.target.value') && html.includes('renderReaderComments(data.comments)'), "discussion sorting must refresh the comment list without leaving the reader");
 assert.ok(html.includes('const publishedChapters=state.chapters.filter((item)=>item.status==="published")') && html.includes('data-action="read-chapter"'), "chapter navigation must use the published chapter sequence");
 assert.ok(html.includes('body.storyverse-app-shell .sv-reader-text') && html.includes('var(--sv-reader-font-size)') && html.includes('var(--sv-reader-line-height)'), "reader typography must respond to its preferences");
