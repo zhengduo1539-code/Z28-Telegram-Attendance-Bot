@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05060b"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#071326"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Z28 Music">
 <meta name="description" content="Z28 Music Player — private offline-first music for your own collection.">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="assets/z28-icon.svg" type="image/svg+xml">
@@ -20,6 +20,57 @@
 dialog{width:min(460px,calc(100vw - 28px));max-height:85vh;overflow:auto;border:1px solid #49305f;border-radius:19px;background:#0c111d;color:var(--text);padding:0;box-shadow:0 24px 90px #000c}dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}.modalhead{display:flex;justify-content:space-between;align-items:center;padding:17px 18px;border-bottom:1px solid var(--line)}.modalhead h3{font-size:13px;margin:0}.modalbody{padding:17px 18px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:8px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.field input{background:#080d17;border:1px solid #2b3449;border-radius:10px;color:white;padding:11px 12px;outline:none;font-size:11px;width:100%}.field input:focus{border-color:#9b35ff;box-shadow:0 0 0 3px #9b35ff22}.option{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:11px;margin-bottom:7px;background:#101625}.option b{font-size:10px}.option small{display:block;color:var(--muted);font-size:8px;margin-top:3px}.option button{margin-left:auto}.emptyline{color:var(--muted);font-size:10px;padding:15px}.storagebar{height:6px;border-radius:99px;background:#222b3d;overflow:hidden}.storagebar span{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));width:0}
 @media(max-width:900px){.shell{padding:0 19px 95px}.layout{grid-template-columns:1fr;gap:22px;padding:31px 0}.player{position:relative;top:auto;max-width:540px;margin:auto;width:100%;display:grid;grid-template-columns:125px 1fr;gap:10px;padding:14px}.playerlabel{grid-column:1/-1}.art{grid-column:1;grid-row:2/6;height:125px;margin:0}.art:before{width:100px;height:100px}.art:after{width:78px;height:78px}.artword{font-size:23px}.artsub{margin-top:38px}.meta{grid-column:2}.range,.times{grid-column:2}.controls{grid-column:2;margin:4px 0}.volrow{grid-column:2;margin:0}.queue{grid-column:1/-1}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:5;justify-content:space-around;background:#090d17ed;backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:9px 7px calc(7px + env(safe-area-inset-bottom))}.mobilebar button{border:0;background:none;color:#929ab1;font-size:8px;display:grid;gap:4px;justify-items:center}.mobilebar button span{font-size:15px}.mobilebar button.active{color:var(--pink)}}
 @media(max-width:540px){.shell{padding-left:14px;padding-right:14px}.top{height:64px}.logo{font-size:26px}.local{font-size:0}.local:before{width:7px;height:7px}.btn{padding:9px 12px;font-size:9px}.layout{padding-top:24px}.headline{font-size:31px}.tools{align-items:stretch;flex-direction:column}.tabs{gap:17px}.search{width:100%}.trackhead,.track{grid-template-columns:22px minmax(120px,1fr) 42px 63px;gap:6px;padding-left:3px;padding-right:3px}.trackhead span:nth-child(3),.album{display:none}.track .cover{width:34px;height:34px}.tracktext b{font-size:9px}.tracktext small{font-size:8px}.duration{font-size:8px}.trackactions .action{width:24px}.albumgrid,.playlistgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.player{grid-template-columns:98px 1fr;padding:11px;gap:9px}.art{height:98px}.art:before{width:80px;height:80px}.art:after{width:62px;height:62px}.artword{font-size:18px}.artsub{font-size:5px;margin-top:31px}.meta h2{font-size:12px}.meta p{font-size:8px}.controls{margin:2px 0}.ctrl{width:25px;font-size:14px}.play{width:40px;height:40px}.volrow input{width:70px}.footer{font-size:7px}.footer span:last-child{max-width:50%;text-align:right}.queue{display:none}}
+
+/* Z28 FUTURISTIC GLASS DESIGN C */
+:root{--bg:#050b18;--panel:rgba(13,25,45,.72);--panel2:rgba(20,39,66,.78);--line:rgba(111,178,220,.20);--text:#effaff;--muted:#8ca9bf;--pink:#35d9ff;--purple:#647dff;--cyan:#38e8ff;--good:#66f2c2;--danger:#ff718c}
+body{background:radial-gradient(ellipse at 78% 2%,rgba(44,115,190,.25),transparent 38%),radial-gradient(ellipse at 8% 42%,rgba(20,211,236,.12),transparent 34%),linear-gradient(145deg,#050b18,#081427 55%,#050b18);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 50% 0%,rgba(65,179,255,.08),transparent 42%);opacity:.9}
+.top{border-color:rgba(117,190,231,.16)}
+.logo{background:linear-gradient(100deg,#68eaff,#8aa6ff 52%,#b5f5ff)}
+.sub{color:#91b5cc}
+.btn{background:linear-gradient(110deg,#087fa9,#3768d8 58%,#625de4);border:1px solid rgba(107,224,255,.55);box-shadow:0 0 25px rgba(30,190,255,.23),inset 0 1px rgba(255,255,255,.22)}
+.btn.secondary{background:rgba(18,35,58,.76);border-color:rgba(126,190,225,.25);color:#d9f3ff}
+.btn.danger{background:rgba(72,22,42,.8);border-color:#9a4564}
+.iconbtn:hover{background:rgba(71,193,239,.12);color:#8ceeff}
+.layout{gap:30px}
+.headline{letter-spacing:-1.8px}
+.neon{background:linear-gradient(90deg,#5beaff,#83a9ff 55%,#c0f6ff)}
+.tab.active:after{background:linear-gradient(90deg,#31dfff,#718dff);box-shadow:0 0 12px rgba(49,223,255,.8)}
+.tab b{color:#5beaff}
+.search{background:rgba(12,27,47,.72);border-color:rgba(105,185,224,.23);backdrop-filter:blur(18px)}
+.tiny{background:rgba(17,35,58,.72);border-color:rgba(105,185,224,.22)}
+.track{border-radius:15px}
+.track:hover,.track.current{background:rgba(27,66,94,.38);border-color:rgba(66,220,255,.42);box-shadow:inset 0 0 22px rgba(48,201,255,.06)}
+.cover{background:radial-gradient(circle at 35% 30%,#2387b8,#111d3d 70%);border-color:rgba(83,222,255,.45);box-shadow:inset 0 0 20px rgba(48,219,255,.16),0 0 14px rgba(41,189,255,.10)}
+.action:hover{background:rgba(68,205,255,.12);color:#70eaff}
+.action.on{color:#70eaff}
+.empty{border-color:rgba(74,204,246,.35);background:rgba(11,27,47,.45);backdrop-filter:blur(14px)}
+.albumcard,.playlistcard{background:linear-gradient(145deg,rgba(23,48,76,.78),rgba(8,19,35,.78));border-color:rgba(111,190,229,.22);backdrop-filter:blur(16px);box-shadow:0 12px 32px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.045)}
+.albumcard:hover,.playlistcard:hover{border-color:rgba(75,218,255,.5);box-shadow:0 12px 34px rgba(0,0,0,.24),0 0 24px rgba(45,193,255,.09)}
+.albumart,.playlistart{background:radial-gradient(circle at 35% 25%,#277caa,#16264a 75%);border-color:rgba(75,220,255,.4);color:#76eaff}
+.player{background:linear-gradient(155deg,rgba(23,45,73,.84),rgba(7,17,32,.88) 72%);border:1px solid rgba(106,201,240,.32);backdrop-filter:blur(24px) saturate(145%);box-shadow:0 22px 65px rgba(0,0,0,.42),0 0 36px rgba(38,169,231,.12),inset 0 1px rgba(255,255,255,.08)}
+.playerlabel{color:#a1c5dc}
+.art{background:radial-gradient(circle at 50% 40%,rgba(42,134,184,.48),rgba(19,37,71,.85) 58%,#081324);border-color:rgba(88,214,255,.42);box-shadow:inset 0 0 42px rgba(49,194,255,.14),0 10px 28px rgba(0,0,0,.22)}
+.art:before{border-color:rgba(64,220,255,.62);box-shadow:0 0 32px rgba(48,215,255,.19),inset 0 0 25px rgba(48,215,255,.08)}
+.art:after{border-color:rgba(125,157,255,.7);box-shadow:0 0 30px rgba(106,145,255,.2),inset 0 0 20px rgba(106,145,255,.1)}
+.artword{background:linear-gradient(90deg,#5beaff,#91b1ff,#c8faff);filter:drop-shadow(0 0 18px rgba(56,211,255,.48))}
+.artsub{color:#b5eaff}
+.range,.volrow input{accent-color:#4adfff}
+.ctrl.active{color:#70eaff;filter:drop-shadow(0 0 8px rgba(67,220,255,.9))}
+.play{border:1px solid rgba(102,231,255,.8);background:linear-gradient(145deg,#174a70,#233d79);box-shadow:0 0 26px rgba(41,196,255,.35),inset 0 0 16px rgba(135,229,255,.15)}
+.queue{border-color:rgba(111,190,229,.2)}
+.queuehead button{color:#65e5ff}
+.footer{border-color:rgba(111,190,229,.17)}
+.mobilebar{background:rgba(5,14,28,.88);backdrop-filter:blur(22px);border-color:rgba(112,192,229,.2)}
+.mobilebar button.active{color:#62e8ff}
+dialog{background:rgba(9,22,40,.97);border-color:rgba(92,203,244,.35);backdrop-filter:blur(22px)}
+.option{background:rgba(18,38,62,.72);border-color:rgba(110,190,229,.2)}
+.field input{background:rgba(5,16,30,.8);border-color:rgba(110,190,229,.25)}
+.field input:focus{border-color:#4adfff;box-shadow:0 0 0 3px rgba(74,223,255,.13)}
+.storagebar span{background:linear-gradient(90deg,#36d9ff,#7c9cff)}
+.toast{background:rgba(13,34,56,.96);border-color:rgba(85,212,255,.42);box-shadow:0 12px 35px rgba(0,0,0,.35)}
+@media(max-width:900px){.player{box-shadow:0 16px 45px rgba(0,0,0,.32),0 0 26px rgba(38,169,231,.10)}}
+
 </style></head><body>
 <div class="shell">
 <header class="top"><a class="brand" href="#"><span class="logo">Z28</span><span class="sub">MUSIC PLAYER</span></a><div class="topright"><span class="local">PRIVATE LOCAL LIBRARY</span><button class="iconbtn" id="install" title="Install app">⇩</button><button class="iconbtn" id="settings" title="Settings">⚙</button><button class="btn" id="import">＋ Import music</button></div></header>
