@@ -4,17 +4,20 @@ import vm from "node:vm";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
-const [server, app, htmlSource, build, designSystem, appStyles] = await Promise.all([
+const [server, app, htmlSource, build, designSystem, appStyles, redesignStyles] = await Promise.all([
   read("artifacts/api-server/src/storyverse.ts"),
   read("artifacts/api-server/src/app.ts"),
   read("artifacts/api-server/src/storyverse/index.html"),
   read("artifacts/api-server/build.mjs"),
   read("artifacts/api-server/src/storyverse/design-system.css"),
   read("artifacts/api-server/src/storyverse/app.css"),
+  read("artifacts/api-server/src/storyverse/redesign.css"),
 ]);
-const html = htmlSource.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->", "<!-- STORYVERSE_DESIGN_SYSTEM -->\n<style>" + designSystem + "\n</style>\n<style>" + appStyles + "\n</style>");
+const html = htmlSource.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->", "<!-- STORYVERSE_DESIGN_SYSTEM -->\n<style>" + designSystem + "\n</style>\n<style>" + appStyles + "\n</style>\n<style>" + redesignStyles + "\n</style>");
 assert.ok(!/<style(?:\s|>)/i.test(htmlSource), "StoryVerse source HTML must not embed a large inline stylesheet");
 assert.ok(htmlSource.includes("<!-- STORYVERSE_DESIGN_SYSTEM -->"), "StoryVerse stylesheet injection point is missing");
+assert.ok(redesignStyles.includes("body.storyverse-app-shell .sv-home-hero") && redesignStyles.includes("body.storyverse-app-shell .sv-story-hero"), "the editorial redesign must cover Discover and story detail surfaces");
+assert.ok(redesignStyles.includes("prefers-reduced-motion:reduce") && redesignStyles.includes("focus-visible"), "the editorial redesign must preserve reduced-motion and visible-focus accessibility");
 for (const collection of ["storyverse_users","storyverse_stories","storyverse_chapters","storyverse_library","storyverse_likes","storyverse_follows","storyverse_comments","storyverse_reports","storyverse_notifications","storyverse_reading_progress","storyverse_bookmarks","storyverse_reading_lists","storyverse_password_resets"]) {
   assert.ok(server.includes(collection), "missing isolated collection " + collection);
 }
@@ -25,10 +28,10 @@ assert.ok(app.includes('app.use("/storyverse", storyVerseUiRouter)'));
 assert.ok(server.includes('get(["/", "", "/sign-in", "/create-account"]'), "sign-in and create-account need dedicated StoryVerse page routes");
 assert.ok(server.includes("url.pathname = url.pathname.replace(") && server.includes(' + "/sign-in";'), "password reset emails must target the dedicated sign-in page");
 assert.ok(app.includes('app.use("/api/storyverse", storyVerseApiRouter)'));
-assert.ok(build.includes("storyverse\\/(?:index\\.html|design-system\\.css|app\\.css)"), "StoryVerse HTML and stylesheet text loaders are not enabled");
+assert.ok(build.includes("storyverse\\/(?:index\\.html|design-system\\.css|app\\.css|redesign\\.css)"), "StoryVerse HTML and stylesheet text loaders are not enabled");
 assert.ok(build.includes("design-system\\.css") && build.includes("app\\.css"), "StoryVerse CSS text loaders are not enabled");
-assert.ok(server.includes('import designSystem from "./storyverse/design-system.css"') && server.includes('import appStyles from "./storyverse/app.css"'), "StoryVerse stylesheets must be imported separately");
-assert.ok(server.includes('page.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->"') && server.includes("data-storyverse-app-styles"), "StoryVerse stylesheets must be injected into the page head in their original cascade order");
+assert.ok(server.includes('import designSystem from "./storyverse/design-system.css"') && server.includes('import appStyles from "./storyverse/app.css"') && server.includes('import redesignStyles from "./storyverse/redesign.css"'), "StoryVerse stylesheets must be imported separately");
+assert.ok(server.includes('page.replace("<!-- STORYVERSE_DESIGN_SYSTEM -->"') && server.includes("data-storyverse-app-styles") && server.includes("data-storyverse-redesign"), "StoryVerse stylesheets must be injected into the page head in their intended cascade order");
 assert.ok(html.includes("<!-- STORYVERSE_DESIGN_SYSTEM -->"), "StoryVerse design-system injection point is missing");
 for (const token of [
   "--sv-color-canvas: #050505", "--sv-color-surface: #0d0d0d", "--sv-color-text: #f5f5f5",

@@ -1,0 +1,318 @@
+/* StoryVerse Phase 2 — unified premium editorial interface.
+   This final layer replaces mixed legacy color treatments without changing markup or behavior. */
+:root {
+  --sv-color-canvas: #070707;
+  --sv-color-surface: #101010;
+  --sv-color-surface-raised: #171717;
+  --sv-color-surface-overlay: #202020;
+  --sv-color-border: #292929;
+  --sv-color-border-strong: #414141;
+  --sv-color-text: #f4f2ee;
+  --sv-color-text-muted: #a09d97;
+  --sv-color-text-subtle: #77736d;
+  --sv-color-accent: #f3f1ec;
+  --sv-color-accent-contrast: #090909;
+  --sv-color-accent-hover: #ffffff;
+  --sv-color-focus: rgba(245, 242, 235, .85);
+  --sv-shadow-card: 0 18px 54px rgba(0,0,0,.28);
+  --sv-reader-selection: rgba(50,50,50,.16);
+}
+body.storyverse-app-shell {
+  min-height:100vh;
+  background:var(--sv-color-canvas);
+  color:var(--sv-color-text);
+  font-family:var(--sv-font-ui);
+}
+body.storyverse-app-shell .shell { background:var(--sv-color-canvas); }
+body.storyverse-app-shell .topbar {
+  height:68px;
+  padding:0 clamp(18px,4.5vw,72px);
+  background:rgba(7,7,7,.92);
+  border-bottom:1px solid #252525;
+  box-shadow:0 8px 28px rgba(0,0,0,.14);
+}
+body.storyverse-app-shell .brand { color:#f5f3ef; font-size:20px; letter-spacing:-.8px; }
+body.storyverse-app-shell .brand-mark {
+  width:32px;height:32px;border:1px solid #454545;border-radius:8px;
+  background:#ededed;color:#090909;box-shadow:none;
+}
+body.storyverse-app-shell .brand>span:last-child>span { color:#92908b; }
+body.storyverse-app-shell #main-nav { gap:clamp(12px,2vw,28px); }
+body.storyverse-app-shell .nav-link { color:#898681;font-size:11px;font-weight:600; }
+body.storyverse-app-shell .nav-link:hover,
+body.storyverse-app-shell .nav-link:focus-visible,
+body.storyverse-app-shell .nav-link.active { color:#f4f2ee; }
+body.storyverse-app-shell .top-tools { gap:8px; }
+body.storyverse-app-shell .search {
+  width:min(240px,22vw);height:38px;padding:0 12px;
+  border:1px solid #303030;border-radius:7px;background:#111;color:#a7a39d;
+}
+body.storyverse-app-shell .search input { color:#eee;font-size:11px; }
+body.storyverse-app-shell .search input::placeholder { color:#777; }
+body.storyverse-app-shell .btn {
+  min-height:38px;border-radius:7px;padding:10px 15px;
+  font:600 10px var(--sv-font-ui);letter-spacing:.1px;
+}
+body.storyverse-app-shell .btn-primary,
+body.storyverse-app-shell .sv-hero-button-primary,
+body.storyverse-app-shell .sv-story-primary {
+  border:1px solid #f3f1ec;background:#f3f1ec;color:#090909;box-shadow:none;
+}
+body.storyverse-app-shell .btn-primary:hover,
+body.storyverse-app-shell .sv-hero-button-primary:hover,
+body.storyverse-app-shell .sv-story-primary:hover { background:#fff;color:#000; }
+body.storyverse-app-shell .btn-outline,
+body.storyverse-app-shell .sv-hero-button-secondary,
+body.storyverse-app-shell .sv-story-secondary {
+  border:1px solid #414141;background:transparent;color:#e4e1dc;
+}
+body.storyverse-app-shell .btn-outline:hover,
+body.storyverse-app-shell .sv-hero-button-secondary:hover,
+body.storyverse-app-shell .sv-story-secondary:hover { border-color:#aaa;background:#171717;color:#fff; }
+body.storyverse-app-shell .btn-quiet { color:#aaa;background:transparent; }
+body.storyverse-app-shell .btn-quiet:hover { color:#fff; }
+body.storyverse-app-shell #app {
+  width:min(1320px,calc(100% - 64px));
+  margin:30px auto 76px;
+}
+body.storyverse-app-shell .sv-home-hero {
+  min-height:490px;
+  grid-template-columns:minmax(0,1.03fr) minmax(360px,.97fr);
+  gap:clamp(28px,5vw,72px);
+  padding:clamp(32px,5vw,70px);
+  border:1px solid #292929;border-radius:18px;
+  background:radial-gradient(ellipse at 82% 42%,#1a1a1a 0%,#101010 42%,#0b0b0b 78%);
+  color:#f5f3ef;box-shadow:var(--sv-shadow-card);overflow:hidden;
+}
+body.storyverse-app-shell .sv-home-copy { max-width:650px; }
+body.storyverse-app-shell .sv-home-kicker {
+  padding:0;border:0;border-radius:0;background:transparent;
+  color:#aaa69f!important;font-size:9px;letter-spacing:2px;
+}
+body.storyverse-app-shell .sv-kicker-dot,
+body.storyverse-app-shell .sv-footnote-dot { background:#ddd9d1;box-shadow:0 0 0 4px #ffffff12; }
+body.storyverse-app-shell .sv-home-hero h1 {
+  max-width:650px;margin:0 0 22px;color:#f5f3ef;
+  font:500 clamp(46px,5.6vw,76px)/1.02 var(--sv-font-display);
+  letter-spacing:-3.4px;
+}
+body.storyverse-app-shell .sv-home-hero h1 em,
+body.storyverse-app-shell .sv-home-hero h1 span {
+  color:#a9a59e;font-family:var(--sv-font-display);font-style:italic;font-weight:500;
+}
+body.storyverse-app-shell .sv-home-description {
+  max-width:500px;color:#a6a29b;font-size:13px;line-height:1.9;
+}
+body.storyverse-app-shell .sv-home-actions { gap:10px; }
+body.storyverse-app-shell .sv-home-actions .btn { min-height:46px;padding:13px 18px;font-size:10px; }
+body.storyverse-app-shell .sv-home-footnote { color:#77736d;font-size:9px; }
+body.storyverse-app-shell .sv-home-art { min-height:390px; }
+body.storyverse-app-shell .sv-book-aura {
+  background:radial-gradient(ellipse,#ffffff12 0%,#ffffff04 42%,transparent 70%);
+  filter:blur(8px);
+}
+body.storyverse-app-shell .sv-book-orbit { border-color:#353535;opacity:.65; }
+body.storyverse-app-shell .sv-book-orbit-two { border-color:#292929; }
+body.storyverse-app-shell .sv-book-scene { filter:grayscale(1) contrast(1.06); }
+body.storyverse-app-shell .sv-open-book { filter:drop-shadow(0 26px 30px rgba(0,0,0,.58)); }
+body.storyverse-app-shell .sv-book-cover-layer { background:linear-gradient(135deg,#5b5b5b,#1b1b1b)!important; }
+body.storyverse-app-shell .sv-book-page {
+  background:linear-gradient(135deg,#e8e6e0,#aaa69e)!important;
+  border-color:#8a867f!important;
+}
+body.storyverse-app-shell .sv-book-spine { background:#3a3a3a!important; }
+body.storyverse-app-shell .sv-book-page-edge { background:#a9a59d!important; }
+body.storyverse-app-shell .sv-book-ribbon { background:#77736d!important; }
+body.storyverse-app-shell .sv-book-shadow { background:radial-gradient(ellipse,#000b,transparent 70%); }
+body.storyverse-app-shell .sv-book-caption { color:#8e8a83; }
+body.storyverse-app-shell .sv-caption-dot { background:#d8d4cc; }
+body.storyverse-app-shell .sv-floating-note {
+  border:1px solid #333;border-radius:8px;background:#151515;
+  box-shadow:0 14px 36px rgba(0,0,0,.32);
+}
+body.storyverse-app-shell .sv-floating-note b { color:#eee; }
+body.storyverse-app-shell .sv-floating-note small { color:#85817a; }
+body.storyverse-app-shell .sv-note-mark,
+body.storyverse-app-shell .sv-reading-mark {
+  border:1px solid #383838;background:#202020;color:#e9e6df;
+}
+body.storyverse-app-shell .sv-trust-strip {
+  margin:28px 0 54px;padding:20px 4px;border-color:#292929;
+}
+body.storyverse-app-shell .sv-trust-label { color:#77736d; }
+body.storyverse-app-shell .sv-trust-strip>div { color:#b5b1aa;font-size:10px; }
+body.storyverse-app-shell .sv-trust-strip i { background:#55514b; }
+body.storyverse-app-shell .sv-section-intro h2,
+body.storyverse-app-shell .section-title h2,
+body.storyverse-app-shell .page-heading h1 { color:#f2f0eb; }
+body.storyverse-app-shell .sv-section-intro>div>p:last-child,
+body.storyverse-app-shell .section-title p,
+body.storyverse-app-shell .page-heading p { color:#8e8a83; }
+body.storyverse-app-shell .sv-section-side-note { color:#77736d; }
+body.storyverse-app-shell .eyebrow { color:#aaa69f; }
+body.storyverse-app-shell .genre-chip {
+  border:1px solid #303030;border-radius:6px;background:#111;color:#aaa69f;
+}
+body.storyverse-app-shell .genre-chip.active,
+body.storyverse-app-shell .genre-chip:hover {
+  border-color:#aaa;background:#e9e6df;color:#111;
+}
+body.storyverse-app-shell .sv-discovery-search,
+body.storyverse-app-shell .sv-recommendation-panel,
+body.storyverse-app-shell .recommendation-block,
+body.storyverse-app-shell .reading-shelf {
+  border:1px solid #292929;border-radius:12px;background:#101010;color:#eee;
+  box-shadow:none;
+}
+body.storyverse-app-shell .sv-discovery-search { padding:20px; }
+body.storyverse-app-shell .sv-discovery-search-copy strong { color:#eee; }
+body.storyverse-app-shell .sv-discovery-search-controls input,
+body.storyverse-app-shell .field input,
+body.storyverse-app-shell .field textarea,
+body.storyverse-app-shell .field select {
+  border:1px solid #383838;border-radius:7px;background:#090909;color:#eee;
+}
+body.storyverse-app-shell .field { color:#aaa69f; }
+body.storyverse-app-shell .field input::placeholder,
+body.storyverse-app-shell .field textarea::placeholder { color:#69655f; }
+body.storyverse-app-shell .field input:focus,
+body.storyverse-app-shell .field textarea:focus,
+body.storyverse-app-shell .field select:focus {
+  border-color:#aaa;box-shadow:0 0 0 3px #ffffff12;
+}
+body.storyverse-app-shell .story-grid { gap:22px 18px; }
+body.storyverse-app-shell .story-card { padding:0 0 10px; }
+body.storyverse-app-shell .story-card .cover {
+  border:1px solid #343434;border-radius:8px;filter:grayscale(.55) saturate(.55);
+  box-shadow:0 12px 26px rgba(0,0,0,.24);
+}
+body.storyverse-app-shell .story-card:hover .cover { filter:grayscale(.25) saturate(.8); }
+body.storyverse-app-shell .story-card h3 { color:#eee;font-size:15px; }
+body.storyverse-app-shell .story-card .author,
+body.storyverse-app-shell .story-card .meta { color:#85817a; }
+body.storyverse-app-shell .sv-discovery-aside .side-card,
+body.storyverse-app-shell .side-card,
+body.storyverse-app-shell .writer-menu,
+body.storyverse-app-shell .writer-panel,
+body.storyverse-app-shell .profile-card,
+body.storyverse-app-shell .profile-form,
+body.storyverse-app-shell .chapter-box,
+body.storyverse-app-shell .comment-box,
+body.storyverse-app-shell .story-detail {
+  border:1px solid #2c2c2c;border-radius:11px;background:#101010;color:#eee;
+  box-shadow:none;
+}
+body.storyverse-app-shell .side-card h3,
+body.storyverse-app-shell .writer-menu h3,
+body.storyverse-app-shell .writer-panel h2,
+body.storyverse-app-shell .chapter-box h3,
+body.storyverse-app-shell .comment-box h3,
+body.storyverse-app-shell .story-detail h1,
+body.storyverse-app-shell .profile-card h2 { color:#f0eee9; }
+body.storyverse-app-shell .side-card p,
+body.storyverse-app-shell .writer-panel>p,
+body.storyverse-app-shell .profile-card p { color:#96928b; }
+body.storyverse-app-shell .sv-story-hero {
+  border:1px solid #292929;border-radius:14px;
+  background:radial-gradient(ellipse at 12% 0%,#1a1a1a,transparent 48%),#0d0d0d;
+  box-shadow:none;
+}
+body.storyverse-app-shell .sv-story-title,
+body.storyverse-app-shell .sv-story-hero h1 { color:#f2f0eb; }
+body.storyverse-app-shell .sv-story-summary { color:#a19d96; }
+body.storyverse-app-shell .sv-story-eyebrow,
+body.storyverse-app-shell .sv-story-cover-caption { color:#89857e; }
+body.storyverse-app-shell .sv-story-tags span { border-color:#353535;background:#171717;color:#aaa69f; }
+body.storyverse-app-shell .sv-story-stats { border-color:#303030; }
+body.storyverse-app-shell .sv-story-stats strong { color:#f1efea; }
+body.storyverse-app-shell .sv-story-stats span { color:#77736d; }
+body.storyverse-app-shell .sv-story-report-row { border-color:#2c2c2c;color:#77736d; }
+body.storyverse-app-shell .sv-story-report { color:#aaa69f; }
+body.storyverse-app-shell .empty {
+  border:1px dashed #393939;border-radius:10px;background:#0e0e0e;color:#99958e;
+}
+body.storyverse-app-shell .empty b { border:1px solid #383838;border-radius:50%;background:#191919;color:#e8e5df; }
+body.storyverse-app-shell .empty h3 { color:#eee; }
+body.storyverse-app-shell .empty p { color:#8d8982; }
+body.storyverse-app-shell .reader-paper {
+  border:1px solid #dedbd3;border-radius:10px;background:var(--sv-reader-page);
+  color:var(--sv-reader-text);box-shadow:0 22px 54px rgba(0,0,0,.25);
+}
+body.storyverse-app-shell .reader-text { color:var(--sv-reader-text); }
+body.storyverse-app-shell .reader-top { color:#8f8b84; }
+body.storyverse-app-shell .writer-story { color:#aaa69f; }
+body.storyverse-app-shell .writer-story.active,
+body.storyverse-app-shell .writer-story:hover { background:#222;color:#f2f0eb; }
+body.storyverse-app-shell .chapter-row { border-color:#292929; }
+body.storyverse-app-shell .chapter-row button { color:#eee; }
+body.storyverse-app-shell .chapter-row small { color:#817d76; }
+body.storyverse-app-shell .reading-card {
+  border:1px solid #303030;border-radius:9px;background:#151515;
+}
+body.storyverse-app-shell .reading-card h3 { color:#eee; }
+body.storyverse-app-shell .reading-card p,
+body.storyverse-app-shell .reading-card .reading-percent { color:#929089; }
+body.storyverse-app-shell .reading-meter { background:#292929; }
+body.storyverse-app-shell .reading-meter span { background:#dedbd3; }
+body.storyverse-app-shell .reader-progress { border:1px solid #343434;background:#171717; }
+body.storyverse-app-shell .reader-progress-label { color:#aaa69f; }
+body.storyverse-app-shell .reader-progress .reading-meter { background:#333; }
+body.storyverse-app-shell .reader-progress .reading-meter span { background:#e6e3dc; }
+body.storyverse-app-shell .notification-item {
+  border-color:#2c2c2c;background:#101010;color:#eee;
+}
+body.storyverse-app-shell .notification-item.unread { border-color:#555;background:#171717; }
+body.storyverse-app-shell .notification-copy p { color:#96928b; }
+body.storyverse-app-shell .notification-copy small { color:#77736d; }
+body.storyverse-app-shell footer { border-color:#292929;color:#77736d; }
+body.storyverse-app-shell .modal {
+  border:1px solid #333;background:#111;color:#eee;
+}
+body.storyverse-app-shell .modal h2 { color:#eee; }
+body.storyverse-app-shell .modal .field { color:#aaa69f; }
+body.storyverse-app-shell .modal .field input { background:#080808;color:#eee;border-color:#383838; }
+body.storyverse-app-shell .toast { border:1px solid #3a3a3a;background:#181818;color:#f1efea; }
+body.storyverse-app-shell .toast.error { border-color:#744b49;background:#291716;color:#f1d7d4; }
+body.storyverse-app-shell :is(button,a,input,textarea,select):focus-visible {
+  outline:2px solid #dedbd3;outline-offset:3px;
+}
+body.storyverse-app-shell .hidden { display:none!important; }
+@media(max-width:980px) {
+  body.storyverse-app-shell #app { width:calc(100% - 42px); }
+  body.storyverse-app-shell .sv-home-hero { grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);gap:24px;padding:34px; }
+}
+@media(max-width:720px) {
+  body.storyverse-app-shell .topbar { height:65px;padding:0 16px; }
+  body.storyverse-app-shell #app { width:calc(100% - 30px);margin:20px auto 36px; }
+  body.storyverse-app-shell .sv-home-hero {
+    min-height:0;grid-template-columns:1fr;gap:8px;padding:27px 22px 18px;border-radius:12px;
+  }
+  body.storyverse-app-shell .sv-home-hero h1 { max-width:520px;font-size:clamp(42px,12vw,58px);letter-spacing:-2.4px; }
+  body.storyverse-app-shell .sv-home-description { font-size:12px; }
+  body.storyverse-app-shell .sv-home-art { min-height:280px;margin:0 -8px; }
+  body.storyverse-app-shell .sv-book-orbit-one { width:300px;height:205px; }
+  body.storyverse-app-shell .sv-book-orbit-two { width:350px;height:245px; }
+  body.storyverse-app-shell .sv-floating-note-top { right:0;top:15px; }
+  body.storyverse-app-shell .sv-floating-note-bottom { left:0;bottom:14px; }
+  body.storyverse-app-shell .sv-trust-strip { align-items:flex-start;flex-direction:column;gap:12px;margin:22px 0 38px; }
+  body.storyverse-app-shell .sv-trust-strip>div { gap:12px;flex-wrap:wrap; }
+  body.storyverse-app-shell .story-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px; }
+  body.storyverse-app-shell .story-card .cover { height:clamp(132px,42vw,180px); }
+  body.storyverse-app-shell .sv-discovery-search { padding:15px; }
+  body.storyverse-app-shell .sv-story-hero { grid-template-columns:1fr;padding:16px; }
+  body.storyverse-app-shell .story-detail { grid-template-columns:92px minmax(0,1fr);padding:14px; }
+  body.storyverse-app-shell .reader-paper { padding:25px 20px; }
+  body.storyverse-app-shell .reader-text { font-size:16px;line-height:1.9; }
+}
+@media(max-width:410px) {
+  body.storyverse-app-shell .brand { font-size:18px; }
+  body.storyverse-app-shell .search { width:38px; }
+  body.storyverse-app-shell .sv-home-actions { align-items:stretch;flex-direction:column; }
+  body.storyverse-app-shell .sv-home-actions .btn { width:100%;justify-content:center; }
+  body.storyverse-app-shell .story-grid { gap:14px 10px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  body.storyverse-app-shell *,
+  body.storyverse-app-shell *::before,
+  body.storyverse-app-shell *::after { scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important; }
+}
